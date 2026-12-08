@@ -46,8 +46,8 @@ AITRIGGERSET_s *AITriggerSetCreate(AITRIGGERSETSYS_s *system, FLOWBOX_s *box) {
     if (system != NULL) {
         for (i32 index = 0; index < 32; ++index) {
             AITRIGGERSET_s *set = &system->sets[index];
-            if (!(set->flags & 1)) {
-                set->flags |= 1;
+            if (!set->in_use) {
+                set->in_use = 1;
                 set->flowbox = box;
                 return set;
             }
@@ -368,6 +368,6 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                 }
             }
         }
-        set->flags &= ~2;
+        set->script_requested = 0;
     }
 }

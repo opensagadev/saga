@@ -1056,7 +1056,7 @@ extern "C" {
     void instNuGCutSceneStop(instNUGCUTSCENE_s *instance) {
         instance->flags_88 &= ~6;
         instance->finished = 0;
-        if ((instance->flags_8a & 4) != 0) {
+        if (instance->reversed) {
             instNUGCUTCHARSYS_s *runtime = instance->character_instance;
             if (runtime != NULL) {
                 NUGCUTCHARSYS_s *system = instance->cutscene->character_system;
@@ -1767,7 +1767,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
             if (next_state_frame - frame < 1.0f &&
                 system->state_animation->values[state_index] != camera_instance->camera_index) {
                 instance->render_frame = next_state_frame - 1.0f;
-                if ((instance->flags_8a & 4) != 0) {
+                if (instance->reversed) {
                     instance->render_frame = instance->cutscene->duration - instance->render_frame;
                 }
                 if (instance->render_frame < 1.0f) {
@@ -2239,7 +2239,7 @@ extern "C" void instNuGCutSceneJumpToEnd(instNUGCUTSCENE_s *instance) {
     instance->flags_8c &= ~0x40;
     instance->current_frame = duration;
     ForcePlayEndFrame = 1;
-    if ((instance->flags_8a & 4) != 0) {
+    if (instance->reversed) {
         if (cutscene->rigid_system != NULL) {
             instNuGCutRigidSysEnd(instance, cutscene->duration - instance->current_frame);
         }
@@ -2328,7 +2328,7 @@ extern "C" void instNuGCutSceneEnd(instNUGCUTSCENE_s *instance) {
     instance->flags_8c &= ~0x40U;
     ForcePlayEndFrame = 1;
 
-    if ((instance->flags_8a & 4) != 0) {
+    if (instance->reversed) {
         if (cutscene->rigid_system != NULL) {
             instNuGCutRigidSysEnd(instance, instance->cutscene->duration - instance->current_frame);
         }
@@ -2420,12 +2420,13 @@ extern "C" {
 extern "C" void instNuGCutSceneJumpToLastFrame(instNUGCUTSCENE_s *instance) {
     NUGCUTSCENE_s *cutscene = instance->cutscene;
     f32 duration = cutscene->duration;
-    instance->flags_88 |= 3;
+    instance->flags_88_bit0 = 1;
     instance->flags_89 |= 0x10;
     instance->flags_8c |= 0x40;
     instance->current_frame = duration;
+    instance->flags_88_bit1 = 1;
     ForcePlayEndFrame = 1;
-    if ((instance->flags_8a & 4) != 0) {
+    if (instance->reversed) {
         if (cutscene->rigid_system != NULL) {
             instNuGCutRigidSysEnd(instance, cutscene->duration - instance->current_frame);
         }
@@ -3310,7 +3311,7 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
         return;
     }
     instance->render_frame = instance->current_frame;
-    if ((instance->flags_8a & 4) != 0) {
+    if (instance->reversed) {
         if (instance->character_instance != NULL) {
             instNuGCutCharSysUpdate(instance, cutscene->duration - instance->render_frame, paused);
         }
@@ -3365,7 +3366,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
         if ((instance->flags_89 & 8) != 0 || (instance->flags_88 & 2) == 0 || (instance->flags_89 & 4) == 0) {
             continue;
         }
-        if ((instance->flags_8a & 4) != 0) {
+        if (instance->reversed) {
             if (instance->rigid_instance != NULL) {
                 instNuGCutRigidSysRender(instance, instance->cutscene->duration - instance->render_frame, paused);
             }

@@ -1079,9 +1079,9 @@ void MakeBaddiesForgetAboutParty(i32 check_hostility) {
         if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0)
             continue;
         object->ai.opponent_is_threat = 0;
+        object->ai.opponent = NULL;
         object->ai.alerted = 0;
         object->ai.field_0x1e5_bit6 = 0;
-        object->ai.opponent = NULL;
         object->ai.opponent_metric = 1000000000.0f;
         object->ai.nearest_opponent = NULL;
         object->ai.pending_nearest_opponent = 0;

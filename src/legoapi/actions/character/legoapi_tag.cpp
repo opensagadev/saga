@@ -512,7 +512,7 @@ void ReleaseTakeOver(GameObject_s *self, i32) {
     object->field_0xcc0 = NULL;
     rider->tag_highlighted = 0;
     object->tag_highlighted = 0;
-    rider->ai.path_info.flags &= ~1;
+    rider->ai.path_info.on_path = 0;
     object->saved_position = object->apiobj.position;
     if (rider->apiobj.field_0x27c != -1 || object->apiobj.field_0x27c != -1) {
         GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
