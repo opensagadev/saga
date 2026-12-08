@@ -642,7 +642,7 @@ struct MechInputTouchSystem {
     MechInputTouchButton *TouchLockedBy(u32);
 
     i32 control_mode;
-    u8 initialized;
+    bool initialized;
     MechInputTouchButton *locked_buttons[10];
     u32 locked_touch_ids[10];
 };

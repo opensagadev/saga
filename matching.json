@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.31732,
+    "fuzzy_match_percent": 88.32099,
     "total_code": "4722419",
-    "matched_code": "1160860",
-    "matched_code_percent": 24.581892,
+    "matched_code": "1165722",
+    "matched_code_percent": 24.684849,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9104,
-    "matched_functions_percent": 67.64247,
+    "matched_functions": 9119,
+    "matched_functions_percent": 67.753914,
     "total_units": 1
   },
   "text": {
@@ -14792,7 +14792,7 @@
           "address": 4444880,
           "offset": 3554912,
           "size": 52,
-          "match_percent": 90.76923
+          "match_percent": 100.0
         },
         {
           "name": "_Z27CalculateRayBoxIntersectionRK5VuVecS1_S1_S1_fRf",
@@ -88976,7 +88976,7 @@
           "address": 2721529,
           "offset": 1831561,
           "size": 80,
-          "match_percent": 86.53571
+          "match_percent": 100.0
         },
         {
           "name": "LinkDmaParticalSets",
@@ -103905,7 +103905,7 @@
           "address": 2479039,
           "offset": 1589071,
           "size": 2987,
-          "match_percent": 99.3625
+          "match_percent": 100.0
         },
         {
           "name": "NuDatOpen",
@@ -104449,7 +104449,7 @@
           "address": 2494757,
           "offset": 1604789,
           "size": 317,
-          "match_percent": 95.09901
+          "match_percent": 99.9901
         },
         {
           "name": "NuMemBlkCreateEx",
@@ -104457,7 +104457,7 @@
           "address": 2495074,
           "offset": 1605106,
           "size": 244,
-          "match_percent": 96.64286
+          "match_percent": 100.0
         },
         {
           "name": "NuMemBlkCreateVari",
@@ -104465,7 +104465,7 @@
           "address": 2495318,
           "offset": 1605350,
           "size": 141,
-          "match_percent": 99.69388
+          "match_percent": 100.0
         },
         {
           "name": "NuMemBlkSize",
@@ -107259,7 +107259,7 @@
           "address": 5620080,
           "offset": 4730112,
           "size": 113,
-          "match_percent": 94.56
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuNetEmu9EmuPacketC2EP11nunetaddr_s",
@@ -107267,7 +107267,7 @@
           "address": 5620080,
           "offset": 4730112,
           "size": 113,
-          "match_percent": 94.56
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuNetEmu9EmuPacketD1Ev",
@@ -114636,7 +114636,7 @@
           "address": 3267216,
           "offset": 2377248,
           "size": 203,
-          "match_percent": 89.931816
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10NuSoundBusC2EPKcb",
@@ -114644,7 +114644,7 @@
           "address": 3267216,
           "offset": 2377248,
           "size": 203,
-          "match_percent": 89.931816
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10NuSoundBusC1EPKcPS_",
@@ -114652,7 +114652,7 @@
           "address": 3267424,
           "offset": 2377456,
           "size": 205,
-          "match_percent": 90.04444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10NuSoundBusC2EPKcPS_",
@@ -114660,7 +114660,7 @@
           "address": 3267424,
           "offset": 2377456,
           "size": 205,
-          "match_percent": 90.04444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10NuSoundBusD1Ev",
@@ -115611,7 +115611,7 @@
           "address": 3338464,
           "offset": 2448496,
           "size": 64,
-          "match_percent": 91.42857
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundHandleC2Ev",
@@ -115619,7 +115619,7 @@
           "address": 3338464,
           "offset": 2448496,
           "size": 64,
-          "match_percent": 91.42857
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundHandleD1Ev",
@@ -115931,7 +115931,7 @@
           "address": 3340976,
           "offset": 2451008,
           "size": 94,
-          "match_percent": 94.78261
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundHandleC2ERS_",
@@ -115939,7 +115939,7 @@
           "address": 3340976,
           "offset": 2451008,
           "size": 94,
-          "match_percent": 94.78261
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundHandle8SetVoiceEP12NuSoundVoice",

@@ -193,7 +193,7 @@ NuNetEmu::EmuPacket::EmuPacket(nunetaddr_s *net_address) {
     payload = static_cast<u8 *>(theMemoryManager.AllocPool(0xbb8, 1));
     payload_size = 0;
     payload_count = 0;
-    address = *reinterpret_cast<u32 *>(net_address);
+    memcpy(&address, net_address, sizeof(address));
 }
 
 NuNetEmu::EmuPacket::~EmuPacket() {

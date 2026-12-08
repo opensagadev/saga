@@ -47,7 +47,7 @@ i32 MechInputTouchSystem::s_actualTouchMode = 2;
 i32 MechInputTouchSystem::s_baseControlMode = 1;
 
 MechInputTouchSystem::MechInputTouchSystem() {
-    initialized = 0;
+    initialized = false;
     for (i32 index = 0; index < 10; ++index) {
         locked_buttons[index] = NULL;
         locked_touch_ids[index] = 0xff;
@@ -177,7 +177,7 @@ void MechInputTouchSystem::CreateGamePanels() {
 
 void MechInputTouchSystem::Init() {
     CreateGamePanels();
-    initialized = 1;
+    initialized = true;
 }
 
 void MechInputTouchSystem::ConvertToScreenCoords(float x, float y, float &screen_x, float &screen_y) {

@@ -491,14 +491,20 @@ extern "C" {
     }
 
     PartHeader *CreateDmaPartEffectList(void *memory, i32 *size) {
-        u8 *cursor = reinterpret_cast<u8 *>(ALIGN(reinterpret_cast<usize>(memory), 0x10));
-        u8 *start = cursor;
-        PartHeader *header = reinterpret_cast<PartHeader *>(cursor);
-        debris_particle_frame_s *frame = header->frames;
+        VARIPTR cursor;
+        VARIPTR start;
+        PartHeader *header;
+        debris_particle_frame_s *frame;
+
+        cursor.void_ptr = memory;
+        cursor.addr = ALIGN(cursor.addr, 0x10);
+        start = cursor;
+        header = reinterpret_cast<PartHeader *>(cursor.void_ptr);
+        frame = header->frames;
         frame += 64;
-        cursor = reinterpret_cast<u8 *>(frame);
-        *size = cursor - start;
-        return reinterpret_cast<PartHeader *>(start);
+        cursor.void_ptr = frame;
+        *size = cursor.u8_ptr - start.u8_ptr;
+        return reinterpret_cast<PartHeader *>(start.void_ptr);
     }
 
     void LinkDmaParticalSets(dma_particle_chunk_s **chunks, i32 count) {
