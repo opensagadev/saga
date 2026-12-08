@@ -5447,7 +5447,12 @@ struct PODSPRINT_s {
     u8 ai_state; // 0x8e
     u8 ai_index; // 0x8f signed; index into PODSPRINT_AISPLINE_s::vals
     char pad_0x90[0x92 - 0x90];
-    u8 flags; // 0x92
+    u8 halfway_passed : 1;  // 0x92 bit 0: crossed the halfway line this lap
+    u8 flag_0x92_1 : 1;
+    u8 out_of_time : 1;     // bit 2: Sebulba reached the end of his spline first
+    u8 race_won : 1;        // bit 3: third lap completed
+    u8 reset_requested : 1; // bit 4: level reset already requested
+    u8 : 3;
     char pad_0x93[0x94 - 0x93];
 };
 
