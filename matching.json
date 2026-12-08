@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.25349,
+    "fuzzy_match_percent": 88.25547,
     "total_code": "4722419",
-    "matched_code": "1159518",
-    "matched_code_percent": 24.553476,
+    "matched_code": "1159244",
+    "matched_code_percent": 24.547674,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9100,
-    "matched_functions_percent": 67.61275,
+    "matched_functions": 9099,
+    "matched_functions_percent": 67.60532,
     "total_units": 1
   },
   "text": {
@@ -36061,7 +36061,7 @@
           "address": 4815424,
           "offset": 3925456,
           "size": 274,
-          "match_percent": 100.0
+          "match_percent": 99.98684
         },
         {
           "name": "_Z22SpecialMoves_ConfigurePcP9variptr_uS1_",
@@ -44214,7 +44214,7 @@
           "address": 4601712,
           "offset": 3711744,
           "size": 5542,
-          "match_percent": 96.94517
+          "match_percent": 98.24448
         },
         {
           "name": "_ZL22CC_set_timebaseupdate2P8nufpar_s",
@@ -45310,7 +45310,7 @@
           "address": 4625328,
           "offset": 3735360,
           "size": 1633,
-          "match_percent": 91.476524
+          "match_percent": 91.33568
         },
         {
           "name": "_Z23CharConfig_ConfigureAlliP12nufpcomjmp_s",
@@ -49306,7 +49306,7 @@
           "address": 4832112,
           "offset": 3942144,
           "size": 533,
-          "match_percent": 99.83582
+          "match_percent": 99.87313
         },
         {
           "name": "_ZL13CS_goto_levelP8nufpar_s",
@@ -49322,7 +49322,7 @@
           "address": 4832848,
           "offset": 3942880,
           "size": 562,
-          "match_percent": 96.3806
+          "match_percent": 96.37313
         },
         {
           "name": "_ZL6CS_sfxP8nufpar_s",
@@ -56496,7 +56496,7 @@
           "address": 1952656,
           "offset": 1062688,
           "size": 846,
-          "match_percent": 99.675255
+          "match_percent": 99.97938
         },
         {
           "name": "_ZL19Attractos_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -69946,7 +69946,7 @@
           "address": 3921467,
           "offset": 3031499,
           "size": 3611,
-          "match_percent": 99.42265
+          "match_percent": 99.99493
         },
         {
           "name": "SockSysPointAlongSpline",
@@ -114207,7 +114207,7 @@
           "address": 3228928,
           "offset": 2338960,
           "size": 2933,
-          "match_percent": 37.158752
+          "match_percent": 37.21167
         },
         {
           "name": "_ZN14NuSoundWeakPtrI12NuSoundVoiceE5ClearEv",
