@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.551575,
+    "fuzzy_match_percent": 88.55418,
     "total_code": "4722419",
-    "matched_code": "1189121",
-    "matched_code_percent": 25.180336,
+    "matched_code": "1189959",
+    "matched_code_percent": 25.198082,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9191,
-    "matched_functions_percent": 68.28887,
+    "matched_functions": 9193,
+    "matched_functions_percent": 68.30374,
     "total_units": 1
   },
   "text": {
@@ -47306,7 +47306,7 @@
           "address": 1418672,
           "offset": 528704,
           "size": 486,
-          "match_percent": 80.82243
+          "match_percent": 100.0
         },
         {
           "name": "_Z10PopBalloonP12GameObject_s",
@@ -52944,7 +52944,7 @@
           "address": 1989104,
           "offset": 1099136,
           "size": 352,
-          "match_percent": 91.40909
+          "match_percent": 100.0
         },
         {
           "name": "_Z11SetCoinTypeiP13GIZMOPICKUP_s",
