@@ -71,7 +71,7 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
     output[0] = 0;
     char *normalized;
     if (((path[0] >= 'a' && path[0] <= 'z') || (path[0] >= 'A' && path[0] <= 'Z')) && path[1] == ':' &&
-        (path[2] == '/' || path[2] == '\\')) {
+        (path[2] == '\\' || path[2] == '/')) {
         NuStrCat(output, path);
         normalized = output + 3;
     } else {
@@ -82,14 +82,14 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
         if (*mount_name > 0) {
             NuStrCat(output, mount_name);
             char *last = output + NuStrLen(mount_name) - 1;
-            if (*last == '/' || *last == '\\')
+            if (*last == '\\' || *last == '/')
                 *last = 0;
         }
         i32 length = NuStrLen(output);
         normalized = output + length;
         if ((((relative_path[0] >= 'a' && relative_path[0] <= 'z') ||
               (relative_path[0] >= 'A' && relative_path[0] <= 'Z')) &&
-             relative_path[1] == ':' && (relative_path[2] == '/' || relative_path[2] == '\\')) ||
+             relative_path[1] == ':' && (relative_path[2] == '\\' || relative_path[2] == '/')) ||
             relative_path[0] == '/' || relative_path[0] == '\\') {
             NuStrCat(relative, relative_path);
         } else {
@@ -105,10 +105,10 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
         NuFileNormalise(normalized, size, relative);
     char *source = normalized;
     while (*source) {
-        if (*source == '/' || *source == '\\') {
+        if (*source == '\\' || *source == '/') {
             *normalized++ = *separator;
             ++source;
-            while (*source == '/' || *source == '\\')
+            while (*source == '\\' || *source == '/')
                 ++source;
         } else {
             *normalized++ = *source++;
