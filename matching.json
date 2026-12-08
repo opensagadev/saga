@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.586754,
+    "fuzzy_match_percent": 88.5882,
     "total_code": "4722419",
-    "matched_code": "1195065",
-    "matched_code_percent": 25.306204,
+    "matched_code": "1195227",
+    "matched_code_percent": 25.309635,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9214,
-    "matched_functions_percent": 68.45977,
+    "matched_functions": 9218,
+    "matched_functions_percent": 68.48949,
     "total_units": 1
   },
   "text": {
@@ -18340,7 +18340,7 @@
           "address": 4497776,
           "offset": 3607808,
           "size": 3072,
-          "match_percent": 95.54733
+          "match_percent": 95.55766
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon19LookForLandingPointEv",
@@ -24591,7 +24591,7 @@
           "address": 5576176,
           "offset": 4686208,
           "size": 743,
-          "match_percent": 54.925674
+          "match_percent": 52.405407
         },
         {
           "name": "_Z13BezierLinePosR5VuVecS0_S0_S0_S0_f",
@@ -46077,7 +46077,7 @@
           "address": 2314208,
           "offset": 1424240,
           "size": 1092,
-          "match_percent": 71.65432
+          "match_percent": 72.57613
         },
         {
           "name": "_ZL15DrawStarFighterP13starfighter_s",
@@ -46117,7 +46117,7 @@
           "address": 2329040,
           "offset": 1439072,
           "size": 3057,
-          "match_percent": 97.82166
+          "match_percent": 97.88167
         },
         {
           "name": "_Z19ChrisAfterBurnerCamP7nuvec_sS0_",
@@ -46165,7 +46165,7 @@
           "address": 2334272,
           "offset": 1444304,
           "size": 3813,
-          "match_percent": 70.11125
+          "match_percent": 70.41688
         },
         {
           "name": "_Z16DogFightARestartv",
@@ -81626,7 +81626,7 @@
           "address": 2082688,
           "offset": 1192720,
           "size": 3669,
-          "match_percent": 52.02052
+          "match_percent": 51.54446
         },
         {
           "name": "_Z12PodRacePanelP11WORLDINFO_s",
@@ -119248,12 +119248,106 @@
       ]
     },
     {
+      "name": "_ZN6_vuv_sC1Ev",
+      "demangled_name": "_vuv_s::_vuv_s()",
+      "address": 2554628,
+      "offset": 1664660,
+      "size": 5,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "gameframework/saveload.c.o",
+        "gamelib/nuwind/nuwind.c.o",
+        "legoapi/items/base/apiobject.c.o",
+        "legoapi/props/system/socksysall.c.o",
+        "legoapi/render/core/rtl.c.o",
+        "nu2api/nu3d/android/nubridge_android.c.o",
+        "nu2api/nu3d/android/nudlist_android.c.o",
+        "nu2api/nu3d/android/nugscn_android.c.o",
+        "nu2api/nu3d/android/nuhgo_android.c.o",
+        "nu2api/nu3d/android/nuobject_android.c.o",
+        "nu2api/nu3d/android/nuportal_android.c.o",
+        "nu2api/nu3d/android/nuprim_android.c.o",
+        "nu2api/nu3d/android/nuptl_android.c.o",
+        "nu2api/nu3d/android/nurain_android.c.o",
+        "nu2api/nu3d/android/nurndr.c.o",
+        "nu2api/nu3d/android/nurndr_android.c.o",
+        "nu2api/nu3d/android/nurndrstat_android.c.o",
+        "nu2api/nu3d/android/nuscratch_android.c.o",
+        "nu2api/nu3d/android/nuspecial_android.c.o",
+        "nu2api/nu3d/android/nutex_android.c.o",
+        "nu2api/nu3d/glutils.c.o",
+        "nu2api/nu3d/nucamera.c.o",
+        "nu2api/nu3d/nuvport.c.o",
+        "nu2api/nucore/android/nuapi_android.c.o",
+        "nu2api/nucore/android/nuerror_android.c.o",
+        "nu2api/nucore/android/nupad_android.c.o",
+        "nu2api/nucore/android/nuthread.c.o",
+        "nu2api/nucore/android/nutime_android.c.o",
+        "nu2api/nucore/android/nuvideo_android.c.o",
+        "nu2api/nucore/android/stubs_android.c.o",
+        "nu2api/nucore/android/stubvideo.c.o",
+        "nu2api/nucore/listman.c.o",
+        "nu2api/nucore/nucore_includes.c.o",
+        "nu2api/nufile/numc.c.o",
+        "nu2api/numath/nufloat_android.c.o",
+        "nu2api/numath/numath_includes.c.o",
+        "nu2api/numath/numaths.c.o"
+      ]
+    },
+    {
+      "name": "_ZN6_vuv_sC2Ev",
+      "demangled_name": "_vuv_s::_vuv_s()",
+      "address": 2554628,
+      "offset": 1664660,
+      "size": 5,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "gameframework/saveload.c.o",
+        "gamelib/nuwind/nuwind.c.o",
+        "legoapi/items/base/apiobject.c.o",
+        "legoapi/props/system/socksysall.c.o",
+        "legoapi/render/core/rtl.c.o",
+        "nu2api/nu3d/android/nubridge_android.c.o",
+        "nu2api/nu3d/android/nudlist_android.c.o",
+        "nu2api/nu3d/android/nugscn_android.c.o",
+        "nu2api/nu3d/android/nuhgo_android.c.o",
+        "nu2api/nu3d/android/nuobject_android.c.o",
+        "nu2api/nu3d/android/nuportal_android.c.o",
+        "nu2api/nu3d/android/nuprim_android.c.o",
+        "nu2api/nu3d/android/nuptl_android.c.o",
+        "nu2api/nu3d/android/nurain_android.c.o",
+        "nu2api/nu3d/android/nurndr.c.o",
+        "nu2api/nu3d/android/nurndr_android.c.o",
+        "nu2api/nu3d/android/nurndrstat_android.c.o",
+        "nu2api/nu3d/android/nuscratch_android.c.o",
+        "nu2api/nu3d/android/nuspecial_android.c.o",
+        "nu2api/nu3d/android/nutex_android.c.o",
+        "nu2api/nu3d/glutils.c.o",
+        "nu2api/nu3d/nucamera.c.o",
+        "nu2api/nu3d/nuvport.c.o",
+        "nu2api/nucore/android/nuapi_android.c.o",
+        "nu2api/nucore/android/nuerror_android.c.o",
+        "nu2api/nucore/android/nupad_android.c.o",
+        "nu2api/nucore/android/nuthread.c.o",
+        "nu2api/nucore/android/nutime_android.c.o",
+        "nu2api/nucore/android/nuvideo_android.c.o",
+        "nu2api/nucore/android/stubs_android.c.o",
+        "nu2api/nucore/android/stubvideo.c.o",
+        "nu2api/nucore/listman.c.o",
+        "nu2api/nucore/nucore_includes.c.o",
+        "nu2api/nufile/numc.c.o",
+        "nu2api/numath/nufloat_android.c.o",
+        "nu2api/numath/numath_includes.c.o",
+        "nu2api/numath/numaths.c.o"
+      ]
+    },
+    {
       "name": "_ZN5VuVecC1Effff",
       "demangled_name": "VuVec::VuVec(float, float, float, float)",
       "address": 2554634,
       "offset": 1664666,
       "size": 76,
-      "match_percent": 53.041668,
+      "match_percent": 100.0,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -119300,7 +119394,7 @@
       "address": 2554634,
       "offset": 1664666,
       "size": 76,
-      "match_percent": 53.041668,
+      "match_percent": 100.0,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -125721,22 +125815,6 @@
       "match_percent": 100.0
     },
     {
-      "name": "_ZN6_vuv_sC1Ev",
-      "demangled_name": "_vuv_s::_vuv_s()",
-      "address": 2554628,
-      "offset": 1664660,
-      "size": 5,
-      "match_percent": 0.0
-    },
-    {
-      "name": "_ZN6_vuv_sC2Ev",
-      "demangled_name": "_vuv_s::_vuv_s()",
-      "address": 2554628,
-      "offset": 1664660,
-      "size": 5,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL20GetHLSLRegisterIndexPKcS0_b.constprop.25",
       "demangled_name": "GetHLSLRegisterIndex(char const*, char const*, bool) [clone .constprop.25]",
       "address": 2773904,
@@ -128373,7 +128451,7 @@
     "bazel_units": 338,
     "functions": 13454,
     "assigned_functions": 12777,
-    "ambiguous_functions": 284,
-    "unassigned_functions": 393
+    "ambiguous_functions": 286,
+    "unassigned_functions": 391
   }
 }
