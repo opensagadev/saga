@@ -20199,6 +20199,7 @@ extern "C" {
     // matrices, then build skin matrices for the smooth hierarchy pieces.
     i32 NuHGobjRndrMtxDwa(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices,
                           NUMTX *joint_matrices, void **blend_values, i32) {
+        i32 render_index;
         NUMTXVU0 draw_matrix;
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1) {
@@ -20221,7 +20222,7 @@ extern "C" {
         const i32 previous_clip_state = NuSpecialSetClipping(1, clip_state);
         i32 drawn = 0;
 
-        for (i32 render_index = 0; render_index < render_count; ++render_index) {
+        for (render_index = 0; render_index < render_count; ++render_index) {
             i32 part_index;
             if (render_indices != NULL) {
                 part_index = render_indices[render_index];
