@@ -2008,9 +2008,10 @@ static void *Condition_NumBaddiesInit(AISYS_s *, char *, AISCRIPT_s *) {
 }
 
 static f32 Condition_NumBaddies(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *) {
+    i32 i;
     i32 count = 0;
     GameObject *object = Obj;
-    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && (object->apiobj.field_0x1f4 & 1) != 0)
             ++count;
     }
@@ -3627,6 +3628,7 @@ static i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
 
 static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_4, i32 param_5, f32 param_6) {
+    i32 param_index;
     (void)sys;
     (void)processor;
     (void)packet;
@@ -3636,7 +3638,7 @@ static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     LEVELDATA *level = NULL;
 
     if (param_5 != 0) {
-        for (i32 param_index = 0; param_index < param_4; param_index++) {
+        for (param_index = 0; param_index < param_4; param_index++) {
             char *value = NuStrIStr(params[param_index], "level=");
             if (value != NULL) {
                 level = Level_FindByName(value + NuStrLen("level="), NULL);
@@ -4237,9 +4239,10 @@ static i32 Action_FaceCamera(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *p
     GameObject_s *object = packet->owner->apiobj.objptr;
     f32 completion_time = 0.0f;
     if (param_5 != 0) {
+        i32 index;
         f32 minimum_time = 0.0f;
         f32 maximum_time = 0.0f;
-        for (i32 index = 0; index < param_4; ++index) {
+        for (index = 0; index < param_4; ++index) {
             if (NuStrICmp("look_at_camera", params[index]) == 0) {
                 processor->hold_special_button = 1;
             } else {
@@ -4486,6 +4489,7 @@ static i32 Action_LaunchGuidedMissile(AISYS_s *, AISCRIPTPROCESS_s *processor, A
 
 static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 num_params, i32 first_time, f32) {
+    i32 i;
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
@@ -4494,7 +4498,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
         f32 minimum = 0.0f, maximum = 1000000000.0f, multiplier = 1.0f;
         i32 multiply = 0;
         if (num_params != 0) {
-            for (i32 i = 0; i < num_params; i++) {
+            for (i = 0; i < num_params; i++) {
                 char *value = NuStrIStr(params[i], "multiply=");
                 if (value != NULL) {
                     multiplier = AIParamToFloat(processor, value + 9);
@@ -4596,13 +4600,14 @@ static i32 Action_FollowDirection(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     if (object == NULL)
         return 1;
     if (first_time) {
+        i32 index;
         processor->action_pos.x = 0.0f;
         processor->action_pos.y = 0.0f;
         processor->action_pos.z = 1.0f;
         const f32 random = NuRandFloat();
         AILOCATOR *start = NULL;
         AILOCATOR *end = NULL;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "start=");
             if (value != NULL) {
                 start = AIPathFindLocator(sys, value + 6);
@@ -5070,12 +5075,13 @@ i32 Action_MoveForward(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *pack
     }
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (first_time != 0) {
+        i32 index;
         processor->action_data_4 = static_cast<f32>(object->apiobj.field_0x276);
         i32 random_direction = 0;
         i32 turn = 0;
         i32 minimum_turn = 0;
         i32 maximum_turn = 0;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             if (AIActionParseSpeedFn != NULL && AIActionParseSpeedFn(params[index], &packet->goal_speed_mode) != 0) {
                 continue;
             }
@@ -5932,9 +5938,10 @@ i32 Action_UseTechno(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *
 
 i32 Action_PullLever(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
                      i32 first_time, f32 elapsed) {
+    i32 index;
     i32 instant = 0;
     if (first_time != 0) {
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *name = NuStrIStr(params[index], "lever=");
             if (name != NULL) {
                 GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id, name + 6);
@@ -6279,13 +6286,15 @@ static i32 Action_SetMaxMovementRange(AISYS *, AISCRIPTPROCESS *processor, AIPAC
         return 1;
     }
 
-    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    if (object != NULL) {
-        object->ai.movement_target_radius = range;
-        if (range > 0.0f)
-            object->ai.movement_range_mode = range_type;
-        else
-            object->ai.movement_range_mode = 0;
+    if (packet != NULL && packet->owner != NULL) {
+        GameObject_s *object = packet->owner->apiobj.objptr;
+        if (object != NULL) {
+            object->ai.movement_target_radius = range;
+            if (range > 0.0f)
+                object->ai.movement_range_mode = range_type;
+            else
+                object->ai.movement_range_mode = 0;
+        }
     }
     return 1;
 }
@@ -8610,8 +8619,9 @@ static i32 Action_AddDebris(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
 
     if (param_5 != 0) {
+        i32 index;
         i32 debris_type = 33;
-        for (i32 index = 0; index < param_4; ++index) {
+        for (index = 0; index < param_4; ++index) {
             char *value = NuStrIStr(params[index], "character=");
             if (value != NULL) {
                 object = GetNamedGameObject(sys, value + 10);
@@ -8645,8 +8655,9 @@ static i32 Action_NoIdleSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object != NULL) {
         if (param_5 != 0) {
+            i32 index;
             i32 enabled = 1;
-            for (i32 index = 0; index < param_4; ++index) {
+            for (index = 0; index < param_4; ++index) {
                 char *name = NuStrIStr(params[index], "character=");
                 if (name != NULL) {
                     object = GetNamedGameObject(sys, name + 10);
@@ -8758,6 +8769,7 @@ static i32 Action_SetHitPoints(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
 
 static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 num_params, i32 first_time, f32) {
+    i32 i;
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
@@ -8765,7 +8777,7 @@ static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         return 1;
     i32 speed_mode = -1;
     f32 speed = 0.0f;
-    for (i32 i = 0; i < num_params; i++) {
+    for (i = 0; i < num_params; i++) {
         char *value = NuStrIStr(params[i], "character=");
         if (value != NULL)
             object = GetNamedGameObject(sys, value + 10);
@@ -9313,10 +9325,11 @@ static i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (param_5 != 0) {
+        i32 index;
         processor->action_data_5 = engagefiretime;
         f32 fraction = NuRandFloat();
         i32 explicit_range = 0;
-        for (i32 index = 0; index < param_4; ++index) {
+        for (index = 0; index < param_4; ++index) {
             char *value;
             if ((value = NuStrIStr(params[index], "firerange")) != NULL) {
                 processor->action_data_4 = AIParamToFloat(processor, value + 10);
@@ -10104,13 +10117,14 @@ static i32 Action_BigJump(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
 
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (param_5 != 0) {
+        i32 index;
         GameObject_s *target = NULL;
         i32 check_terrain = 0;
         i32 to_origin = 0;
         jump_factor = 1.0f;
         i32 slam = 0;
 
-        for (i32 index = 0; index < param_4; ++index) {
+        for (index = 0; index < param_4; ++index) {
             char *value = NuStrIStr(params[index], const_cast<char *>("tgt_character="));
             if (value != NULL) {
                 target = GetNamedGameObject(sys, value + 14);

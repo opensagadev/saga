@@ -7766,9 +7766,10 @@ static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *p
         return 1;
     }
     if (first_time != 0) {
+        i32 index;
         f32 min_time = 0.0f;
         f32 max_time = 0.0f;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "mintime");
             if (value != NULL) {
                 min_time = AIParamToFloatEx(packet, processor, value + 8);

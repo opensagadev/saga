@@ -319,29 +319,40 @@ extern "C" void *DisplayListCreateSkinTransformPS(VARIPTR *buffer, NUMTX *skin_m
                                                   DEFORMERWEIGHTSARRAY *deformer_weights,
                                                   NUDISPLAYLISTGEOM *source_geometry,
                                                   NUDISPLAYLISTGEOM **render_geometry, NUDISPLAYLISTITEM **skin_item) {
+    i32 i;
+    u8 *destination;
+    u8 *source;
+    i32 vertex;
+    i32 deformer;
+    NUDISPLAYLISTGEOM *geometry;
+    NUDISPLAYLISTGEOM *copy;
+    f32 weight;
+    void *packet;
+    i32 *matrix_count;
+
     // The shared platform API supplies this output; Android does not write it.
     (void)skin_item;
-    NUDISPLAYLISTGEOM *geometry = source_geometry;
+    geometry = source_geometry;
     if (deformer_weights != NULL && geometry->immediate != 0) {
         *render_geometry = reinterpret_cast<NUDISPLAYLISTGEOM *>(ALIGN(buffer->addr, 0x20));
         buffer->addr = ALIGN(buffer->addr, 0x20);
         buffer->addr += sizeof(NUDISPLAYLISTGEOM);
-        NUDISPLAYLISTGEOM *copy = *render_geometry;
+        copy = *render_geometry;
         *copy = *geometry;
 
         copy->dynamic_vertex_data = reinterpret_cast<void *>(ALIGN(buffer->addr, 0x20));
         buffer->addr = ALIGN(buffer->addr, 0x20);
         buffer->addr += geometry->vertex_count * geometry->vertex_stride;
 
-        u8 *destination = static_cast<u8 *>(copy->dynamic_vertex_data);
-        u8 *source = reinterpret_cast<u8 *>(geometry->vertex_buffer) + geometry->base_vertex * geometry->vertex_stride;
+        destination = static_cast<u8 *>(copy->dynamic_vertex_data);
+        source = reinterpret_cast<u8 *>(geometry->vertex_buffer) + geometry->base_vertex * geometry->vertex_stride;
         // Both copies are present in the reference platform routine.
         memmove(destination, source, geometry->vertex_count * geometry->vertex_stride);
         memmove(destination, source, geometry->vertex_count * geometry->vertex_stride);
 
-        for (i32 vertex = 0; vertex != geometry->vertex_count; ++vertex) {
-            for (i32 deformer = 0; deformer != geometry->immediate; ++deformer) {
-                const f32 weight = deformer_weights->weights[deformer];
+        for (vertex = 0; vertex != geometry->vertex_count; ++vertex) {
+            for (deformer = 0; deformer != geometry->immediate; ++deformer) {
+                weight = deformer_weights->weights[deformer];
                 if (geometry->deformer_vertex_offsets[deformer] == NULL) {
                     continue;
                 }
@@ -363,9 +374,9 @@ extern "C" void *DisplayListCreateSkinTransformPS(VARIPTR *buffer, NUMTX *skin_m
         *render_geometry = geometry;
     }
 
-    void *packet = buffer->void_ptr;
-    i32 i = 0;
-    i32 *matrix_count = reinterpret_cast<i32 *>(buffer->u32_ptr++);
+    packet = buffer->void_ptr;
+    i = 0;
+    matrix_count = reinterpret_cast<i32 *>(buffer->u32_ptr++);
     *matrix_count = 0;
     // Retail tests the palette entry before the bound, so a full palette reads the byte after it.
     for (; geometry->joint_indices[i] != 0xff && i < 8; ++i) {

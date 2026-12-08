@@ -1449,6 +1449,7 @@ void EvaluateSplineXZIntersection(nugspline_s *first, i32 first_looping, SPLINEP
 }
 
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end, nuvec_s *edge_start, i32 inside) {
+    i32 i;
     if (spline == NULL || position == NULL)
         return 0;
     NUVEC ray_end = {position->x, 100000.0f, position->y};
@@ -1474,7 +1475,7 @@ i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
     i32 closest_index = 0;
     NUVEC closest = spline->pts[0];
     f32 best = 1000000000.0f;
-    for (i32 i = 0; i < spline->length - 1; ++i) {
+    for (i = 0; i < spline->length - 1; ++i) {
         NUVEC point = spline->pts[i];
         f32 dx = point.x - position->x;
         f32 dz = point.z - position->z;

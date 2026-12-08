@@ -7,6 +7,9 @@
 #include "nu2api/nusound/nusound_sync.hpp"
 #include "nu2api/nusound/nusound_weakptr.hpp"
 
+#include <new>
+#include <string.h>
+
 class NuSoundBufferCallback;
 class NuSoundDecodeThread;
 class NuSoundStreamDesc;
@@ -103,11 +106,37 @@ class NuSoundDecodeThread {
     void Shutdown();
     void RequestDecode(NuSoundDecoder &, NuSoundBuffer &, NuSoundWeakPtr<NuSoundBufferCallback>, bool);
 
-    NuThread *thread;            // +0x000
-    LoaderSlot loaders[128];     // +0x004; raw storage, not automatically destroyed
-    u32 tail_index;              // +0xe04, producer (RequestDecode) write index
-    u32 head_index;              // +0xe08, consumer (ThreadFunc) read index
-    NuThreadSemaphore semaphore; // +0xe0c
+    // The same raw-storage ring as NuSoundStreamer::RingQueue: the slots are
+    // not automatically constructed or destroyed.
+    struct RingQueue {
+        LoaderSlot slots[128];       // +0x000
+        u32 tail_index;              // +0xe00, producer (RequestDecode) write index
+        u32 head_index;              // +0xe04, consumer (ThreadFunc) read index
+        NuThreadSemaphore semaphore; // +0xe08
+
+        RingQueue() : semaphore(128) {
+            memset(this->slots, 0, sizeof(this->slots));
+            this->tail_index = 0;
+            this->head_index = 0;
+        }
+
+        void Push(const Loader &loader) {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->tail_index % 128]);
+            new (slot) Loader(loader);
+            __sync_fetch_and_add(&this->tail_index, 1);
+        }
+
+        Loader Pop() {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->head_index % 128]);
+            Loader loader(*slot);
+            slot->~Loader();
+            __sync_fetch_and_add(&this->head_index, 1);
+            return loader;
+        }
+    };
+
+    NuThread *thread; // +0x000
+    RingQueue queue;  // +0x004
 
     static i32 sThreadPriority;
     static NuThreadSemaphore sShutdownSemaphore;

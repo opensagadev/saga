@@ -158,6 +158,7 @@ void NuIOS_CopyBackbufferToTexture(nunativetex_s *texture, bool) {
 // optional backbuffer copy-back into a texture. Finishes with Draw2D, the
 // post-effect end and the frame bookkeeping/tail state resets.
 i32 renderThread_processRenderScenes(void) {
+    i32 i;
     static f32 times[4];
     bool drew = false;
 
@@ -192,7 +193,7 @@ i32 renderThread_processRenderScenes(void) {
     glBindFramebuffer(GL_FRAMEBUFFER, g_currentFramebuffer);
     glViewport(0, 0, g_backingWidth, g_backingHeight);
 
-    for (i32 i = 0; i < sceneParametersCount_safe; i++) {
+    for (i = 0; i < sceneParametersCount_safe; i++) {
         nurenderscene_s &scn = sceneParameters_safe[i];
 
         if (scn.clear_flags != 0) {

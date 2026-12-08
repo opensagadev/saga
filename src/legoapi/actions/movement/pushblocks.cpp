@@ -1555,6 +1555,7 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
 }
 
 pushblock_s *NearestPushBlock(WORLDINFO_s *world, nuvec_s *position, float range) {
+    i32 i;
     if (position == NULL || world == NULL)
         return NULL;
     const NUVEC minimum = {position->x - range, position->y - range, position->z - range};
@@ -1562,7 +1563,7 @@ pushblock_s *NearestPushBlock(WORLDINFO_s *world, nuvec_s *position, float range
     pushblock_s *nearest = NULL;
     f32 nearest_distance = 1000000000.0f;
     pushblock_s *block = world->push_blocks;
-    for (i32 i = 0; i < world->push_block_count; ++i, ++block) {
+    for (i = 0; i < world->push_block_count; ++i, ++block) {
         if ((block->packed_state_flags & 0x1040100) != 0x1040000)
             continue;
         NUVEC *candidate = block->position;

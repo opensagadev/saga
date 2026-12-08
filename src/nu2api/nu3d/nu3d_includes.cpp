@@ -3560,8 +3560,9 @@ extern "C" nueffecttex_s *NuPostEffectGetDepthBuffer(i32 frame) {
 
 extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     nuframebuffer_s *bound = NuFramebufferGetBound();
-    if (output == NULL)
-        output = NuFramebufferGetObject(1);
+    nuframebuffer_s *target = output;
+    if (target == NULL)
+        target = NuFramebufferGetObject(1);
     NuFramebufferGetObject(0);
     nueffecttex_s *color = NuFramebufferGetAttachedTex(bound, 0, NULL, NULL);
     nueffecttex_s *normal = NuFramebufferGetAttachedTex(bound, 1, NULL, NULL);
@@ -3589,8 +3590,9 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     NuPostFilterGen::portVelocityBuffer.set(&proxyVelocityBuffer);
     NuPostFilterGen::portDepthRTBuffer.set(&proxyDepthRTBuffer);
     NuPostFilterGen::portDepthBuffer.set(&proxyDepthBuffer);
-    NuPostFilterGen *filters[5];
+    NuPostFilterGen *filters[10];
     i32 count = 0;
+    filters[0] = NULL;
     if (speedBlurFilter != NULL) {
         if (speedBlurFilter->isEnabled()) {
             filters[count++] = speedBlurFilter;
@@ -3623,7 +3625,7 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     }
     PostBindProgram(NULL);
     for (i32 i = 0; i < count; ++i) {
-        NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : output);
+        NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : target);
         filters[i]->render();
         filters[i]->reset();
     }
@@ -12709,6 +12711,7 @@ SAGA_HOST_WEAK i32 NuCameraClipTestSphere(NUVEC *pnt, f32 radius, NUMTX *world_m
 
 extern "C" {
     i32 NuCameraClipTestPoints(NUVEC *points, i32 count, NUMTX *world_mtx) {
+        i32 index;
         enum CLIP_POINT_FLAGS {
             CLIP_POINT_LEFT = 0x01,
             CLIP_POINT_RIGHT = 0x02,
@@ -12726,7 +12729,7 @@ extern "C" {
         }
 
         i32 common_flags = -1;
-        for (i32 index = 0; index < count; ++index) {
+        for (index = 0; index < count; ++index) {
             NUVEC transformed;
             NuVecMtxTransform(&transformed, &points[index], &clip_matrix);
 
@@ -13208,6 +13211,7 @@ extern "C" {
 
     void NuHtmlVBarGraph(char *title, i32 width, i32 height, i32 *values, i32 count, i32 maximum, char **labels,
                          u32 *colours, i32 colour_count) {
+        i32 index;
         char text[256];
         i32 bar_width = static_cast<i32>(static_cast<f32>(width - 50) / static_cast<f32>(count));
         sprintf(text,
@@ -13242,7 +13246,7 @@ extern "C" {
         NuHtmlWrite(text);
         NuHtmlWrite("</CENTER></TABLE>\r\n");
         i32 colour_index = 0;
-        for (i32 index = 0; index < count; ++index) {
+        for (index = 0; index < count; ++index) {
             u32 colour = 0;
             if (colours != NULL && colour_count != 0) {
                 colour = colours[colour_index++];
@@ -20977,13 +20981,14 @@ void NuTexCleartid(i32 tex_id) {
 
 extern "C" {
 extern "C" i32 NuTexResolveReference(NUGSCN *scene, i32 tex_id) {
+    u32 index;
     if ((tex_id & 0x4000) == 0) {
         return scene->texture_ids[tex_id];
     }
     i32 newest_texture_id = 0;
     i32 newest_texture_order = 0;
 
-    for (u32 index = 0; index != static_cast<u32>(max_textures); ++index) {
+    for (index = 0; index != static_cast<u32>(max_textures); ++index) {
         NUNATIVETEX *texture = texture_list[index];
         if (texture == NULL || texture->ref_count < 0) {
             continue;

@@ -108,10 +108,11 @@ static NUVEC *GizMiniCut_GetPos(GIZMO *gizmo) {
 }
 
 static i32 GizMiniCut_UsingSpecial(GIZMO **results, void *world_ptr, i32 capacity, char *name) {
+    i32 index;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     i32 count = 0;
     if (world != NULL) {
-        for (i32 index = 0; index < world->minicut_count; ++index) {
+        for (index = 0; index < world->minicut_count; ++index) {
             MINICUT *minicut = &world->minicuts[index];
             for (i32 part = 0; part < minicut->part_count; ++part) {
                 if (NuStrICmp(minicut->parts[part].name, name) == 0) {
