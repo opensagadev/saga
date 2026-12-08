@@ -2518,10 +2518,9 @@ void EdEnumControl::Refresh() {
 void EdEnumControl::cbSelectItem(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
     if (edEnumControl != NULL) {
         Item *choice = reinterpret_cast<Item *>(item->data);
-        i32 value = choice->value;
         eduiItemPropSetText(static_cast<edui_prop_s *>(edEnumControl->item),
-                            edEnumControl->GetEnumString(value));
-        edEnumControl->reference->SetMemberData(edEnumControl->object, EdType_Int, &value, 0, NULL);
+                            edEnumControl->GetEnumString(choice->value));
+        edEnumControl->reference->SetMemberData(edEnumControl->object, EdType_Int, &choice->value, 0, NULL);
         cbEdLevelDestroyOnSelect(menu, item, flags);
     }
 }
