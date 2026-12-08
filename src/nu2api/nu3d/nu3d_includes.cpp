@@ -12264,10 +12264,10 @@ void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
     m->m02 = right.z;
     m->m12 = world_up.z;
     m->m22 = up.z;
-    m->m33 = 1.0f;
     m->m23 = 0.0f;
     m->m13 = 0.0f;
     m->m03 = 0.0f;
+    m->m33 = 1.0f;
     m->m30 = v->x;
     m->m31 = v->y;
     m->m32 = v->z;
