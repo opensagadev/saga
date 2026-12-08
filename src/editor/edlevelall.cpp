@@ -7563,7 +7563,7 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
 
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t) {
     f32 complement = 1.0f - t;
-    VuVec points[6] = {};
+    VuVec points[6];
     points[0] =
         VuVec(second_control.x * complement + first_control.x * t, second_control.y * complement + first_control.y * t,
               second_control.z * complement + first_control.z * t, 0.0f);

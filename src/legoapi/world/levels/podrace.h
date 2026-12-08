@@ -1,13 +1,10 @@
 #pragma once
 
 #include "decomp.h"
+#include "nu2api/nucore/nuvuvectype.hpp"
 #include "nu2api/numath/numtx.h"
 
 struct GameObject_s;
-
-struct _vuv_s {
-    float x, y, z, w;
-};
 
 // FlightSpline_Init uses this 0x52c-byte stride. The evaluator and pod
 // creation agree on the point array, count, total distance, and spline ID.

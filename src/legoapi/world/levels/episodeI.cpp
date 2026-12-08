@@ -434,7 +434,7 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mod
     NUVEC rotated_direction;
     NuVecRotateY(&rotated_direction, (NUVEC *)direction, -direction_yaw);
     i32 direction_pitch = (i16)NuAtan2D(rotated_direction.y, rotated_direction.z);
-    _vuv_s axis = {1.0f, 0.0f, 0.0f, 0.0f};
+    VuVec axis(1.0f, 0.0f, 0.0f, 0.0f);
     NuVecRotateZ((NUVEC *)&axis, (NUVEC *)&axis, (i16)(i32)pod->previous_position.w + 0x4000);
     NuVecRotateX((NUVEC *)&axis, (NUVEC *)&axis, -direction_pitch);
     NuVecRotateY((NUVEC *)&axis, (NUVEC *)&axis, direction_yaw);
@@ -844,8 +844,11 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
             continue;
         }
         if (!(PodRace->lap_countdown > 0.0f)) {
-            _vuv_s direction = {pod->previous_position.x - pod->matrix.m30, pod->previous_position.y - pod->matrix.m31,
-                                pod->previous_position.z - pod->matrix.m32, 0.0f};
+            // Retail leaves direction.w unset.
+            _vuv_s direction;
+            direction.x = pod->previous_position.x - pod->matrix.m30;
+            direction.y = pod->previous_position.y - pod->matrix.m31;
+            direction.z = pod->previous_position.z - pod->matrix.m32;
             float length_sq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
             if (pod->start < 1.0f) {
                 float dot =
@@ -1374,7 +1377,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     direction.y = next_position.y - position.y;
     direction.z = next_position.z - position.z;
     RacePodAlign(pod, &direction, 1.0f, 0);
-    pod->previous_axis = {0.0f, 0.0f, 0.0f, 1.0f};
+    pod->previous_axis = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
     pod->previous_position = position;
     pod->distance = start;
 
