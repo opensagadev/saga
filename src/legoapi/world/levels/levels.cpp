@@ -2186,7 +2186,7 @@ void ClearUpAreaData() {
 }
 
 void LoadAreaCharacters() {
-    if (Area != last_area || Area == -1) {
+    if (Area == -1 || Area != last_area) {
         Area_Configure(Area, Level, ExtraModelList, id_DEFAULTCHARACTER);
     }
 
