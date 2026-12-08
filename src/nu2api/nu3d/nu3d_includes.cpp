@@ -19027,10 +19027,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
             sort->sort_pri &= 0x1ffff;
             if (render_plane != 0)
                 sort->sort_pri += render_plane_offset;
-            if (sort_list == NULL) {
-                sort->sys_next = NULL;
-                sort_list = sort;
-            } else {
+            if (sort_list != NULL) {
                 const i32 key = sort->sort_pri;
                 NUSORTPRI *previous = NULL;
                 NUSORTPRI *current = sort_list;
@@ -19045,6 +19042,9 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
                     sort->sys_next = sort_list;
                     sort_list = sort;
                 }
+            } else {
+                sort->sys_next = NULL;
+                sort_list = sort;
             }
             ++used_sort_pris;
         }
