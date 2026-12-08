@@ -34,18 +34,145 @@
 
 struct rtl_s;
 
+extern "C" {
+    eduimenu_s *edrtl_active_menu;
+    eduimenu_s *edrtl_burn_main_menu;
+    eduimenu_s *edrtl_burn_defaults_menu;
+    eduimenu_s *edrtl_burn_radius_menu;
+    eduimenu_s *edrtl_burn_set_menu;
+    eduimenu_s *edrtl_burn_transitions_menu;
+    burnset_s *edrtl_edit_burnset;
+    i32 rtl_error = 0;
+    i32 fog_editor_active;
+    u16 rtltimer1 = 0;
+    eduimenu_s *modifier_adj_menu;
+    i32 rtled_menu_active;
+    i32 delete_menu_active;
+    rtl_s *curr_rtl;
+    rtl_s clipboard_light;
+    rtl_s *rtl_locked;
+    rtlset *curr_set = NULL;
+    rtlfog_s *curr_fog;
+    rtlfog_s clipboard_fog;
+    rtl_s *base_rtl;
+    i32 RTL_EditorActive;
+}
+
 static NULSTHDR *rtl_dynamic_pool;
+static i32 rtl_dynamic_max;
+static i32 rtl_dynamic_cnt;
+static i32 edrtl_mode;
+static i32 fogmode;
+static f32 rtl_frametime;
+static rtlindex_s *dbg_rtlindex;
+static eduimenu_s *main_menu;
+static eduimenu_s *type_menu;
+static eduimenu_s *flicker_menu;
+static eduimenu_s *jonflicker_menu;
+static eduimenu_s *prop_menu;
+static eduimenu_s *hide_menu;
+static eduimenu_s *associd_menu;
+static eduimenu_s *excludeid_menu;
+static eduimenu_s *userid_menu;
+static eduimenu_s *delete_menu;
+static eduimenu_s *load_confirm_menu;
+static eduimenu_s *global_confirm_menu;
+static eduimenu_s *global_menu;
+static eduimenu_s *modifier_menu;
+static eduimenu_s *fog_main_menu;
+static eduimenu_s *fog_menu;
+static eduiitem_s *prop_item;
+static eduiitem_s *multiplier_item;
+static eduiitem_s *groupid_item;
+static eduiitem_s *modifierid_item;
+static eduiitem_s *colour_item;
+static eduiitem_s *flicker_item;
+static eduiitem_s *associd_item;
+static eduiitem_s *castshadow_item;
+static eduiitem_s *hasspecular_item;
+static eduiitem_s *associd_items[16];
+static eduiitem_s *excludeid_items[16];
+static eduiitem_s *userid_items[16];
+static eduiitem_s *fog_item;
+static eduiitem_s *modifier_items[32];
+static eduiitem_s *modifier_adj_items[32];
+static eduiitem_s *point_item;
+static eduiitem_s *jonflicker_item;
+static eduiitem_s *pointflicker_item;
+static eduiitem_s *pointblend_item;
+static eduiitem_s *ambient_item;
+static eduiitem_s *directional_item;
+static eduiitem_s *antilight_item;
+static eduiitem_s *camdir_item;
+static eduiitem_s *copy_item;
+static eduiitem_s *paste_item;
+static eduiitem_s *pasteinto_item;
+static eduiitem_s *copytogroup_item;
+static eduiitem_s *undo_item;
+static eduiitem_s *redo_item;
+static eduiitem_s *global_scale_item;
+static eduiitem_s *fog_copy_item;
+static eduiitem_s *fog_paste_item;
+static eduiitem_s *fog_pasteinto_item;
+static eduiitem_s *hide_point_item;
+static eduiitem_s *hide_pointflicker_item;
+static eduiitem_s *hide_pointblend_item;
+static eduiitem_s *hide_ambient_item;
+static eduiitem_s *hide_directional_item;
+static eduiitem_s *hide_antilight_item;
+static eduiitem_s *hide_camdir_item;
+static eduiitem_s *t_hi_item;
+static eduiitem_s *rt_hi_item;
+static eduiitem_s *t_low_item;
+static eduiitem_s *rt_low_item;
+static eduiitem_s *jon_t_hi_item;
+static eduiitem_s *jon_rt_hi_item;
+static eduiitem_s *jon_t_low_item;
+static eduiitem_s *fogcol_item;
+static eduiitem_s *fogalpha_item;
+static eduiitem_s *fogdensity_item;
+static eduiitem_s *fogdensitywii_item;
+static eduiitem_s *fogstart_item;
+static eduiitem_s *fogend_item;
+static eduiitem_s *fogstartpsp_item;
+static eduiitem_s *fogendpsp_item;
+static eduiitem_s *fogadjrng_item;
+static eduiitem_s *fogadjnear_item;
+static eduiitem_s *fogadjfar_item;
+static eduiitem_s *dof_fstop_item;
+static eduiitem_s *hazecol_item;
+static eduiitem_s *hazedensity_item;
+static eduiitem_s *blurdensity_item;
+static i32 rtl_zoff;
+static NUCAMERA *usr_cam;
+static i32 rtl_near_clip_at_cursor;
+static f32 game_nearclip;
+static f32 game_farclip;
+static NUMTL *mtls[3];
+static i32 ed_just_entered;
+static i32 menu_cancelled;
+static NUVEC pcpos;
+static i32 peax;
+static i32 peay;
+static i32 maxundo;
+static rtl_s *rtl_undo;
+static rtl_s **curr_rtl_undo;
+static rtl_s **rtl_locked_undo;
+static rtl_s **base_rtl_undo;
+static NUVEC *curpos_undo;
+static i32 rtl_undo_cnt;
+static i32 rtl_undo_maxcnt;
+static u32 rtl_undo_ix;
+static i32 hide_types[9];
+static rtl_s menu_undo;
+static i32 helpmode;
+static f32 lockflash;
+static i32 rtl_debug;
 static i32 rtl_dynamic_lights_enabled = 1;
 static i32 curr_version = 5;
 static f32 rtl_shadow_blend_rate = 2.0f;
 static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
-static i32 rtl_dynamic_max;
-static i32 rtl_dynamic_cnt;
-static f32 rtl_frametime;
 static i16 rtl_uid = 1;
-static rtlindex_s *dbg_rtlindex;
-i32 rtl_error = 0;
-u16 rtltimer1 = 0;
 f32 edrtl_text_scale = 1.0f;
 static f32 default_modifiers = 1.0f;
 i32 modifier_cnt = 1;
@@ -59,49 +186,14 @@ static u32 ctl[2][8] = {
 static i32 ctl_ix = 1;
 static f32 scale_rate = 0.1f;
 static f32 camscale_factor = 0.1f;
-static i32 hide_types[9];
 f32 min_r = 1.0f;
 f32 def_fr = 2.0f;
-static i32 fogmode;
-static NUCAMERA *usr_cam;
-static NUMTL *mtls[3];
-static i32 edrtl_mode;
-static i32 ed_just_entered;
-static i32 rtl_near_clip_at_cursor;
-static f32 lockflash;
 static f32 lockflash_rate = 0.7f;
 static f32 cursor_size = 1.0f;
 static i32 numsegs = 16;
 // The original editor keeps a separate help-text start line, initialized to 190.
 static i32 help_line = 190;
-static i32 maxundo;
-static rtl_s *rtl_undo;
-static rtl_s **curr_rtl_undo;
-static rtl_s **rtl_locked_undo;
-static rtl_s **base_rtl_undo;
-static NUVEC *curpos_undo;
-static i32 rtl_undo_cnt;
-static i32 rtl_undo_maxcnt;
-static u32 rtl_undo_ix;
-static eduiitem_s *undo_item;
-static eduiitem_s *redo_item;
-static NUVEC pcpos;
-static i32 helpmode;
-static i32 menu_cancelled;
-static i32 peax;
-static i32 peay;
 
-extern "C" {
-    rtlset *curr_set = NULL;
-    rtl_s *curr_rtl;
-    rtl_s *rtl_locked;
-    rtl_s *base_rtl;
-    i32 RTL_EditorActive;
-    i32 rtled_menu_active;
-    eduimenu_s *edrtl_active_menu;
-    extern rtlfog_s *curr_fog;
-    extern rtl_s clipboard_light;
-}
 
 extern "C" {
     static void NuVecClear(NUVEC *v) {
@@ -1429,14 +1521,6 @@ struct numtx_s;
 
 typedef rtlfog_s EDRTLFOG_s;
 
-rtlfog_s *curr_fog;
-rtl_s clipboard_light;
-rtlfog_s clipboard_fog;
-static f32 game_nearclip;
-static f32 game_farclip;
-static i32 rtl_zoff;
-static rtl_s menu_undo;
-i32 delete_menu_active;
 
 extern "C" {
     void cbModifierAdjust(eduimenu_s *, eduiitem_s *, u32);
@@ -1445,13 +1529,8 @@ extern "C" {
 static char *default_modifier_names[] = {"default"};
 f32 *modifiers = &default_modifiers;
 char **modifier_names = default_modifier_names;
-static eduimenu_s *associd_menu;
 static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                     "ID 8", "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
-static eduiitem_s *associd_items[16];
-static eduimenu_s *excludeid_menu;
-static eduiitem_s *excludeid_items[16];
-static eduimenu_s *userid_menu;
 static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                  "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
 char *tempenv[3] = {(char *)"foo", (char *)"bar", NULL};
@@ -1464,78 +1543,6 @@ extern "C" void rtlSetUserIdName(i32 index, char *name) {
     if (index < 16 && index > 0)
         userid_names[index] = name;
 }
-static eduiitem_s *userid_items[16];
-static eduimenu_s *type_menu;
-static eduiitem_s *point_item;
-static eduiitem_s *jonflicker_item;
-static eduiitem_s *pointflicker_item;
-static eduiitem_s *pointblend_item;
-static eduiitem_s *ambient_item;
-static eduiitem_s *directional_item;
-static eduiitem_s *antilight_item;
-static eduiitem_s *camdir_item;
-static eduimenu_s *modifier_menu;
-static eduiitem_s *modifier_items[32];
-eduimenu_s *modifier_adj_menu;
-static eduiitem_s *modifier_adj_items[32];
-static eduimenu_s *flicker_menu;
-static eduiitem_s *t_hi_item;
-static eduiitem_s *rt_hi_item;
-static eduiitem_s *t_low_item;
-static eduiitem_s *rt_low_item;
-static eduimenu_s *jonflicker_menu;
-static eduiitem_s *jon_t_hi_item;
-static eduiitem_s *jon_rt_hi_item;
-static eduiitem_s *jon_t_low_item;
-static eduimenu_s *prop_menu;
-static eduiitem_s *colour_item;
-static eduiitem_s *flicker_item;
-static eduiitem_s *associd_item;
-static eduiitem_s *multiplier_item;
-static eduiitem_s *groupid_item;
-static eduiitem_s *modifierid_item;
-static eduiitem_s *castshadow_item;
-static eduiitem_s *hasspecular_item;
-static eduimenu_s *hide_menu;
-static eduiitem_s *hide_point_item;
-static eduiitem_s *hide_pointflicker_item;
-static eduiitem_s *hide_pointblend_item;
-static eduiitem_s *hide_ambient_item;
-static eduiitem_s *hide_directional_item;
-static eduiitem_s *hide_antilight_item;
-static eduiitem_s *hide_camdir_item;
-static eduimenu_s *delete_menu;
-static eduimenu_s *global_confirm_menu;
-static eduimenu_s *global_menu;
-static eduiitem_s *global_scale_item;
-static eduimenu_s *load_confirm_menu;
-static eduimenu_s *main_menu;
-static eduiitem_s *prop_item;
-static eduiitem_s *copy_item;
-static eduiitem_s *paste_item;
-static eduiitem_s *pasteinto_item;
-static eduiitem_s *copytogroup_item;
-static eduimenu_s *fog_menu;
-static eduiitem_s *fogcol_item;
-static eduiitem_s *fogalpha_item;
-static eduiitem_s *fogdensity_item;
-static eduiitem_s *fogdensitywii_item;
-static eduiitem_s *fogstart_item;
-static eduiitem_s *fogend_item;
-static eduiitem_s *fogstartpsp_item;
-static eduiitem_s *fogendpsp_item;
-static eduiitem_s *hazecol_item;
-static eduiitem_s *hazedensity_item;
-static eduiitem_s *blurdensity_item;
-static eduiitem_s *fogadjrng_item;
-static eduiitem_s *fogadjnear_item;
-static eduiitem_s *fogadjfar_item;
-static eduiitem_s *dof_fstop_item;
-static eduimenu_s *fog_main_menu;
-static eduiitem_s *fog_item;
-static eduiitem_s *fog_copy_item;
-static eduiitem_s *fog_paste_item;
-static eduiitem_s *fog_pasteinto_item;
 static void cbCancelMenu(eduimenu_s *, eduimenu_s *) {
     rtled_menu_active = 0;
 }
@@ -2257,7 +2264,6 @@ static void InitUI() {
 
 // Burnset persistence and editing state from the same original RTL editor run.
 
-burnset_s *edrtl_edit_burnset;
 
 i32 edrtlBurnoutSave(char *filename, burnset_s *set) {
     i32 i;
@@ -2567,11 +2573,6 @@ extern "C" {
     extern char edbits_level_save_directory[256];
     extern char edbits_level_save_name[256];
     extern char edbits_level_save_extension[256];
-    extern eduimenu_s *edrtl_burn_main_menu;
-    eduimenu_s *edrtl_burn_defaults_menu;
-    eduimenu_s *edrtl_burn_radius_menu;
-    eduimenu_s *edrtl_burn_set_menu;
-    eduimenu_s *edrtl_burn_transitions_menu;
 }
 
 static void edrtlCancelBurnDefaultsMenu(eduimenu_s *, eduimenu_s *) {
@@ -3284,9 +3285,6 @@ static EDRTLFOG_s *SelectNextFog() {
     return NULL;
 }
 
-extern "C" {
-    i32 fog_editor_active;
-}
 
 static i32 edrtlProcFog(float delta_time, nupad_s *pad) {
     static i32 dragging;
@@ -3412,7 +3410,6 @@ void edrtlDetermineNearestBurn(float distance, burnset_s *set) {
     }
 }
 
-eduimenu_s *edrtl_burn_main_menu;
 
 static i32 edrtlProcBurn(float delta_time, nupad_s *pad) {
     i16 previous_yaw;
@@ -3845,7 +3842,6 @@ static void edrtlDrawHelp() {
     }
 }
 
-static i32 rtl_debug;
 
 static void edrtlDrawRTLInfo() {
     const char *light_types[10] = {
