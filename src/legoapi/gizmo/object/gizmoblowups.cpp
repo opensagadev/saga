@@ -1918,10 +1918,10 @@ GIZMOBLOWUP_s *GizmoBlowUp_Hit(GameObject_s *object, NUVEC *points, i32 point_co
     auto f0xcc0 = object->field_0xcc0;
     for (i32 index = 0; index < WORLD->gizmo_blowup_count; ++index, ++blowup) {
         if ((blowup->status_flags & 0x804001) != 0x804000 ||
-            (exclude_flag_1 && (blowup->draw_flags & 0x80000) && airborne_damage)) {
+            (exclude_flag_1 && blowup->special_hit_only && airborne_damage)) {
             continue;
         }
-        if (exclude_flag_2 && (blowup->draw_flags & 0x200000) && hit_type - 8 < 2 && BlowupExFunc != NULL &&
+        if (exclude_flag_2 && blowup->custom_hit_filter && hit_type - 8 < 2 && BlowupExFunc != NULL &&
             BlowupExFunc(blowup, hit_type)) {
             continue;
         }

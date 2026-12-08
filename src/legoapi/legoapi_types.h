@@ -4454,7 +4454,16 @@ struct GIZMOBLOWUP_s {
             };
         };
     };
-    u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
+    union {
+        u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
+        struct {
+            u32 draw_flags_low : 19;
+            u32 special_hit_only : 1;   // 0x80000: only vehicle/special attackers can hit it
+            u32 draw_flag_20 : 1;
+            u32 custom_hit_filter : 1;  // 0x200000: BlowupExFunc decides some hit types
+            u32 draw_flags_high : 10;
+        };
+    };
     u32 secondary_flags;     // 0xa4
     u32 field_0xa8;          // 0xa8
     GIZMOBLOWUPTYPE_s *type; // 0xac, shared type/animation data
