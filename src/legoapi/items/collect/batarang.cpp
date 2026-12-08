@@ -137,11 +137,9 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             if (candidate->active == 0 || candidate->draw_result == 0 || candidate->timer == 0.0f) {
                 continue;
             }
-            i32 target;
-            for (target = 0; target < batarang->active; ++target) {
-                if (batarang->targets[target].object == candidate) {
-                    break;
-                }
+            i32 target = 0;
+            while (target < batarang->active && batarang->targets[target].object != candidate) {
+                ++target;
             }
             if (target != batarang->active || !(fabsf(candidate->field_0x18.x - batarang->sight_position.x) < 0.1f) ||
                 !(fabsf(candidate->field_0x18.y - batarang->sight_position.y) < 0.1f)) {
