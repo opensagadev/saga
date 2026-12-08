@@ -479,8 +479,10 @@ void VirtualControlButtonMover::Process(float elapsed) {
 
     if (owner != NULL) {
         scale.to = scale.value = 1.1f;
-        position.x = owner->touch_position.x + drag_offset.x;
-        position.y = owner->touch_position.y + drag_offset.y;
+        const f32 x = owner->touch_position.x + drag_offset.x;
+        const f32 y = owner->touch_position.y + drag_offset.y;
+        position.x = x;
+        position.y = y;
         if (NuIOS_IsSmallScreen()) {
             position.x = MAX(0.38f, MIN(position.x, 0.62));
             position.y = MAX(-0.49f, MIN(position.y, 0.0f));
