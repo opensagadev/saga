@@ -45,7 +45,10 @@ struct LEVEL_PROGRESS_s {
     union {
         i32 flags;
         struct {
-            u8 flags_low;
+            u8 data_saved : 1;       // progress_data has been copied into data
+            u8 stored : 1;           // StoreLevelProgressFn has saved this level
+            u8 stored_flag_5174 : 1; // WORLDINFO::progress_flag_5174 at the last store
+            u8 : 5;
             u8 flags_upper[3];
         };
     };
@@ -65,7 +68,7 @@ struct LEVEL_PROGRESS_s {
 DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, played_cutscene_mask) == 0x281c, "LEVEL_PROGRESS cutscene mask offset");
 DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, destroyed_trooper_cannon_mask) == 0x2818,
               "LEVEL_PROGRESS trooper cannon mask offset");
-DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, flags_low) == 0x2800, "LEVEL_PROGRESS low flags offset");
+DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, flags) == 0x2800, "LEVEL_PROGRESS low flags offset");
 DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, giz_flow_progress) == 0x2c20, "LEVEL_PROGRESS flow progress offset");
 DECOMP_ASSERT(offsetof(LEVEL_PROGRESS_s, scripts) == 0x2820, "Saved level scripts offset");
 DECOMP_ASSERT(sizeof(LEVEL_PROGRESS_s) == 0x2e24, "LEVEL_PROGRESS size");

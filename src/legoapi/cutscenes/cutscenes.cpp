@@ -2543,7 +2543,7 @@ void CutScenes_Reset(WORLDINFO_s *world) {
     CutBorderScale = 0.0f;
     if (world->cutscene_sys != NULL && reset_restart != 0 &&
         ((world->current_level->flags & 0xe0) != 0 || world->level_progress == NULL ||
-         (world->level_progress->flags & 2) == 0)) {
+         !world->level_progress->stored)) {
         CUTINFO *cut = NULL;
         CUTSCENEPLAYERCLIP *clip = CutScenePlayer_Active();
         if (clip != NULL && world->cutscene_sys->count > 0) {
