@@ -11073,13 +11073,13 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                               f32 blend, i32 override_count, NUJOINTANIM_s *overrides, NUMTX *matrices) {
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
-        NUMTX local_matrix;
+        NUMTXVU0 local_matrix;
         nuanimtime_s time_a;
         nuanimtime_s time_b;
-        scales[255] = {1.0f, 1.0f, 1.0f};
         if (object->joint_count > ddmaxjoints) {
             ddmaxjoints = object->joint_count;
         }
+        scales[255] = {1.0f, 1.0f, 1.0f};
         NuAnimDataCalcTime(animation_a, frame_a, &time_a);
         NuLegacyDwaChunk *chunk_a = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
         NuAnimDataCalcTime(animation_b, frame_b, &time_b);
@@ -11099,12 +11099,12 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         for (u8 index = 0; index < object->joint_count; ++index) {
             NUMTX *output = &matrices[index];
             NUJOINTANIM_s *joint_override = override_count != 0 ? joint_overrides[index] : NULL;
-            NUMTX *local = &local_matrix;
+            NUMTX *local = &local_matrix.mtx;
             if (chunk_a->curve_sets[index] != NULL && chunk_b->curve_sets[index] != NULL) {
                 nuhgobjjoint_s *joint = &object->joints[index];
                 NuAnimCurveSetApplyBlendToJoint2(chunk_a->curve_sets[index], &time_a, chunk_b->curve_sets[index],
                                                  &time_b, blend, joint, scales + index,
-                                                 &scales[joint->parent_index], &local_matrix, joint_override);
+                                                 &scales[joint->parent_index], &local_matrix.mtx, joint_override);
             } else {
                 local = &object->bind_matrices[index];
             }
