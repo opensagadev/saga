@@ -522,7 +522,14 @@ struct AITRIGGERSET_s {
     u8 trigger_count;
     u8 field_20d;
     u16 field_0x20e;
-    u8 flags;
+    union {
+        u8 flags;
+        struct {
+            u8 in_use : 1;
+            u8 script_requested : 1;
+            u8 : 6;
+        };
+    };
     u8 reserved_211[3];
 };
 DECOMP_ASSERT(sizeof(AITRIGGERSET_s) == 0x214, "AITRIGGERSET_s size");
