@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.4518,
+    "fuzzy_match_percent": 88.4542,
     "total_code": "4722419",
-    "matched_code": "1182790",
-    "matched_code_percent": 25.046274,
+    "matched_code": "1183268",
+    "matched_code_percent": 25.056395,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9174,
-    "matched_functions_percent": 68.16257,
+    "matched_functions": 9176,
+    "matched_functions_percent": 68.17743,
     "total_units": 1
   },
   "text": {
@@ -32300,7 +32300,7 @@
           "address": 3824592,
           "offset": 2934624,
           "size": 113,
-          "match_percent": 88.0
+          "match_percent": 100.0
         },
         {
           "name": "EdFileClose",
@@ -34887,7 +34887,7 @@
           "address": 4504752,
           "offset": 3614784,
           "size": 342,
-          "match_percent": 82.64286
+          "match_percent": 90.057144
         },
         {
           "name": "_ZN10TouchHacks9SolveRootEfffRfS0_",
@@ -71913,7 +71913,7 @@
           "address": 3359680,
           "offset": 2469712,
           "size": 365,
-          "match_percent": 79.476746
+          "match_percent": 100.0
         },
         {
           "name": "_ZL19edptlcbDpadModeMenuP10eduimenu_sP10eduiitem_sj",
