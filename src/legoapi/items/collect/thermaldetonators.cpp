@@ -346,10 +346,11 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
     if (part != NULL) {
         part->force_flags = ObjHitObj_Flags(object) & 0xffff;
         part->force_player_mask = 0;
+        part->reflection_flags &= ~1;
         part->field_1c4 = PartUpdate_ThermalDetonator;
         part->reflection_height = 2000000.0f;
-        part->reflection_flags &= ~3;
         part->render_flags &= ~0x80;
+        part->reflection_flags &= ~2;
     }
     PlaySfx(const_cast<char *>("ThrowDet"), &object->apiobj.collision_position);
     if (object->pad_gamepad != NULL) {

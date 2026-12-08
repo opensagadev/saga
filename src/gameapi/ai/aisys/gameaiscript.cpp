@@ -5701,7 +5701,7 @@ i32 Action_UseTriggerSet(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET
     AITRIGGERSET_s *set = static_cast<AITRIGGERSET_s *>(processor->action_data_3);
     if (set != NULL) {
         object->active_trigger_set = set;
-        set->flags |= 2;
+        set->script_requested = 1;
         Action_HelpWithTriggers(system, processor, packet, params, param_count, first_time, elapsed);
     }
     return 0;
