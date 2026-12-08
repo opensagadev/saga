@@ -283,10 +283,8 @@ static void VaderA_StartCollapseStage(WORLDINFO_s *world) {
     vader_a.forces[3] = GizForces_FindForce(world, "force4");
     vader_a.count = 1;
     vader_a.timer = 30.0f;
-    vader_a.in_control_room_message =
-        SetGizAIMessage(gizaimessagesys, "InControlRoom", 1.0f, vader_a.in_control_room_message);
-    vader_a.ceiling_collapse_message =
-        SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 1.0f, vader_a.ceiling_collapse_message);
+    SetGizAIMessage(gizaimessagesys, "InControlRoom", 1.0f, vader_a.in_control_room_message);
+    SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 1.0f, vader_a.ceiling_collapse_message);
 
     i32 special_count = NuSpecialFindMulti(world->current_gscn, specials, "wobble", 100, 0);
     for (i32 i = 0; i < special_count; ++i) {
