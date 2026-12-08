@@ -3560,8 +3560,9 @@ extern "C" nueffecttex_s *NuPostEffectGetDepthBuffer(i32 frame) {
 
 extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     nuframebuffer_s *bound = NuFramebufferGetBound();
-    if (output == NULL)
-        output = NuFramebufferGetObject(1);
+    nuframebuffer_s *target = output;
+    if (target == NULL)
+        target = NuFramebufferGetObject(1);
     NuFramebufferGetObject(0);
     nueffecttex_s *color = NuFramebufferGetAttachedTex(bound, 0, NULL, NULL);
     nueffecttex_s *normal = NuFramebufferGetAttachedTex(bound, 1, NULL, NULL);
@@ -3589,8 +3590,9 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     NuPostFilterGen::portVelocityBuffer.set(&proxyVelocityBuffer);
     NuPostFilterGen::portDepthRTBuffer.set(&proxyDepthRTBuffer);
     NuPostFilterGen::portDepthBuffer.set(&proxyDepthBuffer);
-    NuPostFilterGen *filters[5];
+    NuPostFilterGen *filters[10];
     i32 count = 0;
+    filters[0] = NULL;
     if (speedBlurFilter != NULL) {
         if (speedBlurFilter->isEnabled()) {
             filters[count++] = speedBlurFilter;
@@ -3623,7 +3625,7 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
     }
     PostBindProgram(NULL);
     for (i32 i = 0; i < count; ++i) {
-        NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : output);
+        NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : target);
         filters[i]->render();
         filters[i]->reset();
     }
