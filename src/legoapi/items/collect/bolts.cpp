@@ -61,7 +61,7 @@ static i32 Bolt_GetShootDirection_Default(GameObject_s *, NUVEC *);
 f32 BOLT_SHOOTFLASHTIME = 0.1f;
 
 BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, -1,   -1,   -1,   0, -1, 0,  1,
-                                     255,    0,    0,    NULL, NULL,   NULL, NULL, NULL, NULL, NULL, 0, -1, -1, {}};
+                                     -1,     0,    0,    NULL, NULL,   NULL, NULL, NULL, NULL, NULL, 0, -1, -1, {}};
 static BOLTSYS BoltSys_Default = {
     &GlobalBoltType_Default,        1,    NULL, Bolt_Debris_Default, Bolt_GetShootOrigin_Default,
     Bolt_GetShootDirection_Default, NULL, NULL};
@@ -1169,13 +1169,15 @@ void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, un
     }
 
     NUANGVEC angles;
-    angles.y = static_cast<u16>(temp_yrot);
     angles.x = i_temp_xrot;
+    angles.y = temp_yrot;
     NUMTXVU0 matrix;
     NuMtxSetRotationXYVU0(&matrix.mtx, &angles);
 
-    i32 type_id = static_cast<i8>(type->field_3d);
-    if (type_id < 0 || type_id >= BoltSys->count)
+    i32 type_id;
+    if (type->field_3d >= 0 && type->field_3d < BoltSys->count)
+        type_id = type->field_3d;
+    else
         type_id = bolt->type_id;
 
     position = bolt->position;

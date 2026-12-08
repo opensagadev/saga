@@ -107,7 +107,7 @@ struct BOLTTYPE_s {
     i16 field_38;
     i16 field_3a;
     u8 field_3c;
-    u8 field_3d;
+    i8 field_3d;
     u16 field_3e;
     u32 field_40;
     void (*init_callback)(BOLT_s *);              // 0x44

@@ -631,7 +631,7 @@ extern GameObject_s *BombGenerator_PlayerBomb[];
 // ------------------------------------------------------------------------
 // Player & character objects
 // ------------------------------------------------------------------------
-extern i16 temp_yrot;
+extern u16 temp_yrot;
 extern i16 temp_xrot;
 extern i16 temp_zrot;
 extern f32 avg_currentspeed_mul;

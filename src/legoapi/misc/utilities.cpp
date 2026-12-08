@@ -145,7 +145,7 @@ char ConfigBuffer[0x10000];
 i32 i_temp_xrot;
 
 i16 temp_xrot = 0;
-i16 temp_yrot = 0;
+u16 temp_yrot = 0;
 i16 temp_zrot = 0;
 i32 (*MatrixReflection_CanOverrideFn)(f32) = NULL;
 i32 TERRAINCALLS = 0;
