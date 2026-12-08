@@ -441,7 +441,11 @@ void UpdateSpecialSfx(WORLDINFO_s *world) {
             }
             event = event->next;
         }
-        entry->animation_playing = (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0;
+        if (animation->flags & NUINSTANIM_FLAG_PLAYING) {
+            entry->animation_playing = 1;
+        } else {
+            entry->animation_playing = 0;
+        }
     }
 }
 
