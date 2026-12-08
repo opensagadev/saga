@@ -339,8 +339,8 @@ static i32 StarWars_PrepareHatch(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
     } else {
         AIPATHNODE *destination =
             &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
-        if (owner->character_context == 0x0f || owner->character_context == 0x47 ||
-            (owner->character_context == 0 && owner->action_movement_state == 6)) {
+        const i8 context = owner->character_context;
+        if (context == 0x0f || context == 0x47 || (context == 0 && owner->action_movement_state == 6)) {
             packet->movement_destination = destination->position;
             packet->movement_stopping_distance = 0.0f;
             SetSpecialMove(owner, destination, NULL, 2);
