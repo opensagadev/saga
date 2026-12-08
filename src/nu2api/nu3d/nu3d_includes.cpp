@@ -309,12 +309,6 @@ template <typename T> struct LightObjectPool {
         return NULL;
     }
 };
-static LightObjectPool<NuDynamicLight> dynamicLightPool;
-static LightObjectPool<NURNDRSTATE> rndrStatePool;
-static LightObjectPool<NUDISPLAYLISTITEM> dlistItemPool;
-DECOMP_ASSERT(sizeof(dynamicLightPool) == 16144, "Dynamic light pool size");
-DECOMP_ASSERT(sizeof(dlistItemPool) == 144, "Dynamic light list item pool size");
-DECOMP_ASSERT(sizeof(rndrStatePool) == 528, "Dynamic light render state pool size");
 
 static inline void PostBlurSetVertexParam(nushaderprogram_s *, u32, const f32 *, i32);
 
@@ -2366,6 +2360,13 @@ static const VuVec halfUnitCube[8] = {
     {-1, -1, 0, 1}, {-1, 1, 0, 1}, {1, 1, 0, 1}, {1, -1, 0, 1},
     {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
 };
+
+static LightObjectPool<NuDynamicLight> dynamicLightPool;
+static LightObjectPool<NURNDRSTATE> rndrStatePool;
+static LightObjectPool<NUDISPLAYLISTITEM> dlistItemPool;
+DECOMP_ASSERT(sizeof(dynamicLightPool) == 16144, "Dynamic light pool size");
+DECOMP_ASSERT(sizeof(dlistItemPool) == 144, "Dynamic light list item pool size");
+DECOMP_ASSERT(sizeof(rndrStatePool) == 528, "Dynamic light render state pool size");
 
 NUMTX NuDynamicLight::cacheCameraView;
 NUMTX NuDynamicLight::cacheCameraProj;
