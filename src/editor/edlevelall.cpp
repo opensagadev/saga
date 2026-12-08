@@ -3650,16 +3650,20 @@ void ClassEditor::DestroySelectedObjects() {
     NuStrCpy(title, "Destroy Selected Objects");
     f32 x, y;
     eduiGetCursorCoords(&x, &y);
+    x *= 640.0f;
+    y *= 448.0f;
     eduimenu_s *confirm_menu =
-        eduiMenuCreate(static_cast<i32>(x * 640.0f), static_cast<i32>(y * 448.0f), 300, 50,
+        eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 300, 50,
                        reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbDestroyMenu, title);
-    if (confirm_menu == NULL)
-        return;
-    eduiMenuAddItem(confirm_menu, eduiItemSelCreate(1, &EdLevelAttr, 0, 0, cbDestroyObject, const_cast<char *>("Yes")));
-    eduiMenuAddItem(confirm_menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbDestroyObject, const_cast<char *>("No")));
-    eduiMenuFitWidth(confirm_menu, 5);
-    eduiMenuFitOnScreen(confirm_menu, 1);
-    theLevelEditor.SetNextMenu(confirm_menu);
+    if (confirm_menu != NULL) {
+        eduiMenuAddItem(confirm_menu,
+                        eduiItemSelCreate(1, &EdLevelAttr, 0, 0, cbDestroyObject, const_cast<char *>("Yes")));
+        eduiMenuAddItem(confirm_menu,
+                        eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbDestroyObject, const_cast<char *>("No")));
+        eduiMenuFitWidth(confirm_menu, 5);
+        eduiMenuFitOnScreen(confirm_menu, 1);
+        theLevelEditor.SetNextMenu(confirm_menu);
+    }
 }
 
 void ClassEditor::cbEdClassDeleteObject(eduimenu_s *, eduiitem_s *, u32) {
