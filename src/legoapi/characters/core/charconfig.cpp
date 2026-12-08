@@ -1176,6 +1176,7 @@ static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments) {
 }
 
 static void CC_anim_start(NUFPAR *parser) {
+    char name[40];
     if (charconfig.animation_count >= 100) {
         while (NuFParGetLine(parser) != 0) {
             if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "anim_end") == 0)
@@ -1184,7 +1185,6 @@ static void CC_anim_start(NUFPAR *parser) {
         return;
     }
     if (NuFParGetWord(parser) != 0 && !(NuStrLen(parser->word_buf) >= 40)) {
-        char name[40];
         NuStrCpy(name, parser->word_buf);
         ANIMLIST_s animation;
         memset(&animation, 0, sizeof(animation));
