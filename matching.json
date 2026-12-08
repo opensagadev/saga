@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.23687,
+    "fuzzy_match_percent": 88.240166,
     "total_code": "4722419",
-    "matched_code": "1155570",
-    "matched_code_percent": 24.469875,
+    "matched_code": "1155819",
+    "matched_code_percent": 24.475147,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9083,
-    "matched_functions_percent": 67.48644,
+    "matched_functions": 9085,
+    "matched_functions_percent": 67.5013,
     "total_units": 1
   },
   "text": {
@@ -18348,7 +18348,7 @@
           "address": 4500848,
           "offset": 3610880,
           "size": 148,
-          "match_percent": 78.91892
+          "match_percent": 100.0
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon31CalculateModifiedJumpTrajectoryEv",
@@ -62934,7 +62934,7 @@
           "address": 5147952,
           "offset": 4257984,
           "size": 101,
-          "match_percent": 70.68965
+          "match_percent": 100.0
         }
       ]
     },
@@ -65050,7 +65050,7 @@
           "address": 4371936,
           "offset": 3481968,
           "size": 3480,
-          "match_percent": 62.720055
+          "match_percent": 65.90983
         },
         {
           "name": "Text3D",
@@ -65530,7 +65530,7 @@
           "address": 4399040,
           "offset": 3509072,
           "size": 497,
-          "match_percent": 53.474453
+          "match_percent": 50.270073
         },
         {
           "name": "_Z22MatrixTextStringEncodePvPhPt",
