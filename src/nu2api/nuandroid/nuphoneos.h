@@ -11,12 +11,17 @@ enum NUPHONE_TOUCH_ACTION {
     NUPHONE_TOUCH_CANCEL = 3,
 };
 
-typedef struct NuPhoneOSMessageData {
-    i32 touch_id;
-    i32 x;
-    i32 y;
-    i32 pressure;
-    NUPHONE_TOUCH_ACTION touch_action;
+// Event payload. Only the touch layout is known; the other event types carry
+// their own data in the same five words.
+typedef union NuPhoneOSMessageData {
+    struct {
+        i32 touch_id;
+        i32 x;
+        i32 y;
+        i32 pressure;
+        NUPHONE_TOUCH_ACTION touch_action;
+    };
+    i32 words[5];
 } NuPhoneOSMessageData;
 
 DECOMP_ASSERT(sizeof(NuPhoneOSMessageData) == 0x14, "NuPhoneOSMessageData must remain 0x14 bytes");
