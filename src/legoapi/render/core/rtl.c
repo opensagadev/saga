@@ -522,7 +522,7 @@ extern "C" {
         maximum_x = -FLT_MAX;
         minimum_z = FLT_MAX;
         maximum_z = -FLT_MAX;
-        for (light = set->lights; light < set->lights + 128 && light->type != 0; ++light) {
+        for (light = set->lights; light->type != 0; ++light) {
             minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
             maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
             minimum_z = MIN(minimum_z, light->position.z - light->outer_radius);
@@ -563,7 +563,7 @@ extern "C" {
                 maximum_x = static_cast<f32>(column + 1) / grid->scale - grid->offset_x;
                 light = set->lights;
                 index = 0;
-                while (light < set->lights + 128 && light->type != 0) {
+                while (light->type != 0) {
                     // Original JBE overlap branches accept unordered comparisons.
                     if (light->type != 5) {
                         if (minimum_x > light->position.x + light->outer_radius) {
@@ -587,10 +587,6 @@ extern "C" {
                             continue;
                         }
                     }
-                    // GetNextRTL's original char count cannot represent 128.
-                    // Stop at a full cell instead of wrapping the count.
-                    if (*indices == 127)
-                        return;
                     *indices += 1;
                     indices[*indices] = static_cast<char>(index);
                     ++buffer->addr;
@@ -890,7 +886,6 @@ static rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
                 light = NULL;
             } else {
                 ++*index;
-                // IndexLights stores only indices 0..127, so this lookup stays in bounds.
                 light = &lights->lights[indices[*index]];
             }
         } else {
@@ -974,9 +969,6 @@ static void rtlApplySetScaleLoop(void *set, rtlidata_s *lighting_data, NUVEC *po
     } while (0)
     if (light != NULL) {
         while (light != NULL) {
-            if (set != NULL &&
-                (light < static_cast<rtlset *>(set)->lights || light >= static_cast<rtlset *>(set)->lights + 128))
-                break;
             if (light->type == 0)
                 break;
             if (light->field_7a != -1) {
