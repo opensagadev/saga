@@ -731,12 +731,14 @@ static void GizObstacles_Update(void *world_ptr, void *data, float) {
         }
 
         if (obstacle->mode == 7) {
-            if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_PUSH_CONTROL) != 0) {
-                obstacle->triggering_object = previous_triggering_object;
-            } else if (obstacle->state == 1) {
-                obstacle->animation_speed = -1.0f;
+            if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_PUSH_CONTROL) == 0) {
+                if (obstacle->state == 1) {
+                    obstacle->animation_speed = -1.0f;
+                } else {
+                    obstacle->animation_speed = 0.0f;
+                }
             } else {
-                obstacle->animation_speed = 0.0f;
+                obstacle->triggering_object = previous_triggering_object;
             }
             if (obstacle->animation_speed != 0.0f) {
                 GizObstacle_PlayForwards(obstacle);
