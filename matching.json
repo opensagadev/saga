@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.55418,
+    "fuzzy_match_percent": 88.5568,
     "total_code": "4722419",
-    "matched_code": "1189959",
-    "matched_code_percent": 25.198082,
+    "matched_code": "1190454",
+    "matched_code_percent": 25.208563,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9193,
-    "matched_functions_percent": 68.30374,
+    "matched_functions": 9195,
+    "matched_functions_percent": 68.318596,
     "total_units": 1
   },
   "text": {
@@ -22223,7 +22223,7 @@
           "address": 5489472,
           "offset": 4599504,
           "size": 1584,
-          "match_percent": 99.91168
+          "match_percent": 99.991455
         },
         {
           "name": "_ZN15EdMatrixControl7DestroyEv",
@@ -22279,7 +22279,7 @@
           "address": 5492320,
           "offset": 4602352,
           "size": 180,
-          "match_percent": 90.22222
+          "match_percent": 99.933334
         },
         {
           "name": "_ZN13EdEnumControl12GetEnumValueEPc",
@@ -22879,7 +22879,7 @@
           "address": 5519712,
           "offset": 4629744,
           "size": 375,
-          "match_percent": 93.08889
+          "match_percent": 99.96667
         },
         {
           "name": "_ZN11ClassEditor22DestroySelectedObjectsEv",
@@ -23151,7 +23151,7 @@
           "address": 5528880,
           "offset": 4638912,
           "size": 282,
-          "match_percent": 88.20731
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15PlaceableHelper4FindEPc",
@@ -24159,7 +24159,7 @@
           "address": 5554224,
           "offset": 4664256,
           "size": 213,
-          "match_percent": 99.933334
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11ClassEditor17FindNearestObjectER5VuVecS1_R11ClassObjectS3_i",
@@ -24239,7 +24239,7 @@
           "address": 5560288,
           "offset": 4670320,
           "size": 204,
-          "match_percent": 78.68889
+          "match_percent": 99.933334
         },
         {
           "name": "_ZN24EdClassObjectNameControl9cbChangedEP10eduimenu_sP10eduiitem_sj",
@@ -24599,7 +24599,7 @@
           "address": 5576928,
           "offset": 4686960,
           "size": 975,
-          "match_percent": 74.344826
+          "match_percent": 74.66502
         },
         {
           "name": "_Z14BezierLineEvalR5VuVecS0_S0_S0_S0_f",
