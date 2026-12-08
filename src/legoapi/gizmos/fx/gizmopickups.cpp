@@ -388,10 +388,12 @@ static void GizmoPickup_Activate(GIZMO *gizmo, i32 activate) {
     }
 
     GIZMOPICKUP_s *pickup = static_cast<GIZMOPICKUP_s *>(gizmo->object);
-    if (activate == 0) {
-        pickup->state_enabled = 0;
-    } else {
+    if (activate != 0) {
         pickup->state_enabled = 1;
+    } else {
+        pickup->state_enabled = 0;
+    }
+    if (activate != 0) {
         SuperCounter_ActivateGizmoPickup(gizmo, pickup);
         if (pickup->state_enabled != 0) {
             pickup->state_activated = 1;

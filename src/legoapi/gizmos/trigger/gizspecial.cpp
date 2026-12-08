@@ -161,11 +161,12 @@ static NUVEC *GizSpecial_GetPos(GIZMO *gizmo) {
 }
 
 static i32 GizSpecial_UsingSpecial(GIZMO **result, void *world_ptr, i32 result_capacity, char *name) {
+    i32 i;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     i32 result_count = 0;
 
     if (world != NULL && world->giz_special_sys->specials != NULL) {
-        for (i32 i = 0; i < world->giz_special_sys->count; ++i) {
+        for (i = 0; i < world->giz_special_sys->count; ++i) {
             GIZSPECIAL *special = &world->giz_special_sys->specials[i];
             if (special->anim_set != NULL) {
                 char *special_name = GizSpecial_GetName(special);

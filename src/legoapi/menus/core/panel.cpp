@@ -591,6 +591,7 @@ void SpeederChase_DrawMeleeTargets(i16 *character_ids, char *dimmed, i32 count) 
 }
 
 void DrawMeleeTargetsRows(i16 *targets, char *, f32 *values, i32 count) {
+    i32 i;
     if (FadeSys.fade != 0.0f || count <= 0)
         return;
 
@@ -607,7 +608,7 @@ void DrawMeleeTargetsRows(i16 *targets, char *, f32 *values, i32 count) {
     x = -x;
     f32 y = 0.615f;
     row = 0;
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         i16 target = targets[i];
         if (target == -1) {
             ++i;

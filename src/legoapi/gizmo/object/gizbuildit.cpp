@@ -622,6 +622,7 @@ void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position, nuvec_s *ta
 }
 
 void GizBuildItPushAwayFromEnd(GameObject_s *player) {
+i32 i;
 
     if (WORLD->giz_buildit_sys == NULL)
         return;
@@ -632,7 +633,7 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     i32 nearest = 0;
     f32 radius;
     NUVEC maximum, minimum;
-    for (i32 i = 0; i < WORLD->giz_buildit_sys->count; ++i, ++buildit) {
+    for (i = 0; i < WORLD->giz_buildit_sys->count; ++i, ++buildit) {
         NUVEC centre = v000;
         if (buildit->state_flags & 8 && buildit->available_visible && buildit->built_object_count != 0) {
             NUVEC end_position = buildit->position;

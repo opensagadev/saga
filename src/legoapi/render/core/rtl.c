@@ -1950,9 +1950,10 @@ static void cbPasteIntoLight(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
     }
 }
 static void cbCopyToGroup(eduimenu_s *, eduiitem_s *, u32) {
+    i32 i;
     i32 save_undo = 1;
     if (curr_rtl && curr_rtl->group_id) {
-        for (i32 i = 0; i < 128; ++i) {
+        for (i = 0; i < 128; ++i) {
             if (&curr_set->lights[i] == curr_rtl)
                 continue;
             if (curr_set->lights[i].type && curr_set->lights[i].group_id == curr_rtl->group_id) {
@@ -2317,6 +2318,7 @@ i32 edrtlBurnoutLoadSet(char *filename, burnset_s *set) {
         return 0;
     EdFileSetMedia(1);
     if (EdFileOpen(filename, static_cast<NUFILEMODE>(0))) {
+        i32 i;
         EdFileSetReadWrongEndianess(1);
         i32 version = EdFileReadInt();
         if (version > max_version) {
@@ -2348,7 +2350,7 @@ i32 edrtlBurnoutLoadSet(char *filename, burnset_s *set) {
         if (set->active_count + count > 32)
             count = 32 - set->active_count;
         i32 slot = 0;
-        for (i32 i = 0; i < count; ++i) {
+        for (i = 0; i < count; ++i) {
             while (set->burnouts[slot].active && slot < 32)
                 ++slot;
             if (slot < 32) {

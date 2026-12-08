@@ -607,6 +607,7 @@ void NuRndrParticleDraw(variptr_u *, PartHeader *header, uv1debdata *data, float
 }
 
 extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *effect) {
+    i32 frame_index;
     if (effect->native_data == NULL) {
         if (freeDmaDebType >= EDPP_MAX_DMADEBTYPES) {
             return;
@@ -645,7 +646,7 @@ extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *effect) {
     f32 time, duration, elapsed, wave_x, wave_y;
     f32 position_x, position_y, texture_x, texture_y, edge_x, edge_y;
     i32 i;
-    for (i32 frame_index = 0; frame_index < 64; ++frame_index) {
+    for (frame_index = 0; frame_index < 64; ++frame_index) {
         width = height = rotation = 0.0f;
         red = green = blue = alpha = 0.0f;
         time = static_cast<f32>(frame_index) / 64.0f;

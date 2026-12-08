@@ -898,6 +898,7 @@ store_touch_selected:
 }
 
 void MenuDrawStore(MENU_s *) {
+    i32 bundle_index;
     struct TextBoxGeometry {
         f32 reserved, x, y, z, width, height;
     };
@@ -950,7 +951,7 @@ void MenuDrawStore(MENU_s *) {
     }
 
     i32 slot = 1;
-    for (i32 bundle_index = 0; bundle_index < 3; ++bundle_index) {
+    for (bundle_index = 0; bundle_index < 3; ++bundle_index) {
         if ((StoreBundle[bundle_index].pack_mask & (1 << menu_i_pack)) == 0) {
             continue;
         }

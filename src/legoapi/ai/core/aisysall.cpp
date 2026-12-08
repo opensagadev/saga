@@ -7766,9 +7766,10 @@ static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *p
         return 1;
     }
     if (first_time != 0) {
+        i32 index;
         f32 min_time = 0.0f;
         f32 max_time = 0.0f;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "mintime");
             if (value != NULL) {
                 min_time = AIParamToFloatEx(packet, processor, value + 8);
@@ -13495,11 +13496,10 @@ i32 NuSpecialFindByPlatformID(nugscn_s *scene, nuhspecial_s *result, i32 platfor
                     AIPATHNODE *candidate_end = &nodes[candidate->direction_b];
                     dx = candidate_end->position.x - candidate_start->position.x;
                     dz = candidate_end->position.z - candidate_start->position.z;
-                    i32 reverse = 0;
-                    if (!(direction_x * dx + direction_z * dz >= 0.0f)) {
+                    const i32 reverse = !(direction_x * dx + direction_z * dz >= 0.0f);
+                    if (reverse) {
                         dx = candidate_start->position.x - candidate_end->position.x;
                         dz = candidate_start->position.z - candidate_end->position.z;
-                        reverse = 1;
                     }
                     dx /= candidate->horizontal_distance;
                     dz /= candidate->horizontal_distance;
