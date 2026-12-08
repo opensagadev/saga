@@ -249,7 +249,7 @@ extern "C" void *DisplayListCreateGeomTransformPS(VARIPTR *buffer, NUMTX *transf
 
     buffer->addr = ALIGN(buffer->addr, 4);
     NUMTX *result = static_cast<NUMTX *>(buffer->void_ptr);
-    VuMtxTranspose(reinterpret_cast<f32(*)[4]>(result), reinterpret_cast<f32(*)[4]>(transform));
+    VuMtxTranspose(reinterpret_cast<f32(*)[4]>(buffer->void_ptr), reinterpret_cast<f32(*)[4]>(transform));
     buffer->addr += sizeof(NUMTX);
     return result;
 }
