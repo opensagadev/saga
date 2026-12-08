@@ -14408,96 +14408,30 @@ extern "C" {
     }
 
     void pathEditor_QuickOnPathCheck(nuvec_s *point, EDAIPATHCHECK_s *previous, EDAIPATHCHECK_s *result) {
-        // Test the current edge, then the eight connections on each endpoint in slot order.
         result->on_path = 0;
-        if (!TestPointPathCheck(point, previous->first, previous->second, &result->fraction, &result->width,
-                                &result->angle, 0.0f)) {
-            if (previous->first->connections[0].node == nullptr ||
-                !TestPointPathCheck(point, previous->first->connections[0].node, previous->first, &result->fraction,
-                                    &result->width, &result->angle, 0.0f)) {
-                if (previous->second->connections[0].node == nullptr ||
-                    !TestPointPathCheck(point, previous->second, previous->second->connections[0].node,
-                                        &result->fraction, &result->width, &result->angle, 0.0f)) {
-                    if (previous->first->connections[1].node == nullptr ||
-                        !TestPointPathCheck(point, previous->first->connections[1].node, previous->first,
-                                            &result->fraction, &result->width, &result->angle, 0.0f)) {
-                        if (previous->second->connections[1].node == nullptr ||
-                            !TestPointPathCheck(point, previous->second, previous->second->connections[1].node,
-                                                &result->fraction, &result->width, &result->angle, 0.0f)) {
-                            if (previous->first->connections[2].node == nullptr ||
-                                !TestPointPathCheck(point, previous->first->connections[2].node, previous->first,
-                                                    &result->fraction, &result->width, &result->angle, 0.0f)) {
-                                if (previous->second->connections[2].node == nullptr ||
-                                    !TestPointPathCheck(point, previous->second, previous->second->connections[2].node,
-                                                        &result->fraction, &result->width, &result->angle, 0.0f)) {
-                                    if (previous->first->connections[3].node == nullptr ||
-                                        !TestPointPathCheck(point, previous->first->connections[3].node,
-                                                            previous->first, &result->fraction, &result->width,
-                                                            &result->angle, 0.0f)) {
-                                        if (previous->second->connections[3].node == nullptr ||
-                                            !TestPointPathCheck(
-                                                point, previous->second, previous->second->connections[3].node,
-                                                &result->fraction, &result->width, &result->angle, 0.0f)) {
-                                            if (previous->first->connections[4].node == nullptr ||
-                                                !TestPointPathCheck(point, previous->first->connections[4].node,
-                                                                    previous->first, &result->fraction, &result->width,
-                                                                    &result->angle, 0.0f)) {
-                                                if (previous->second->connections[4].node == nullptr ||
-                                                    !TestPointPathCheck(
-                                                        point, previous->second, previous->second->connections[4].node,
-                                                        &result->fraction, &result->width, &result->angle, 0.0f)) {
-                                                    if (previous->first->connections[5].node == nullptr ||
-                                                        !TestPointPathCheck(point, previous->first->connections[5].node,
-                                                                            previous->first, &result->fraction,
-                                                                            &result->width, &result->angle, 0.0f)) {
-                                                        if (previous->second->connections[5].node == nullptr ||
-                                                            !TestPointPathCheck(point, previous->second,
-                                                                                previous->second->connections[5].node,
-                                                                                &result->fraction, &result->width,
-                                                                                &result->angle, 0.0f)) {
-                                                            if (previous->first->connections[6].node == nullptr ||
-                                                                !TestPointPathCheck(
-                                                                    point, previous->first->connections[6].node,
-                                                                    previous->first, &result->fraction, &result->width,
-                                                                    &result->angle, 0.0f)) {
-                                                                if (previous->second->connections[6].node == nullptr ||
-                                                                    !TestPointPathCheck(
-                                                                        point, previous->second,
-                                                                        previous->second->connections[6].node,
-                                                                        &result->fraction, &result->width,
-                                                                        &result->angle, 0.0f)) {
-                                                                    if (previous->first->connections[7].node ==
-                                                                            nullptr ||
-                                                                        !TestPointPathCheck(
-                                                                            point, previous->first->connections[7].node,
-                                                                            previous->first, &result->fraction,
-                                                                            &result->width, &result->angle, 0.0f)) {
-                                                                        if (previous->second->connections[7].node ==
-                                                                                nullptr ||
-                                                                            !TestPointPathCheck(
-                                                                                point, previous->second,
-                                                                                previous->second->connections[7].node,
-                                                                                &result->fraction, &result->width,
-                                                                                &result->angle, 0.0f)) {
-                                                                            return;
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        if (TestPointPathCheck(point, previous->first, previous->second, &result->fraction, &result->width,
+                               &result->angle, 0.0f)) {
+            result->on_path = 1;
+        } else {
+            for (i32 slot = 0; slot < 8; slot++) {
+                EDAIPATHNODE_s *node = previous->first->connections[slot].node;
+                if (node != nullptr) {
+                    if (TestPointPathCheck(point, node, previous->first, &result->fraction, &result->width,
+                                           &result->angle, 0.0f)) {
+                        result->on_path = 1;
+                        return;
+                    }
+                }
+                node = previous->second->connections[slot].node;
+                if (node != nullptr) {
+                    if (TestPointPathCheck(point, previous->second, node, &result->fraction, &result->width,
+                                           &result->angle, 0.0f)) {
+                        result->on_path = 1;
+                        return;
                     }
                 }
             }
         }
-        result->on_path = 1;
     }
 
     void pathEditor_OnPathCheck(nuvec_s *point, EDAIPATHCHECK_s *result, EDAIPATH_s *path, f32 tolerance) {
