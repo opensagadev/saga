@@ -6217,15 +6217,15 @@ void ClassEditor::cbEdClassSelectObject(eduimenu_s *, eduiitem_s *item, u32) {
 
 i32 ClassEditor::Editable(void *object, EdClass *object_class, i32 index) {
     i16 scene = 0;
-    if (object == NULL) {
-        return (class_filter >> index) & 1;
+    if (object != NULL) {
+        i32 short_type = EdType_Short;
+        EdMember member;
+        if (object_class->FindMember(&member, object, 256, 1)) {
+            member.reference->GetAttributeData(member.object, 256, short_type, &scene, 0);
+        }
+        return theLevelEditor.IsEditable(scene) != 0;
     }
-    i32 short_type = EdType_Short;
-    EdMember member;
-    if (object_class->FindMember(&member, object, 256, 1)) {
-        member.reference->GetAttributeData(member.object, 256, short_type, &scene, 0);
-    }
-    return theLevelEditor.IsEditable(scene) != 0;
+    return (class_filter >> index) & 1;
 }
 
 i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject &result, ClassObject &after,
