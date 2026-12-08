@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.15487,
+    "fuzzy_match_percent": 88.15728,
     "total_code": "4722419",
-    "matched_code": "918795",
-    "matched_code_percent": 19.456024,
+    "matched_code": "919790",
+    "matched_code_percent": 19.477095,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 8315,
-    "matched_functions_percent": 61.78022,
+    "matched_functions": 8318,
+    "matched_functions_percent": 61.802513,
     "total_units": 1
   },
   "text": {
@@ -36881,7 +36881,7 @@
           "address": 5221312,
           "offset": 4331344,
           "size": 347,
-          "match_percent": 97.78095
+          "match_percent": 99.685715
         },
         {
           "name": "_ZL19SuperCarry_PartKillP6PART_si",
@@ -60409,7 +60409,7 @@
           "address": 1250112,
           "offset": 360144,
           "size": 506,
-          "match_percent": 96.454544
+          "match_percent": 97.72727
         },
         {
           "name": "_Z17ManageGameObjectsv",
@@ -62988,7 +62988,7 @@
           "address": 2363536,
           "offset": 1473568,
           "size": 775,
-          "match_percent": 75.41041
+          "match_percent": 76.28323
         },
         {
           "name": "_Z20TrafficAnimSys_ResetP16TRAFFICANIMSYS_s",
@@ -66985,7 +66985,7 @@
           "address": 4818240,
           "offset": 3928272,
           "size": 275,
-          "match_percent": 90.88608
+          "match_percent": 100.0
         },
         {
           "name": "_Z10Movie_PlayPcP9variptr_uS1_fPFivEf",
@@ -67192,7 +67192,7 @@
           "address": 2394848,
           "offset": 1504880,
           "size": 599,
-          "match_percent": 96.336365
+          "match_percent": 99.58182
         },
         {
           "name": "_Z8DrawItemP12nuhspecial_sP7nuvec_sfffttt",
@@ -83501,7 +83501,7 @@
           "address": 2205136,
           "offset": 1315168,
           "size": 638,
-          "match_percent": 93.57576
+          "match_percent": 100.0
         },
         {
           "name": "_Z19AsteroidChaseD_InitP11WORLDINFO_s",
@@ -85711,7 +85711,7 @@
           "address": 5115312,
           "offset": 4225344,
           "size": 82,
-          "match_percent": 89.166664
+          "match_percent": 100.0
         },
         {
           "name": "_Z14Mission_ActiveP12MISSIONSYS_s",
@@ -127238,7 +127238,7 @@
       "address": 5363552,
       "offset": 4473584,
       "size": 689,
-      "match_percent": 90.77833
+      "match_percent": 90.78325
     },
     {
       "name": "_Z16_vp_ampmax_decayfP16vorbis_dsp_state",
