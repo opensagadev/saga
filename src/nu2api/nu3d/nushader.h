@@ -119,7 +119,7 @@ struct nushaderprogram_s {
 typedef nushaderprogram_s NUSHADERPROGRAM;
 
 #ifdef __cplusplus
-i32 NuShaderObjectBindAttributeLocationsGLSL(GLuint program);
+bool NuShaderObjectBindAttributeLocationsGLSL(GLuint program);
 bool NuShaderObjectCombineGLSLShadersIntoProgram(GLuint *program_dest, GLuint vertex_shader, GLuint fragment_shader);
 bool NuShaderObjectGenerateGLSLShader(GLuint *shader_dest, GLenum shader_type, const GLchar *shader_source,
                                       GLint shader_source_length);

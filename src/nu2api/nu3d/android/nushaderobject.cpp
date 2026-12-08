@@ -191,7 +191,7 @@ void NuShaderObjectDestroy(NUSHADEROBJECT *shader) {
 void NuShaderObjectUnInit(NUSHADEROBJECT *shader) {
 }
 
-i32 NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
+bool NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
     static GLchar infoLog[0x2000];
 
     GLint params;
@@ -214,11 +214,11 @@ i32 NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
 
     glGetProgramiv(program, GL_LINK_STATUS, &params);
     if (params) { // weird register swap issue with the matching here...
-        return 1;
+        return true;
     }
 
     glGetProgramInfoLog(program, sizeof(infoLog), NULL, infoLog);
-    return 0;
+    return false;
 }
 
 bool NuShaderObjectCombineGLSLShadersIntoProgram(GLuint *program_dest, GLuint vertex_shader, GLuint fragment_shader) {
@@ -240,7 +240,7 @@ bool NuShaderObjectCombineGLSLShadersIntoProgram(GLuint *program_dest, GLuint ve
     }
 
     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp", 237);
-    i32 bind_result = NuShaderObjectBindAttributeLocationsGLSL(*program_dest);
+    bool bind_result = NuShaderObjectBindAttributeLocationsGLSL(*program_dest);
     EndCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp", 239);
     if (bgProcIsBgThread()) {
         NuIOS_YieldThread();
