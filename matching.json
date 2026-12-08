@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.5882,
+    "fuzzy_match_percent": 88.59504,
     "total_code": "4722419",
-    "matched_code": "1195227",
-    "matched_code_percent": 25.309635,
+    "matched_code": "1195560",
+    "matched_code_percent": 25.316685,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9218,
-    "matched_functions_percent": 68.48949,
+    "matched_functions": 9219,
+    "matched_functions_percent": 68.49692,
     "total_units": 1
   },
   "text": {
@@ -22959,7 +22959,7 @@
           "address": 5523792,
           "offset": 4633824,
           "size": 1695,
-          "match_percent": 86.0
+          "match_percent": 95.166664
         },
         {
           "name": "_ZN13EdManipulator11DrawRotatorER5VuVec",
@@ -22967,7 +22967,7 @@
           "address": 5525488,
           "offset": 4635520,
           "size": 333,
-          "match_percent": 99.819275
+          "match_percent": 100.0
         },
         {
           "name": "_ZN9EdManMoveC1Ev",
@@ -52489,7 +52489,7 @@
           "address": 4963248,
           "offset": 4073280,
           "size": 495,
-          "match_percent": 93.683334
+          "match_percent": 99.875
         },
         {
           "name": "_Z20GizmoBlowup_FindTypePcP11WORLDINFO_s",
@@ -81746,7 +81746,7 @@
           "address": 2092496,
           "offset": 1202528,
           "size": 1815,
-          "match_percent": 92.25189
+          "match_percent": 99.8665
         },
         {
           "name": "_Z14Action_SebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81890,7 +81890,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 81.26087
+          "match_percent": 80.31884
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
