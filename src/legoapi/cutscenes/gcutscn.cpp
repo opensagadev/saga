@@ -101,7 +101,7 @@ NUVEC cutscenecam_focusloc = {};
 u8 cutscenecam_usefocusloc = 0;
 f32 cutscenecam_fstop = 0.0f;
 i32 cutscenecamchange = 0;
-NUMTX cutscenecammtx = {};
+NUMTX cutscenecammtx QUADWORD_ALIGNED = {};
 
 static instNUGCUTSCENE_s *background_cutscene_instances;
 static instNUGCUTSCENE_s *active_cutscene_instances;

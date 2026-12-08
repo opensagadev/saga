@@ -2314,7 +2314,7 @@ static NUMTL *pAlphaMask;
 static const NUPRIMSCALEMODE kPRIM_COORD_LOOKUP[3] = {NUPRIM_SCALEMODE_PS2, NUPRIM_SCALEMODE_NORMALISED,
                                                       NUPRIM_SCALEMODE_ABSOLUTE};
 
-NUCAMERA global_camera;
+NUCAMERA global_camera QUADWORD_ALIGNED;
 i32 cam_state_count;
 NUCAMERASTATE cam_state[16];
 NUVEC cam_axes = {1.0f, 1.0f, 1.0f};

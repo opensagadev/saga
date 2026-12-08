@@ -291,7 +291,7 @@ extern "C" {
     i32 Debris_Init;
     i32 numspherecolldata;
     i32 numtoruscolldata;
-    NUMTX xzfacingmtx;
+    NUMTX xzfacingmtx QUADWORD_ALIGNED;
     debinftype nulleffecttype = {
         "null",                                      // name
         0,                                           // category
@@ -1927,7 +1927,7 @@ static inline void ResolveRayCastSurface(NUVEC *movement) {
     }
 }
 
-static NUMTX tertempmat;
+static NUMTX tertempmat QUADWORD_ALIGNED;
 static NUVEC4 tertempvec4;
 static f32 TerrWallDeflectYScale;
 static f32 TerConTol = 0.1f;
