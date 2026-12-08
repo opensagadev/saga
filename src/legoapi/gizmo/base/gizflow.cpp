@@ -638,12 +638,13 @@ static i32 ProcessActionFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8) {
 }
 
 static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
+    i32 i;
     u8 *condition = reinterpret_cast<u8 *>(box->data);
     if (condition == NULL) {
         if (box->parent_count != 0) {
             FLOWBOX_s **parents = box->parents;
             u8 *outputs = box->output_indices;
-            for (i32 i = 0; i < box->parent_count; ++i) {
+            for (i = 0; i < box->parent_count; ++i) {
                 FLOWBOX_s *parent = parents[i];
                 if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) == 0) {
                     return 0;
@@ -659,7 +660,7 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
             if (box->parent_count != 0) {
                 FLOWBOX_s **parents = box->parents;
                 u8 *outputs = box->output_indices;
-                for (i32 i = 0; i < box->parent_count; ++i) {
+                for (i = 0; i < box->parent_count; ++i) {
                     FLOWBOX_s *parent = parents[i];
                     if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) == 0) {
                         return 0;
@@ -677,7 +678,7 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
             if (box->parent_count != 0) {
                 FLOWBOX_s **parents = box->parents;
                 u8 *outputs = box->output_indices;
-                for (i32 i = 0; i < box->parent_count; ++i) {
+                for (i = 0; i < box->parent_count; ++i) {
                     FLOWBOX_s *parent = parents[i];
                     if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0)
                         count++;
@@ -696,7 +697,7 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
             if (box->parent_count != 0) {
                 FLOWBOX_s **parents = box->parents;
                 u8 *outputs = box->output_indices;
-                for (i32 i = 0; i < box->parent_count; ++i) {
+                for (i = 0; i < box->parent_count; ++i) {
                     FLOWBOX_s *parent = parents[i];
                     if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0) {
                         return 0;
@@ -714,7 +715,7 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
                 FLOWBOX_s **parents = box->parents;
                 u8 *outputs = box->output_indices;
                 i32 count = 0;
-                for (i32 i = 0; i < box->parent_count; ++i) {
+                for (i = 0; i < box->parent_count; ++i) {
                     FLOWBOX_s *parent = parents[i];
                     if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0)
                         count++;
@@ -727,7 +728,7 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
         }
     }
     if (condition[0] == 4) {
-        for (i32 i = 0; i < box->child_count; ++i) {
+        for (i = 0; i < box->child_count; ++i) {
             const u8 checksum = getNextLoopChecksum();
             ResetForLoopEx(flow, box, box->children[i], checksum);
         }

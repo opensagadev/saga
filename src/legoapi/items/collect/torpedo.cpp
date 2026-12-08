@@ -227,13 +227,14 @@ void Torpedo_UpdateJobbies(GameObject_s *object) {
 }
 
 void *FindNearestTorpTarget(WORLDINFO_s *world, NUVEC *position, f32 distance_squared, u8 *target_type) {
+    i32 i;
     if (world->gizmo_blowup_count == 0)
         return NULL;
     void *nearest = NULL;
     f32 nearest_distance = distance_squared;
     u8 type = 0;
     NUVEC delta;
-    for (i32 i = 0; i < world->gizmo_blowup_count; ++i) {
+    for (i = 0; i < world->gizmo_blowup_count; ++i) {
         GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[i];
         if ((blowup->visibility_flags & 0x40) != 0 && (blowup->status_flags & 0x20008000) != 0 &&
             (blowup->status_flags & 0x800001) == 0x800000 && (blowup->draw_flags & 0x1000000) != 0) {
@@ -247,7 +248,7 @@ void *FindNearestTorpTarget(WORLDINFO_s *world, NUVEC *position, f32 distance_sq
     if (WORLD->area != NULL && WORLD->area == BOUNTYHUNTERPURSUIT_ADATA) {
         if (world->giz_turret_sys != NULL) {
             GIZTURRET_s *turret = world->giz_turret_sys->turrets;
-            for (i32 i = 0; i < world->giz_turret_sys->count; ++i, ++turret) {
+            for (i = 0; i < world->giz_turret_sys->count; ++i, ++turret) {
                 if ((turret->flags & 4) != 0 && turret->active && (turret->flags & 0x30) == 0 &&
                     turret->primary_anim_obj != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&turret->primary_anim_obj->special);
@@ -265,7 +266,7 @@ void *FindNearestTorpTarget(WORLDINFO_s *world, NUVEC *position, f32 distance_sq
     }
     if (WORLD->area != NULL && WORLD->area == BOUNTYHUNTERPURSUIT_ADATA) {
         if (world->giz_obstacle_sys != NULL) {
-            for (i32 i = 0; i < world->giz_obstacle_sys->active_gizmo_count; ++i) {
+            for (i = 0; i < world->giz_obstacle_sys->active_gizmo_count; ++i) {
                 GIZOBSTACLE_s *obstacle =
                     static_cast<GIZOBSTACLE_s *>(world->giz_obstacle_sys->active_gizmos[i]->object);
                 if ((obstacle->progress_flags & 2) != 0 && obstacle->progress_enabled && !obstacle->runtime_destroyed) {
