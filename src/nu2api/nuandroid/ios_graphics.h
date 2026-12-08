@@ -20,7 +20,7 @@ extern "C" {
     extern char g_internalPath[256];
     char *NuIOS_GetAppBundlePath(void);
 
-    u32 NuIOS_YieldThread(void);
+    void NuIOS_YieldThread(void);
 
     void NuIOS_InitRenderThread();
     i32 NuIOS_ShouldUseMSAA(void);
