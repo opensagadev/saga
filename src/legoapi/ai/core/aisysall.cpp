@@ -13497,11 +13497,10 @@ i32 NuSpecialFindByPlatformID(nugscn_s *scene, nuhspecial_s *result, i32 platfor
                     AIPATHNODE *candidate_end = &nodes[candidate->direction_b];
                     dx = candidate_end->position.x - candidate_start->position.x;
                     dz = candidate_end->position.z - candidate_start->position.z;
-                    i32 reverse = 0;
-                    if (!(direction_x * dx + direction_z * dz >= 0.0f)) {
+                    const i32 reverse = !(direction_x * dx + direction_z * dz >= 0.0f);
+                    if (reverse) {
                         dx = candidate_start->position.x - candidate_end->position.x;
                         dz = candidate_start->position.z - candidate_end->position.z;
-                        reverse = 1;
                     }
                     dx /= candidate->horizontal_distance;
                     dz /= candidate->horizontal_distance;
