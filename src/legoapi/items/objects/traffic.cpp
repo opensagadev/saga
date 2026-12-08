@@ -66,13 +66,7 @@ static void TrafficAnim_yoffset(NUFPAR *parser) {
 }
 
 static void Traffic_vehicle(NUFPAR *parser) {
-    if (NuFParGetWord(parser) == 0) {
-        return;
-    }
-    if (parse_trafficanimsys == NULL) {
-        return;
-    }
-    if (reference_trafficanim.vehicle_count > 15) {
+    if (NuFParGetWord(parser) == 0 || parse_trafficanimsys == NULL || reference_trafficanim.vehicle_count > 15) {
         return;
     }
 
@@ -100,10 +94,11 @@ static void Traffic_vehicle(NUFPAR *parser) {
                           &parse_trafficanimsys->vehicles[parse_trafficanimsys->vehicle_count], name, 1) == 0) {
             return;
         }
-        vehicle_index = parse_trafficanimsys->vehicle_count++;
+        parse_trafficanimsys->vehicle_count++;
+        vehicle_index = parse_trafficanimsys->vehicle_count - 1;
     }
 
-    if (vehicle_index != -1) {
+    if (vehicle_index >= 0) {
         reference_trafficanim.vehicle_indices[reference_trafficanim.vehicle_count++] = vehicle_index;
     }
 }
