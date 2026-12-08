@@ -368,7 +368,8 @@ void DumpShaderSource(u32 shader) {
     char *source = static_cast<char *>(NU_ALLOC(length, 4, 1, "", 0));
     glGetShaderSource(shader, length, NULL, source);
     u32 key = 0;
-    for (u32 index = 0; index < 2; ++index) {
+    for (i32 index = 0;
+         index < sizeof(g_LastMtl->shader_desc.shader_ids) / sizeof(g_LastMtl->shader_desc.shader_ids[0]); ++index) {
         NUSHADEROBJECT *object = NuShaderManagerGetShaderById(g_LastMtl->shader_desc.shader_ids[index]);
         if (object != NULL && (object->glsl.vertex_shader == shader || object->glsl.fragment_shader == shader)) {
             key = object->glsl.base.key;
@@ -487,8 +488,9 @@ void NuIOSDLGeomCallback(void *arg) {
     i32 vertex_count = 0;
     NUSHADEROBJECT *shader;
     usize vertex_format;
-    isize immediate_vertices = reinterpret_cast<isize>(arg);
-    immediate_vertices += sizeof(NUDISPLAYLISTGEOM);
+    VARIPTR immediate_vertices;
+    immediate_vertices.void_ptr = arg;
+    immediate_vertices.addr += sizeof(NUDISPLAYLISTGEOM);
     shader = NuShaderManagerGetCurrentShader();
     if (shader != NULL && shader->glsl.program != 0) {
 
@@ -537,32 +539,32 @@ void NuIOSDLGeomCallback(void *arg) {
                 break;
             case 0:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLES, 0, vertex_count);
                 break;
             case 1:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, vertex_count);
                 break;
             case 2:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_LINES, 0, vertex_count);
                 break;
             case 3:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_LINE_STRIP, 0, vertex_count);
                 break;
             case 5:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLE_FAN, 0, vertex_count);
                 break;
             case 0x32:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_POINTS, 0, vertex_count);
                 break;
             default:
