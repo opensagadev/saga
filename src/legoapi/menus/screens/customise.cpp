@@ -207,9 +207,8 @@ static u16 *Customiser_GetSelection(i32 side) {
 
 static i32 Customise_FindLetter(char character) {
     i32 letter = 0;
-    for (; letter != 38; ++letter)
-        if (character == CustomiseLetter[letter])
-            break;
+    while (letter < 38 && CustomiseLetter[letter] != character)
+        letter++;
     return letter == 38 ? 0 : letter;
 }
 

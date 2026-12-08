@@ -2696,7 +2696,7 @@ static void cbPtlChangeSScale(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 static void cbPtlChangePriority(eduimenu_s *, eduiitem_s *item, u32) {
-    i16 priority = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
+    u16 priority = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
     edpp_particle_s *particle = &edpp_ptls[edpp_nearest];
     particle->render_priority = priority;
     debkeydata[particle->instance_id].render_priority = priority;
@@ -6292,7 +6292,7 @@ static void cbPtlInstanceSettingsMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 
     eduiMenuAddItem(edptl_instancesettings_menu,
                     eduiItemSliderCreateInt(0, edblack, 0, cbPtlChangePriority, 0, 0xffff,
-                                            static_cast<u16>(edpp_ptls[edpp_nearest].render_priority), "Base Priority"));
+                                            edpp_ptls[edpp_nearest].render_priority, "Base Priority"));
     eduiMenuAddItem(edptl_instancesettings_menu, eduiItemToggleCreate(1, edblack, edpp_ptls[edpp_nearest].dynamic_priority, 1,
                                                                       cbPtlToggleDynamicPriority, "Dynamic Priority"));
     eduiMenuAddItem(edptl_instancesettings_menu,
@@ -8377,13 +8377,13 @@ void AddChunkToRenderStack(particlechunkrendertype_s *chunk, particlechunkrender
         return;
     }
     next = current->next;
-    if (static_cast<u16>(chunk->render_priority) > static_cast<u16>(current->render_priority)) {
+    if (chunk->render_priority > current->render_priority) {
         chunk->next = current;
         current->previous = chunk;
         *stack = chunk;
         return;
     }
-    if (static_cast<u16>(chunk->render_priority) == static_cast<u16>(current->render_priority) &&
+    if (chunk->render_priority == current->render_priority &&
         static_cast<i8>(chunk->effect->particle_type) <= static_cast<i8>(current->effect->particle_type)) {
         chunk->next = current;
         current->previous = chunk;
@@ -8391,8 +8391,8 @@ void AddChunkToRenderStack(particlechunkrendertype_s *chunk, particlechunkrender
         return;
     }
     while (next != NULL &&
-           (static_cast<u16>(chunk->render_priority) < static_cast<u16>(next->render_priority) ||
-            (static_cast<u16>(chunk->render_priority) == static_cast<u16>(next->render_priority) &&
+           (chunk->render_priority < next->render_priority ||
+            (chunk->render_priority == next->render_priority &&
              static_cast<i8>(chunk->effect->particle_type) > static_cast<i8>(next->effect->particle_type)))) {
         current = next;
         next = next->next;
@@ -8446,8 +8446,8 @@ extern "C" {
         }
         while (chunk->next != NULL) {
             particlechunkrendertype_s *next = chunk->next;
-            const u16 next_priority = static_cast<u16>(next->render_priority);
-            const u16 priority = static_cast<u16>(chunk->render_priority);
+            const u16 next_priority = next->render_priority;
+            const u16 priority = chunk->render_priority;
             if (priority < next_priority ||
                 (priority == next_priority &&
                  static_cast<i8>(chunk->effect->particle_type) > static_cast<i8>(next->effect->particle_type))) {
@@ -8485,12 +8485,12 @@ extern "C" {
             debkeydatatype_s *key = chunk->key;
             if (key != NULL) {
                 if (key->timed_flags != 0) {
-                    const f32 priority = static_cast<u16>(key->render_priority) + key->cutoff_distance * 25.0f;
+                    const f32 priority = key->render_priority + key->cutoff_distance * 25.0f;
                     i32 updated_priority = -1;
                     if (!(priority > 65535.0f)) {
                         updated_priority = static_cast<i32>(priority);
                     }
-                    chunk->render_priority = static_cast<i16>(updated_priority);
+                    chunk->render_priority = static_cast<u16>(updated_priority);
                 } else {
                     chunk->render_priority = key->render_priority;
                 }
@@ -9944,7 +9944,7 @@ extern "C" {
             return;
         }
 
-        i16 render_priority = 20000;
+        u16 render_priority = 20000;
         switch (debtab[effect_index]->particle_type) {
             case 2:
                 render_priority = 40000;
@@ -9973,10 +9973,10 @@ extern "C" {
                                          NUMTX *emitter_orientation, NUMTX *particle_orientation) {
         if (effect < 0 || debtab[effect] == NULL)
             return;
-        i16 priority = 20000;
+        u16 priority = 20000;
         switch (debtab[effect]->particle_type) {
             case 2:
-                priority = static_cast<i16>(40000);
+                priority = 40000;
                 break;
             case 3:
                 priority = 30000;
@@ -10072,16 +10072,16 @@ extern "C" {
 
         switch (effect->particle_type) {
             case 3:
-                key->render_priority = static_cast<i16>(40000);
+                key->render_priority = 40000;
                 break;
             case 7:
-                key->render_priority = static_cast<i16>(20000);
+                key->render_priority = 20000;
                 break;
             case 2:
-                key->render_priority = static_cast<i16>(50000);
+                key->render_priority = 50000;
                 break;
             default:
-                key->render_priority = static_cast<i16>(30000);
+                key->render_priority = 30000;
                 break;
         }
         key->collision_timers[0] = 9999;
@@ -14146,7 +14146,7 @@ static void cbPtlSelTextureType(eduimenu_s *menu, eduiitem_s *item, u32) {
         i8 old_type = static_cast<i8>(effect->particle_type);
         if (old_type != item->data) {
             if (item->data == 2)
-                edpp_ptls[edpp_nearest].render_priority = static_cast<i16>(40000);
+                edpp_ptls[edpp_nearest].render_priority = 40000;
             else if (item->data == 3)
                 edpp_ptls[edpp_nearest].render_priority = 30000;
             else if (item->data == 0)
@@ -14237,7 +14237,7 @@ i32 edppPtlCreate(NUVEC *position, i32 effect_index) {
     edpp_ptls[index].detail_levels = 7;
     const u8 particle_type = debtab[effect_index]->particle_type;
     if (particle_type == 2)
-        edpp_ptls[index].render_priority = static_cast<i16>(40000);
+        edpp_ptls[index].render_priority = 40000;
     else if (particle_type == 3)
         edpp_ptls[index].render_priority = 30000;
     else if (particle_type == 0)
