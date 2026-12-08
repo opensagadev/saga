@@ -5932,10 +5932,8 @@ i32 ClassEditor::IsUniqueName(char *name) {
             continue;
         }
 
-        void *object = interface->GetNextObject(NULL);
-        if (object == NULL)
-            continue;
-        do {
+        for (void *object = interface->GetNextObject(NULL); object != NULL;
+             object = ed_class->interface->GetNextObject(object)) {
             EdMember member;
             if (ed_class->FindMember(&member, object, 2, 1)) {
                 char candidate_name[128];
@@ -5944,9 +5942,7 @@ i32 ClassEditor::IsUniqueName(char *name) {
                     return 0;
                 }
             }
-            interface = ed_class->interface;
-            object = interface->GetNextObject(object);
-        } while (object != NULL);
+        }
     }
     return 1;
 }
