@@ -5,6 +5,18 @@
 
 class DefaultElist;
 
+// Links an NuEList element carries at offset 0 (NuEList::GetLinks).
+template <typename T> class NuEListEntry {
+  public:
+    T *intrusive_prev;
+    T *intrusive_next;
+
+    NuEListEntry() {
+        intrusive_next = nullptr;
+        intrusive_prev = nullptr;
+    }
+};
+
 template <typename T, typename D = DefaultElist> class NuEListNode {
   public:
     NuEListNode<T, D> *prev;

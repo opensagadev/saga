@@ -771,11 +771,9 @@ class NuSoundHandleCallback {
     virtual void OnHandleMoved(NuSoundHandle *handle, NuSoundHandle *from) = 0;
 };
 
-class NuSoundHandle {
+class NuSoundHandle : public NuEListEntry<NuSoundHandle> {
     friend class NuSoundVoice;
 
-    NuSoundHandle *intrusive_prev;
-    NuSoundHandle *intrusive_next;
     NuSoundVoice *voice;
     NuList<NuSoundHandleCallback *> callbacks;
 

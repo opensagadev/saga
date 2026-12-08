@@ -6,9 +6,8 @@ const char *NuSoundBus::GetName() {
     return this->name;
 }
 
-NuSoundBus::NuSoundBus(const char *name, bool is_master)
-    : intrusive_prev(NULL), intrusive_next(NULL), parent_bus(NULL) {
-
+NuSoundBus::NuSoundBus(const char *name, bool is_master) {
+    parent_bus = NULL;
     NuStrCpy(this->name, name);
     for (i32 i = 0; i < 8; i++) {
         output_mix[i] = 1.0f;
@@ -19,9 +18,8 @@ NuSoundBus::NuSoundBus(const char *name, bool is_master)
     }
 }
 
-NuSoundBus::NuSoundBus(const char *name, NuSoundBus *parent)
-    : intrusive_prev(NULL), intrusive_next(NULL), parent_bus(parent) {
-
+NuSoundBus::NuSoundBus(const char *name, NuSoundBus *parent) {
+    parent_bus = parent;
     NuStrCpy(this->name, name);
     for (i32 i = 0; i < 8; i++) {
         output_mix[i] = 1.0f;
