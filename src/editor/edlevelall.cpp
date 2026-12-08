@@ -4330,6 +4330,11 @@ void PropertyTool::SelectAttr(i32 selected) {
 void ClassEditor::SetMode(i32 new_mode) {
     mode = new_mode;
     switch (new_mode) {
+        case 0:
+        case 1:
+        case 2:
+            manipulator = &theDefaultManipulator;
+            break;
         case 3:
             manipulator = &theMoveManipulator;
             break;
@@ -4338,9 +4343,6 @@ void ClassEditor::SetMode(i32 new_mode) {
             break;
         case 5:
             manipulator = &theScaleManipulator;
-            break;
-        default:
-            manipulator = &theDefaultManipulator;
             break;
     }
     thePropertyTool.SelectAttr(manipulator->selected_attribute);
