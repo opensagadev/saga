@@ -255,13 +255,13 @@ MechTouchUIElement *MechTouchUI::PickElement(NuVec2 &point) {
             const float x = point.x - element->position.x;
             const float y = point.y - element->position.y;
             inside =
-                x * x / (element->radius_x * element->radius_x) + y * y / (element->radius_y * element->radius_y) <=
+                x * x / (element->radius.x * element->radius.x) + y * y / (element->radius.y * element->radius.y) <=
                 1.0f;
         } else {
-            inside = point.x >= element->position.x - element->radius_x * 0.5f &&
-                     point.x <= element->position.x + element->radius_x * 0.5f &&
-                     point.y >= element->position.y - element->radius_y * 0.5f &&
-                     point.y <= element->position.y + element->radius_y * 0.5f;
+            inside = point.x >= element->position.x - element->radius.x * 0.5f &&
+                     point.x <= element->position.x + element->radius.x * 0.5f &&
+                     point.y >= element->position.y - element->radius.y * 0.5f &&
+                     point.y <= element->position.y + element->radius.y * 0.5f;
         }
         if (inside && element->position.z > picked_depth) {
             picked = element;
@@ -325,7 +325,7 @@ void MechTouchUITagButton::Render() {
 
     const f32 circle_y = (1.0f - position.y) * 0.5f;
     const f32 circle_x = (position.x + 1.0f) * 0.5f;
-    f32 circle_radius = radius_x * RadMult;
+    f32 circle_radius = radius.x * RadMult;
     f32 icon_size = TagButtonSize;
     if (hovered != 0) {
         circle_radius *= 1.3f;
@@ -382,7 +382,7 @@ void MechTouchUICharIcon::Render() {
     const i32 frame = hovered != 0 || selected != 0 ? 0xa6 : 0xa7;
     DrawCharIcon(character_id, position.x, position.y, position.z, scale, frame, alpha, alpha, 1, NULL);
     if (hovered != 0 || selected != 0) {
-        f32 width = radius_y * GetAspectRatio();
+        f32 width = radius.y * GetAspectRatio();
         f32 x = selector->player_button->position.x + static_cast<f32>(selector->icon_count) * width + width * 0.5f;
         SmartTextEx(TTab[CDataList[character_id].name_id], x, position.y, position.z, 0.4f, 0.4f, 0.4f, 2, 255, 255,
                     255, 0.7f, 1, NULL, 0, static_cast<i32>(alpha * 255.0f));
@@ -675,7 +675,7 @@ void MechTouchUICharIcon::SetupDisabled() {
 
 void MechTouchUICharIcon::Process(float) {
     if (selector->icon_count == 1) {
-        radius_x = 10.0f;
+        radius.x = 10.0f;
     }
 
     u8 is_hovered = hovered != 0;
@@ -745,7 +745,7 @@ MechTouchUIPartySelector::MechTouchUIPartySelector(MechTouchUIPlayerButton &butt
 
     Cleanup();
     const VuVec button_position = player_button->position;
-    const f32 button_bottom = player_button->position.y - player_button->radius_y;
+    const f32 button_bottom = player_button->position.y - player_button->radius.y;
     const bool large_screen = NuIOS_IsSmallScreen() == 0;
     const f32 scale = large_screen ? 0.15f : 0.16f;
     const f32 gap = large_screen ? 0.06f : 0.11f;
@@ -1090,7 +1090,7 @@ void RndrTexQuad(f32 x, f32 y, f32 width, f32 height, i32 colour, numtl_s *mater
 }
 
 void MechTouchUITexButton::Render() {
-    RndrTexQuad((position.x + 1.0f) * 0.5f, (1.0f - position.y) * 0.5f, scale * radius_x, radius_y * scale,
+    RndrTexQuad((position.x + 1.0f) * 0.5f, (1.0f - position.y) * 0.5f, scale * radius.x, radius.y * scale,
                 static_cast<i32>((static_cast<u32>(static_cast<i32>(alpha * 128.0f)) << 24) | 0x808080), material, 0);
 }
 

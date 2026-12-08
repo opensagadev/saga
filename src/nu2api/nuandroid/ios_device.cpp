@@ -199,25 +199,26 @@ extern "C" {
 
 }
 
-u32 NuIOS_YieldThread(void) {
+void NuIOS_YieldThread(void) {
     static u32 count;
 
-    u32 frequency;
+    // Yield on every call when the frequency is 0, else on every Nth call.
+    u32 frequency = 2;
     if (NuIOS_IsLowEndDevice()) {
-        if (g_bgloadAsFastAsPossibleHack == 0) {
-            return sched_yield();
+        frequency = g_bgloadAsFastAsPossibleHack != 0 ? 8 : 0;
+    } else if (NuIOS_IsMidRangeDevice()) {
+        if (g_bgloadAsFastAsPossibleHack != 0) {
+            frequency = 8;
         }
-        frequency = 8;
-    } else if (!(NuIOS_IsMidRangeDevice())) {
-        frequency = g_bgloadAsFastAsPossibleHack != 0 ? 4 : 2;
     } else {
-        frequency = g_bgloadAsFastAsPossibleHack != 0 ? 8 : 2;
+        if (g_bgloadAsFastAsPossibleHack != 0) {
+            frequency = 4;
+        }
     }
 
-    if (++count % frequency == 0) {
-        return sched_yield();
+    if (frequency == 0 || ++count % frequency == 0) {
+        sched_yield();
     }
-    return 0;
 }
 
 extern "C" {
