@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.442825,
+    "fuzzy_match_percent": 88.445854,
     "total_code": "4722419",
-    "matched_code": "1181154",
-    "matched_code_percent": 25.011631,
+    "matched_code": "1182225",
+    "matched_code_percent": 25.03431,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9171,
-    "matched_functions_percent": 68.14028,
+    "matched_functions": 9172,
+    "matched_functions_percent": 68.147705,
     "total_units": 1
   },
   "text": {
@@ -24039,7 +24039,7 @@
           "address": 5549840,
           "offset": 4659872,
           "size": 342,
-          "match_percent": 85.47872
+          "match_percent": 90.797874
         },
         {
           "name": "_ZN11ClassEditor14MakeUniqueNameEPKcPci",
@@ -36742,22 +36742,6 @@
           "offset": 4364768,
           "size": 1535,
           "match_percent": 87.92473
-        },
-        {
-          "name": "_ZL5icompPKvS0_",
-          "demangled_name": "icomp(void const*, void const*)",
-          "address": 5300944,
-          "offset": 4410976,
-          "size": 17,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL7sort32aPKvS0_",
-          "demangled_name": "sort32a(void const*, void const*)",
-          "address": 5374544,
-          "offset": 4484576,
-          "size": 32,
-          "match_percent": 100.0
         }
       ]
     },
@@ -46109,7 +46093,7 @@
           "address": 2317520,
           "offset": 1427552,
           "size": 5520,
-          "match_percent": 81.321106
+          "match_percent": 81.217354
         },
         {
           "name": "_ZL18ProcessStarFighterP13starfighter_sP13quickboltinfo",
@@ -68744,7 +68728,7 @@
           "address": 4746704,
           "offset": 3856736,
           "size": 1071,
-          "match_percent": 91.523254
+          "match_percent": 100.0
         },
         {
           "name": "_Z17Doors_SetLastDoorP6DOOR_s",
@@ -83310,7 +83294,7 @@
           "address": 2197120,
           "offset": 1307152,
           "size": 2776,
-          "match_percent": 97.497574
+          "match_percent": 98.91761
         },
         {
           "name": "_Z20UpdateTrooperCannonsP11WORLDINFO_s",
@@ -126761,6 +126745,14 @@
       "match_percent": 100.0
     },
     {
+      "name": "_ZL5icompPKvS0_",
+      "demangled_name": "icomp(void const*, void const*)",
+      "address": 5300944,
+      "offset": 4410976,
+      "size": 17,
+      "match_percent": 100.0
+    },
+    {
       "name": "_ZL15floor1_inverse2P12vorbis_blockPvS1_Pf",
       "demangled_name": "floor1_inverse2(vorbis_block*, void*, void*, float*)",
       "address": 5300976,
@@ -127390,6 +127382,14 @@
       "address": 5374288,
       "offset": 4484320,
       "size": 244,
+      "match_percent": 100.0
+    },
+    {
+      "name": "_ZL7sort32aPKvS0_",
+      "demangled_name": "sort32a(void const*, void const*)",
+      "address": 5374544,
+      "offset": 4484576,
+      "size": 32,
       "match_percent": 100.0
     },
     {
@@ -128372,8 +128372,8 @@
   "summary": {
     "bazel_units": 338,
     "functions": 13454,
-    "assigned_functions": 12778,
+    "assigned_functions": 12776,
     "ambiguous_functions": 284,
-    "unassigned_functions": 392
+    "unassigned_functions": 394
   }
 }
