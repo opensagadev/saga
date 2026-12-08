@@ -6,6 +6,7 @@
 #include "decomp.h"
 #include "gamelib/util/CRC16.h"
 #include "gameapi/edtools/edfile.h"
+#include "gameapi/edtools/edlistnode.h"
 #include "gameapi/edtools/EdObjectNotifier.h"
 #include "nu2api/nu3d/nurndr.h"
 #include <stddef.h>
@@ -198,11 +199,9 @@ DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(FtpFile) == 0xb0, "FtpFile 32-bit si
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, name) == 0xc, "FtpFile name 32-bit offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, message_data) == 0xa0, "FtpFile message data 32-bit offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, transfer) == 0xac, "FtpFile transfer 32-bit offset");
-struct NetReplicator {
+struct NetReplicator : EdListNode<NetReplicator> {
     static i32 smNextId;
 
-    NetReplicator *next;
-    NetReplicator *previous;
     u16 id;
     u16 replication_group;
     u16 minimum_interval;

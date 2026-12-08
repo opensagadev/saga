@@ -623,7 +623,7 @@ static EdFloatControl *make_spline_float_control(f32 minimum, f32 maximum) {
 }
 
 inline SplineObject::SplineObject()
-    : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
+    : knots{}, points{}, led_file(Placeable::CurrentLedFile) {
 }
 
 inline SplineObject::~SplineObject() {
@@ -1238,12 +1238,12 @@ i32 EdInputStream::SerialiseString(char **text) {
 
 void *SplineHelper::CreateObject(void *, i32, i32) {
     SplineObject *spline = new (theMemoryManager.AllocPool(sizeof(SplineObject), 1)) SplineObject();
+    spline->next = NULL;
     spline->previous = last_object;
     if (last_object != NULL)
         last_object->next = spline;
-    const bool had_first = first_object != NULL;
     last_object = spline;
-    if (!had_first)
+    if (first_object == NULL)
         first_object = spline;
     ++object_count;
     return spline;
@@ -5186,7 +5186,7 @@ void EdClassObjectNameControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u3
 
 EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
              EdControl *member_control, i32 group)
-    : next(NULL), previous(NULL), attributes(0) {
+    : attributes(0) {
     char direct_type[32];
     i32 length = NuStrLen(type_name);
     if (length > 0 && type_name[length - 1] == '*') {
@@ -5467,10 +5467,6 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
         stream.SerialiseBuffer(&knot_count, sizeof(knot_count), 1);
         for (i32 index = 0; index < knot_count; ++index) {
             SplineKnot *knot = new (theMemoryManager.AllocPool(sizeof(SplineKnot), 1)) SplineKnot;
-            if (knot != NULL) {
-                knot->next = NULL;
-                knot->previous = NULL;
-            }
             knot->led_file = Placeable::CurrentLedFile;
             theKnotHelper.object_class->SerialiseObject(stream, knot);
             knot->spline = spline;
@@ -8559,18 +8555,14 @@ SplineObject *SplineObject::Clone() {
     SplineKnot *source = knots.first;
     for (i32 index = 0; index < knots.count; ++index) {
         SplineKnot *knot = new (theMemoryManager.AllocPool(sizeof(SplineKnot), 1)) SplineKnot;
-        if (knot != NULL) {
-            knot->next = NULL;
-            knot->previous = NULL;
-        }
         knot->spline = clone;
         knot->led_file = Placeable::CurrentLedFile;
+        knot->next = NULL;
         knot->previous = clone->knots.last;
         if (clone->knots.last != NULL)
             clone->knots.last->next = knot;
-        const bool had_first = clone->knots.first != NULL;
         clone->knots.last = knot;
-        if (!had_first)
+        if (clone->knots.first == NULL)
             clone->knots.first = knot;
         ++clone->knots.count;
         knot->position.x = source->position.x;
@@ -8583,8 +8575,8 @@ SplineObject *SplineObject::Clone() {
         knot->in_tangent.w = source->in_tangent.w;
         knot->out_tangent.x = source->out_tangent.x;
         knot->out_tangent.y = source->out_tangent.y;
-        knot->out_tangent.w = source->out_tangent.w;
         knot->out_tangent.z = source->out_tangent.z;
+        knot->out_tangent.w = source->out_tangent.w;
         source = source->next;
     }
     clone->step = step;
@@ -8686,19 +8678,16 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
     if (spline == NULL) {
         spline = new (theMemoryManager.AllocPool(sizeof(SplineObject), 1)) SplineObject();
         theClassEditor.MakeUniqueName("NewSpline", spline->name, sizeof(spline->name));
+        spline->next = NULL;
         spline->previous = theSplineHelper.last_object;
         if (theSplineHelper.last_object != NULL)
             theSplineHelper.last_object->next = spline;
-        else
-            theSplineHelper.first_object = spline;
         theSplineHelper.last_object = spline;
+        if (theSplineHelper.first_object == NULL)
+            theSplineHelper.first_object = spline;
         ++theSplineHelper.object_count;
     }
-    SplineKnot *knot = static_cast<SplineKnot *>(theMemoryManager.AllocPool(sizeof(SplineKnot), 1));
-    if (knot != NULL) {
-        knot->next = NULL;
-        knot->previous = NULL;
-    }
+    SplineKnot *knot = new (theMemoryManager.AllocPool(sizeof(SplineKnot), 1)) SplineKnot;
     knot->led_file = Placeable::CurrentLedFile;
     knot->spline = spline;
     if (selected_knot == NULL) {
@@ -8706,9 +8695,9 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
         knot->previous = spline->knots.last;
         if (spline->knots.last != NULL)
             spline->knots.last->next = knot;
-        else
-            spline->knots.first = knot;
         spline->knots.last = knot;
+        if (spline->knots.first == NULL)
+            spline->knots.first = knot;
     } else {
         knot->next = selected_knot->next;
         knot->previous = selected_knot;

@@ -277,8 +277,6 @@ void NetworkObject::Destroy() {
 }
 
 NetReplicator::NetReplicator(i32 group, float minimum_seconds, float maximum_seconds) {
-    next = 0;
-    previous = 0;
     if (minimum_seconds < 0.1f)
         minimum_seconds = 0.1f;
     if (maximum_seconds > 0.0f && maximum_seconds < 0.1f)

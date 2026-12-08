@@ -352,7 +352,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 
 inline SplineObject::SplineObject()
-    : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
+    : knots{}, points{}, led_file(Placeable::CurrentLedFile) {
 }
 
 inline void SplineKnot::operator delete(void *memory) {

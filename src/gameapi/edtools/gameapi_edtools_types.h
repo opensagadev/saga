@@ -562,13 +562,11 @@ struct EdMatrixControl : EdControl {
     static void cbChanged(eduimenu_s *, eduiitem_s *, u32);
     static void cbSelected(eduimenu_s *, eduiitem_s *, u32);
 };
-struct EdRef {
+struct EdRef : EdListNode<EdRef> {
     virtual void *GetMemberObject(void *);
     virtual void GetMemberData(void *, i32, void *, i32);
     virtual void SetMemberData(void *, i32, void *, i32, i16 *);
 
-    EdRef *next;
-    EdRef *previous;
     i32 type_id;
     char *name;
     i32 member_offset;
@@ -578,7 +576,7 @@ struct EdRef {
     i32 replication_group;
 
     void CheckType(i32);
-    EdRef() : next(NULL), previous(NULL) {
+    EdRef() {
     }
     EdRef(char *, char *, i32, i32, i32, EdControl *, i32);
     i32 GetAttributeData(void *, i32, i32, void *, i32);
@@ -863,9 +861,7 @@ struct SplineHelper : EdClassInterface {
     static void cbEdSplineSmoothKnot(eduimenu_s *, eduiitem_s *, u32);
     static void cbEdSplineSmoothSpline(eduimenu_s *, eduiitem_s *, u32);
 };
-struct SplineKnot {
-    SplineKnot *next;
-    SplineKnot *previous;
+struct SplineKnot : EdListNode<SplineKnot> {
     VuVec position;
     VuVec in_tangent;
     VuVec out_tangent;
@@ -941,10 +937,8 @@ inline SplinePointList::~SplinePointList() {
         delete block;
     }
 }
-struct SplineObject {
+struct SplineObject : EdListNode<SplineObject> {
     virtual ~SplineObject();
-    SplineObject *next;
-    SplineObject *previous;
     char name[32];
     SplineKnotList knots;
     SplinePointList points;
