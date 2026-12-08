@@ -61,6 +61,13 @@ bool ValidateShaderProgram(u32 program) {
     return valid != 0;
 }
 
+#ifdef __ANDROID__
+// The original was built against bionic's NDEBUG <ctype.h>, which defines isdigit inline.
+extern "C" inline int isdigit(int c) {
+    return c == -1 ? 0 : ((_ctype_ + 1)[(unsigned char)c] & _N);
+}
+#endif
+
 // Original specialized bodies: 360 bytes at 0x2a5390 and 412 bytes at 0x2a5500.
 static i32 GetHLSLRegisterIndex(const char *source, const char *uniform_name, bool texture) {
     char search_name[256];
@@ -80,17 +87,9 @@ static i32 GetHLSLRegisterIndex(const char *source, const char *uniform_name, bo
     } else if (NuToUpper(static_cast<u8>(*number)) == 'C') {
         ++number;
     }
-    // Bionic's NDEBUG inline isdigit, including its EOF test.
-    const i32 digit = *number;
-#ifdef __ANDROID__
-    if (digit == -1 || ((_ctype_ + 1)[static_cast<u8>(digit)] & 0x04) == 0) {
+    if (!isdigit(*number)) {
         return -1;
     }
-#else
-    if (digit < '0' || digit > '9') {
-        return -1;
-    }
-#endif
     i32 index = NuAToI(const_cast<char *>(number));
     const char *declaration = strstr(number, uniform_name + 1);
     if (declaration <= number || declaration == NULL) {
