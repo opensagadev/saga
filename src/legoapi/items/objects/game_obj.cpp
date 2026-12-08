@@ -1404,7 +1404,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         } else {
             object->field_0xf00 &= ~GAME_OBJECT_AI_UPDATE_FORCED;
             const u32 update_phase =
-                static_cast<u32>(object->apiobj.field_0x289) + static_cast<u32>(GameTimer.update_count);
+                static_cast<u32>(object->apiobj.field_0x289) + GameTimer.update_count;
             if (update_phase % static_cast<u32>(interval) != 0) {
                 object->field_0xf00 &= ~GAME_OBJECT_AI_UPDATE_PROCESS;
                 continue;
@@ -2542,7 +2542,7 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         if (remove != 0) {
             object->apiobj.character = 0;
             object->ai.reset_mode = 4;
-        } else if (respawn && (creature != NULL)) {
+        } else if (respawn) {
             object->apiobj.character = 0;
             object->ai.reset_mode = 1;
             object->ai.spawn_delay = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
