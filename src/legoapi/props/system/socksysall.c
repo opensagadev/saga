@@ -980,6 +980,9 @@ extern "C" {
         i32 length;
         NUVEC *from;
         NUVEC *to;
+        NUVEC *target;
+        f32 remaining;
+        f32 ratio;
         SOCK *sock = &system->sock[result->location.sock];
         NUVEC *point = &result->midpoint;
         if (sock->looping != 0)
@@ -997,8 +1000,8 @@ extern "C" {
                 from = &sock->segments[result->location.segment].midpoint;
                 to = &sock->segments[result->location.segment].next_midpoint;
             }
-            NUVEC *target = direction == 1 ? to : from;
-            f32 remaining = NuVecDist(point, target, NULL);
+            target = direction == 1 ? to : from;
+            remaining = NuVecDist(point, target, NULL);
             if (distance > remaining) {
                 *point = *target;
                 result->ratio = 0.0f;
@@ -1027,7 +1030,7 @@ extern "C" {
                 continue;
             }
             if (remaining > 0.0f && distance > 0.0f) {
-                f32 ratio = distance / remaining;
+                ratio = distance / remaining;
                 point->x += (target->x - point->x) * ratio;
                 point->y += (target->y - point->y) * ratio;
                 point->z += (target->z - point->z) * ratio;
