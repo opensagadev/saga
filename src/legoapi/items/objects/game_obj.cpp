@@ -1404,7 +1404,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         } else {
             object->field_0xf00 &= ~GAME_OBJECT_AI_UPDATE_FORCED;
             const u32 update_phase =
-                static_cast<u32>(object->apiobj.field_0x289) + static_cast<u32>(GameTimer.update_count);
+                static_cast<u32>(object->apiobj.field_0x289) + GameTimer.update_count;
             if (update_phase % static_cast<u32>(interval) != 0) {
                 object->field_0xf00 &= ~GAME_OBJECT_AI_UPDATE_PROCESS;
                 continue;
