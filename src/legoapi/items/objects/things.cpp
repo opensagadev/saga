@@ -287,9 +287,7 @@ void *SetLevelHack(i32 size) {
 }
 
 i32 objInNetWaitContext(GameObject_s *object, i32 context) {
-    if (LEGOCONTEXT_NETWAIT != -1 && object != NULL && LEGOCONTEXT_NETWAIT == object->character_context) {
-        return object->context_animation == context;
-    }
-    return false;
+    return LEGOCONTEXT_NETWAIT != -1 && object != NULL && LEGOCONTEXT_NETWAIT == object->character_context &&
+           object->context_animation == context;
 }
 
