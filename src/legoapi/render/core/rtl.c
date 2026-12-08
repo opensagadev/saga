@@ -1903,7 +1903,7 @@ static void cbFogAdjFar(eduimenu_s *, eduiitem_s *item, u32) {
     if (fogadjnear_item) {
         static_cast<edui_slider_s *>(fogadjnear_item)->range =
             game_farclip - static_cast<edui_slider_s *>(fogadjnear_item)->minimum;
-        game_nearclip = game_nearclip > game_farclip ? game_farclip : game_nearclip;
+        game_nearclip = game_farclip < game_nearclip ? game_farclip : game_nearclip;
         eduiItemSliderSetValEx(static_cast<edui_slider_s *>(fogadjnear_item), game_nearclip, 0, 0);
     }
 }
