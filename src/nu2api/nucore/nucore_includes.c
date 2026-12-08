@@ -2058,12 +2058,7 @@ i32 NuFileRead(NUFILE file, void *buf, i32 size) {
 
             available = MIN(info->buf_len + (i32)(info->buf_start - info->read_pos), size);
             if (available != 0) {
-                u32 to_read;
-                void *file_buf;
-
-                to_read = available;
-                file_buf = info->buf;
-                memcpy(char_buf, (void *)((usize)file_buf + (info->read_pos - info->buf_start) + 8), to_read);
+                memcpy(char_buf, &info->buf->data[info->read_pos - info->buf_start], available);
             }
 
             char_buf += available;
@@ -8260,12 +8255,12 @@ extern "C" {
             NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
             NuQFntSet(system_qfont);
             char *message;
+            va_list args;
             while (*(message = NuGetErrN(index++)) != '\0') {
                 NuQFntSetColour(system_qfont, 0xff000000);
                 NuQFntMove(system_qfont, 500.0f, y, 0.0f);
-                // Error entries are already formatted. Retail passed an uninitialized
-                // va_list to NuQFntPrintV here; print the text directly instead.
-                NuQFntPrintU(system_qfont, message);
+                // Error entries are already formatted; the va_list is never started.
+                NuQFntPrintV(system_qfont, message, args);
                 y += 150.0f;
             }
             NuQFntPopCoordinateSystem();

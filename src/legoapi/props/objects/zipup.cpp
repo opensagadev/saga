@@ -75,7 +75,7 @@ static void RopeMtxSetRotationZ(NUMTX *m, NUANG a) {
     m->m01 = NU_SIN_LUT(a);
     m->m10 = -m->m01;
     m->m22 = 1.0;
-    m->m02 = m->m12 = m->m03 = m->m23 = m->m20 = m->m21 = m->m13 = m->m30 = m->m31 = m->m32 = 0.0f;
+    m->m02 = m->m12 = m->m30 = m->m23 = m->m20 = m->m21 = m->m13 = m->m03 = m->m31 = m->m32 = 0.0f;
     m->m33 = 1.0;
 }
 
@@ -979,9 +979,9 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
         material = ropemtl;
     if (end == NULL || start == NULL)
         return;
-    NUVEC position, size;
     amount = NuFmax(0.0f, NuFmin(1.0f, amount));
     NUVEC direction = {end->x - start->x, end->y - start->y, end->z - start->z};
+    NUVEC position, size;
     f32 length = NuVecMag(&direction) * amount;
     f32 repeats = length / ROPELEN;
     NURND_VERTEX3D vertices[10];
@@ -1001,36 +1001,36 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
                   4.0f);
     u16 z_rotation, x_rotation;
     FindAnglesZX(&direction, &x_rotation, &z_rotation);
-    NUMTX matrix;
-    RopeMtxSetRotationZ(&matrix, z_rotation);
-    RopeMtxRotateX(&matrix, x_rotation);
-    NuMtxTranslate(&matrix, start);
-    NuRndrTriStrip3dClip(vertices, 10, &matrix, material);
+    NUMTXVU0 matrix;
+    RopeMtxSetRotationZ(&matrix.mtx, z_rotation);
+    RopeMtxRotateX(&matrix.mtx, x_rotation);
+    NuMtxTranslate(&matrix.mtx, start);
+    NuRndrTriStrip3dClip(vertices, 10, &matrix.mtx, material);
     if (Cheat_IsOn(3) == 0 || VehicleArea != 0)
         return;
     position = v000;
     size = v000;
-    position.y = 0.0f;
     f32 step = spacing * ROPELEN;
+    position.y = 0.0f;
     u16 rotation = 0;
     while (position.y < length) {
         if (grow_time >= time) {
             i32 angle = (i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f);
             f32 magnitude = (1.0f + NuTrigTable[(angle >> 1) & 0x7fff]) * scale;
-            size.x = size.y = size.z = magnitude;
+            size.z = size.y = size.x = magnitude;
         } else {
-            size.x = size.y = size.z = scale;
+            size.z = size.y = size.x = scale;
         }
         rotation = (u16)(rotation + 0x5555);
-        NuMtxSetScale(&matrix, &size);
-        NuMtxTranslate(&matrix, &position);
-        RopeMtxRotateY(&matrix, rotation);
-        RopeMtxRotateZ(&matrix, z_rotation);
-        RopeMtxRotateX(&matrix, x_rotation);
-        NuMtxTranslate(&matrix, start);
-        NuSpecialDrawAt(&WORLD->lev_objs[0x124].special, &matrix);
-        NuSpecialDrawAt(&WORLD->lev_objs[0x125].special, &matrix);
-        NuSpecialDrawAt(&WORLD->lev_objs[0x126].special, &matrix);
+        NuMtxSetScale(&matrix.mtx, &size);
+        NuMtxTranslate(&matrix.mtx, &position);
+        RopeMtxRotateY(&matrix.mtx, rotation);
+        RopeMtxRotateZ(&matrix.mtx, z_rotation);
+        RopeMtxRotateX(&matrix.mtx, x_rotation);
+        NuMtxTranslate(&matrix.mtx, start);
+        NuSpecialDrawAt(&WORLD->lev_objs[0x124].special, &matrix.mtx);
+        NuSpecialDrawAt(&WORLD->lev_objs[0x125].special, &matrix.mtx);
+        NuSpecialDrawAt(&WORLD->lev_objs[0x126].special, &matrix.mtx);
         position.y += step;
     }
 }

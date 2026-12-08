@@ -2567,8 +2567,9 @@ void CutScenes_Reset(WORLDINFO_s *world) {
                 bool start = true;
                 LEVEL_PROGRESS_s *progress = world->level_progress;
                 if (world->cutscene_sys != NULL) {
+                    i32 i;
                     i32 index = -1;
-                    for (i32 i = 0; i < world->cutscene_sys->count; ++i) {
+                    for (i = 0; i < world->cutscene_sys->count; ++i) {
                         if (world->cutscene_sys->cuts[i] == cut)
                             index = i;
                     }

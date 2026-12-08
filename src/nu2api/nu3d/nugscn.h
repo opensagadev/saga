@@ -170,7 +170,7 @@ typedef struct nugscn_s {
     i32 num_texture_anims;
     void *texture_anims;
     u16 *texture_anim_ids;
-    u32 max_portals;   // 0x6c
+    i32 max_portals;   // 0x6c
     NUPORTAL *portals; // 0x70, 0x20-byte entries
     i32 num_rooms;     // 0x74
     NUROOM *rooms;     // 0x78, 0x18-byte entries

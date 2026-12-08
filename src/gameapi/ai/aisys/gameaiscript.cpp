@@ -4395,6 +4395,7 @@ static void *Condition_PlayerInSockInit(AISYS_s *, char *name, AISCRIPT_s *) {
 
 static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6) {
+    i32 index;
     (void)sys;
     (void)processor;
     (void)param_6;
@@ -4406,7 +4407,7 @@ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     object->sock_speed_override = 1;
     object->current_speed_multiplier = 1.0f;
     i32 snap_to_speed = 0;
-    for (i32 index = 0; index < param_4; ++index) {
+    for (index = 0; index < param_4; ++index) {
         if (NuStrICmp(params[index], "FALSE") == 0) {
             object->sock_speed_override = 0;
         } else if (char *value = NuStrIStr(params[index], "multiplier")) {
@@ -6688,7 +6689,7 @@ static i32 Action_AddScriptProcessor(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         i32 override_count = 0;
         char override_names[4][32];
         f32 override_values[4];
-        for (i32 index = 0; index < param_count; ++index) {
+        for (u32 index = 0; index < param_count; ++index) {
             char *value;
             if ((value = NuStrIStr(params[index], "script=")) != NULL) {
                 value += 7;
@@ -7957,9 +7958,10 @@ static i32 Action_SetTechnoComplete(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet
                                     i32 first_time, f32) {
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (first_time) {
+        i32 index;
         TECHNO *techno = NULL;
         i32 complete = 1;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "techno");
             if (value != NULL) {
                 char *name = value + NuStrLen("techno") + 1;
@@ -8809,6 +8811,7 @@ static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
 
 static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet,
                                                  char **params, i32 num_params, i32 first_time, f32) {
+    i32 i;
     char script_name[64] = "default";
     NUVEC spline_offset = {0.0f, 0.0f, 0.0f};
     if (!first_time || num_params <= 0)
@@ -8822,7 +8825,7 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
     i32 relative_to_player = 0, creature_set = 0, looping = 0;
     AILOCATOR *relative_locator = NULL;
     GameObject_s *rider = NULL;
-    for (i32 i = 0; i < num_params; i++) {
+    for (i = 0; i < num_params; i++) {
         char *value = NuStrIStr(params[i], "mingroupsize");
         if (value != NULL)
             min_group_size = (i32)AIParamToFloat(processor, value + 13);
@@ -11202,13 +11205,14 @@ AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators, i32 count, f32 clip_r
 
 AILOCATOR_s *LocalGetNearestLocator(AILOCATOR_s **locators, i32 count, f32 clip_radius, NUVEC *position,
                                     f32 max_distance, i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
+    i32 i;
     f32 nearest_distance = max_distance == 1000000000.0f ? 1000000000.0f : max_distance * max_distance;
     i32 candidates[64];
     i32 candidate_count = 0;
     if (count > 64) {
         count = 64;
     }
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         if (locators[i] == NULL) {
             continue;
         }
@@ -11226,7 +11230,7 @@ AILOCATOR_s *LocalGetNearestLocator(AILOCATOR_s **locators, i32 count, f32 clip_
         return NULL;
     }
     i32 nearest = -1;
-    for (i32 i = 0; i < candidate_count; ++i) {
+    for (i = 0; i < candidate_count; ++i) {
         NUVEC delta;
         const f32 distance = NuVecDistSqr(position, &locators[candidates[i]]->position, &delta);
         if (min_delta_y != 1000000000.0f && min_delta_y > delta.y) {
@@ -11492,8 +11496,9 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 yaw = rider->apiobj.field_0x276;
             }
         } else {
+            i32 i;
             i32 eligible = 0;
-            for (i32 i = 0; i < zipup_count && i < 32; ++i) {
+            for (i = 0; i < zipup_count && i < 32; ++i) {
                 if (zipups[i] != NULL && zipups[i]->active)
                     ++eligible;
             }

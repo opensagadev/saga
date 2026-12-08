@@ -770,6 +770,7 @@ void ManageGameObjects() {
 }
 
 void CollideGameObjects(WORLDINFO_s *world) {
+    i32 index;
     if (world->level_sub_id != -1 && (world->area->flags & 0x80) != 0) {
         return;
     }
@@ -783,7 +784,7 @@ void CollideGameObjects(WORLDINFO_s *world) {
 
     GameObject_s *object = Obj;
     GameObject_s *scan = object;
-    for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++scan) {
+    for (index = 0; index < HIGHGAMEOBJECT; ++index, ++scan) {
         const i32 flags = scan->apiobj.flags_low;
         if ((flags & APIOBJECT_FLAG_IN_USE) == 0) {
             continue;
