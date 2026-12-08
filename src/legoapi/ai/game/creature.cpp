@@ -4593,7 +4593,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                 if ((object->apiobj.character_data->model_flags & 0x90) != 0x80) {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
-                        if (object->deflect_players)
+                        if (object->random_layer_variant)
                             green = 1;
                         else
                             blue = 1;
