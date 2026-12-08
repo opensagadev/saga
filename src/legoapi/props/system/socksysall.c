@@ -999,10 +999,51 @@ extern "C" {
             length = sock->length + 1;
         else
             length = sock->length;
-        for (;;) {
-            result->next_segment = static_cast<i16>(result->location.segment + 1);
-            if (result->next_segment == length && sock->looping != 0)
-                result->next_segment = 0;
+    next_segment:
+        result->next_segment = static_cast<i16>(result->location.segment + 1);
+        if (result->next_segment == length && sock->looping != 0)
+            result->next_segment = 0;
+        if (sock->mid != NULL) {
+            from = &sock->mid->pts[result->location.segment];
+            to = &sock->mid->pts[result->next_segment];
+        } else {
+            from = &sock->segments[result->location.segment].midpoint;
+            to = &sock->segments[result->location.segment].next_midpoint;
+        }
+        target = direction == 1 ? to : from;
+        remaining = NuVecDist(point, target, NULL);
+        if (distance > remaining) {
+            *point = *target;
+            result->ratio = 0.0f;
+            distance -= remaining;
+            if (direction == 1) {
+                if (sock->looping != 0) {
+                    ++result->location.segment;
+                    if (result->location.segment == length)
+                        result->location.segment = 0;
+                    goto next_segment;
+                }
+                if (result->location.segment < length) {
+                    ++result->location.segment;
+                    goto next_segment;
+                }
+            } else {
+                if (sock->looping != 0) {
+                    --result->location.segment;
+                    if (result->location.segment == -1)
+                        result->location.segment = sock->length;
+                    goto next_segment;
+                }
+                if (result->location.segment > 0) {
+                    --result->location.segment;
+                    goto next_segment;
+                }
+            }
+        } else if (remaining > 0.0f && distance > 0.0f) {
+            ratio = distance / remaining;
+            point->x += (target->x - point->x) * ratio;
+            point->y += (target->y - point->y) * ratio;
+            point->z += (target->z - point->z) * ratio;
             if (sock->mid != NULL) {
                 from = &sock->mid->pts[result->location.segment];
                 to = &sock->mid->pts[result->next_segment];
@@ -1010,52 +1051,9 @@ extern "C" {
                 from = &sock->segments[result->location.segment].midpoint;
                 to = &sock->segments[result->location.segment].next_midpoint;
             }
-            target = direction == 1 ? to : from;
-            remaining = NuVecDist(point, target, NULL);
-            if (distance > remaining) {
-                *point = *target;
-                result->ratio = 0.0f;
-                distance -= remaining;
-                if (direction == 1) {
-                    if (sock->looping != 0) {
-                        ++result->location.segment;
-                        if (result->location.segment == length)
-                            result->location.segment = 0;
-                    } else {
-                        if (result->location.segment >= length)
-                            break;
-                        ++result->location.segment;
-                    }
-                } else {
-                    if (sock->looping != 0) {
-                        --result->location.segment;
-                        if (result->location.segment == -1)
-                            result->location.segment = sock->length;
-                    } else {
-                        if (result->location.segment <= 0)
-                            break;
-                        --result->location.segment;
-                    }
-                }
-                continue;
-            }
-            if (remaining > 0.0f && distance > 0.0f) {
-                ratio = distance / remaining;
-                point->x += (target->x - point->x) * ratio;
-                point->y += (target->y - point->y) * ratio;
-                point->z += (target->z - point->z) * ratio;
-                if (sock->mid != NULL) {
-                    from = &sock->mid->pts[result->location.segment];
-                    to = &sock->mid->pts[result->next_segment];
-                } else {
-                    from = &sock->segments[result->location.segment].midpoint;
-                    to = &sock->segments[result->location.segment].next_midpoint;
-                }
-                result->ratio = NuVecDist(from, point, NULL) / NuVecDist(from, to, NULL);
-            } else {
-                result->ratio = 0.0f;
-            }
-            break;
+            result->ratio = NuVecDist(from, point, NULL) / NuVecDist(from, to, NULL);
+        } else {
+            result->ratio = 0.0f;
         }
         FillSockPosition(system, result);
         result->camera_position = temp_sockcampos;
