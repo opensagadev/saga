@@ -30,7 +30,6 @@ u32 NuSoundSystem::sGfxMemorySize = 0;
 i32 NuSoundSystem::sAllocdMemory[3] = {0};
 i32 NuSoundSystem::sTotalMemory[3] = {0};
 i32 NuSoundSystem::sPeakAllocdMemory[3] = {0};
-const i32 NuSoundSystem::sDefragInterval = 5;
 i32 NuSoundSystem::sDefragIntervalTimer;
 NuSoundBus *NuSoundSystem::sMasterBus = NULL;
 NuSoundRoutingTable *NuSoundSystem::sDefaultRoutingTable = NULL;
