@@ -21266,8 +21266,6 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     f32 walkable_normal_y = 0.0f;
 
     TERRAIN_SHAPE *surface;
-    TERRAIN_GROUP *group;
-    bool platform_group;
     if (hit_type != TERRAIN_HIT_TYPE_NONE) {
         surface = TerI->surface;
         f32 surface_alignment = 0.707f;
@@ -21277,13 +21275,8 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                                 TerI->movement_normal.z * surface->normals[0].z;
         }
 
-        group = NULL;
-        if (TerI->terrain_group_index != -1) {
-            group = &CurTerr->groups[TerI->terrain_group_index];
-        }
-        platform_group = group != NULL && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY;
-
-        if (platform_group) {
+        if (TerI->terrain_group_index != -1 &&
+            CurTerr->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
             const u8 base_hit_type = hit_type & TERRAIN_HIT_TYPE_CLASS_MASK;
             if (base_hit_type > TERRAIN_HIT_TYPE_FACE && surface_alignment < 0.95f) {
                 walkable_normal_y = 0.98f;
@@ -21345,7 +21338,7 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                 TerI->position.y += TerI->movement_normal.y * 0.0003f;
 
                 if (TerI->terrain_group_index != -1) {
-                    group = &CurTerr->groups[TerI->terrain_group_index];
+                    TERRAIN_GROUP *group = &CurTerr->groups[TerI->terrain_group_index];
                     if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
                         CurTerr->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
                     }
@@ -21410,8 +21403,8 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                 }
             }
 
-            const f32 contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
             if (walkable_normal_y > TerI->impact_normal.y) {
+                const f32 contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
                 TerI->position.x += response_normal.x * contact_push;
                 TerI->position.y += response_normal.y * contact_push;
                 const f32 movement_push = 0.0035f - TerI->unclamped_hit_time * 0.35f;
@@ -21434,6 +21427,7 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                 CurTrackInfo->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
                 CurTrackInfo->impact_normal = TerI->impact_normal;
             } else {
+                const f32 contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
                 TerI->position.x += response_normal.x * contact_push;
                 TerI->position.y += response_normal.y * contact_push;
                 TerI->position.z += response_normal.z * contact_push;

@@ -651,14 +651,12 @@ i32 Collection_GotAnyOfType(i32 type, u32 flags) {
     if (CollectList == NULL || CollectCount <= 0)
         return 0;
     for (i32 i = 0; i < CollectCount; ++i) {
-        i32 id = CollectList[i].id;
-        if (type != -1 && (signed char)GCDataList[id].uses_weapon_action != type)
+        if (type != -1 && (signed char)GCDataList[CollectList[i].id].uses_weapon_action != type)
             continue;
-        if (flags != 0 && (CDataList[id].model_flags & flags) != flags)
+        if (flags != 0 && (CDataList[CollectList[i].id].model_flags & flags) != flags)
             continue;
-        if (Collection_Got(id) == 0)
-            continue;
-        return 1;
+        if (Collection_Got(CollectList[i].id) != 0)
+            return 1;
     }
     return 0;
 }
