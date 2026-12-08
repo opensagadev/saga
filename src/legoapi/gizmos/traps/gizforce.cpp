@@ -1543,6 +1543,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
 }
 
 i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object) {
+    i32 i;
     NUVEC direction;
     struct ForceTarget {
         GIZFORCE_s *force;
@@ -1623,7 +1624,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
     if (los != NULL) {
         ForceTarget *oldest = NULL;
         f32 oldest_time = 1.0e9f;
-        for (i32 i = 0; i != count; ++i) {
+        for (i = 0; i != count; ++i) {
             const u32 timestamp = los->words[possible_forcetargets[i].index + 12];
             const f32 time = static_cast<f32>(timestamp);
             if (time < oldest_time) {
@@ -1670,7 +1671,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
     ForceTarget *best = NULL;
     los = object->gizforce_los_info;
     ForceTarget *target = possible_forcetargets;
-    for (i32 i = 0; i != count; ++i, ++target) {
+    for (i = 0; i != count; ++i, ++target) {
         if (los != NULL && (target->force == NULL || (target->force->field_0xaa & 0x80) == 0) && target->index != -1 &&
             ((los->words[target->index >> 5] & (1 << (target->index & 31))) == 0))
             continue;

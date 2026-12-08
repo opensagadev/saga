@@ -11205,13 +11205,14 @@ AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators, i32 count, f32 clip_r
 
 AILOCATOR_s *LocalGetNearestLocator(AILOCATOR_s **locators, i32 count, f32 clip_radius, NUVEC *position,
                                     f32 max_distance, i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
+    i32 i;
     f32 nearest_distance = max_distance == 1000000000.0f ? 1000000000.0f : max_distance * max_distance;
     i32 candidates[64];
     i32 candidate_count = 0;
     if (count > 64) {
         count = 64;
     }
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         if (locators[i] == NULL) {
             continue;
         }
@@ -11229,7 +11230,7 @@ AILOCATOR_s *LocalGetNearestLocator(AILOCATOR_s **locators, i32 count, f32 clip_
         return NULL;
     }
     i32 nearest = -1;
-    for (i32 i = 0; i < candidate_count; ++i) {
+    for (i = 0; i < candidate_count; ++i) {
         NUVEC delta;
         const f32 distance = NuVecDistSqr(position, &locators[candidates[i]]->position, &delta);
         if (min_delta_y != 1000000000.0f && min_delta_y > delta.y) {
