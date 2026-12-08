@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.131805,
+    "fuzzy_match_percent": 88.1326,
     "total_code": "4722419",
-    "matched_code": "858514",
-    "matched_code_percent": 18.179539,
+    "matched_code": "888045",
+    "matched_code_percent": 18.804874,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 7976,
-    "matched_functions_percent": 59.26146,
+    "matched_functions": 8147,
+    "matched_functions_percent": 60.531986,
     "total_units": 1
   },
   "text": {
@@ -14355,7 +14355,7 @@
           "address": 915776,
           "offset": 25808,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN19MechAutoJumpManagerC1EP7AISYS_s",
@@ -14522,7 +14522,7 @@
           "address": 916752,
           "offset": 26784,
           "size": 275,
-          "match_percent": 99.4186
+          "match_percent": 99.976746
         },
         {
           "name": "_ZN24CantPickupBombTimerAddon9OnProcessEN9MechAddon12ProcessStageEf",
@@ -14633,7 +14633,7 @@
           "address": 926912,
           "offset": 36944,
           "size": 157,
-          "match_percent": 99.725
+          "match_percent": 99.875
         },
         {
           "name": "_ZN17MechEdgeStopAddon9OnProcessEN9MechAddon12ProcessStageEf",
@@ -14696,7 +14696,7 @@
           "address": 914752,
           "offset": 24784,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN20MechInputTouchSystemC1Ev",
@@ -14888,7 +14888,7 @@
           "address": 4448432,
           "offset": 3558464,
           "size": 7833,
-          "match_percent": 61.416885
+          "match_percent": 61.419525
         },
         {
           "name": "_ZN20MechInputTouchSystemD1Ev",
@@ -14935,7 +14935,7 @@
           "address": 917136,
           "offset": 27168,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN36MechInputTouchBonusCavalryController6OnDownER12GameObject_sR11TouchHolder",
@@ -15046,7 +15046,7 @@
           "address": 914848,
           "offset": 24880,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN25MechInputTouchButtonFaker6RenderEv",
@@ -15325,7 +15325,7 @@
           "address": 915040,
           "offset": 25072,
           "size": 635,
-          "match_percent": 99.76271
+          "match_percent": 99.9661
         },
         {
           "name": "_ZN13MechTouchTaskD1Ev",
@@ -15725,7 +15725,7 @@
           "address": 4473040,
           "offset": 3583072,
           "size": 615,
-          "match_percent": 97.944824
+          "match_percent": 98.0
         },
         {
           "name": "_ZN24MechTouchTaskPlannedGoToC2ER36MechInputTouchGestureBasedControllerP19MechObjectInterfacePb",
@@ -15733,7 +15733,7 @@
           "address": 4473040,
           "offset": 3583072,
           "size": 615,
-          "match_percent": 97.944824
+          "match_percent": 98.0
         },
         {
           "name": "_ZN35MechTouchTaskPlannedDoubleClickGoTo7OnStartEv",
@@ -15749,7 +15749,7 @@
           "address": 4475008,
           "offset": 3585040,
           "size": 606,
-          "match_percent": 90.933334
+          "match_percent": 90.96296
         },
         {
           "name": "_ZN24MechTouchTaskPlannedGoTo7OnStartEv",
@@ -15765,7 +15765,7 @@
           "address": 4475776,
           "offset": 3585808,
           "size": 1000,
-          "match_percent": 96.3924
+          "match_percent": 96.40929
         },
         {
           "name": "_ZN24MechTouchTaskPlannedGoTo17GenerateWaypointsEv",
@@ -15789,7 +15789,7 @@
           "address": 4478944,
           "offset": 3588976,
           "size": 227,
-          "match_percent": 99.932205
+          "match_percent": 100.0
         },
         {
           "name": "_ZN35MechTouchTaskPlannedDoubleClickGoToC2ER36MechInputTouchGestureBasedControllerP19MechObjectInterface",
@@ -15797,7 +15797,7 @@
           "address": 4478944,
           "offset": 3588976,
           "size": 227,
-          "match_percent": 99.932205
+          "match_percent": 100.0
         },
         {
           "name": "_ZN19MechTouchTaskAttackC1ER36MechInputTouchGestureBasedControllerP19MechObjectInterfaceRK5VuVec",
@@ -16580,7 +16580,7 @@
           "address": 917232,
           "offset": 27264,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN39MechInputTouchDeathStarTurretController6OnDownER12GameObject_sR11TouchHolder",
@@ -16707,7 +16707,7 @@
           "address": 916128,
           "offset": 26160,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN36MechInputTouchGestureBasedController6RenderEv",
@@ -16763,7 +16763,7 @@
           "address": 4511696,
           "offset": 3621728,
           "size": 252,
-          "match_percent": 99.916664
+          "match_percent": 100.0
         },
         {
           "name": "_ZN36MechInputTouchGestureBasedControllerC2EiNS_9StickModeE",
@@ -16771,7 +16771,7 @@
           "address": 4511696,
           "offset": 3621728,
           "size": 252,
-          "match_percent": 99.916664
+          "match_percent": 100.0
         },
         {
           "name": "_ZN36MechInputTouchGestureBasedController11MenuDisableEv",
@@ -16883,7 +16883,7 @@
           "address": 4518208,
           "offset": 3628240,
           "size": 1073,
-          "match_percent": 95.289474
+          "match_percent": 95.307014
         },
         {
           "name": "_ZThn108_N36MechInputTouchGestureBasedController7OnSwipeER12GameObject_sR11TouchHolderi",
@@ -16970,7 +16970,7 @@
           "address": 927072,
           "offset": 37104,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN35MechInputTouchGestureTrackingSystemD1Ev",
@@ -17129,7 +17129,7 @@
           "address": 914944,
           "offset": 24976,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN28MechInputTouchMainControllerD1Ev",
@@ -17368,7 +17368,7 @@
           "address": 916224,
           "offset": 26256,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN28MechInputTouchMenuController6UpdateEPK16NuInputTouchData",
@@ -17559,7 +17559,7 @@
           "address": 917040,
           "offset": 27072,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN31MechInputTouchPodraceController6OnDownER12GameObject_sR11TouchHolder",
@@ -17670,7 +17670,7 @@
           "address": 917328,
           "offset": 27360,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN36MechInputTouchSpeederChaseController6OnDownER12GameObject_sR11TouchHolder",
@@ -17861,7 +17861,7 @@
           "address": 916320,
           "offset": 26352,
           "size": 105,
-          "match_percent": 99.42105
+          "match_percent": 99.73684
         },
         {
           "name": "_ZN29VirtualControlDPad_LockButton7ProcessEf",
@@ -18268,7 +18268,7 @@
           "address": 915872,
           "offset": 25904,
           "size": 157,
-          "match_percent": 99.725
+          "match_percent": 99.875
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddonD1Ev",
@@ -18324,7 +18324,7 @@
           "address": 4497120,
           "offset": 3607152,
           "size": 307,
-          "match_percent": 83.36364
+          "match_percent": 83.40909
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon21AnalyseJumpTrajectoryEv",
@@ -18340,7 +18340,7 @@
           "address": 4497776,
           "offset": 3607808,
           "size": 3072,
-          "match_percent": 95.535286
+          "match_percent": 95.54217
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon19LookForLandingPointEv",
@@ -18403,7 +18403,7 @@
           "address": 915680,
           "offset": 25712,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZNK19MechObjectInterface17GetFloorTargetPosER5VuVeci",
@@ -19794,7 +19794,7 @@
           "address": 916656,
           "offset": 26688,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN31ClickToPressStartGestureTracker7OnClickER12GameObject_sR11TouchHolder",
@@ -20201,7 +20201,7 @@
           "address": 916432,
           "offset": 26464,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         }
       ]
     },
@@ -20216,7 +20216,7 @@
           "address": 916528,
           "offset": 26560,
           "size": 113,
-          "match_percent": 99.47619
+          "match_percent": 99.7619
         },
         {
           "name": "_ZN11MechTouchUI9OnReleaseER12GameObject_sR11TouchHolder",
@@ -20807,7 +20807,7 @@
           "address": 928992,
           "offset": 39024,
           "size": 811,
-          "match_percent": 99.8366
+          "match_percent": 99.99346
         },
         {
           "name": "_ZN10BaseEditor10InitialiseER9variptr_uS1_i",
@@ -22447,7 +22447,7 @@
           "address": 5495216,
           "offset": 4605248,
           "size": 174,
-          "match_percent": 99.954544
+          "match_percent": 100.0
         },
         {
           "name": "_Z9EdDrawEndv",
@@ -22455,7 +22455,7 @@
           "address": 5495392,
           "offset": 4605424,
           "size": 63,
-          "match_percent": 99.882355
+          "match_percent": 100.0
         },
         {
           "name": "_Z9EdDrawMtxPK5VuMtx",
@@ -22463,7 +22463,7 @@
           "address": 5495456,
           "offset": 4605488,
           "size": 49,
-          "match_percent": 99.916664
+          "match_percent": 100.0
         },
         {
           "name": "_Z17EdDrawLineSegmentRK5VuVecS1_i",
@@ -22471,7 +22471,7 @@
           "address": 5495520,
           "offset": 4605552,
           "size": 352,
-          "match_percent": 63.211113
+          "match_percent": 63.22222
         },
         {
           "name": "_Z15EdDrawLineCrossRK5VuVecfi",
@@ -22551,7 +22551,7 @@
           "address": 5501616,
           "offset": 4611648,
           "size": 464,
-          "match_percent": 65.70968
+          "match_percent": 65.71774
         },
         {
           "name": "_Z16EdDrawPolySectorRK5VuVecfiiiii",
@@ -24583,7 +24583,7 @@
           "address": 5575344,
           "offset": 4685376,
           "size": 831,
-          "match_percent": 72.43114
+          "match_percent": 72.449104
         },
         {
           "name": "_Z16BezierLineLengthR5VuVecS0_S0_S0_f",
@@ -24615,7 +24615,7 @@
           "address": 5578176,
           "offset": 4688208,
           "size": 975,
-          "match_percent": 99.035355
+          "match_percent": 99.05051
         },
         {
           "name": "_ZN16SplinePointBlockC1Ev",
@@ -25183,7 +25183,7 @@
           "address": 5610976,
           "offset": 4721008,
           "size": 420,
-          "match_percent": 93.05102
+          "match_percent": 93.07143
         },
         {
           "name": "_ZN11ClassEditor9SerialiseER8EdStream",
@@ -30173,7 +30173,7 @@
           "address": 924288,
           "offset": 34320,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z16GetAnimDirectionP12nuinstanim_s",
@@ -30332,7 +30332,7 @@
           "address": 3734864,
           "offset": 2844896,
           "size": 141,
-          "match_percent": 92.41936
+          "match_percent": 92.451614
         },
         {
           "name": "eduicbItemDestroyProp",
@@ -30580,7 +30580,7 @@
           "address": 3762800,
           "offset": 2872832,
           "size": 1052,
-          "match_percent": 91.54237
+          "match_percent": 91.57204
         },
         {
           "name": "eduicbProcessColourPick",
@@ -31116,7 +31116,7 @@
           "address": 3779840,
           "offset": 2889872,
           "size": 231,
-          "match_percent": 99.80769
+          "match_percent": 99.86539
         },
         {
           "name": "eduiItemColourPickCreate",
@@ -31340,7 +31340,7 @@
           "address": 3786736,
           "offset": 2896768,
           "size": 76,
-          "match_percent": 99.94444
+          "match_percent": 99.833336
         },
         {
           "name": "eduiMenuDestroyItems",
@@ -31868,7 +31868,7 @@
           "address": 3811136,
           "offset": 2921168,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "eduiGetCursorCoords",
@@ -31932,7 +31932,7 @@
           "address": 3812400,
           "offset": 2922432,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "eduiRenderCursor",
@@ -31940,7 +31940,7 @@
           "address": 3812432,
           "offset": 2922464,
           "size": 1016,
-          "match_percent": 99.900475
+          "match_percent": 99.90521
         },
         {
           "name": "edmainRender",
@@ -31948,7 +31948,7 @@
           "address": 3813456,
           "offset": 2923488,
           "size": 266,
-          "match_percent": 99.93846
+          "match_percent": 99.92308
         },
         {
           "name": "eduiInit",
@@ -31964,7 +31964,7 @@
           "address": 3813872,
           "offset": 2923904,
           "size": 1047,
-          "match_percent": 92.604836
+          "match_percent": 92.60081
         },
         {
           "name": "edmainInitEx",
@@ -32020,7 +32020,7 @@
           "address": 3816800,
           "offset": 2926832,
           "size": 54,
-          "match_percent": 99.666664
+          "match_percent": 100.0
         },
         {
           "name": "edcamSetSpeed",
@@ -32028,7 +32028,7 @@
           "address": 3816864,
           "offset": 2926896,
           "size": 68,
-          "match_percent": 99.63636
+          "match_percent": 100.0
         },
         {
           "name": "cbmcfgCameraSpeed",
@@ -32044,7 +32044,7 @@
           "address": 3817040,
           "offset": 2927072,
           "size": 62,
-          "match_percent": 99.94118
+          "match_percent": 100.0
         },
         {
           "name": "cbSetAutoSpeed",
@@ -32060,7 +32060,7 @@
           "address": 3817248,
           "offset": 2927280,
           "size": 54,
-          "match_percent": 99.666664
+          "match_percent": 100.0
         },
         {
           "name": "edcamSetAdjustFreedom",
@@ -32068,7 +32068,7 @@
           "address": 3817312,
           "offset": 2927344,
           "size": 110,
-          "match_percent": 99.93939
+          "match_percent": 100.0
         },
         {
           "name": "_Z21do_Pad_flymode_cameraP7edcam_sfP7nupad_s",
@@ -32124,7 +32124,7 @@
           "address": 3822896,
           "offset": 2932928,
           "size": 69,
-          "match_percent": 99.57143
+          "match_percent": 99.85714
         },
         {
           "name": "edcamSetAng",
@@ -32132,7 +32132,7 @@
           "address": 3822976,
           "offset": 2933008,
           "size": 32,
-          "match_percent": 99.71429
+          "match_percent": 100.0
         },
         {
           "name": "edcamSetPosAng",
@@ -32140,7 +32140,7 @@
           "address": 3823008,
           "offset": 2933040,
           "size": 89,
-          "match_percent": 99.55556
+          "match_percent": 99.888885
         },
         {
           "name": "edcamGetPosAng",
@@ -32148,7 +32148,7 @@
           "address": 3823104,
           "offset": 2933136,
           "size": 100,
-          "match_percent": 99.82143
+          "match_percent": 100.0
         },
         {
           "name": "edcamGetPosAngSnap",
@@ -32156,7 +32156,7 @@
           "address": 3823216,
           "offset": 2933248,
           "size": 100,
-          "match_percent": 99.82143
+          "match_percent": 100.0
         },
         {
           "name": "_Z17edcamSetContolleri",
@@ -32164,7 +32164,7 @@
           "address": 3823328,
           "offset": 2933360,
           "size": 41,
-          "match_percent": 99.8
+          "match_percent": 100.0
         },
         {
           "name": "edcamSetDist",
@@ -32172,7 +32172,7 @@
           "address": 3823376,
           "offset": 2933408,
           "size": 28,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "edcamGetDist",
@@ -32180,7 +32180,7 @@
           "address": 3823408,
           "offset": 2933440,
           "size": 22,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "edcamGetEdCam",
@@ -32196,7 +32196,7 @@
           "address": 3823472,
           "offset": 2933504,
           "size": 42,
-          "match_percent": 99.7
+          "match_percent": 100.0
         },
         {
           "name": "edcamGetOffset",
@@ -32204,7 +32204,7 @@
           "address": 3823520,
           "offset": 2933552,
           "size": 42,
-          "match_percent": 99.7
+          "match_percent": 100.0
         },
         {
           "name": "edcamMtx",
@@ -32212,7 +32212,7 @@
           "address": 3823568,
           "offset": 2933600,
           "size": 197,
-          "match_percent": 99.933334
+          "match_percent": 100.0
         },
         {
           "name": "edcamSet",
@@ -32953,7 +32953,7 @@
           "address": 3180493,
           "offset": 2290525,
           "size": 116,
-          "match_percent": 99.96774
+          "match_percent": 100.0
         },
         {
           "name": "saveloadASLoad",
@@ -32961,7 +32961,7 @@
           "address": 3180609,
           "offset": 2290641,
           "size": 114,
-          "match_percent": 99.96667
+          "match_percent": 100.0
         },
         {
           "name": "saveloadASCallEachFrame",
@@ -32969,7 +32969,7 @@
           "address": 3180723,
           "offset": 2290755,
           "size": 149,
-          "match_percent": 99.925
+          "match_percent": 99.975
         },
         {
           "name": "saveloadASFormat",
@@ -33024,7 +33024,7 @@
           "address": 3171277,
           "offset": 2281309,
           "size": 107,
-          "match_percent": 99.96296
+          "match_percent": 100.0
         },
         {
           "name": "_Z17NuWindAllocateGrpv",
@@ -33032,7 +33032,7 @@
           "address": 3171384,
           "offset": 2281416,
           "size": 119,
-          "match_percent": 99.97222
+          "match_percent": 100.0
         },
         {
           "name": "_Z13NuWindFreeGrpP11NuWindGType",
@@ -33056,7 +33056,7 @@
           "address": 3172441,
           "offset": 2282473,
           "size": 4927,
-          "match_percent": 99.94955
+          "match_percent": 99.9503
         },
         {
           "name": "NuWindUpdate",
@@ -33072,7 +33072,7 @@
           "address": 3177446,
           "offset": 2287478,
           "size": 589,
-          "match_percent": 99.97575
+          "match_percent": 99.98182
         },
         {
           "name": "NuWindSetup",
@@ -33080,7 +33080,7 @@
           "address": 3178035,
           "offset": 2288067,
           "size": 84,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_GLOBAL__sub_I_nuwind.c",
@@ -33189,7 +33189,7 @@
           "address": 928512,
           "offset": 38544,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN13NetFtpManager7ReceiveE10NetMessagehRK10NetAddress",
@@ -33404,7 +33404,7 @@
           "address": 927840,
           "offset": 37872,
           "size": 177,
-          "match_percent": 99.666664
+          "match_percent": 99.833336
         },
         {
           "name": "_ZN10NetMessage10RaiseErrorEv",
@@ -33451,7 +33451,7 @@
           "address": 928032,
           "offset": 38064,
           "size": 283,
-          "match_percent": 99.434784
+          "match_percent": 99.95652
         },
         {
           "name": "_ZN9TTNetwork7DisplayEP15ThingRenderData",
@@ -33705,7 +33705,7 @@
           "address": 928608,
           "offset": 38640,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN14NetInputStream10BeginBlockEPKc",
@@ -33929,7 +33929,7 @@
           "address": 5433264,
           "offset": 4543296,
           "size": 492,
-          "match_percent": 87.60839
+          "match_percent": 87.61539
         },
         {
           "name": "_ZN13NetworkObject10InitialiseEiPvP7EdClassRK7NetPeeri",
@@ -34425,7 +34425,7 @@
           "address": 5450768,
           "offset": 4560800,
           "size": 496,
-          "match_percent": 99.96429
+          "match_percent": 99.98214
         },
         {
           "name": "_ZN20NetworkObjectManager14BindReplicatorEP13NetReplicatorPK7EdClass",
@@ -34656,7 +34656,7 @@
           "address": 928896,
           "offset": 38928,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z14GetMatchLengthPhS_m",
@@ -34688,7 +34688,7 @@
           "address": 5466064,
           "offset": 4576096,
           "size": 1320,
-          "match_percent": 85.56863
+          "match_percent": 85.585434
         }
       ]
     },
@@ -34703,7 +34703,7 @@
           "address": 928800,
           "offset": 38832,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZNK13NetSmallStats4DrawEffffNS_5eInfoE",
@@ -34782,7 +34782,7 @@
           "address": 916032,
           "offset": 26064,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN10TouchHacks20GetLoseStudsDieValueEv",
@@ -34878,7 +34878,7 @@
           "address": 4503600,
           "offset": 3613632,
           "size": 698,
-          "match_percent": 73.798615
+          "match_percent": 73.826385
         },
         {
           "name": "_ZN10TouchHacks33CheckForAboutToRunIntoKillTerrainER12GameObject_sf",
@@ -34910,7 +34910,7 @@
           "address": 4505312,
           "offset": 3615344,
           "size": 287,
-          "match_percent": 99.63636
+          "match_percent": 99.71429
         },
         {
           "name": "_ZN10TouchHacks26CalculateJumpVelToHitPointER12GameObject_sRK5VuVec",
@@ -34926,7 +34926,7 @@
           "address": 4505744,
           "offset": 3615776,
           "size": 390,
-          "match_percent": 99.864586
+          "match_percent": 99.927086
         },
         {
           "name": "_ZN10TouchHacks14CanJumpToPointER12GameObject_sRK5VuVec",
@@ -35181,7 +35181,7 @@
           "address": 928320,
           "offset": 38352,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN18NetListenerBindingC1EP20NetListenerInterfacehPc",
@@ -35380,7 +35380,7 @@
           "address": 928416,
           "offset": 38448,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "UtilGetTime",
@@ -35396,7 +35396,7 @@
           "address": 5428160,
           "offset": 4538192,
           "size": 22,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "UtilFrameStart",
@@ -35404,7 +35404,7 @@
           "address": 5428192,
           "offset": 4538224,
           "size": 123,
-          "match_percent": 99.93939
+          "match_percent": 99.969696
         }
       ]
     },
@@ -35419,7 +35419,7 @@
           "address": 928704,
           "offset": 38736,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN16V2SessionManager13VerifyStringsEPPcS1_iS0_",
@@ -35658,7 +35658,7 @@
           "address": 927264,
           "offset": 37296,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN21VirtualStackAllocatorC1Ev",
@@ -35791,7 +35791,7 @@
           "address": 891081,
           "offset": 1113,
           "size": 461,
-          "match_percent": 99.82727
+          "match_percent": 99.84545
         },
         {
           "name": "_GLOBAL__sub_I_legoapi_tag.cpp",
@@ -35823,7 +35823,7 @@
           "address": 2413808,
           "offset": 1523840,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_Z7TagCodeP12GameObject_sS0_iii",
@@ -35895,7 +35895,7 @@
           "address": 2419824,
           "offset": 1529856,
           "size": 3425,
-          "match_percent": 81.433784
+          "match_percent": 81.437836
         },
         {
           "name": "_Z18TakeOverGameObjectP12GameObject_sS0_ii",
@@ -36384,7 +36384,7 @@
           "address": 926240,
           "offset": 36272,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z18Tag_ResetTransfersv",
@@ -36392,7 +36392,7 @@
           "address": 5233728,
           "offset": 4343760,
           "size": 36,
-          "match_percent": 99.5
+          "match_percent": 99.833336
         },
         {
           "name": "_Z15Tag_NewTransferP12GameObject_sS0_",
@@ -36408,7 +36408,7 @@
           "address": 5234352,
           "offset": 4344384,
           "size": 2111,
-          "match_percent": 76.54831
+          "match_percent": 76.62802
         },
         {
           "name": "_Z19Buck_StartRiderJumpP12GameObject_sS0_",
@@ -36494,7 +36494,143 @@
           "address": 925856,
           "offset": 35888,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
+        },
+        {
+          "name": "_Z21ObjOpponentStillThereP12GameObject_sS0_f",
+          "demangled_name": "ObjOpponentStillThere(GameObject_s*, GameObject_s*, float)",
+          "address": 5189200,
+          "offset": 4299232,
+          "size": 258,
+          "match_percent": 90.14286
+        },
+        {
+          "name": "_Z12SetWeaponOutP12GameObject_s",
+          "demangled_name": "SetWeaponOut(GameObject_s*)",
+          "address": 5189472,
+          "offset": 4299504,
+          "size": 97,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z13FastWeaponOutP12GameObject_si",
+          "demangled_name": "FastWeaponOut(GameObject_s*, int)",
+          "address": 5189584,
+          "offset": 4299616,
+          "size": 315,
+          "match_percent": 86.11842
+        },
+        {
+          "name": "_Z13SlowWeaponOutP12GameObject_s",
+          "demangled_name": "SlowWeaponOut(GameObject_s*)",
+          "address": 5189904,
+          "offset": 4299936,
+          "size": 407,
+          "match_percent": 82.73786
+        },
+        {
+          "name": "_Z13KeepWeaponOutP12GameObject_s",
+          "demangled_name": "KeepWeaponOut(GameObject_s*)",
+          "address": 5190320,
+          "offset": 4300352,
+          "size": 36,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z11SetWeaponInP12GameObject_s",
+          "demangled_name": "SetWeaponIn(GameObject_s*)",
+          "address": 5190368,
+          "offset": 4300400,
+          "size": 89,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z12FastWeaponInP12GameObject_si",
+          "demangled_name": "FastWeaponIn(GameObject_s*, int)",
+          "address": 5190464,
+          "offset": 4300496,
+          "size": 315,
+          "match_percent": 83.039474
+        },
+        {
+          "name": "_Z12SlowWeaponInP12GameObject_s",
+          "demangled_name": "SlowWeaponIn(GameObject_s*)",
+          "address": 5190784,
+          "offset": 4300816,
+          "size": 370,
+          "match_percent": 98.85227
+        },
+        {
+          "name": "_Z13WeaponOutCodeP12GameObject_s",
+          "demangled_name": "WeaponOutCode(GameObject_s*)",
+          "address": 5191168,
+          "offset": 4301200,
+          "size": 1059,
+          "match_percent": 98.27897
+        },
+        {
+          "name": "_Z12WeaponInCodeP12GameObject_s",
+          "demangled_name": "WeaponInCode(GameObject_s*)",
+          "address": 5192240,
+          "offset": 4302272,
+          "size": 747,
+          "match_percent": 81.48538
+        },
+        {
+          "name": "_Z12KeepWeaponInP12GameObject_s",
+          "demangled_name": "KeepWeaponIn(GameObject_s*)",
+          "address": 5192992,
+          "offset": 4303024,
+          "size": 36,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z15AutoWeaponOnOffP12GameObject_s",
+          "demangled_name": "AutoWeaponOnOff(GameObject_s*)",
+          "address": 5193040,
+          "offset": 4303072,
+          "size": 251,
+          "match_percent": 99.97143
+        },
+        {
+          "name": "_Z17WeaponScalingCodeP12GameObject_s",
+          "demangled_name": "WeaponScalingCode(GameObject_s*)",
+          "address": 5193296,
+          "offset": 4303328,
+          "size": 267,
+          "match_percent": 99.98182
+        },
+        {
+          "name": "_Z14NewBlockActionP12GameObject_s",
+          "demangled_name": "NewBlockAction(GameObject_s*)",
+          "address": 5193568,
+          "offset": 4303600,
+          "size": 230,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z8BlockSfxP12GameObject_s",
+          "demangled_name": "BlockSfx(GameObject_s*)",
+          "address": 5193808,
+          "offset": 4303840,
+          "size": 133,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z11CanStepBackP12GameObject_s",
+          "demangled_name": "CanStepBack(GameObject_s*)",
+          "address": 5193952,
+          "offset": 4303984,
+          "size": 139,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z18StepBackFromTargetP12GameObject_s",
+          "demangled_name": "StepBackFromTarget(GameObject_s*)",
+          "address": 5194096,
+          "offset": 4304128,
+          "size": 711,
+          "match_percent": 71.552795
         },
         {
           "name": "_Z13ComboHitFrameP12GameObject_si",
@@ -36534,7 +36670,7 @@
           "address": 5195376,
           "offset": 4305408,
           "size": 1185,
-          "match_percent": 99.06201
+          "match_percent": 99.120155
         }
       ]
     },
@@ -36604,7 +36740,7 @@
           "address": 927168,
           "offset": 37200,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z14DrawRopeCurvedP7nuvec_sS0_iiP7numtl_s",
@@ -36729,7 +36865,7 @@
           "address": 926144,
           "offset": 36176,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL21SuperCarry_PartImpactP6PART_s",
@@ -36880,7 +37016,7 @@
           "address": 925760,
           "offset": 35792,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL22ClimbObject_FindNormalP13CLIMBOBJECT_s",
@@ -37001,142 +37137,6 @@
           "offset": 4299088,
           "size": 140,
           "match_percent": 100.0
-        },
-        {
-          "name": "_Z21ObjOpponentStillThereP12GameObject_sS0_f",
-          "demangled_name": "ObjOpponentStillThere(GameObject_s*, GameObject_s*, float)",
-          "address": 5189200,
-          "offset": 4299232,
-          "size": 258,
-          "match_percent": 90.14286
-        },
-        {
-          "name": "_Z12SetWeaponOutP12GameObject_s",
-          "demangled_name": "SetWeaponOut(GameObject_s*)",
-          "address": 5189472,
-          "offset": 4299504,
-          "size": 97,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z13FastWeaponOutP12GameObject_si",
-          "demangled_name": "FastWeaponOut(GameObject_s*, int)",
-          "address": 5189584,
-          "offset": 4299616,
-          "size": 315,
-          "match_percent": 85.72369
-        },
-        {
-          "name": "_Z13SlowWeaponOutP12GameObject_s",
-          "demangled_name": "SlowWeaponOut(GameObject_s*)",
-          "address": 5189904,
-          "offset": 4299936,
-          "size": 407,
-          "match_percent": 82.73786
-        },
-        {
-          "name": "_Z13KeepWeaponOutP12GameObject_s",
-          "demangled_name": "KeepWeaponOut(GameObject_s*)",
-          "address": 5190320,
-          "offset": 4300352,
-          "size": 36,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z11SetWeaponInP12GameObject_s",
-          "demangled_name": "SetWeaponIn(GameObject_s*)",
-          "address": 5190368,
-          "offset": 4300400,
-          "size": 89,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z12FastWeaponInP12GameObject_si",
-          "demangled_name": "FastWeaponIn(GameObject_s*, int)",
-          "address": 5190464,
-          "offset": 4300496,
-          "size": 315,
-          "match_percent": 83.039474
-        },
-        {
-          "name": "_Z12SlowWeaponInP12GameObject_s",
-          "demangled_name": "SlowWeaponIn(GameObject_s*)",
-          "address": 5190784,
-          "offset": 4300816,
-          "size": 370,
-          "match_percent": 98.85227
-        },
-        {
-          "name": "_Z13WeaponOutCodeP12GameObject_s",
-          "demangled_name": "WeaponOutCode(GameObject_s*)",
-          "address": 5191168,
-          "offset": 4301200,
-          "size": 1059,
-          "match_percent": 98.27897
-        },
-        {
-          "name": "_Z12WeaponInCodeP12GameObject_s",
-          "demangled_name": "WeaponInCode(GameObject_s*)",
-          "address": 5192240,
-          "offset": 4302272,
-          "size": 747,
-          "match_percent": 81.48538
-        },
-        {
-          "name": "_Z12KeepWeaponInP12GameObject_s",
-          "demangled_name": "KeepWeaponIn(GameObject_s*)",
-          "address": 5192992,
-          "offset": 4303024,
-          "size": 36,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z15AutoWeaponOnOffP12GameObject_s",
-          "demangled_name": "AutoWeaponOnOff(GameObject_s*)",
-          "address": 5193040,
-          "offset": 4303072,
-          "size": 251,
-          "match_percent": 99.97143
-        },
-        {
-          "name": "_Z17WeaponScalingCodeP12GameObject_s",
-          "demangled_name": "WeaponScalingCode(GameObject_s*)",
-          "address": 5193296,
-          "offset": 4303328,
-          "size": 267,
-          "match_percent": 99.98182
-        },
-        {
-          "name": "_Z14NewBlockActionP12GameObject_s",
-          "demangled_name": "NewBlockAction(GameObject_s*)",
-          "address": 5193568,
-          "offset": 4303600,
-          "size": 230,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z8BlockSfxP12GameObject_s",
-          "demangled_name": "BlockSfx(GameObject_s*)",
-          "address": 5193808,
-          "offset": 4303840,
-          "size": 133,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z11CanStepBackP12GameObject_s",
-          "demangled_name": "CanStepBack(GameObject_s*)",
-          "address": 5193952,
-          "offset": 4303984,
-          "size": 139,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z18StepBackFromTargetP12GameObject_s",
-          "demangled_name": "StepBackFromTarget(GameObject_s*)",
-          "address": 5194096,
-          "offset": 4304128,
-          "size": 711,
-          "match_percent": 71.552795
         }
       ]
     },
@@ -37206,7 +37206,7 @@
           "address": 925664,
           "offset": 35696,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL26BigJump_JumpAction_DefaultP12GameObject_s",
@@ -37341,7 +37341,7 @@
           "address": 926048,
           "offset": 36080,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL29PushBlocks_ReserveBufferSpacePv",
@@ -37413,7 +37413,7 @@
           "address": 5203072,
           "offset": 4313104,
           "size": 875,
-          "match_percent": 99.980484
+          "match_percent": 100.0
         },
         {
           "name": "_Z21GizPush_GetOutputNameP7GIZMO_si",
@@ -37453,7 +37453,7 @@
           "address": 5205232,
           "offset": 4315264,
           "size": 309,
-          "match_percent": 94.8169
+          "match_percent": 94.85915
         },
         {
           "name": "_ZL13Push_ActivateP7GIZMO_si",
@@ -37613,7 +37613,7 @@
           "address": 5220736,
           "offset": 4330768,
           "size": 376,
-          "match_percent": 99.53125
+          "match_percent": 99.984375
         }
       ]
     },
@@ -37628,7 +37628,7 @@
           "address": 925952,
           "offset": 35984,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z7PushingP12GameObject_sPtPiS2_",
@@ -37683,7 +37683,7 @@
           "address": 914208,
           "offset": 24240,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL27AiParseExpressionNameLoopupPcPfPi",
@@ -37979,7 +37979,7 @@
           "address": 4009648,
           "offset": 3119680,
           "size": 499,
-          "match_percent": 72.68254
+          "match_percent": 72.690475
         },
         {
           "name": "_ZL27routeEditor_cbSetRouteUsersP10eduimenu_sP10eduiitem_sj",
@@ -38195,7 +38195,7 @@
           "address": 4013840,
           "offset": 3123872,
           "size": 538,
-          "match_percent": 99.99324
+          "match_percent": 100.0
         },
         {
           "name": "_ZL29Condition_OpponentToLocatorXZP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -38939,7 +38939,7 @@
           "address": 4049280,
           "offset": 3159312,
           "size": 242,
-          "match_percent": 71.11475
+          "match_percent": 71.14754
         },
         {
           "name": "_ZL22AIScriptCopyConditionsP11nulisthdr_sS0_P9variptr_uS2_",
@@ -38955,7 +38955,7 @@
           "address": 4050048,
           "offset": 3160080,
           "size": 1029,
-          "match_percent": 91.60662
+          "match_percent": 91.61029
         },
         {
           "name": "_ZL15AddLocatorToSetP14EDLOCATORSET_sP11EDLOCATOR_sS2_",
@@ -38979,7 +38979,7 @@
           "address": 4052064,
           "offset": 3162096,
           "size": 543,
-          "match_percent": 99.87324
+          "match_percent": 99.91549
         },
         {
           "name": "_ZL12xActionMacroP8nufpar_s",
@@ -38987,7 +38987,7 @@
           "address": 4052608,
           "offset": 3162640,
           "size": 340,
-          "match_percent": 99.59341
+          "match_percent": 99.61539
         },
         {
           "name": "_ZL17xDeriveFromScriptP8nufpar_s",
@@ -39099,7 +39099,7 @@
           "address": 4061056,
           "offset": 3171088,
           "size": 1873,
-          "match_percent": 94.76667
+          "match_percent": 94.7718
         },
         {
           "name": "AIScriptNameFromIx",
@@ -39251,7 +39251,7 @@
           "address": 4077168,
           "offset": 3187200,
           "size": 312,
-          "match_percent": 99.882355
+          "match_percent": 99.91765
         },
         {
           "name": "AIParamToFloatEx",
@@ -39259,7 +39259,7 @@
           "address": 4077488,
           "offset": 3187520,
           "size": 143,
-          "match_percent": 99.934784
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15Action_SetParamP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -39643,7 +39643,7 @@
           "address": 4087888,
           "offset": 3197920,
           "size": 354,
-          "match_percent": 99.99029
+          "match_percent": 100.0
         },
         {
           "name": "AISysSetLevelPath",
@@ -40635,7 +40635,7 @@
           "address": 4174336,
           "offset": 3284368,
           "size": 30,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "aieditor_Render",
@@ -40739,7 +40739,7 @@
           "address": 4182272,
           "offset": 3292304,
           "size": 62,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "aieditor_RegisterPathCnxType",
@@ -40747,7 +40747,7 @@
           "address": 4182336,
           "offset": 3292368,
           "size": 151,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "aieditor_RegisterDefaultPathCnxTypes",
@@ -40779,7 +40779,7 @@
           "address": 4183600,
           "offset": 3293632,
           "size": 1838,
-          "match_percent": 99.81988
+          "match_percent": 99.82298
         },
         {
           "name": "_ZL18pathEditorDrawPathP10EDAIPATH_si",
@@ -40867,7 +40867,7 @@
           "address": 4201504,
           "offset": 3311536,
           "size": 4142,
-          "match_percent": 80.96201
+          "match_percent": 80.96771
         },
         {
           "name": "AISYSRebuildFromEditorData",
@@ -41219,7 +41219,7 @@
           "address": 4231136,
           "offset": 3341168,
           "size": 144,
-          "match_percent": 99.97436
+          "match_percent": 100.0
         },
         {
           "name": "_ZL26creatureEditor_cbSetScriptP10eduimenu_sP10eduiitem_sj",
@@ -41259,7 +41259,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 58.51914
+          "match_percent": 58.52
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
@@ -41443,7 +41443,7 @@
           "address": 4260688,
           "offset": 3370720,
           "size": 1202,
-          "match_percent": 95.78548
+          "match_percent": 95.78878
         }
       ]
     },
@@ -41953,7 +41953,7 @@
           "address": 926432,
           "offset": 36464,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         }
       ]
     },
@@ -41968,7 +41968,7 @@
           "address": 926816,
           "offset": 36848,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z23AIPathCnxHelperSysResetP11WORLDINFO_sP20AIPATHCNXHELPERSYS_s",
@@ -42906,7 +42906,7 @@
           "address": 923728,
           "offset": 33760,
           "size": 271,
-          "match_percent": 99.431816
+          "match_percent": 99.97727
         },
         {
           "name": "_Z15GameAudio_Resetv",
@@ -42914,7 +42914,7 @@
           "address": 5101808,
           "offset": 4211840,
           "size": 129,
-          "match_percent": 94.79487
+          "match_percent": 94.84615
         },
         {
           "name": "_Z21GameAudio_PlaySfxByIdiP7nuvec_sii",
@@ -43138,7 +43138,7 @@
           "address": 5107040,
           "offset": 4217072,
           "size": 108,
-          "match_percent": 99.86957
+          "match_percent": 100.0
         },
         {
           "name": "_Z14ResetRepeatSfxv",
@@ -43146,7 +43146,7 @@
           "address": 5107152,
           "offset": 4217184,
           "size": 70,
-          "match_percent": 99.9375
+          "match_percent": 100.0
         },
         {
           "name": "_Z13PlayRepeatSfxPcifcfP7nuvec_s",
@@ -43154,7 +43154,7 @@
           "address": 5107232,
           "offset": 4217264,
           "size": 307,
-          "match_percent": 84.9
+          "match_percent": 84.925
         },
         {
           "name": "_Z15UpdateRepeatSfxv",
@@ -43162,7 +43162,7 @@
           "address": 5107552,
           "offset": 4217584,
           "size": 224,
-          "match_percent": 99.90323
+          "match_percent": 99.98387
         },
         {
           "name": "_Z16SetSoundFadeDistP11WORLDINFO_sP13OPTIONSSAVE_s",
@@ -43186,7 +43186,7 @@
           "address": 5107968,
           "offset": 4218000,
           "size": 87,
-          "match_percent": 99.96875
+          "match_percent": 100.0
         },
         {
           "name": "_Z16AmbientFromQuieti",
@@ -43194,7 +43194,7 @@
           "address": 5108064,
           "offset": 4218096,
           "size": 87,
-          "match_percent": 99.96875
+          "match_percent": 100.0
         },
         {
           "name": "_Z13GetMusicIndexPcP23nusound_filename_info_si",
@@ -43210,7 +43210,7 @@
           "address": 5108176,
           "offset": 4218208,
           "size": 185,
-          "match_percent": 99.95349
+          "match_percent": 100.0
         },
         {
           "name": "_Z13GamePlayMusicP11LEVELDATA_siP13OPTIONSSAVE_s",
@@ -43218,7 +43218,7 @@
           "address": 5108368,
           "offset": 4218400,
           "size": 503,
-          "match_percent": 97.35246
+          "match_percent": 97.36066
         },
         {
           "name": "_Z21CheckMusicSwapInstantv",
@@ -43234,7 +43234,7 @@
           "address": 5108896,
           "offset": 4218928,
           "size": 862,
-          "match_percent": 99.59606
+          "match_percent": 99.61576
         },
         {
           "name": "_Z13MusicClearAllv",
@@ -43242,7 +43242,7 @@
           "address": 5109760,
           "offset": 4219792,
           "size": 143,
-          "match_percent": 99.333336
+          "match_percent": 99.833336
         },
         {
           "name": "_Z18SfxCheckMusicOnOffP13OPTIONSSAVE_s",
@@ -43281,7 +43281,7 @@
           "address": 900288,
           "offset": 10320,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z11ResetRadiosv",
@@ -43305,7 +43305,7 @@
           "address": 2305648,
           "offset": 1415680,
           "size": 1715,
-          "match_percent": 75.04296
+          "match_percent": 75.08115
         }
       ]
     },
@@ -43414,7 +43414,7 @@
           "address": 917424,
           "offset": 27456,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z14CharIDFromNamePc",
@@ -43446,7 +43446,7 @@
           "address": 4587296,
           "offset": 3697328,
           "size": 90,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z20CharScenes_LevelLoadP11WORLDINFO_s",
@@ -43454,7 +43454,7 @@
           "address": 4587392,
           "offset": 3697424,
           "size": 332,
-          "match_percent": 99.98925
+          "match_percent": 100.0
         },
         {
           "name": "_Z19CharScenes_AreaLoadP23APICHARACTERMODELLIST_sP9variptr_uS1_",
@@ -43462,7 +43462,7 @@
           "address": 4587728,
           "offset": 3697760,
           "size": 400,
-          "match_percent": 90.23853
+          "match_percent": 90.25688
         },
         {
           "name": "_Z22CharScene_FindHSpecialP11WORLDINFO_si",
@@ -43470,7 +43470,7 @@
           "address": 4588128,
           "offset": 3698160,
           "size": 108,
-          "match_percent": 99.97222
+          "match_percent": 100.0
         },
         {
           "name": "_Z14CharScene_DrawP11WORLDINFO_siP7numtx_sS2_",
@@ -43494,7 +43494,7 @@
           "address": 4588480,
           "offset": 3698512,
           "size": 101,
-          "match_percent": 99.945946
+          "match_percent": 100.0
         },
         {
           "name": "_Z15IconScenes_InitPcP9variptr_uS1_",
@@ -43502,7 +43502,7 @@
           "address": 4588592,
           "offset": 3698624,
           "size": 137,
-          "match_percent": 99.97222
+          "match_percent": 100.0
         },
         {
           "name": "_Z18IconScene_FindByIdi",
@@ -43510,7 +43510,7 @@
           "address": 4588736,
           "offset": 3698768,
           "size": 43,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_Z15IconScenes_LoadP23APICHARACTERMODELLIST_siP9variptr_uS2_",
@@ -43518,7 +43518,7 @@
           "address": 4588784,
           "offset": 3698816,
           "size": 332,
-          "match_percent": 86.06977
+          "match_percent": 86.093025
         },
         {
           "name": "_Z15IconScenes_Dumpv",
@@ -43526,7 +43526,7 @@
           "address": 4589120,
           "offset": 3699152,
           "size": 91,
-          "match_percent": 99.933334
+          "match_percent": 100.0
         },
         {
           "name": "_Z12DrawCharIconiffffiffiP12nuhspecial_s",
@@ -43614,7 +43614,7 @@
           "address": 4595072,
           "offset": 3705104,
           "size": 40,
-          "match_percent": 99.818184
+          "match_percent": 100.0
         },
         {
           "name": "_Z16CharVariant_FindPc",
@@ -43622,7 +43622,7 @@
           "address": 4595120,
           "offset": 3705152,
           "size": 111,
-          "match_percent": 99.9
+          "match_percent": 100.0
         },
         {
           "name": "_Z12AddFootStepsP12GameObject_s",
@@ -43677,7 +43677,7 @@
           "address": 917520,
           "offset": 27552,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL17CC_clear_sfx_miscP8nufpar_s",
@@ -45468,7 +45468,7 @@
           "address": 4857024,
           "offset": 3967056,
           "size": 3117,
-          "match_percent": 78.055626
+          "match_percent": 78.05695
         },
         {
           "name": "_Z26Customiser_FindPieceByNameP10CUSTOMISERPcPiS2_",
@@ -45554,7 +45554,7 @@
           "address": 917616,
           "offset": 27648,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z21Players_InitPositionsP11WORLDINFO_s",
@@ -45745,7 +45745,7 @@
           "address": 917808,
           "offset": 27840,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         }
       ]
     },
@@ -46148,7 +46148,7 @@
           "address": 2332176,
           "offset": 1442208,
           "size": 464,
-          "match_percent": 68.08572
+          "match_percent": 68.12381
         },
         {
           "name": "_Z15SpaceAudioPointv",
@@ -46236,7 +46236,7 @@
           "address": 2338688,
           "offset": 1448720,
           "size": 216,
-          "match_percent": 99.71739
+          "match_percent": 99.86957
         },
         {
           "name": "_Z18ChrisAnakinBUpdatev",
@@ -46395,7 +46395,7 @@
           "address": 917904,
           "offset": 27936,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         }
       ]
     },
@@ -48248,7 +48248,7 @@
           "address": 924192,
           "offset": 34224,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z11Cheats_InitP5CHEAT",
@@ -48256,7 +48256,7 @@
           "address": 5116128,
           "offset": 4226160,
           "size": 66,
-          "match_percent": 99.8421
+          "match_percent": 100.0
         },
         {
           "name": "_Z16Cheat_FindByNamePc",
@@ -48264,7 +48264,7 @@
           "address": 5116208,
           "offset": 4226240,
           "size": 111,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "_Z15Cheats_SetFlagsv",
@@ -48272,7 +48272,7 @@
           "address": 5116320,
           "offset": 4226352,
           "size": 283,
-          "match_percent": 99.91579
+          "match_percent": 99.98947
         },
         {
           "name": "_Z17Cheats_CheckFlagsj",
@@ -48280,7 +48280,7 @@
           "address": 5116608,
           "offset": 4226640,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_Z16Cheat_CheckFlagsij",
@@ -48288,7 +48288,7 @@
           "address": 5116640,
           "offset": 4226672,
           "size": 49,
-          "match_percent": 99.86667
+          "match_percent": 100.0
         },
         {
           "name": "_Z11Cheat_SetOniii",
@@ -48296,7 +48296,7 @@
           "address": 5116704,
           "offset": 4226736,
           "size": 62,
-          "match_percent": 99.888885
+          "match_percent": 100.0
         },
         {
           "name": "_Z10Cheat_IsOni",
@@ -48304,7 +48304,7 @@
           "address": 5116768,
           "offset": 4226800,
           "size": 119,
-          "match_percent": 99.888885
+          "match_percent": 99.97222
         },
         {
           "name": "_Z22Cheat_GetOnOffBitfieldPii",
@@ -48312,7 +48312,7 @@
           "address": 5116896,
           "offset": 4226928,
           "size": 120,
-          "match_percent": 99.97619
+          "match_percent": 100.0
         },
         {
           "name": "_Z22Cheat_SetOnOffBitfieldPii",
@@ -48320,7 +48320,7 @@
           "address": 5117024,
           "offset": 4227056,
           "size": 94,
-          "match_percent": 99.97369
+          "match_percent": 100.0
         },
         {
           "name": "_Z19Cheat_MultiplyScorej",
@@ -48336,7 +48336,7 @@
           "address": 5117264,
           "offset": 4227296,
           "size": 119,
-          "match_percent": 99.945946
+          "match_percent": 100.0
         },
         {
           "name": "_Z18Cheat_StartPowerUpP7nuvec_sP12GameObject_s",
@@ -48344,7 +48344,7 @@
           "address": 5117392,
           "offset": 4227424,
           "size": 435,
-          "match_percent": 99.98781
+          "match_percent": 100.0
         },
         {
           "name": "_Z19Cheat_PowerUpActivei",
@@ -48352,7 +48352,7 @@
           "address": 5117840,
           "offset": 4227872,
           "size": 146,
-          "match_percent": 99.89474
+          "match_percent": 99.92105
         },
         {
           "name": "_Z12Cheats_Resetv",
@@ -48360,7 +48360,7 @@
           "address": 5118000,
           "offset": 4228032,
           "size": 37,
-          "match_percent": 99.888885
+          "match_percent": 100.0
         },
         {
           "name": "_Z13Cheats_Updatev",
@@ -48368,7 +48368,7 @@
           "address": 5118048,
           "offset": 4228080,
           "size": 198,
-          "match_percent": 99.902435
+          "match_percent": 99.95122
         },
         {
           "name": "_Z13Cheat_SetAreaii",
@@ -48376,7 +48376,7 @@
           "address": 5118256,
           "offset": 4228288,
           "size": 60,
-          "match_percent": 99.89474
+          "match_percent": 100.0
         }
       ]
     },
@@ -48469,7 +48469,7 @@
           "address": 918960,
           "offset": 28992,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z16GamePad_Allocatev",
@@ -48700,7 +48700,7 @@
           "address": 918864,
           "offset": 28896,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z10ResetTimerP7TIMER_sf",
@@ -48724,7 +48724,7 @@
           "address": 4751632,
           "offset": 3861664,
           "size": 52,
-          "match_percent": 99.42857
+          "match_percent": 100.0
         },
         {
           "name": "_Z8TBOPENFNPci",
@@ -48732,7 +48732,7 @@
           "address": 4751696,
           "offset": 3861728,
           "size": 659,
-          "match_percent": 71.2067
+          "match_percent": 71.21229
         },
         {
           "name": "_Z9TBCLOSEFNPci",
@@ -48740,7 +48740,7 @@
           "address": 4752368,
           "offset": 3862400,
           "size": 431,
-          "match_percent": 91.928
+          "match_percent": 91.96
         },
         {
           "name": "_Z10TimingBarsv",
@@ -49113,7 +49113,7 @@
           "address": 4820400,
           "offset": 3930432,
           "size": 6588,
-          "match_percent": 17.190937
+          "match_percent": 17.192423
         },
         {
           "name": "_ZL20bgLoadStreamCutSceneP12bgprocinfo_s",
@@ -49584,7 +49584,7 @@
           "address": 914656,
           "offset": 24688,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL9copyAnimsP13NUGCUTSCENE_sS0_",
@@ -49616,7 +49616,7 @@
           "address": 4404496,
           "offset": 3514528,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "NuGCutSceneSysInit",
@@ -49624,7 +49624,7 @@
           "address": 4404528,
           "offset": 3514560,
           "size": 44,
-          "match_percent": 99.75
+          "match_percent": 100.0
         },
         {
           "name": "_Z21NuGCutSceneSysInitVfxPFiPKcEPFiiP5VuMtxEPFviEPFviS4_E",
@@ -49696,7 +49696,7 @@
           "address": 4406864,
           "offset": 3516896,
           "size": 76,
-          "match_percent": 99.82609
+          "match_percent": 100.0
         },
         {
           "name": "PetesHackOfDeath",
@@ -49704,7 +49704,7 @@
           "address": 4406944,
           "offset": 3516976,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "instNuGCutSceneCreate",
@@ -49904,7 +49904,7 @@
           "address": 4412912,
           "offset": 3522944,
           "size": 92,
-          "match_percent": 99.97222
+          "match_percent": 100.0
         },
         {
           "name": "instNuGCutSceneAddCamTgt",
@@ -50112,7 +50112,7 @@
           "address": 4423456,
           "offset": 3533488,
           "size": 223,
-          "match_percent": 85.06579
+          "match_percent": 85.07895
         },
         {
           "name": "instNuGCutSceneJumpToLastFrame",
@@ -50192,7 +50192,7 @@
           "address": 4431664,
           "offset": 3541696,
           "size": 3581,
-          "match_percent": 75.947296
+          "match_percent": 75.94865
         },
         {
           "name": "NuGCutSceneSysUpdate",
@@ -50200,7 +50200,7 @@
           "address": 4435248,
           "offset": 3545280,
           "size": 196,
-          "match_percent": 79.13207
+          "match_percent": 79.169815
         },
         {
           "name": "NuGCutSceneSysRender",
@@ -50208,7 +50208,7 @@
           "address": 4435456,
           "offset": 3545488,
           "size": 1013,
-          "match_percent": 89.41852
+          "match_percent": 89.422226
         },
         {
           "name": "NuSetGetHGObjFromIndxFn",
@@ -50368,7 +50368,7 @@
           "address": 4438912,
           "offset": 3548944,
           "size": 594,
-          "match_percent": 82.22905
+          "match_percent": 82.24581
         },
         {
           "name": "DisplayCutSceneMemory",
@@ -50391,7 +50391,7 @@
           "address": 923536,
           "offset": 33568,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z18Minicam_InitSystemv",
@@ -50463,7 +50463,7 @@
           "address": 5087968,
           "offset": 4198000,
           "size": 2096,
-          "match_percent": 43.10934
+          "match_percent": 40.81777
         },
         {
           "name": "_Z21GameCameraMakeMiniCutP11nugspline_sffffii",
@@ -50837,7 +50837,7 @@
           "address": 4922288,
           "offset": 4032320,
           "size": 925,
-          "match_percent": 89.01811
+          "match_percent": 89.021736
         },
         {
           "name": "_ZL14xConditionTypeP8nufpar_s",
@@ -50973,7 +50973,7 @@
           "address": 4926704,
           "offset": 4036736,
           "size": 146,
-          "match_percent": 99.97561
+          "match_percent": 100.0
         },
         {
           "name": "_ZL19ProcessGizmoFlowBoxP9GIZFLOW_sP9FLOWBOX_sh",
@@ -51045,7 +51045,7 @@
           "address": 4932752,
           "offset": 4042784,
           "size": 937,
-          "match_percent": 68.96282
+          "match_percent": 68.97769
         },
         {
           "name": "_Z21DynamicAddGizmoToFlowP9GIZFLOW_sP7GIZMO_s",
@@ -51117,7 +51117,7 @@
           "address": 4935936,
           "offset": 4045968,
           "size": 1120,
-          "match_percent": 87.2648
+          "match_percent": 87.267914
         },
         {
           "name": "_Z14ProcessGizFlowP9GIZFLOW_sf",
@@ -51164,7 +51164,7 @@
           "address": 1855936,
           "offset": 965968,
           "size": 103,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z25RegisterGizmoTypes_BatmanP9variptr_uS0_",
@@ -51172,7 +51172,7 @@
           "address": 1856048,
           "offset": 966080,
           "size": 127,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z22RegisterGizmoTypes_LSWP9variptr_uS0_",
@@ -51180,7 +51180,7 @@
           "address": 1856176,
           "offset": 966208,
           "size": 127,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z26GizmoSys_SetBestBoltTargetP10GIZMOSYS_sPvP12GameObject_sP7nuvec_sS5_ffiii",
@@ -52136,7 +52136,7 @@
           "address": 4945360,
           "offset": 4055392,
           "size": 35,
-          "match_percent": 99.9
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20Blowup_GetNumOutputsP7GIZMO_s",
@@ -53484,7 +53484,7 @@
           "address": 926720,
           "offset": 36752,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL13Plug_ActivateP7GIZMO_si",
@@ -53644,7 +53644,7 @@
           "address": 5243600,
           "offset": 4353632,
           "size": 388,
-          "match_percent": 99.530304
+          "match_percent": 99.98485
         },
         {
           "name": "_Z24AIPathCnxHelperSysCreateP9variptr_uS0_i",
@@ -53667,7 +53667,7 @@
           "address": 926336,
           "offset": 36368,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL24edGizShadow_GetMaxGizmosPv",
@@ -53739,7 +53739,7 @@
           "address": 5238128,
           "offset": 4348160,
           "size": 350,
-          "match_percent": 99.472725
+          "match_percent": 99.98182
         }
       ]
     },
@@ -53842,7 +53842,7 @@
           "address": 4978160,
           "offset": 4088192,
           "size": 961,
-          "match_percent": 86.16
+          "match_percent": 86.164444
         },
         {
           "name": "_ZL33GizmoPickups_AllocateProgressDataP9variptr_uS0_",
@@ -53858,7 +53858,7 @@
           "address": 4979200,
           "offset": 4089232,
           "size": 493,
-          "match_percent": 85.04379
+          "match_percent": 85.058395
         },
         {
           "name": "_ZL22GizmoPickups_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -53874,7 +53874,7 @@
           "address": 4979824,
           "offset": 4089856,
           "size": 929,
-          "match_percent": 99.97647
+          "match_percent": 99.99608
         },
         {
           "name": "_ZL21GizmoPickups_DrawListP11WORLDINFO_sP13GIZMOPICKUP_si.part.2",
@@ -53882,7 +53882,7 @@
           "address": 4980768,
           "offset": 4090800,
           "size": 2037,
-          "match_percent": 96.05327
+          "match_percent": 96.05569
         },
         {
           "name": "_ZL17GizmoPickups_DrawPvS_f",
@@ -53906,7 +53906,7 @@
           "address": 4983776,
           "offset": 4093808,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_Z23GizmoPickup_FindNearestP11WORLDINFO_sP7nuvec_sPf",
@@ -53946,7 +53946,7 @@
           "address": 4985312,
           "offset": 4095344,
           "size": 103,
-          "match_percent": 99.975
+          "match_percent": 100.0
         },
         {
           "name": "_Z26GizmoPickups_RegisterGizmoi",
@@ -53994,7 +53994,7 @@
           "address": 4986160,
           "offset": 4096192,
           "size": 259,
-          "match_percent": 99.98795
+          "match_percent": 100.0
         },
         {
           "name": "_Z20GizmoPickups_CollideP11WORLDINFO_sP12GameObject_si",
@@ -54002,7 +54002,7 @@
           "address": 4986432,
           "offset": 4096464,
           "size": 343,
-          "match_percent": 65.98901
+          "match_percent": 66.02198
         },
         {
           "name": "_Z15MiniKitDetectorP7nuvec_s",
@@ -54066,7 +54066,7 @@
           "address": 4989984,
           "offset": 4100016,
           "size": 169,
-          "match_percent": 99.98077
+          "match_percent": 100.0
         },
         {
           "name": "_Z20SpecialMiniKits_DrawP11WORLDINFO_s",
@@ -54074,7 +54074,7 @@
           "address": 4990160,
           "offset": 4100192,
           "size": 972,
-          "match_percent": 97.56911
+          "match_percent": 97.57723
         }
       ]
     },
@@ -55356,7 +55356,7 @@
           "address": 926624,
           "offset": 36656,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL19Portal_GetMaxGizmosPv",
@@ -55460,7 +55460,7 @@
           "address": 5241344,
           "offset": 4351376,
           "size": 378,
-          "match_percent": 99.508194
+          "match_percent": 100.0
         }
       ]
     },
@@ -55810,7 +55810,7 @@
           "address": 1961200,
           "offset": 1071232,
           "size": 847,
-          "match_percent": 99.95795
+          "match_percent": 99.990654
         },
         {
           "name": "_ZL20Ledges_ClearProgressPvS_",
@@ -55850,7 +55850,7 @@
           "address": 1962608,
           "offset": 1072640,
           "size": 1749,
-          "match_percent": 82.13098
+          "match_percent": 82.1335
         },
         {
           "name": "_ZL11Ledges_LoadPvS_",
@@ -56582,7 +56582,7 @@
           "address": 900192,
           "offset": 10224,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL21GizmoBombGen_ActivateP7GIZMO_si",
@@ -56726,7 +56726,7 @@
           "address": 2304608,
           "offset": 1414640,
           "size": 386,
-          "match_percent": 99.52308
+          "match_percent": 99.98462
         }
       ]
     },
@@ -56893,7 +56893,7 @@
           "address": 1862048,
           "offset": 972080,
           "size": 1485,
-          "match_percent": 51.272446
+          "match_percent": 51.275543
         },
         {
           "name": "_ZL19GizmoForce_ActivateP7GIZMO_si",
@@ -56957,7 +56957,7 @@
           "address": 1870112,
           "offset": 980144,
           "size": 302,
-          "match_percent": 99.9625
+          "match_percent": 99.975
         },
         {
           "name": "_Z22GizForce_SetVisibilityP10GIZFORCE_si",
@@ -57991,7 +57991,7 @@
           "address": 3959154,
           "offset": 3069186,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "GetAnimBlendMode",
@@ -57999,7 +57999,7 @@
           "address": 3959180,
           "offset": 3069212,
           "size": 22,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "APIObjectSysInit",
@@ -58079,7 +58079,7 @@
           "address": 3964656,
           "offset": 3074688,
           "size": 2942,
-          "match_percent": 99.97449
+          "match_percent": 99.97959
         },
         {
           "name": "_ZL22GameObjectForceApart2DP11APIOBJECT_sS0_",
@@ -58095,7 +58095,7 @@
           "address": 3968290,
           "offset": 3078322,
           "size": 3859,
-          "match_percent": 99.96004
+          "match_percent": 99.964035
         },
         {
           "name": "APIObjectCollisions",
@@ -58247,7 +58247,7 @@
           "address": 3981658,
           "offset": 3091690,
           "size": 130,
-          "match_percent": 99.92105
+          "match_percent": 99.97369
         },
         {
           "name": "APIResetCharacterRemap",
@@ -58263,7 +58263,7 @@
           "address": 3981895,
           "offset": 3091927,
           "size": 3905,
-          "match_percent": 99.980034
+          "match_percent": 99.993645
         },
         {
           "name": "APICharacterLoaded",
@@ -58375,7 +58375,7 @@
           "address": 3990756,
           "offset": 3100788,
           "size": 2957,
-          "match_percent": 99.98531
+          "match_percent": 99.98644
         },
         {
           "name": "AnimPacket_MiniToFull",
@@ -58606,7 +58606,7 @@
           "address": 923632,
           "offset": 33664,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z19InCollectList_IndexiP9COLLECTIDi",
@@ -58614,7 +58614,7 @@
           "address": 5093088,
           "offset": 4203120,
           "size": 133,
-          "match_percent": 99.962265
+          "match_percent": 100.0
         },
         {
           "name": "_Z20Collection_ConfigurePcP9variptr_uS1_",
@@ -58622,7 +58622,7 @@
           "address": 5093232,
           "offset": 4203264,
           "size": 1034,
-          "match_percent": 95.67416
+          "match_percent": 95.69663
         },
         {
           "name": "_Z23Collection_CreateMasterPcPsP12COLLECTION_sif",
@@ -58630,7 +58630,7 @@
           "address": 5094272,
           "offset": 4204304,
           "size": 67,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "_Z23Collection_CreateCustomPcPsP12COLLECTION_sjjjiiP9variptr_uS4_if",
@@ -58638,7 +58638,7 @@
           "address": 5094352,
           "offset": 4204384,
           "size": 2338,
-          "match_percent": 83.267586
+          "match_percent": 83.270645
         },
         {
           "name": "_Z17Collection_GetPosP12COLLECTION_siPfS1_",
@@ -58654,7 +58654,7 @@
           "address": 5096800,
           "offset": 4206832,
           "size": 305,
-          "match_percent": 79.314606
+          "match_percent": 79.37079
         },
         {
           "name": "_Z14Collection_Goti",
@@ -58678,7 +58678,7 @@
           "address": 5099968,
           "offset": 4210000,
           "size": 408,
-          "match_percent": 67.368
+          "match_percent": 67.424
         },
         {
           "name": "_Z15AddToCollectioni",
@@ -58694,7 +58694,7 @@
           "address": 5100528,
           "offset": 4210560,
           "size": 135,
-          "match_percent": 97.439026
+          "match_percent": 97.560974
         },
         {
           "name": "_Z20Collection_GetIDListP12COLLECTION_sjjPsPiS2_i",
@@ -59091,7 +59091,7 @@
           "address": 4715872,
           "offset": 3825904,
           "size": 235,
-          "match_percent": 99.89831
+          "match_percent": 99.9661
         },
         {
           "name": "_ZL11BT_part_hitP8nufpar_s",
@@ -59115,7 +59115,7 @@
           "address": 4716336,
           "offset": 3826368,
           "size": 183,
-          "match_percent": 87.11628
+          "match_percent": 87.16279
         },
         {
           "name": "_ZL13BT_shadow_objP8nufpar_s",
@@ -59123,7 +59123,7 @@
           "address": 4716528,
           "offset": 3826560,
           "size": 104,
-          "match_percent": 99.96
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15BT_ref_glow_objP8nufpar_s",
@@ -59131,7 +59131,7 @@
           "address": 4716640,
           "offset": 3826672,
           "size": 104,
-          "match_percent": 99.96
+          "match_percent": 100.0
         },
         {
           "name": "_ZL11BT_glow_objP8nufpar_s",
@@ -59139,7 +59139,7 @@
           "address": 4716752,
           "offset": 3826784,
           "size": 141,
-          "match_percent": 99.97143
+          "match_percent": 100.0
         },
         {
           "name": "_ZL10BT_ref_objP8nufpar_s",
@@ -59147,7 +59147,7 @@
           "address": 4716896,
           "offset": 3826928,
           "size": 101,
-          "match_percent": 99.96
+          "match_percent": 100.0
         },
         {
           "name": "_ZL6BT_objP8nufpar_s",
@@ -59155,7 +59155,7 @@
           "address": 4717008,
           "offset": 3827040,
           "size": 141,
-          "match_percent": 99.97143
+          "match_percent": 100.0
         },
         {
           "name": "_ZL7BT_nameP8nufpar_s",
@@ -59275,7 +59275,7 @@
           "address": 4722016,
           "offset": 3832048,
           "size": 623,
-          "match_percent": 99.9881
+          "match_percent": 100.0
         },
         {
           "name": "_Z24Bolt_ObjTargetPosYAdjustP12GameObject_s",
@@ -60067,7 +60067,7 @@
           "address": 924480,
           "offset": 34512,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL13RE_end_radiusP8nufpar_s",
@@ -60075,7 +60075,7 @@
           "address": 5122432,
           "offset": 4232464,
           "size": 57,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15RE_start_radiusP8nufpar_s",
@@ -60083,7 +60083,7 @@
           "address": 5122496,
           "offset": 4232528,
           "size": 57,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL7RE_lifeP8nufpar_s",
@@ -60091,7 +60091,7 @@
           "address": 5122560,
           "offset": 4232592,
           "size": 57,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL13RE_end_colourP8nufpar_s",
@@ -60099,7 +60099,7 @@
           "address": 5122624,
           "offset": 4232656,
           "size": 116,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15RE_start_colourP8nufpar_s",
@@ -60107,7 +60107,7 @@
           "address": 5122752,
           "offset": 4232784,
           "size": 115,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15RE_texture_nameP8nufpar_s",
@@ -60115,7 +60115,7 @@
           "address": 5122880,
           "offset": 4232912,
           "size": 115,
-          "match_percent": 99.96667
+          "match_percent": 100.0
         },
         {
           "name": "_Z23RippleEffects_ConfigureP11WORLDINFO_sPc",
@@ -60123,7 +60123,7 @@
           "address": 5123008,
           "offset": 4233040,
           "size": 554,
-          "match_percent": 99.98561
+          "match_percent": 100.0
         },
         {
           "name": "_Z23LookupRippleEffectIndexPc",
@@ -60139,7 +60139,7 @@
           "address": 5123680,
           "offset": 4233712,
           "size": 107,
-          "match_percent": 94.703705
+          "match_percent": 94.74074
         },
         {
           "name": "_Z14ResetRippleSetP12ripple_set_s",
@@ -60171,7 +60171,7 @@
           "address": 5124912,
           "offset": 4234944,
           "size": 816,
-          "match_percent": 79.779816
+          "match_percent": 79.80734
         },
         {
           "name": "_Z10DrawRippleP13ripple_node_s",
@@ -60210,7 +60210,7 @@
           "address": 900096,
           "offset": 10128,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z10InitCablesP11WORLDINFO_s",
@@ -60624,7 +60624,7 @@
           "address": 917712,
           "offset": 27744,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN9BaseThing18RemoveDependanciesEP15ThingRemoveData",
@@ -60935,7 +60935,7 @@
           "address": 899904,
           "offset": 9936,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL13Grab_invert_xP8nufpar_s",
@@ -63359,7 +63359,7 @@
           "address": 900000,
           "offset": 10032,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL15Move_UpdateHintP6HINT_s",
@@ -63527,7 +63527,7 @@
           "address": 2289024,
           "offset": 1399056,
           "size": 423,
-          "match_percent": 85.59615
+          "match_percent": 85.67308
         },
         {
           "name": "_Z13MenuDrawHintsP6MENU_s",
@@ -63535,7 +63535,7 @@
           "address": 2289456,
           "offset": 1399488,
           "size": 1672,
-          "match_percent": 96.9835
+          "match_percent": 96.9868
         }
       ]
     },
@@ -63645,7 +63645,7 @@
           "address": 924960,
           "offset": 34992,
           "size": 219,
-          "match_percent": 99.71739
+          "match_percent": 99.847824
         },
         {
           "name": "_Z19GetHintFromUIButtonv",
@@ -64091,7 +64091,7 @@
           "address": 924000,
           "offset": 34032,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z12Credits_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -64099,7 +64099,7 @@
           "address": 5109952,
           "offset": 4219984,
           "size": 2516,
-          "match_percent": 70.09818
+          "match_percent": 70.20545
         },
         {
           "name": "_Z12Credits_InitP11WORLDINFO_s",
@@ -64115,7 +64115,7 @@
           "address": 5112592,
           "offset": 4222624,
           "size": 744,
-          "match_percent": 99.9125
+          "match_percent": 99.93125
         },
         {
           "name": "_Z18Credits_UpdateMenuP6MENU_s",
@@ -64170,7 +64170,7 @@
           "address": 1806112,
           "offset": 916144,
           "size": 101,
-          "match_percent": 99.97143
+          "match_percent": 100.0
         },
         {
           "name": "_Z20Customiser_InitNamesP10CUSTOMISER",
@@ -64305,7 +64305,7 @@
           "address": 914560,
           "offset": 24592,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z19MenuEnterInsertCardP6MENU_s",
@@ -64393,7 +64393,7 @@
           "address": 4348880,
           "offset": 3458912,
           "size": 395,
-          "match_percent": 99.96939
+          "match_percent": 100.0
         },
         {
           "name": "MenuInitialise",
@@ -64489,7 +64489,7 @@
           "address": 4351424,
           "offset": 3461456,
           "size": 566,
-          "match_percent": 77.414635
+          "match_percent": 77.439026
         },
         {
           "name": "BackupMenu",
@@ -65033,7 +65033,7 @@
           "address": 4371376,
           "offset": 3481408,
           "size": 515,
-          "match_percent": 79.65179
+          "match_percent": 79.66964
         },
         {
           "name": "SetButtonScaleMode",
@@ -65049,7 +65049,7 @@
           "address": 4371936,
           "offset": 3481968,
           "size": 3480,
-          "match_percent": 62.703903
+          "match_percent": 62.71736
         },
         {
           "name": "Text3D",
@@ -65113,7 +65113,7 @@
           "address": 4379952,
           "offset": 3489984,
           "size": 925,
-          "match_percent": 99.92462
+          "match_percent": 99.93468
         },
         {
           "name": "_Z14DrawMessageBoxiffff",
@@ -65129,7 +65129,7 @@
           "address": 4381664,
           "offset": 3491696,
           "size": 4373,
-          "match_percent": 59.348583
+          "match_percent": 59.35294
         },
         {
           "name": "SmartText",
@@ -65169,7 +65169,7 @@
           "address": 4387344,
           "offset": 3497376,
           "size": 599,
-          "match_percent": 99.80991
+          "match_percent": 99.83471
         },
         {
           "name": "_Z18MenuDrawFormattingP6MENU_s",
@@ -65289,7 +65289,7 @@
           "address": 4393872,
           "offset": 3503904,
           "size": 295,
-          "match_percent": 99.95385
+          "match_percent": 100.0
         },
         {
           "name": "_Z20MenuDrawNoMemoryCardP6MENU_s",
@@ -65313,7 +65313,7 @@
           "address": 4394368,
           "offset": 3504400,
           "size": 175,
-          "match_percent": 99.91111
+          "match_percent": 99.977776
         },
         {
           "name": "_Z14MenuDrawNoDataP6MENU_s",
@@ -65329,7 +65329,7 @@
           "address": 4394592,
           "offset": 3504624,
           "size": 399,
-          "match_percent": 99.77528
+          "match_percent": 99.80899
         },
         {
           "name": "_Z7Draw_OKP6MENU_s",
@@ -65369,7 +65369,7 @@
           "address": 4395440,
           "offset": 3505472,
           "size": 326,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z18MenuDrawSaveCancelP6MENU_s",
@@ -65377,7 +65377,7 @@
           "address": 4395776,
           "offset": 3505808,
           "size": 326,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z19MenuDrawSaveConfirmP6MENU_s",
@@ -65385,7 +65385,7 @@
           "address": 4396112,
           "offset": 3506144,
           "size": 378,
-          "match_percent": 99.96296
+          "match_percent": 100.0
         },
         {
           "name": "_Z21MenuDrawDeleteConfirmP6MENU_s",
@@ -65425,7 +65425,7 @@
           "address": 4397280,
           "offset": 3507312,
           "size": 197,
-          "match_percent": 99.92105
+          "match_percent": 100.0
         },
         {
           "name": "SmartTextExDrop",
@@ -65497,7 +65497,7 @@
           "address": 4398752,
           "offset": 3508784,
           "size": 78,
-          "match_percent": 99.64286
+          "match_percent": 99.85714
         },
         {
           "name": "SmartTextGetWidescreen",
@@ -65505,7 +65505,7 @@
           "address": 4398832,
           "offset": 3508864,
           "size": 52,
-          "match_percent": 99.84615
+          "match_percent": 100.0
         },
         {
           "name": "Debug_Print",
@@ -65744,7 +65744,7 @@
           "address": 2022144,
           "offset": 1132176,
           "size": 570,
-          "match_percent": 99.88393
+          "match_percent": 99.91964
         },
         {
           "name": "_Z25CollectCharactersOff_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66977,7 +66977,7 @@
           "address": 4818144,
           "offset": 3928176,
           "size": 96,
-          "match_percent": 99.72727
+          "match_percent": 99.954544
         },
         {
           "name": "_Z20Movies_ConfigureListPcP9variptr_uS1_",
@@ -66985,7 +66985,7 @@
           "address": 4818240,
           "offset": 3928272,
           "size": 275,
-          "match_percent": 90.822784
+          "match_percent": 90.88608
         },
         {
           "name": "_Z10Movie_PlayPcP9variptr_uS1_fPFivEf",
@@ -66993,7 +66993,7 @@
           "address": 4818528,
           "offset": 3928560,
           "size": 481,
-          "match_percent": 99.96522
+          "match_percent": 100.0
         }
       ]
     },
@@ -67112,7 +67112,7 @@
           "address": 2381584,
           "offset": 1491616,
           "size": 4613,
-          "match_percent": 99.35294
+          "match_percent": 99.35386
         },
         {
           "name": "_Z17GetShopCamLookPosP7nuvec_s",
@@ -67192,7 +67192,7 @@
           "address": 2394848,
           "offset": 1504880,
           "size": 599,
-          "match_percent": 96.32727
+          "match_percent": 96.336365
         },
         {
           "name": "_Z8DrawItemP12nuhspecial_sP7nuvec_sfffttt",
@@ -67208,7 +67208,7 @@
           "address": 2395696,
           "offset": 1505728,
           "size": 2573,
-          "match_percent": 99.88844
+          "match_percent": 99.89044
         },
         {
           "name": "_Z12DrawQuestionP7nuvec_sff",
@@ -67374,7 +67374,7 @@
           "address": 918000,
           "offset": 28032,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z9StartPermv",
@@ -67659,7 +67659,7 @@
           "address": 914400,
           "offset": 24432,
           "size": 146,
-          "match_percent": 99.56
+          "match_percent": 99.8
         },
         {
           "name": "_Z11bgProcClosev",
@@ -67755,7 +67755,7 @@
           "address": 4345392,
           "offset": 3455424,
           "size": 36,
-          "match_percent": 99.9
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager12edTimingProcEfP7nupad_s",
@@ -67763,7 +67763,7 @@
           "address": 4345440,
           "offset": 3455472,
           "size": 100,
-          "match_percent": 99.90909
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager13edTimingEnterEv",
@@ -67771,7 +67771,7 @@
           "address": 4345552,
           "offset": 3455584,
           "size": 502,
-          "match_percent": 99.625
+          "match_percent": 99.67857
         },
         {
           "name": "_ZN12ThingManager15cbEdTrackCancelEP10eduimenu_sS1_",
@@ -67779,7 +67779,7 @@
           "address": 4346064,
           "offset": 3456096,
           "size": 44,
-          "match_percent": 99.90909
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager16cbEdTimingSelectEP10eduimenu_sP10eduiitem_sj",
@@ -67787,7 +67787,7 @@
           "address": 4346112,
           "offset": 3456144,
           "size": 240,
-          "match_percent": 89.614456
+          "match_percent": 89.6265
         },
         {
           "name": "_ZN12ThingManager13EffectsThingsEP15ThingRenderData",
@@ -68527,7 +68527,7 @@
           "address": 918672,
           "offset": 28704,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZL19D_cam_lookatplayersP8nufpar_s",
@@ -68535,7 +68535,7 @@
           "address": 4742944,
           "offset": 3852976,
           "size": 27,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL9D_one_wayP8nufpar_s",
@@ -68543,7 +68543,7 @@
           "address": 4742976,
           "offset": 3853008,
           "size": 27,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL17D_two_player_onlyP8nufpar_s",
@@ -68551,7 +68551,7 @@
           "address": 4743008,
           "offset": 3853040,
           "size": 27,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL12D_do_not_useP8nufpar_s",
@@ -68559,7 +68559,7 @@
           "address": 4743040,
           "offset": 3853072,
           "size": 27,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL14D_use_as_startP8nufpar_s",
@@ -68567,7 +68567,7 @@
           "address": 4743072,
           "offset": 3853104,
           "size": 27,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZL17Door_GetMaxGizmosPv",
@@ -68631,7 +68631,7 @@
           "address": 4743488,
           "offset": 3853520,
           "size": 51,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL16D_cam_blend_timeP8nufpar_s",
@@ -68639,7 +68639,7 @@
           "address": 4743552,
           "offset": 3853584,
           "size": 60,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL10D_cam_waitP8nufpar_s",
@@ -68647,7 +68647,7 @@
           "address": 4743616,
           "offset": 3853648,
           "size": 60,
-          "match_percent": 99.92857
+          "match_percent": 100.0
         },
         {
           "name": "_ZL9D_vehicleP8nufpar_s",
@@ -68655,7 +68655,7 @@
           "address": 4743680,
           "offset": 3853712,
           "size": 186,
-          "match_percent": 99.95556
+          "match_percent": 100.0
         },
         {
           "name": "_ZL11D_cut_sceneP8nufpar_s",
@@ -68663,7 +68663,7 @@
           "address": 4743872,
           "offset": 3853904,
           "size": 101,
-          "match_percent": 99.958336
+          "match_percent": 100.0
         },
         {
           "name": "_ZL12D_cam_splineP8nufpar_s",
@@ -68671,7 +68671,7 @@
           "address": 4743984,
           "offset": 3854016,
           "size": 195,
-          "match_percent": 99.914894
+          "match_percent": 100.0
         },
         {
           "name": "_ZL8D_splineP8nufpar_s",
@@ -68679,7 +68679,7 @@
           "address": 4744192,
           "offset": 3854224,
           "size": 247,
-          "match_percent": 83.98305
+          "match_percent": 84.067795
         },
         {
           "name": "_ZL16D_level_freeplayP8nufpar_s",
@@ -68687,7 +68687,7 @@
           "address": 4744448,
           "offset": 3854480,
           "size": 130,
-          "match_percent": 99.97436
+          "match_percent": 100.0
         },
         {
           "name": "_ZL7D_levelP8nufpar_s",
@@ -68695,7 +68695,7 @@
           "address": 4744592,
           "offset": 3854624,
           "size": 110,
-          "match_percent": 99.97059
+          "match_percent": 100.0
         },
         {
           "name": "_Z15Doors_ConfigureP11WORLDINFO_sPc",
@@ -68703,7 +68703,7 @@
           "address": 4744704,
           "offset": 3854736,
           "size": 678,
-          "match_percent": 99.98684
+          "match_percent": 100.0
         },
         {
           "name": "_Z10Door_Resetv",
@@ -68759,7 +68759,7 @@
           "address": 4747872,
           "offset": 3857904,
           "size": 1090,
-          "match_percent": 83.08572
+          "match_percent": 83.09388
         },
         {
           "name": "_Z11Doors_CheckP11WORLDINFO_sP12GameObject_s",
@@ -68783,7 +68783,7 @@
           "address": 4750992,
           "offset": 3861024,
           "size": 366,
-          "match_percent": 99.41818
+          "match_percent": 99.98182
         }
       ]
     },
@@ -69802,7 +69802,7 @@
           "address": 1916480,
           "offset": 1026512,
           "size": 2765,
-          "match_percent": 99.38818
+          "match_percent": 99.3924
         },
         {
           "name": "_Z16ZipUps_DrawLinesv",
@@ -69905,7 +69905,7 @@
           "address": 3917573,
           "offset": 3027605,
           "size": 2164,
-          "match_percent": 99.66992
+          "match_percent": 99.68943
         },
         {
           "name": "SockSysInit",
@@ -69993,7 +69993,7 @@
           "address": 3928892,
           "offset": 3038924,
           "size": 981,
-          "match_percent": 98.903915
+          "match_percent": 98.92527
         },
         {
           "name": "MoveSockPosition",
@@ -70001,7 +70001,7 @@
           "address": 3929873,
           "offset": 3039905,
           "size": 1450,
-          "match_percent": 98.247
+          "match_percent": 98.254196
         },
         {
           "name": "ComplexSockAngles",
@@ -70017,7 +70017,7 @@
           "address": 3932340,
           "offset": 3042372,
           "size": 418,
-          "match_percent": 99.94444
+          "match_percent": 99.968254
         },
         {
           "name": "SetSockBit",
@@ -70601,7 +70601,7 @@
           "address": 3951814,
           "offset": 3061846,
           "size": 2116,
-          "match_percent": 99.99102
+          "match_percent": 99.99461
         },
         {
           "name": "SockRotationMatrix",
@@ -75672,7 +75672,7 @@
           "address": 3557072,
           "offset": 2667104,
           "size": 68,
-          "match_percent": 99.76471
+          "match_percent": 100.0
         },
         {
           "name": "edppRegisterPointerToGameCharLocation",
@@ -76064,7 +76064,7 @@
           "address": 3595920,
           "offset": 2705952,
           "size": 28,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "TerrainSetWallDeflectYScale",
@@ -76368,7 +76368,7 @@
           "address": 3609776,
           "offset": 2719808,
           "size": 2212,
-          "match_percent": 93.94291
+          "match_percent": 93.946594
         },
         {
           "name": "_Z12edgraDoInputP7nupad_s",
@@ -76936,7 +76936,7 @@
           "address": 3686368,
           "offset": 2796400,
           "size": 2558,
-          "match_percent": 90.07299
+          "match_percent": 90.07847
         },
         {
           "name": "TerrainIntensityInfo",
@@ -77664,7 +77664,7 @@
           "address": 3732672,
           "offset": 2842704,
           "size": 36,
-          "match_percent": 99.888885
+          "match_percent": 100.0
         }
       ]
     },
@@ -77703,7 +77703,7 @@
           "address": 3842376,
           "offset": 2952408,
           "size": 36,
-          "match_percent": 99.90909
+          "match_percent": 100.0
         },
         {
           "name": "rtlSetUserIdName",
@@ -77711,7 +77711,7 @@
           "address": 3842412,
           "offset": 2952444,
           "size": 42,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "rtlFindByUserId",
@@ -77735,7 +77735,7 @@
           "address": 3842650,
           "offset": 2952682,
           "size": 564,
-          "match_percent": 98.66216
+          "match_percent": 98.695946
         },
         {
           "name": "rtlDynamicFree",
@@ -77807,7 +77807,7 @@
           "address": 3844323,
           "offset": 2954355,
           "size": 41,
-          "match_percent": 99.833336
+          "match_percent": 100.0
         },
         {
           "name": "rtlResetDynamic",
@@ -77831,7 +77831,7 @@
           "address": 3844590,
           "offset": 2954622,
           "size": 46,
-          "match_percent": 99.76923
+          "match_percent": 100.0
         },
         {
           "name": "rtlSetShadowFlickerBlendTime",
@@ -77839,7 +77839,7 @@
           "address": 3844636,
           "offset": 2954668,
           "size": 87,
-          "match_percent": 99.72727
+          "match_percent": 99.818184
         },
         {
           "name": "_ZL18rtlSwapEndianess32Pv",
@@ -77871,7 +77871,7 @@
           "address": 3846486,
           "offset": 2956518,
           "size": 712,
-          "match_percent": 99.00476
+          "match_percent": 99.03333
         },
         {
           "name": "rtlSaveSet",
@@ -77999,7 +77999,7 @@
           "address": 3855877,
           "offset": 2965909,
           "size": 1064,
-          "match_percent": 99.89753
+          "match_percent": 99.91519
         },
         {
           "name": "rtlApplySetScale",
@@ -78007,7 +78007,7 @@
           "address": 3856941,
           "offset": 2966973,
           "size": 368,
-          "match_percent": 99.958336
+          "match_percent": 99.96875
         },
         {
           "name": "_ZL29rtlApplyModifiersToChainLightP5rtl_s",
@@ -78175,7 +78175,7 @@
           "address": 3864627,
           "offset": 2974659,
           "size": 2884,
-          "match_percent": 99.800285
+          "match_percent": 99.79743
         },
         {
           "name": "rtlSetExt",
@@ -78183,7 +78183,7 @@
           "address": 3867511,
           "offset": 2977543,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "_ZL6cbLoadP10eduimenu_sP10eduiitem_sj",
@@ -78191,7 +78191,7 @@
           "address": 3867537,
           "offset": 2977569,
           "size": 178,
-          "match_percent": 99.86667
+          "match_percent": 99.888885
         },
         {
           "name": "_ZL6cbSaveP10eduimenu_sP10eduiitem_sj",
@@ -78199,7 +78199,7 @@
           "address": 3867715,
           "offset": 2977747,
           "size": 116,
-          "match_percent": 99.9375
+          "match_percent": 99.96875
         },
         {
           "name": "_ZL12cbMultiplierP10eduimenu_sP10eduiitem_sj",
@@ -78559,7 +78559,7 @@
           "address": 3872921,
           "offset": 2982953,
           "size": 29,
-          "match_percent": 99.888885
+          "match_percent": 100.0
         },
         {
           "name": "_ZL23cbScaleAllMultipliersUpP10eduimenu_sP10eduiitem_sj",
@@ -78591,7 +78591,7 @@
           "address": 3873421,
           "offset": 2983453,
           "size": 9405,
-          "match_percent": 99.78733
+          "match_percent": 99.78843
         },
         {
           "name": "_Z16edrtlBurnoutSavePcP9burnset_s",
@@ -79047,7 +79047,7 @@
           "address": 3896007,
           "offset": 3006039,
           "size": 3116,
-          "match_percent": 99.89412
+          "match_percent": 99.91503
         },
         {
           "name": "_ZL14FindNearestFogP7nuvec_s",
@@ -79055,7 +79055,7 @@
           "address": 3899123,
           "offset": 3009155,
           "size": 546,
-          "match_percent": 99.980644
+          "match_percent": 99.9871
         },
         {
           "name": "edrtlGetFogSet",
@@ -79071,7 +79071,7 @@
           "address": 3899732,
           "offset": 3009764,
           "size": 181,
-          "match_percent": 99.9434
+          "match_percent": 100.0
         },
         {
           "name": "_ZL13SelectNextFogv",
@@ -79079,7 +79079,7 @@
           "address": 3899913,
           "offset": 3009945,
           "size": 199,
-          "match_percent": 99.913795
+          "match_percent": 100.0
         },
         {
           "name": "_ZL12edrtlProcFogfP7nupad_s",
@@ -79087,7 +79087,7 @@
           "address": 3900112,
           "offset": 3010144,
           "size": 1642,
-          "match_percent": 99.871284
+          "match_percent": 99.89851
         },
         {
           "name": "_Z25edrtlDetermineNearestBurnfP9burnset_s",
@@ -79135,7 +79135,7 @@
           "address": 3905914,
           "offset": 3015946,
           "size": 207,
-          "match_percent": 99.82143
+          "match_percent": 99.83929
         },
         {
           "name": "_ZL15edrtlDrawCursorv",
@@ -79143,7 +79143,7 @@
           "address": 3906121,
           "offset": 3016153,
           "size": 455,
-          "match_percent": 99.44
+          "match_percent": 99.5
         },
         {
           "name": "edrtlDrawLight",
@@ -79159,7 +79159,7 @@
           "address": 3906621,
           "offset": 3016653,
           "size": 2171,
-          "match_percent": 98.08376
+          "match_percent": 98.095726
         },
         {
           "name": "_ZL15edrtlDrawLightsv",
@@ -79175,7 +79175,7 @@
           "address": 3909017,
           "offset": 3019049,
           "size": 114,
-          "match_percent": 99.97143
+          "match_percent": 100.0
         },
         {
           "name": "_ZL13edrtlDrawFogsv",
@@ -79199,7 +79199,7 @@
           "address": 3909679,
           "offset": 3019711,
           "size": 371,
-          "match_percent": 99.959595
+          "match_percent": 99.9899
         },
         {
           "name": "_ZL16edrtlDrawRTLInfov",
@@ -79207,7 +79207,7 @@
           "address": 3910050,
           "offset": 3020082,
           "size": 3428,
-          "match_percent": 99.937
+          "match_percent": 99.93929
         },
         {
           "name": "_ZL16edrtlDrawFogInfov",
@@ -79302,7 +79302,7 @@
           "address": 4761152,
           "offset": 3871184,
           "size": 133,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z22BackDrop_UpdateColoursi",
@@ -79310,7 +79310,7 @@
           "address": 4761296,
           "offset": 3871328,
           "size": 923,
-          "match_percent": 99.95954
+          "match_percent": 99.98266
         },
         {
           "name": "_Z13BackDrop_InitPcP9variptr_uS1_",
@@ -79382,7 +79382,7 @@
           "address": 4765504,
           "offset": 3875536,
           "size": 51,
-          "match_percent": 99.75
+          "match_percent": 100.0
         },
         {
           "name": "_Z14GameFog_UpdateP11WORLDINFO_s",
@@ -79390,7 +79390,7 @@
           "address": 4765568,
           "offset": 3875600,
           "size": 1877,
-          "match_percent": 94.04474
+          "match_percent": 94.060524
         },
         {
           "name": "_Z19GameDisplaySettingsP16LEVELDATADISPLAYPi",
@@ -79715,7 +79715,7 @@
           "address": 908848,
           "offset": 18880,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z16BuildHuffmanTreeP10DEFHUFFMANPhi",
@@ -79755,7 +79755,7 @@
           "address": 3237520,
           "offset": 2347552,
           "size": 312,
-          "match_percent": 99.13333
+          "match_percent": 99.91111
         },
         {
           "name": "_Z14DecodeDeflatedP14DEFLATECONTEXT",
@@ -79763,7 +79763,7 @@
           "address": 3237840,
           "offset": 2347872,
           "size": 426,
-          "match_percent": 99.99259
+          "match_percent": 100.0
         },
         {
           "name": "_Z7InflateP14DEFLATECONTEXTPci",
@@ -79992,7 +79992,7 @@
           "address": 926528,
           "offset": 36560,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN4Fade4InitEP10FADEINFO_s",
@@ -80064,7 +80064,7 @@
           "address": 5238704,
           "offset": 4348736,
           "size": 141,
-          "match_percent": 99.97561
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8FadeWipe8InitFadeEv",
@@ -80080,7 +80080,7 @@
           "address": 5238976,
           "offset": 4349008,
           "size": 276,
-          "match_percent": 97.57746
+          "match_percent": 97.59155
         },
         {
           "name": "_ZN8FadeWipe8DrawFadeEv",
@@ -80128,7 +80128,7 @@
           "address": 5239712,
           "offset": 4349744,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10FadeSystem4InitEv",
@@ -80500,7 +80500,7 @@
           "address": 924384,
           "offset": 34416,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z13SurfaceMaskOnPj",
@@ -81354,7 +81354,7 @@
           "address": 4674560,
           "offset": 3784592,
           "size": 367,
-          "match_percent": 92.8
+          "match_percent": 92.83
         },
         {
           "name": "_Z20LevelObject_AddExtraPci",
@@ -81362,7 +81362,7 @@
           "address": 4674928,
           "offset": 3784960,
           "size": 187,
-          "match_percent": 99.87755
+          "match_percent": 100.0
         },
         {
           "name": "_Z25LevelObjects_InitForLevelP11WORLDINFO_s",
@@ -81697,7 +81697,7 @@
           "address": 2089072,
           "offset": 1199104,
           "size": 562,
-          "match_percent": 99.88321
+          "match_percent": 100.0
         },
         {
           "name": "_Z19PodSeekMushCutSoundv",
@@ -81705,7 +81705,7 @@
           "address": 2089648,
           "offset": 1199680,
           "size": 163,
-          "match_percent": 99.9
+          "match_percent": 99.925
         },
         {
           "name": "_Z18PodSeekSubCutSoundv",
@@ -81729,7 +81729,7 @@
           "address": 2090144,
           "offset": 1200176,
           "size": 995,
-          "match_percent": 96.40865
+          "match_percent": 96.46154
         },
         {
           "name": "_Z14PodRaceCUpdateP11WORLDINFO_s",
@@ -81769,7 +81769,7 @@
           "address": 2095840,
           "offset": 1205872,
           "size": 36,
-          "match_percent": 99.77778
+          "match_percent": 100.0
         },
         {
           "name": "_Z12PodRaceResetv",
@@ -81841,7 +81841,7 @@
           "address": 2100240,
           "offset": 1210272,
           "size": 2256,
-          "match_percent": 95.885
+          "match_percent": 95.905
         },
         {
           "name": "_Z26PodSprint_InStartCountdownP11WORLDINFO_s",
@@ -82168,7 +82168,7 @@
           "address": 2120640,
           "offset": 1230672,
           "size": 7214,
-          "match_percent": 81.136734
+          "match_percent": 81.138626
         },
         {
           "name": "_Z15JediB_DrawPanelP11WORLDINFO_s",
@@ -82352,7 +82352,7 @@
           "address": 2144528,
           "offset": 1254560,
           "size": 5430,
-          "match_percent": 94.19255
+          "match_percent": 94.20164
         },
         {
           "name": "_Z12KaminoE_DrawP11WORLDINFO_s",
@@ -83892,7 +83892,7 @@
           "address": 899808,
           "offset": 9840,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z35DeathStar2BattleFire_SetSlowDownMulP12GameObject_s",
@@ -84156,7 +84156,7 @@
           "address": 2261408,
           "offset": 1371440,
           "size": 2128,
-          "match_percent": 99.469475
+          "match_percent": 99.494736
         },
         {
           "name": "_Z18SarlaccPitC_UpdateP11WORLDINFO_s",
@@ -84164,7 +84164,7 @@
           "address": 2263536,
           "offset": 1373568,
           "size": 957,
-          "match_percent": 88.51741
+          "match_percent": 86.35821
         },
         {
           "name": "_Z13LegoCity_InitP11WORLDINFO_s",
@@ -84180,7 +84180,7 @@
           "address": 2264608,
           "offset": 1374640,
           "size": 124,
-          "match_percent": 99.88571
+          "match_percent": 99.57143
         },
         {
           "name": "_Z15LegoCity_UpdateP11WORLDINFO_s",
@@ -84188,7 +84188,7 @@
           "address": 2264736,
           "offset": 1374768,
           "size": 2241,
-          "match_percent": 98.83811
+          "match_percent": 98.78689
         },
         {
           "name": "_Z12SenateA_InitP11WORLDINFO_s",
@@ -84212,7 +84212,7 @@
           "address": 2267248,
           "offset": 1377280,
           "size": 285,
-          "match_percent": 99.89474
+          "match_percent": 99.73684
         },
         {
           "name": "_Z14NewTown_UpdateP11WORLDINFO_s",
@@ -84220,7 +84220,7 @@
           "address": 2267536,
           "offset": 1377568,
           "size": 1753,
-          "match_percent": 94.10101
+          "match_percent": 94.035355
         },
         {
           "name": "_Z17EndorBattleA_InitP11WORLDINFO_s",
@@ -84362,7 +84362,7 @@
           "address": 1720848,
           "offset": 830880,
           "size": 4316,
-          "match_percent": 74.19289
+          "match_percent": 74.1972
         },
         {
           "name": "_ZL20Hub_DrawMiniKitCountffiif",
@@ -84370,7 +84370,7 @@
           "address": 1725168,
           "offset": 835200,
           "size": 603,
-          "match_percent": 99.905174
+          "match_percent": 99.93104
         },
         {
           "name": "_ZL22Hub_DrawSelectModeMenuif",
@@ -84394,7 +84394,7 @@
           "address": 1729808,
           "offset": 839840,
           "size": 63,
-          "match_percent": 99.95652
+          "match_percent": 100.0
         },
         {
           "name": "_Z23TurnEpisodeDoorLightsOni",
@@ -84402,7 +84402,7 @@
           "address": 1729872,
           "offset": 839904,
           "size": 362,
-          "match_percent": 99.9
+          "match_percent": 100.0
         },
         {
           "name": "_Z13WipeBackToHubv",
@@ -84578,7 +84578,7 @@
           "address": 1740800,
           "offset": 850832,
           "size": 479,
-          "match_percent": 99.87387
+          "match_percent": 99.88288
         },
         {
           "name": "_Z18Hub_UpdateMiniKitsP11WORLDINFO_s",
@@ -84586,7 +84586,7 @@
           "address": 1741280,
           "offset": 851312,
           "size": 3230,
-          "match_percent": 88.05532
+          "match_percent": 88.0695
         },
         {
           "name": "_Z16Hub_DrawMiniKitsP11WORLDINFO_s",
@@ -84594,7 +84594,7 @@
           "address": 1744512,
           "offset": 854544,
           "size": 2959,
-          "match_percent": 98.339226
+          "match_percent": 98.34566
         },
         {
           "name": "_Z19Hub_LockUnlockDoorsP11WORLDINFO_s",
@@ -84618,7 +84618,7 @@
           "address": 1747520,
           "offset": 857552,
           "size": 548,
-          "match_percent": 99.917435
+          "match_percent": 99.926605
         },
         {
           "name": "_ZL19Hub_DrawArcadeStatsf",
@@ -84642,7 +84642,7 @@
           "address": 1750512,
           "offset": 860544,
           "size": 4025,
-          "match_percent": 92.28982
+          "match_percent": 92.29373
         },
         {
           "name": "_Z22Hub_DrawFreePlaySelectv",
@@ -84650,7 +84650,7 @@
           "address": 1754544,
           "offset": 864576,
           "size": 5242,
-          "match_percent": 59.54686
+          "match_percent": 59.562305
         },
         {
           "name": "_Z13Hub_UpdateKitv",
@@ -84658,7 +84658,7 @@
           "address": 1759792,
           "offset": 869824,
           "size": 700,
-          "match_percent": 92.22414
+          "match_percent": 92.24138
         },
         {
           "name": "_Z9Hub_ResetP11WORLDINFO_s",
@@ -84666,7 +84666,7 @@
           "address": 1760496,
           "offset": 870528,
           "size": 727,
-          "match_percent": 99.96392
+          "match_percent": 100.0
         },
         {
           "name": "_Z14Hub_ClearStatsv",
@@ -84738,7 +84738,7 @@
           "address": 1766272,
           "offset": 876304,
           "size": 10455,
-          "match_percent": 72.32807
+          "match_percent": 72.33547
         },
         {
           "name": "_Z14Hub_ResetPanelv",
@@ -84754,7 +84754,7 @@
           "address": 1776848,
           "offset": 886880,
           "size": 1979,
-          "match_percent": 84.50115
+          "match_percent": 84.50346
         },
         {
           "name": "_Z23CutScenePlayer_DrawGridP12COLLECTION_sPsffif",
@@ -84770,7 +84770,7 @@
           "address": 1780112,
           "offset": 890144,
           "size": 5526,
-          "match_percent": 73.16351
+          "match_percent": 73.164375
         },
         {
           "name": "_Z16MenuInitEpisodesP6MENU_s",
@@ -84842,7 +84842,7 @@
           "address": 1790384,
           "offset": 900416,
           "size": 903,
-          "match_percent": 70.9797
+          "match_percent": 70.98477
         },
         {
           "name": "_Z17MenuInitBonusModeP6MENU_s",
@@ -84850,7 +84850,7 @@
           "address": 1791296,
           "offset": 901328,
           "size": 140,
-          "match_percent": 99.94118
+          "match_percent": 100.0
         },
         {
           "name": "_Z19MenuUpdateBonusModeP6MENU_s",
@@ -84858,7 +84858,7 @@
           "address": 1791440,
           "offset": 901472,
           "size": 2720,
-          "match_percent": 76.21429
+          "match_percent": 76.21612
         },
         {
           "name": "_Z17MenuDrawBonusModeP6MENU_s",
@@ -84866,7 +84866,7 @@
           "address": 1794160,
           "offset": 904192,
           "size": 974,
-          "match_percent": 88.35784
+          "match_percent": 88.367645
         },
         {
           "name": "_Z16MenuInitFreePlayP6MENU_s",
@@ -84906,7 +84906,7 @@
           "address": 1795760,
           "offset": 905792,
           "size": 9054,
-          "match_percent": 56.040535
+          "match_percent": 56.049118
         },
         {
           "name": "_Z17Hub_MakeModelListv",
@@ -85329,7 +85329,7 @@
           "address": 1199984,
           "offset": 310016,
           "size": 367,
-          "match_percent": 99.98684
+          "match_percent": 100.0
         },
         {
           "name": "_ZL11Titles_InitP11WORLDINFO_s",
@@ -85481,7 +85481,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 65.63011
+          "match_percent": 65.63104
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
@@ -86754,7 +86754,7 @@
           "address": 927648,
           "offset": 37680,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z15NuFileNormalisePciPKc",
@@ -86817,7 +86817,7 @@
           "address": 927360,
           "offset": 37392,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z26NuDDSGetTextureDescriptionPKcR11NUTEXFORMATRiS3_S3_S3_RbPb",
@@ -86990,7 +86990,7 @@
           "address": 907280,
           "offset": 17312,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN19ShaderMtlDescFilter12internalInitEPK17nushadermtldesc_sPK7numtl_sii",
@@ -87037,7 +87037,7 @@
           "address": 907376,
           "offset": 17408,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "NuShaderObjectKeyGenerate3",
@@ -87840,7 +87840,7 @@
           "address": 906336,
           "offset": 16368,
           "size": 267,
-          "match_percent": 99.117645
+          "match_percent": 99.82353
         },
         {
           "name": "NuEffectTexLockVP",
@@ -87975,7 +87975,7 @@
           "address": 927552,
           "offset": 37584,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "NuFmvInit",
@@ -88285,7 +88285,7 @@
           "address": 3135467,
           "offset": 2245499,
           "size": 540,
-          "match_percent": 100.0
+          "match_percent": 99.9726
         },
         {
           "name": "_Z20NuGScnReadTexturesPSiP9variptr_uS_",
@@ -88325,7 +88325,7 @@
           "address": 3138778,
           "offset": 2248810,
           "size": 403,
-          "match_percent": 100.0
+          "match_percent": 99.98305
         },
         {
           "name": "NuGScnFixupPS",
@@ -88333,7 +88333,7 @@
           "address": 3139181,
           "offset": 2249213,
           "size": 1016,
-          "match_percent": 100.0
+          "match_percent": 99.98943
         },
         {
           "name": "_Z14NuGScnCreatePSP8nugscn_sP9variptr_uS2_",
@@ -88349,7 +88349,7 @@
           "address": 3140569,
           "offset": 2250601,
           "size": 967,
-          "match_percent": 100.0
+          "match_percent": 99.95122
         },
         {
           "name": "NuGSceneSetCrossFade",
@@ -88618,7 +88618,7 @@
           "address": 3166597,
           "offset": 2276629,
           "size": 319,
-          "match_percent": 99.98837
+          "match_percent": 100.0
         },
         {
           "name": "NuFadeObjSet_SetLightsFn",
@@ -88626,7 +88626,7 @@
           "address": 3166916,
           "offset": 2276948,
           "size": 35,
-          "match_percent": 99.8
+          "match_percent": 100.0
         },
         {
           "name": "_Z20NuFadeObjAllocateGrpv",
@@ -88634,7 +88634,7 @@
           "address": 3166951,
           "offset": 2276983,
           "size": 119,
-          "match_percent": 99.97222
+          "match_percent": 100.0
         },
         {
           "name": "_Z16NuFadeObjFreeGrpP14NuFadeObjGType",
@@ -88650,7 +88650,7 @@
           "address": 3167084,
           "offset": 2277116,
           "size": 90,
-          "match_percent": 99.96429
+          "match_percent": 100.0
         },
         {
           "name": "_Z18NuFadeObjAllocMtxsi",
@@ -88658,7 +88658,7 @@
           "address": 3167174,
           "offset": 2277206,
           "size": 91,
-          "match_percent": 99.96429
+          "match_percent": 100.0
         },
         {
           "name": "_Z19NuFadeSetFxCodeMtlsP8nugeom_sPh",
@@ -88706,7 +88706,7 @@
           "address": 3168931,
           "offset": 2278963,
           "size": 948,
-          "match_percent": 99.99262
+          "match_percent": 99.99631
         },
         {
           "name": "NuFadeObjUpdate",
@@ -88722,7 +88722,7 @@
           "address": 3169957,
           "offset": 2279989,
           "size": 559,
-          "match_percent": 99.96774
+          "match_percent": 99.9871
         },
         {
           "name": "NuFadeObjSetup",
@@ -88730,7 +88730,7 @@
           "address": 3170516,
           "offset": 2280548,
           "size": 315,
-          "match_percent": 99.91579
+          "match_percent": 100.0
         },
         {
           "name": "_GLOBAL__sub_I_nuobject_android.c",
@@ -88895,7 +88895,7 @@
           "address": 2715013,
           "offset": 1825045,
           "size": 432,
-          "match_percent": 99.85586
+          "match_percent": 99.97298
         },
         {
           "name": "_Z28NuDebrisRendererFlushBuffersv",
@@ -88903,7 +88903,7 @@
           "address": 2715445,
           "offset": 1825477,
           "size": 359,
-          "match_percent": 99.671425
+          "match_percent": 99.957146
         },
         {
           "name": "_Z26NuDebrisRendererNextBufferv",
@@ -88911,7 +88911,7 @@
           "address": 2715804,
           "offset": 1825836,
           "size": 428,
-          "match_percent": 99.684784
+          "match_percent": 99.978264
         },
         {
           "name": "NuRndrSetParticleRotation",
@@ -88919,7 +88919,7 @@
           "address": 2716232,
           "offset": 1826264,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "NuRndrParticleGroup",
@@ -88927,7 +88927,7 @@
           "address": 2716258,
           "offset": 1826290,
           "size": 1018,
-          "match_percent": 99.82127
+          "match_percent": 99.99574
         },
         {
           "name": "_Z16BuildDebrisVertsP10PartHeaderP10uv1debdataP7numtl_sfP7numtx_siffff",
@@ -88935,7 +88935,7 @@
           "address": 2717276,
           "offset": 1827308,
           "size": 3384,
-          "match_percent": 99.90493
+          "match_percent": 99.98917
         },
         {
           "name": "_Z29AddParticleGroupToDisplayListP20nunativedebrisdata_s",
@@ -88951,7 +88951,7 @@
           "address": 2720911,
           "offset": 1830943,
           "size": 284,
-          "match_percent": 99.945946
+          "match_percent": 99.97298
         },
         {
           "name": "CreateDmaParticleSet",
@@ -88999,7 +88999,7 @@
           "address": 2722264,
           "offset": 1832296,
           "size": 2092,
-          "match_percent": 99.93945
+          "match_percent": 99.958984
         },
         {
           "name": "GenericDebinfoDmaTypeUpdate",
@@ -89667,7 +89667,7 @@
           "address": 2709735,
           "offset": 1819767,
           "size": 1267,
-          "match_percent": 99.865135
+          "match_percent": 99.94408
         },
         {
           "name": "NuRndrScreenGrabTileInit",
@@ -89945,7 +89945,7 @@
           "address": 3239233,
           "offset": 2349265,
           "size": 28,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "NuScratchAlloc32",
@@ -89953,7 +89953,7 @@
           "address": 3239261,
           "offset": 2349293,
           "size": 116,
-          "match_percent": 99.79412
+          "match_percent": 100.0
         },
         {
           "name": "NuScratchAlloc64",
@@ -89961,7 +89961,7 @@
           "address": 3239377,
           "offset": 2349409,
           "size": 116,
-          "match_percent": 99.79412
+          "match_percent": 100.0
         },
         {
           "name": "NuScratchAlloc128",
@@ -89969,7 +89969,7 @@
           "address": 3239493,
           "offset": 2349525,
           "size": 116,
-          "match_percent": 99.79412
+          "match_percent": 100.0
         },
         {
           "name": "NuScratchRelease",
@@ -89977,7 +89977,7 @@
           "address": 3239609,
           "offset": 2349641,
           "size": 33,
-          "match_percent": 99.8
+          "match_percent": 100.0
         },
         {
           "name": "_GLOBAL__sub_I_nuscratch_android.c",
@@ -90667,7 +90667,7 @@
           "address": 3131808,
           "offset": 2241840,
           "size": 3473,
-          "match_percent": 78.48508
+          "match_percent": 78.48358
         }
       ]
     },
@@ -91033,7 +91033,7 @@
           "address": 2793776,
           "offset": 1903808,
           "size": 212,
-          "match_percent": 97.77358
+          "match_percent": 97.754715
         },
         {
           "name": "_ZL13buildFrustrumP7nuvec_sS0_s",
@@ -91089,7 +91089,7 @@
           "address": 2798928,
           "offset": 1908960,
           "size": 407,
-          "match_percent": 87.066666
+          "match_percent": 87.057144
         },
         {
           "name": "_ZL8pftaXRefP8nufpar_s",
@@ -91481,7 +91481,7 @@
           "address": 2819184,
           "offset": 1929216,
           "size": 455,
-          "match_percent": 99.94444
+          "match_percent": 99.97222
         },
         {
           "name": "_ZN20NuSpeedBlurFilterGen6renderEv",
@@ -91497,7 +91497,7 @@
           "address": 2820544,
           "offset": 1930576,
           "size": 54,
-          "match_percent": 99.666664
+          "match_percent": 100.0
         },
         {
           "name": "_ZN17NuDataPortManager12registerPortEPKcPv",
@@ -92489,7 +92489,7 @@
           "address": 2874720,
           "offset": 1984752,
           "size": 5389,
-          "match_percent": 57.90746
+          "match_percent": 57.898018
         },
         {
           "name": "_Z34ANI_SimpleAni3PlayerV4Joint_Quat3WP17ani3_animheader_sfP12nuanimbuff_sii",
@@ -92497,7 +92497,7 @@
           "address": 2880112,
           "offset": 1990144,
           "size": 5132,
-          "match_percent": 48.11996
+          "match_percent": 48.119003
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_EulerQuat",
@@ -92505,7 +92505,7 @@
           "address": 2885248,
           "offset": 1995280,
           "size": 4431,
-          "match_percent": 60.397564
+          "match_percent": 60.38649
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint",
@@ -92513,7 +92513,7 @@
           "address": 2889680,
           "offset": 1999712,
           "size": 2126,
-          "match_percent": 58.23308
+          "match_percent": 58.2312
         },
         {
           "name": "_Z39ANI_SimpleAni3PlayerV4Joint_Blend_Quat3P17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92521,7 +92521,7 @@
           "address": 2891808,
           "offset": 2001840,
           "size": 5155,
-          "match_percent": 58.377735
+          "match_percent": 58.36822
         },
         {
           "name": "_Z40ANI_SimpleAni3PlayerV4Joint_Blend_Quat3WP17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92529,7 +92529,7 @@
           "address": 2896976,
           "offset": 2007008,
           "size": 5110,
-          "match_percent": 48.82
+          "match_percent": 48.818096
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat",
@@ -92537,7 +92537,7 @@
           "address": 2902096,
           "offset": 2012128,
           "size": 4732,
-          "match_percent": 52.85408
+          "match_percent": 52.8449
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend",
@@ -92545,7 +92545,7 @@
           "address": 2906832,
           "offset": 2016864,
           "size": 2692,
-          "match_percent": 57.662243
+          "match_percent": 57.64749
         },
         {
           "name": "NuAnimBuffAccumulate_3",
@@ -92561,7 +92561,7 @@
           "address": 2909840,
           "offset": 2019872,
           "size": 1256,
-          "match_percent": 64.13249
+          "match_percent": 64.12934
         },
         {
           "name": "NuAnimCurveExtractAllNodeCurves_3",
@@ -93305,7 +93305,7 @@
           "address": 2925456,
           "offset": 2035488,
           "size": 71,
-          "match_percent": 99.8
+          "match_percent": 99.933334
         },
         {
           "name": "NuQFntSetRS",
@@ -95721,7 +95721,7 @@
           "address": 2997392,
           "offset": 2107424,
           "size": 105,
-          "match_percent": 99.809525
+          "match_percent": 100.0
         },
         {
           "name": "_Z17NuVpSetSourceRectffff",
@@ -95761,7 +95761,7 @@
           "address": 2998048,
           "offset": 2108080,
           "size": 3149,
-          "match_percent": 83.5387
+          "match_percent": 83.54932
         },
         {
           "name": "NuRndrSolidTri",
@@ -96153,7 +96153,7 @@
           "address": 3033344,
           "offset": 2143376,
           "size": 9601,
-          "match_percent": 95.794975
+          "match_percent": 95.79598
         },
         {
           "name": "NuRndrSwapStreamBuffers",
@@ -96497,7 +96497,7 @@
           "address": 3063760,
           "offset": 2173792,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "NuDisplayListBurstRndrSpecial",
@@ -96769,7 +96769,7 @@
           "address": 3087232,
           "offset": 2197264,
           "size": 1033,
-          "match_percent": 99.965515
+          "match_percent": 99.960594
         },
         {
           "name": "NuSpecialForceToAlpha",
@@ -96929,7 +96929,7 @@
           "address": 3092736,
           "offset": 2202768,
           "size": 24,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "NuMtlInitOverride",
@@ -97137,7 +97137,7 @@
           "address": 3105712,
           "offset": 2215744,
           "size": 4540,
-          "match_percent": 98.69931
+          "match_percent": 98.701614
         },
         {
           "name": "NuQFntPrintCharW",
@@ -97217,7 +97217,7 @@
           "address": 3116384,
           "offset": 2226416,
           "size": 2320,
-          "match_percent": 90.8481
+          "match_percent": 90.85352
         },
         {
           "name": "NuQFntPrintV",
@@ -97257,7 +97257,7 @@
           "address": 3119040,
           "offset": 2229072,
           "size": 1833,
-          "match_percent": 80.87409
+          "match_percent": 80.87894
         },
         {
           "name": "NuQFntPrintJustifiedW",
@@ -97950,7 +97950,7 @@
           "address": 907184,
           "offset": 17216,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "NuShaderManagerInit",
@@ -98364,7 +98364,7 @@
           "address": 3204112,
           "offset": 2314144,
           "size": 34,
-          "match_percent": 99.666664
+          "match_percent": 99.833336
         },
         {
           "name": "NuShaderObjectBaseUpdateWaterTable",
@@ -98372,7 +98372,7 @@
           "address": 3204160,
           "offset": 2314192,
           "size": 865,
-          "match_percent": 95.51479
+          "match_percent": 95.55621
         }
       ]
     },
@@ -98465,7 +98465,7 @@
           "address": 907472,
           "offset": 17504,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "NuShaderUniformGetByString",
@@ -98717,7 +98717,7 @@
           "address": 3240048,
           "offset": 2350080,
           "size": 275,
-          "match_percent": 69.208954
+          "match_percent": 69.23881
         },
         {
           "name": "NuIOS_CheckCurrentFramebuffer",
@@ -100108,7 +100108,7 @@
           "address": 901440,
           "offset": 11472,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN18NuTouchInputButton6UpdateEPK16NuInputTouchData",
@@ -100220,7 +100220,7 @@
           "address": 2570336,
           "offset": 1680368,
           "size": 593,
-          "match_percent": 99.98742
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuButtonLayout6RenderEv",
@@ -101793,7 +101793,7 @@
           "address": 2558462,
           "offset": 1668494,
           "size": 43,
-          "match_percent": 99.84615
+          "match_percent": 100.0
         },
         {
           "name": "_Z23NuTimeGetMicrosecondsPSPjS_",
@@ -101887,7 +101887,7 @@
           "address": 927456,
           "offset": 37488,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "NuPs2VideoScreenDump",
@@ -105320,7 +105320,7 @@
           "address": 2517745,
           "offset": 1627777,
           "size": 170,
-          "match_percent": 95.333336
+          "match_percent": 95.44444
         },
         {
           "name": "_ZL15NuStringIsFlufft",
@@ -105328,7 +105328,7 @@
           "address": 2517915,
           "offset": 1627947,
           "size": 90,
-          "match_percent": 99.92
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20NuStringBadSubStringPKtS0_Pii",
@@ -105784,7 +105784,7 @@
           "address": 2533328,
           "offset": 1643360,
           "size": 116,
-          "match_percent": 99.875
+          "match_percent": 99.9375
         },
         {
           "name": "NuPadSetStatus",
@@ -106751,7 +106751,7 @@
           "address": 906896,
           "offset": 16928,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN16NuDeferredFilter13initResourcesEv",
@@ -106798,7 +106798,7 @@
           "address": 906704,
           "offset": 16736,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN12NuMainFilter13initResourcesEv",
@@ -107116,7 +107116,7 @@
           "address": 907088,
           "offset": 17120,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN19NuMotionAccumFilter13initResourcesEv",
@@ -107163,7 +107163,7 @@
           "address": 906800,
           "offset": 16832,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN14NuMotionFilter13initResourcesEv",
@@ -107210,7 +107210,7 @@
           "address": 929808,
           "offset": 39840,
           "size": 241,
-          "match_percent": 99.30556
+          "match_percent": 99.97222
         },
         {
           "name": "_ZL9cbSortSegPKvS0_",
@@ -107560,7 +107560,7 @@
           "address": 901344,
           "offset": 11376,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN15NuInputDevicePS15GetIdentifierPSEj",
@@ -107647,7 +107647,7 @@
           "address": 906608,
           "offset": 16640,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN12NuPostFilter19initSharedResourcesEii",
@@ -107678,7 +107678,7 @@
           "address": 906992,
           "offset": 17024,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_ZN17NuSpeedBlurFilter13initResourcesEv",
@@ -111164,7 +111164,7 @@
           "address": 2686715,
           "offset": 1796747,
           "size": 370,
-          "match_percent": 99.7
+          "match_percent": 99.833336
         },
         {
           "name": "NuPowFast",
@@ -111570,7 +111570,7 @@
           "address": 927744,
           "offset": 37776,
           "size": 93,
-          "match_percent": 99.35294
+          "match_percent": 99.70588
         },
         {
           "name": "_Z7NuATanff",
@@ -113366,7 +113366,7 @@
           "address": 3215488,
           "offset": 2325520,
           "size": 465,
-          "match_percent": 69.784615
+          "match_percent": 69.8
         },
         {
           "name": "NuSound3Play3dLoopSfx",
@@ -113798,7 +113798,7 @@
           "address": 3219712,
           "offset": 2329744,
           "size": 1694,
-          "match_percent": 99.99452
+          "match_percent": 100.0
         },
         {
           "name": "NuSound3PlayChan",
@@ -119028,7 +119028,7 @@
       "address": 918192,
       "offset": 28224,
       "size": 93,
-      "match_percent": 99.35294,
+      "match_percent": 99.70588,
       "candidate_units": [
         "legoapi/world/levels.cpp.o",
         "legoapi/world/levels/levels.cpp.o"
@@ -119040,7 +119040,7 @@
       "address": 918768,
       "offset": 28800,
       "size": 93,
-      "match_percent": 99.35294,
+      "match_percent": 99.70588,
       "candidate_units": [
         "legoapi/lib/hub.cpp.o",
         "legoapi/world/levels/hub.cpp.o"
@@ -119052,7 +119052,7 @@
       "address": 919600,
       "offset": 29632,
       "size": 177,
-      "match_percent": 99.685715,
+      "match_percent": 99.85714,
       "candidate_units": [
         "legoapi/core/startup/text.cpp.o",
         "legoapi/lib/text.cpp.o"
@@ -119076,7 +119076,7 @@
       "address": 924096,
       "offset": 34128,
       "size": 93,
-      "match_percent": 99.35294,
+      "match_percent": 99.70588,
       "candidate_units": [
         "legoapi/menus/screens/missions.cpp.o",
         "legoapi/world/missions.cpp.o"
@@ -122015,7 +122015,7 @@
       "address": 3131391,
       "offset": 2241423,
       "size": 373,
-      "match_percent": 100.0,
+      "match_percent": 99.7,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -125718,7 +125718,7 @@
       "address": 2454608,
       "offset": 1564640,
       "size": 53,
-      "match_percent": 99.9375
+      "match_percent": 100.0
     },
     {
       "name": "__stack_chk_fail_local",
@@ -126558,7 +126558,7 @@
       "address": 5285904,
       "offset": 4395936,
       "size": 725,
-      "match_percent": 99.99582
+      "match_percent": 100.0
     },
     {
       "name": "_ZL16_vds_shared_initP16vorbis_dsp_stateP11vorbis_infoi",
@@ -126566,7 +126566,7 @@
       "address": 5286640,
       "offset": 4396672,
       "size": 1451,
-      "match_percent": 99.9976
+      "match_percent": 100.0
     },
     {
       "name": "_Z20vorbis_analysis_initP16vorbis_dsp_stateP11vorbis_info",
@@ -126926,7 +126926,7 @@
       "address": 5314400,
       "offset": 4424432,
       "size": 457,
-      "match_percent": 99.986206
+      "match_percent": 100.0
     },
     {
       "name": "_Z25vorbis_synthesis_idheaderP10ogg_packet",
@@ -126942,7 +126942,7 @@
       "address": 5315152,
       "offset": 4425184,
       "size": 2120,
-      "match_percent": 98.86981
+      "match_percent": 98.87359
     },
     {
       "name": "_Z24vorbis_commentheader_outP14vorbis_commentP10ogg_packet",
@@ -126958,7 +126958,7 @@
       "address": 5317472,
       "offset": 4427504,
       "size": 2709,
-      "match_percent": 99.99852
+      "match_percent": 100.0
     },
     {
       "name": "_Z19vorbis_granule_timeP16vorbis_dsp_statex",
@@ -127038,7 +127038,7 @@
       "address": 5324864,
       "offset": 4434896,
       "size": 1089,
-      "match_percent": 99.99394
+      "match_percent": 100.0
     },
     {
       "name": "_ZL13mapping0_packP11vorbis_infoPvP14oggpack_buffer",
@@ -127614,7 +127614,7 @@
       "address": 5404464,
       "offset": 4514496,
       "size": 25,
-      "match_percent": 99.85714
+      "match_percent": 100.0
     },
     {
       "name": "_Z20_vorbis_apply_windowPfPiPliii",
@@ -127622,7 +127622,7 @@
       "address": 5404496,
       "offset": 4514528,
       "size": 1169,
-      "match_percent": 99.9944
+      "match_percent": 100.0
     },
     {
       "name": "_Z19vorbis_bitrate_initP11vorbis_infoP21bitrate_manager_state",
@@ -128350,7 +128350,7 @@
       "address": 5637868,
       "offset": 4747900,
       "size": 405,
-      "match_percent": 99.972786
+      "match_percent": 100.0
     },
     {
       "name": "__emutls_register_common",
