@@ -202,13 +202,15 @@ namespace NuInputDevicePS {
                 button = 0x80000000;
                 break;
             case 19:
+                *port = 1;
+                break;
             case 20:
+                *port = 1;
+                break;
             case 21:
+                *port = 1;
+                break;
             case 22:
-            case 102:
-            case 103:
-            case 106:
-            case 107:
                 *port = 1;
                 break;
             case 96:
@@ -226,6 +228,18 @@ namespace NuInputDevicePS {
             case 100:
                 *port = 1;
                 button = 0x10;
+                break;
+            case 102:
+                *port = 1;
+                break;
+            case 103:
+                *port = 1;
+                break;
+            case 106:
+                *port = 1;
+                break;
+            case 107:
+                *port = 1;
                 break;
         }
         return button;
