@@ -1307,7 +1307,7 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
     }
 
     const u16 y_rotation = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f));
-    const u16 x_rotation = static_cast<u16>(static_cast<i32>(NuTrigTable[y_rotation & 0x7fff] * 1820.0f));
+    const u16 x_rotation = static_cast<u16>(NuTrigTable[y_rotation & 0x7fff] * 1820.0f);
 
     SPECIALMINIKIT_s *item = world->special_minikits->items;
     for (i32 index = 0; index < world->special_minikits->count; ++index, ++item) {
