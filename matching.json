@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.34831,
+    "fuzzy_match_percent": 88.348656,
     "total_code": "4722419",
-    "matched_code": "1170906",
-    "matched_code_percent": 24.794622,
+    "matched_code": "1171059",
+    "matched_code_percent": 24.797863,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9140,
-    "matched_functions_percent": 67.90995,
+    "matched_functions": 9141,
+    "matched_functions_percent": 67.91737,
     "total_units": 1
   },
   "text": {
@@ -37454,7 +37454,7 @@
           "address": 5205552,
           "offset": 4315584,
           "size": 153,
-          "match_percent": 89.411766
+          "match_percent": 100.0
         },
         {
           "name": "_Z17ResetPushProgressP11WORLDINFO_sPv",
