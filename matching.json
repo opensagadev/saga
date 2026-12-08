@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.52139,
+    "fuzzy_match_percent": 88.52687,
     "total_code": "4722419",
-    "matched_code": "1186792",
-    "matched_code_percent": 25.13102,
+    "matched_code": "1187815",
+    "matched_code_percent": 25.15268,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9186,
-    "matched_functions_percent": 68.25173,
+    "matched_functions": 9187,
+    "matched_functions_percent": 68.259155,
     "total_units": 1
   },
   "text": {
@@ -46746,7 +46746,7 @@
           "address": 895328,
           "offset": 5360,
           "size": 437,
-          "match_percent": 96.18987
+          "match_percent": 99.98734
         },
         {
           "name": "_ZL15MoveAnim_ManageP12GameObject_sfii",
@@ -48219,6 +48219,14 @@
           "offset": 640592,
           "size": 9,
           "match_percent": 100.0
+        },
+        {
+          "name": "_ZN9NuMechPtrI19MechObjectInterfaceLi4EE6UnlinkEv",
+          "demangled_name": "NuMechPtr<MechObjectInterface, 4>::Unlink()",
+          "address": 1530656,
+          "offset": 640688,
+          "size": 77,
+          "match_percent": 99.333336
         }
       ]
     },
@@ -61743,7 +61751,7 @@
           "address": 4268512,
           "offset": 3378544,
           "size": 1023,
-          "match_percent": 95.36842
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20edpartChangeNameMenuP10eduimenu_sP10eduiitem_sj",
@@ -66320,7 +66328,7 @@
           "address": 4699232,
           "offset": 3809264,
           "size": 3007,
-          "match_percent": 97.69192
+          "match_percent": 99.98148
         },
         {
           "name": "_Z20MenuInitStoreHoldingP6MENU_s",
@@ -72201,7 +72209,7 @@
           "address": 3382512,
           "offset": 2492544,
           "size": 566,
-          "match_percent": 98.167885
+          "match_percent": 99.73723
         },
         {
           "name": "_ZL16edptlcbGroupMenuP10eduimenu_sP10eduiitem_sj",
@@ -72569,7 +72577,7 @@
           "address": 3408960,
           "offset": 2518992,
           "size": 2159,
-          "match_percent": 96.541985
+          "match_percent": 98.338425
         },
         {
           "name": "_ZL22cbPtlTextureSelectMenuP10eduimenu_sP10eduiitem_sj",
@@ -72729,7 +72737,7 @@
           "address": 3422640,
           "offset": 2532672,
           "size": 1212,
-          "match_percent": 96.25979
+          "match_percent": 97.0605
         },
         {
           "name": "_Z25GenDebIndexImprovedRadialP16debkeydatatype_sP10debinftypef",
@@ -72745,7 +72753,7 @@
           "address": 3425408,
           "offset": 2535440,
           "size": 1108,
-          "match_percent": 98.18631
+          "match_percent": 97.5019
         },
         {
           "name": "_Z17GenDebIndexRadialP16debkeydatatype_sP10debinftypef",
@@ -76065,7 +76073,7 @@
           "address": 3595984,
           "offset": 2706016,
           "size": 1463,
-          "match_percent": 85.12234
+          "match_percent": 85.268616
         },
         {
           "name": "_Z9TerrFlushv",
@@ -76713,7 +76721,7 @@
           "address": 3656848,
           "offset": 2766880,
           "size": 2316,
-          "match_percent": 88.2
+          "match_percent": 88.09
         },
         {
           "name": "_Z13HitWallSplinev",
@@ -125593,14 +125601,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZN9NuMechPtrI19MechObjectInterfaceLi4EE6UnlinkEv",
-      "demangled_name": "NuMechPtr<MechObjectInterface, 4>::Unlink()",
-      "address": 1530656,
-      "offset": 640688,
-      "size": 77,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL14Action_AddPartP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif.part.58",
       "demangled_name": "Action_AddPart(AISYS_s*, AISCRIPTPROCESS_s*, AIPACKET_s*, char**, int, int, float) [clone .part.58]",
       "address": 1651184,
@@ -128372,8 +128372,8 @@
   "summary": {
     "bazel_units": 338,
     "functions": 13454,
-    "assigned_functions": 12776,
+    "assigned_functions": 12777,
     "ambiguous_functions": 284,
-    "unassigned_functions": 394
+    "unassigned_functions": 393
   }
 }
