@@ -1323,7 +1323,7 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                     }
                     p->seeking = 1;
                     if (p->config_0cb_5)
-                        p->flags_0cb |= 0x10;
+                        p->field_0cb_4 = 1;
                     p->snap_origin.x = pos->x;
                     p->snap_origin.z = pos->z;
                     for (i32 j = 0; j < p->end_position_count; ++j)
@@ -1525,11 +1525,11 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                 p->flag_0c9_2 = 0;
             }
             if (p->runtime_flags_0c9 & 8) {
-                p->ground_height = p->settled_height;
-                pos->y = p->settled_height - p->bounds_min.y;
-                p->target_velocity.y = p->velocity.y = 0;
                 p->moving = 0;
                 p->flag_0c9_3 = 0;
+                p->target_velocity.y = p->velocity.y = 0;
+                p->ground_height = p->settled_height;
+                pos->y = p->settled_height - p->bounds_min.y;
                 p->ground_offset = (pos->y + p->bounds_min.y) - p->settled_height;
                 NuSpecialUpdate(&p->special);
             }
