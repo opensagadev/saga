@@ -22509,7 +22509,10 @@ extern "C" void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 s
         {-1.0f, -1.0f, -1.0f}, {1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, -1.0f}, {-1.0f, 1.0f, -1.0f},
         {-1.0f, -1.0f, 1.0f},  {1.0f, -1.0f, 1.0f},  {1.0f, 1.0f, 1.0f},  {-1.0f, 1.0f, 1.0f},
     };
-    NUVEC4 transformed[8], old_position;
+    // One vec4 scratch array: the retail frame puts the previous-frame corner in element 8, above the eight
+    // transformed corners (element 9 is never used).
+    NUVEC4 transformed[10];
+    NUVEC4 &old_position = transformed[8];
     f32 closest = 10000.0f;
     i32 selected = 0;
     for (i32 index = 0; index < 8; ++index) {
