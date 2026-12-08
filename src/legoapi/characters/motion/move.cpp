@@ -4651,14 +4651,10 @@ static void SelectOpponent(GameObject_s *object, f32 range, f32 extra_radius, i3
         if (object->force_target != NULL)
             return;
     }
-    if (gizmo_first == 0 && !object->apiobj.player_controlled) {
-        if (object->blowup_target == NULL)
-            object->force_target = ObjOpponent(object, range, extra_radius, 1, mode, 2);
-        return;
+    if (gizmo_first != 0 || object->apiobj.player_controlled) {
+        object->blowup_target = GizmoBlowUpOpponent(object, range, extra_radius, 0.0f, 4, 0, 0, 0);
     }
-
-    object->blowup_target = GizmoBlowUpOpponent(object, range, extra_radius, 0.0f, 4, 0, 0, 0);
-    if (object->blowup_target == NULL && gizmo_first == 0) {
+    if (gizmo_first == 0 && object->blowup_target == NULL) {
         object->force_target = ObjOpponent(object, range, extra_radius, 1, mode, 2);
     }
 }

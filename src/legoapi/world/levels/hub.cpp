@@ -2291,7 +2291,6 @@ void Hub_UpdateMiniKits(WORLDINFO_s *world) {
 }
 
 void Hub_DrawMiniKits(WORLDINFO_s *world) {
-    NUMTX piece_matrix;
     if (world->minikit_pieces_buf == NULL || world->hub_minikits == NULL)
         return;
     i32 areas[72];
@@ -2353,7 +2352,7 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
             if (pieces->pieces[piece].enabled) {
                 if (NuSpecialExistsFn(&pieces->pieces[piece].special)) {
                     if (piece < kit->displayed_piece_count) {
-                        piece_matrix = pieces->pieces[piece].matrix;
+                        NUMTX piece_matrix = pieces->pieces[piece].matrix;
                         NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
                         NUMTX reflected;
                         const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
