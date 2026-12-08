@@ -8071,23 +8071,23 @@ extern "C" {
                     if (!action_completed) {
                         break;
                     }
-                    if (processor->is_first_time_action) {
-                        continue;
-                    }
                 } else {
                     processor->is_first_time_action = 0;
                 }
 
-                NULISTLNK *action_node = processor->action_node;
-                if (action_node != NULL) {
-                    action_node = NuLinkedListGetNext(&processor->state->actions, action_node);
-                } else {
-                    action_node = NuLinkedListGetHead(&processor->state->actions);
+                if (!processor->is_first_time_action) {
+                    NULISTLNK *action_node = processor->action_node;
+                    if (action_node != NULL) {
+                        action_node = NuLinkedListGetNext(&processor->state->actions, action_node);
+                    } else {
+                        action_node = NuLinkedListGetHead(&processor->state->actions);
+                    }
+                    if (action_node != NULL) {
+                        processor->is_first_time_action = 1;
+                    }
+                    processor->action_node = action_node;
                 }
-                if (action_node != NULL) {
-                    processor->is_first_time_action = 1;
-                }
-                processor->action_node = action_node;
+                continue;
             }
         }
 
