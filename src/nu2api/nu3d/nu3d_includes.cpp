@@ -19995,42 +19995,41 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
             portal_filter = portals_enabled != 0;
         void *shadow_pass = currentScene.unknown_3c;
 
-        if ((scene->instance_visibility_enabled & NUDL_SCENE_INSTANCE_VISIBILITY_ENABLED) != 0 ||
-            noscenespecials != 0) {
-            return;
-        }
+        if ((scene->instance_visibility_enabled & NUDL_SCENE_INSTANCE_VISIBILITY_ENABLED) == 0 &&
+            noscenespecials == 0) {
+            NUGSCN temporary_scene;
+            NUGSCN *gscene = scene->gscene;
+            if (gscene == NULL) {
+                temporary_scene.display_list = scene;
+                gscene = &temporary_scene;
+            }
 
-        NUGSCN temporary_scene;
-        NUGSCN *gscene = scene->gscene;
-        if (gscene == NULL) {
-            temporary_scene.display_list = scene;
-            gscene = &temporary_scene;
-        }
-
-        nuhspecial_s special_handle;
-        special_handle.scene = gscene;
-        for (i32 index = 0; index < scene->nspecials; ++index) {
-            NUDISPLAYSPECIAL *special = &static_cast<NUDISPLAYSPECIAL *>(scene->specials)[index];
-            if ((special->flags & NUDISPLAYSPECIAL_FLAG_VISIBLE) == 0) {
-                continue;
-            }
-            special_handle.display_special = special;
-            if (shadow_pass && (scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) == 0) {
-                continue;
-            }
-            if (portal_filter &&
-                ((scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST) == 0) &&
-                (visibility->portal_bits[special->instance_ix >> 3] & (1U << (special->instance_ix & 7))) == 0) {
-                continue;
-            }
-            NUMTX *draw_mtx = special->draw_mtx_ptr;
-            if (draw_mtx == reinterpret_cast<NUMTX *>(-1)) {
-                draw_mtx = NULL;
-            }
-            if (draw_mtx != NULL) {
-                NuDisplayListRndrSpecial(&special_handle, draw_mtx, 0, NULL, NULL);
-            } else {
-                NuDisplayListRndrSpecial(&special_handle, &special->draw_mtx, 0, NULL, NULL);
+            nuhspecial_s special_handle;
+            special_handle.scene = gscene;
+            for (i32 index = 0; index < scene->nspecials; ++index) {
+                NUDISPLAYSPECIAL *special = &static_cast<NUDISPLAYSPECIAL *>(scene->specials)[index];
+                if ((special->flags & NUDISPLAYSPECIAL_FLAG_VISIBLE) == 0) {
+                    continue;
+                }
+                special_handle.display_special = special;
+                if (shadow_pass &&
+                    (scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) == 0) {
+                    continue;
+                }
+                if (portal_filter &&
+                    ((scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST) == 0) &&
+                    (visibility->portal_bits[special->instance_ix >> 3] & (1U << (special->instance_ix & 7))) == 0) {
+                    continue;
+                }
+                NUMTX *draw_mtx = special->draw_mtx_ptr;
+                if (draw_mtx == reinterpret_cast<NUMTX *>(-1)) {
+                    draw_mtx = NULL;
+                }
+                if (draw_mtx != NULL) {
+                    NuDisplayListRndrSpecial(&special_handle, draw_mtx, 0, NULL, NULL);
+                } else {
+                    NuDisplayListRndrSpecial(&special_handle, &special->draw_mtx, 0, NULL, NULL);
+                }
             }
         }
     }
