@@ -247,10 +247,11 @@ void VirtualControlDPad::Render() {
 
     if (GetMenuID() == 25 && controller->button_mover != NULL) {
         MechTouchUITexButton *button_mover = static_cast<MechTouchUITexButton *>(controller->button_mover);
-        mover.position.x = position.x;
-        mover.position.y = position.y;
-        mover.position.z = position.z;
-        mover.position.w = position.w;
+        VuVec &mover_position = mover.position;
+        mover_position.x = position.x;
+        mover_position.y = position.y;
+        mover_position.z = position.z;
+        mover_position.w = position.w;
         mover.radius = button_mover->radius;
         mover.scale_to = mover.scale = button_mover->scale;
         mover.scale_elapsed = mover.scale_duration;
