@@ -282,11 +282,12 @@ void AddShoveObject(nuhspecial_s *special, i16 character_id) {
 
 // Original: 831 bytes.
 void ShoveSystemCheckGameObject(GameObject_s *object) {
+    i32 i;
     if (object->ignore_shove_system)
         return;
     f32 best_penetration = 0.0f;
     ShoveObject *shove = shovesys.objects;
-    for (i32 i = 0; i < shovesys.count; i++, shove++) {
+    for (i = 0; i < shovesys.count; i++, shove++) {
         if (shove->character_id != -1 && shove->character_id == object->apiobj.supporting_platform_id &&
             object->contact_normal.y > 0.707f)
             continue;

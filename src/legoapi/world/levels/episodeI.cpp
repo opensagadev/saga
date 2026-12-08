@@ -224,12 +224,13 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 // ===========================================================================
 
 static void PodRaceSnipersUpdate(void) {
+    i32 i;
     NUVEC direction;
     static i32 player_ix;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE_s *type = BoltType_FindByID(bolttype, WORLD);
     SNIPER_s *s = PodRace_snipers;
-    for (i32 i = 0; i < PodRace_nsnipers && i < max_nsnipers; i++, s++) {
+    for (i = 0; i < PodRace_nsnipers && i < max_nsnipers; i++, s++) {
         i32 in_range = 0;
         for (i32 j = 0; j < 2; ++j) {
             GameObject_s *target = Player[j];
@@ -1289,6 +1290,7 @@ i32 Action_SetLapTime(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *
 
 i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                      float) {
+    i32 i;
     if (first_time == 0 || param_count <= 0)
         return 1;
 
@@ -1299,7 +1301,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     float time_factor = 1.0f;
     i32 pacemaker = 0;
     i32 damaged = 0;
-    for (i32 i = 0; i != param_count; i++) {
+    for (i = 0; i != param_count; i++) {
         char *value = NuStrIStr(params[i], "spline_id=");
         if (value != NULL) {
             spline_id = (i32)AIParamToFloat((AISCRIPTPROCESS *)packet, value + 10);

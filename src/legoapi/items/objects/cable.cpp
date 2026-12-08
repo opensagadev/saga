@@ -524,6 +524,7 @@ void UpdateCables() {
 }
 
 void DrawCables() {
+    i32 segment;
     NUVEC step;
     NURND_VERTEX3D vertices[2];
     NUVEC &start = vertices[0].position;
@@ -557,7 +558,7 @@ void DrawCables() {
 
         f32 distance_along = 0.0f;
         if (cable.slack == 0.0f) {
-            for (i32 segment = 0; segment < cable.point_count - 1; ++segment) {
+            for (segment = 0; segment < cable.point_count - 1; ++segment) {
                 const f32 start_fraction = NuFdiv(distance_along, cable.total_length);
                 start = cable.points[segment];
                 start.y = start_fraction * y_span + cable.points[0].y;

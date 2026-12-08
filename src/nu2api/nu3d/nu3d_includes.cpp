@@ -14379,6 +14379,7 @@ extern "C" void NuGScnGetSpecial(nuhspecial_s *special, NUGSCN *scene, i32 index
     }
 
 extern "C" void NuGScnUpdate(NUGSCN *gscn, f32 frame_delta) {
+    i32 i;
     NUMTX *animation_matrix = gscn->instance_animation_matrices;
     NUDLDLISTSCENE *display_list = gscn->display_list;
     if (gscn->instance_animation_data == NULL) {
@@ -14396,7 +14397,7 @@ extern "C" void NuGScnUpdate(NUGSCN *gscn, f32 frame_delta) {
 
     // A waiting animation retains the previous evaluation frame.
     f32 frame = 0.0f;
-    for (i32 i = 0; i < gscn->num_instance_animations; i++, animation_matrix++, instance_animation++) {
+    for (i = 0; i < gscn->num_instance_animations; i++, animation_matrix++, instance_animation++) {
         if (instance_animation->anim_ix >= gscn->num_instance_animation_data) {
             continue;
         }
@@ -15677,10 +15678,11 @@ void NuRndrGradRect2diZ(i32 x, i32 y, i32 width, i32 height, i32 *colours, numtl
 
 extern "C" {
 extern "C" void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
+    i32 ring;
     f32 step = 65536.0f / (f32)segments;
     NuPrim3DBegin(3, 5, material, matrix);
     f32 longitude = 0.0f;
-    for (i32 ring = 0; ring < segments / 2; ++ring, longitude += step) {
+    for (ring = 0; ring < segments / 2; ++ring, longitude += step) {
         f32 sin_longitude = NU_SIN_LUT(longitude);
         f32 cos_longitude = NU_SIN_LUT(longitude + 16384.0f);
         f32 angle = 0.0f;
@@ -17300,6 +17302,7 @@ extern "C" void NuDisplaySceneAdd(NUDLDLISTSCENE *scene) {
 
 // NuDisplaySceneDestroy @ 0x2e9fd0
 extern "C" void NuDisplaySceneDestroy(NUDLDLISTSCENE *scene) {
+    i32 i;
     if (scene == nullptr) {
         return;
     }
@@ -17346,7 +17349,7 @@ extern "C" void NuDisplaySceneDestroy(NUDLDLISTSCENE *scene) {
     }
 
     i32 removed = 0;
-    for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
+    for (i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         global_dlist_manager.dlists[i - removed] = global_dlist_manager.dlists[i];
         if (global_dlist_manager.dlists[i] == scene) {
             ++removed;
@@ -20197,6 +20200,7 @@ extern "C" {
     // matrices, then build skin matrices for the smooth hierarchy pieces.
     i32 NuHGobjRndrMtxDwa(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices,
                           NUMTX *joint_matrices, void **blend_values, i32) {
+        i32 render_index;
         NUMTXVU0 draw_matrix;
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1) {
@@ -20219,7 +20223,7 @@ extern "C" {
         const i32 previous_clip_state = NuSpecialSetClipping(1, clip_state);
         i32 drawn = 0;
 
-        for (i32 render_index = 0; render_index < render_count; ++render_index) {
+        for (render_index = 0; render_index < render_count; ++render_index) {
             i32 part_index;
             if (render_indices != NULL) {
                 part_index = render_indices[render_index];

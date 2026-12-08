@@ -1620,6 +1620,7 @@ extern "C" {
                       SOCKPOSITION *camera_socket_position, NUVEC *camera_position, NUVEC *camera_target,
                       f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake,
                       f32 *separation_scale) {
+        i32 player;
         NUVEC average_camera_position, average_player_position, accumulated_target;
         NUVEC scratch = {0.0f, 0.0f, 0.0f};
         NUVEC candidate_camera, look_position, displacement, local_right, local_x, local_y;
@@ -1809,7 +1810,7 @@ extern "C" {
                     }
                 } else if (sock->camera_arena_offset.y != 0.0f) {
                     height_sum = 0.0f;
-                    for (i32 player = 0; player < player_count; ++player) {
+                    for (player = 0; player < player_count; ++player) {
                         height_sum += player_camera_positions[player].y;
                         height_sum += sock->camera_arena_offset.y;
                     }

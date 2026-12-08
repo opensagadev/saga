@@ -9,6 +9,7 @@
 
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
+#include "nu2api/numath/nuvu0.h"
 
 void *g_boundCameraPacket;
 NUMTX clip_test_mtx;
@@ -170,6 +171,7 @@ SAGA_HOST_WEAK i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world_
 // appear outside the camera even while the camera is inside them.
 SAGA_HOST_WEAK i32 NuCameraClipTestExtentsAxisAligned(NUVEC *center, NUVEC *extent, f32 far_clip) {
     struct BoundProjection {
+        NUQWORD qword[0];
         NUVEC sides;
         f32 fourth;
         f32 far;

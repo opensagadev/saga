@@ -5576,8 +5576,9 @@ static void cbChangeNameMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void cbPtlTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    i32 index;
     i32 count = 0;
-    for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
+    for (index = 1; index < EDPP_MAX_TYPES; ++index) {
         if (debtab[index] == NULL)
             continue;
         if (edpp_effect_list == 1) {
@@ -5595,7 +5596,7 @@ static void cbPtlTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         return;
 
     i32 found_selected = 0;
-    for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
+    for (index = 1; index < EDPP_MAX_TYPES; ++index) {
         debinftype *effect = debtab[index];
         if (effect == NULL)
             continue;
@@ -5745,6 +5746,7 @@ static void edbricbPlankInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    i32 i;
     edgra_changeinstance_menu =
         eduiMenuCreate(70, 70, 220, 250, ed_fnt, edgracbCancelChangeInstanceMenu,
                        const_cast<char *>(edgra_filter ? "Change Instance (Filtered)" : "Change Instance"));
@@ -5754,7 +5756,7 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     i32 added = 1;
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     char *name = NULL;
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (NuSpecialExistsFn(&special))
@@ -5783,6 +5785,7 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    i32 i;
     edgra_instance_menu =
         eduiMenuCreate(70, 70, 220, 250, ed_fnt, edgracbCancelInstanceMenu,
                        const_cast<char *>(edgra_filter ? "Base Instance Select (Filtered)" : "Base Instance Select"));
@@ -5792,7 +5795,7 @@ static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     i32 added = 1;
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     char *name = NULL;
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (NuSpecialExistsFn(&special))

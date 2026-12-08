@@ -3604,12 +3604,12 @@ extern "C" void edrtlCalculateBurnoutEx(burnset_s *set, NuBloomParameters *param
 
 static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
     NUMTX *transform;
-    NUVEC start;
-    NUVEC end;
+    NUVECVU0 start;
+    NUVECVU0 end;
     NUMTXVU0 aligned;
 
-    start = vertices[0].position;
-    end = vertices[1].position;
+    start.vec = vertices[0].position;
+    end.vec = vertices[1].position;
     if (matrix != NULL) {
         if ((reinterpret_cast<usize>(matrix) & 0xf) != 0) {
             aligned.mtx = *reinterpret_cast<NUMTX *>(matrix);
@@ -3617,10 +3617,10 @@ static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
         } else {
             transform = reinterpret_cast<NUMTX *>(matrix);
         }
-        VuVecMtxMul(&start, &start, transform);
-        VuVecMtxMul(&end, &end, transform);
+        VuVecMtxMul(&start.vec, &start.vec, transform);
+        VuVecMtxMul(&end.vec, &end.vec, transform);
     }
-    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
+    NuRndrLine3dDbg(start.vec.x, start.vec.y, start.vec.z, end.vec.x, end.vec.y, end.vec.z, vertices[0].colour);
 }
 
 static i32 edrtlProc(float delta_time, nupad_s *pad) {

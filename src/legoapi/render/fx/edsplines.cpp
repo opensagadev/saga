@@ -419,12 +419,13 @@ i32 edSpline_FindAllBeg(NUGSCN *scene, char *prefix, NUGSPLINE **results, i32 ca
 }
 
 i32 edSpline_FindAllSub(NUGSCN *scene, char *name, NUGSPLINE **results, i32 capacity) {
+    i32 i;
     i32 count = 0;
     if (capacity <= 0)
         return 0;
     if (splineStore != NULL) {
         NUGSPLINE *spline = splineStore;
-        for (i32 i = 0; i < numSplinesLoaded; ++spline, ++i) {
+        for (i = 0; i < numSplinesLoaded; ++spline, ++i) {
             if (NuStrIStr(spline->name, name) != NULL) {
                 results[count++] = spline;
                 if (count >= capacity)
@@ -434,7 +435,7 @@ i32 edSpline_FindAllSub(NUGSCN *scene, char *name, NUGSPLINE **results, i32 capa
     }
     if (scene != NULL) {
         NUGSPLINE *spline = scene->splines;
-        for (i32 i = 0; i < scene->numsplines; ++spline, ++i) {
+        for (i = 0; i < scene->numsplines; ++spline, ++i) {
             if (NuStrIStr(spline->name, name) != NULL) {
                 results[count++] = spline;
                 if (count >= capacity)

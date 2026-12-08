@@ -13132,6 +13132,7 @@ extern "C" void AILocatorSet_AssignNearestLocator(AISYS *system, AILOCATORSET *l
                                                   f32 max_range, NUVEC *position, NUVEC *second_position,
                                                   f32 off_screen_radius, i32 ignore_assigned) {
     if (object != NULL && locator_set != NULL && object->ai != NULL && position != NULL) {
+        i32 index;
         f32 nearest_distance = max_range > 0.0f ? max_range * max_range : FLT_MAX;
         NUVEC difference;
         if (ignore_assigned != 0) {
@@ -13139,7 +13140,7 @@ extern "C" void AILocatorSet_AssignNearestLocator(AISYS *system, AILOCATORSET *l
         }
 
         i32 nearest_index = -1;
-        for (i32 index = 0; index < locator_set->locator_count; ++index) {
+        for (index = 0; index < locator_set->locator_count; ++index) {
             if (!(ignore_assigned != 0 && locator_set->assigned[index] != 0xff)) {
 
                 AILOCATOR *locator = &system->locators[locator_set->locator_entries[index]];
@@ -13219,6 +13220,7 @@ extern "C" void AILocatorSet_AssignFurthestLocator(AISYS *system, AILOCATORSET *
 extern "C" void AILocatorSet_AssignRandomLocator(AISYS *system, AILOCATORSET *locator_set, APIOBJECT *object,
                                                  f32 max_range, NUVEC *position, f32 off_screen_radius,
                                                  i32 ignore_assigned) {
+    i32 index;
     if (object == NULL || locator_set == NULL || object->ai == NULL) {
         return;
     }
@@ -13229,7 +13231,7 @@ extern "C" void AILocatorSet_AssignRandomLocator(AISYS *system, AILOCATORSET *lo
         AILocatorSet_CheckLocatorsStillAssigned(system, locator_set);
     }
     i32 candidate_count = 0;
-    for (i32 index = 0; index < locator_set->locator_count; ++index) {
+    for (index = 0; index < locator_set->locator_count; ++index) {
         if (!(ignore_assigned != 0 && locator_set->assigned[index] != 0xff)) {
 
             AILOCATOR *locator = &system->locators[locator_set->locator_entries[index]];
@@ -13248,7 +13250,7 @@ extern "C" void AILocatorSet_AssignRandomLocator(AISYS *system, AILOCATORSET *lo
 
     const i32 selected_candidate = NuRandInt() % candidate_count;
     i32 candidate_index = 0;
-    for (i32 index = 0; index < locator_set->locator_count; ++index) {
+    for (index = 0; index < locator_set->locator_count; ++index) {
         if (!(ignore_assigned != 0 && locator_set->assigned[index] != 0xff)) {
 
             AILOCATOR *locator = &system->locators[locator_set->locator_entries[index]];
