@@ -507,12 +507,11 @@ static i32 labtabcnt;
 static char xdeflabtab[256][21];
 static i32 xdeflabtabcnt;
 
-static i32 NuTexAnimLabelIndex(char *name, char (*table)[21], i32 *count) {
+template <i32 N> static i32 NuTexAnimLabelIndex(char *name, char (&table)[N][21], i32 *count) {
     if (strlen(name) > 20)
         name[20] = '\0';
-    char *labels = &table[0][0];
     for (i32 i = 0; i < *count; ++i) {
-        if (NuStrICmp(labels + i * 21, name) == 0)
+        if (NuStrICmp(table[i], name) == 0)
             return i;
     }
     NuStrCpy(table[(*count)++], name);

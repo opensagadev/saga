@@ -1097,26 +1097,25 @@ void NuMemoryManager::ValidateBlockDeferredContent(NuMemoryManager::Header *head
     u8 *data = reinterpret_cast<u8 *>(header) + m_headerSize;
     u32 *end_tag = reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(header) + block_size - 4);
     u32 tag = *end_tag >> 27;
-    if (tag == 31)
-        tag = *(end_tag - 1);
-    else
+    if (tag != 31)
         --tag;
-    u32 count = tag > 29 ? payload_size - 6 : payload_size - 5;
+    else
+        tag = *(end_tag - 1);
+    u32 count = payload_size - 5;
+    if (tag > 29)
+        count = payload_size - 6;
     count >>= 2;
-    if (count == 0)
-        return;
 
-    u32 i = 0;
-    do {
-        if (reinterpret_cast<u32 *>(data)[i + 1] != 0x7fbf7fbf) {
+    u32 *words = reinterpret_cast<u32 *>(data) + 1;
+    for (u32 i = 0; i < count; ++i) {
+        if (words[i] != 0x7fbf7fbf) {
             pthread_mutex_lock(&error_mutex);
             m_flags |= MEM_MANAGER_IN_ERROR_STATE;
             snprintf(error_msg, sizeof(error_msg), "Deferred content changed detected in %s\n", caller);
             error_handler->HandleError(this, MEM_ERROR_DEFERRED_CONTENT_CHANGED, error_msg);
             pthread_mutex_unlock(&error_mutex);
         }
-        ++i;
-    } while (i != count);
+    }
 }
 
 void NuMemoryManager::ValidateBlock(void *ptr) {
