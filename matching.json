@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.43982,
+    "fuzzy_match_percent": 88.442825,
     "total_code": "4722419",
     "matched_code": "1181154",
     "matched_code_percent": 25.011631,
@@ -59927,7 +59927,7 @@
           "address": 2070816,
           "offset": 1180848,
           "size": 519,
-          "match_percent": 92.89916
+          "match_percent": 94.64706
         },
         {
           "name": "_Z13Torpedo_ScaleP6BOLT_s",
@@ -67629,7 +67629,7 @@
           "address": 2444016,
           "offset": 1554048,
           "size": 656,
-          "match_percent": 93.90164
+          "match_percent": 99.983604
         },
         {
           "name": "_Z16DrawStatusScreenP11WORLDINFO_s",
@@ -81642,7 +81642,7 @@
           "address": 2086368,
           "offset": 1196400,
           "size": 873,
-          "match_percent": 95.24683
+          "match_percent": 99.94936
         },
         {
           "name": "_Z23UpdatePodRaceLapDisplayf",
@@ -85665,7 +85665,7 @@
           "address": 2360368,
           "offset": 1470400,
           "size": 412,
-          "match_percent": 94.25
+          "match_percent": 99.989586
         },
         {
           "name": "_Z25BountyHunterPursuitD_InitP11WORLDINFO_s",
@@ -94474,7 +94474,7 @@
           "address": 2962224,
           "offset": 2072256,
           "size": 334,
-          "match_percent": 91.52564
+          "match_percent": 99.98718
         },
         {
           "name": "NuMtxCalcCheapFaceOn",

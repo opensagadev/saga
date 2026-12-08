@@ -209,9 +209,15 @@ void BountyHunterPursuitC_Update(WORLDINFO_s *world) {
     PURSUIT_TRAFFIC_ENTRY_s *entry = traffic->entries;
     for (i32 i = 0; i < traffic->count; ++i, ++entry) {
         if (traffic_test_z > player->apiobj.position.z) {
-            entry->active = entry->direction == 1;
+            if (entry->direction == 1)
+                entry->active = 1;
+            else
+                entry->active = 0;
         } else {
-            entry->active = entry->direction == -1;
+            if (entry->direction == -1)
+                entry->active = 1;
+            else
+                entry->active = 0;
         }
     }
 }

@@ -1000,7 +1000,7 @@ void PodRacePanel(WORLDINFO_s *world) {
         if (fraction >= 0.7f)
             scale = (fraction - 0.7f) / 0.3f + 1.0f;
         scale *= 0.75f;
-        Text3DEx(text, 0.0f, 0.425f, 1.0f, scale, scale, scale, 0, 255, 63, 0, (u8)(i32)(128.0f * podhurryalpha));
+        Text3DEx(text, 0.0f, 0.425f, 1.0f, scale, scale, scale, 0, 255, 63, 0, (u8)(128.0f * podhurryalpha));
     }
     if (podstartracealpha != 0.0f && PodRace->lap_countdown > 0.0f) {
         sprintf(text, "%i", (i32)PodRace->lap_countdown + 1);
@@ -1009,7 +1009,7 @@ void PodRacePanel(WORLDINFO_s *world) {
         if (fraction >= 0.7f)
             scale = (fraction - 0.7f) / 0.3f + 1.0f;
         scale *= 0.75f;
-        Text3DEx(text, 0.0f, 0.425f, 1.0f, scale, scale, scale, 0, 0, 255, 0, (u8)(i32)(128.0f * podstartracealpha));
+        Text3DEx(text, 0.0f, 0.425f, 1.0f, scale, scale, scale, 0, 0, 255, 0, (u8)(128.0f * podstartracealpha));
     }
 }
 

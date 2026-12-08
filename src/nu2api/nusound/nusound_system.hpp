@@ -537,6 +537,7 @@ class NuSoundSystem {
 
   public:
     static NuSoundBus *sMasterBus;
+    static const i32 sDefragInterval;
     static i32 sDefragIntervalTimer;
     static NuSoundRoutingTable *sDefaultRoutingTable;
     static i32 sNumAvailableOutputDevices;
