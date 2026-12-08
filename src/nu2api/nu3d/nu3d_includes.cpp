@@ -6974,10 +6974,10 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
                         output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
                         const i32 first_value = first_word & 0xff;
-                        const i32 next_value = next_word & 0xff;
                         const u32 tangents = first_word >> 8;
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 next_value = next_word & 0xff;
                         const f32 tangent_scale = 0.01587302f;
                         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
                         f32 value;
@@ -7029,10 +7029,10 @@ static void DecodeAni4EulerRotation(const ani3_animheader_s *anim, i32 key_strid
             ++constant_count;
         } else {
             const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
             const f32 start = static_cast<f32>(first_word & 0xff);
-            const f32 next = static_cast<f32>(next_word & 0xff);
             const u32 tangents = first_word >> 8;
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 next = static_cast<f32>(next_word & 0xff);
             const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
             first_angles[component] = (tangent0 * (next - start) + start) * scale_min->scale + scale_min->minimum;
             if (quarter == 3) {
@@ -7154,10 +7154,10 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
                         output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
                         const i32 first_value = first_word & 0xff;
-                        const i32 next_value = next_word & 0xff;
                         const u32 tangents = first_word >> 8;
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 next_value = next_word & 0xff;
                         const f32 tangent_scale = 0.01587302f;
                         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
                         f32 value;
@@ -7279,10 +7279,10 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
                         group_values[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
                         const i32 first_value = first_word & 0xff;
-                        const i32 next_value = next_word & 0xff;
                         const u32 tangents = first_word >> 8;
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 next_value = next_word & 0xff;
                         const f32 tangent_scale = 0.01587302f;
                         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
                         f32 value;
