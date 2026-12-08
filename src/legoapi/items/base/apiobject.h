@@ -810,7 +810,14 @@ typedef struct GameObject_s {
     u8 jump_sequence;         // 0x07a9, 1 for the first jump and 2 for the second
     u8 field_0x7aa;
     i8 hit_variant;
-    u8 context_flags; // 0x07ac
+    union {
+        u8 context_flags; // 0x07ac
+        struct {
+            u8 : 6;
+            u8 context_hit_landed : 1; // the current action already connected with its target
+            u8 : 1;
+        };
+    };
     union {
         i8 context_variant_flags; // 0x07ad
         struct {

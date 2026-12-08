@@ -5747,18 +5747,18 @@ void StartLunge(GameObject_s *object, f32 speed, f32 height) {
 
 void StartJetPackFall(GameObject_s *object, i32 fall) {
     object->context_animation_timer = 0.0f;
-    const u8 context_variant_flags = object->context_variant_flags;
-    object->jump_flags &= ~PLAYER_JUMP_FLAG_SPECIAL_TAKEOFF;
+    object->jump_special_takeoff = 0;
     object->field_0xe31 = 0;
     object->character_context = 0;
-    object->context_variant_flags = context_variant_flags & ~PLAYER_JUMP_VARIANT_END_CLEAR;
+    object->jump_button_released = 0;
+    object->jump_second_jump = 0;
     object->action_movement_state = 0;
     object->context_animation = 6;
     object->jump_sequence = 2;
     object->airborne_collision_target = NULL;
 
     if (fall == 0 && object->apiobj.character_model->model_data_b[0x49] != NULL) {
-        object->context_variant_flags = context_variant_flags & 0x2f;
+        object->jump_falling = 0;
         object->apiobj.velocity.y =
             object->apiobj.character_data->game_character->jump_speed;
         object->context_animation = 0x49;
