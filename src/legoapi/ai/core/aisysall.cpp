@@ -7037,29 +7037,32 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
         }
     }
 
-    if (*script_ref != NULL) {
-        script = *script_ref;
-
-        load_buff = buf;
-        load_endbuff = buf_end;
-        load_aiscript = script;
-        aiscript_const_curr = 0;
-
-        NuFParPushCom(parser, cfgtab_Script);
-
-        while (NuFParGetLine(parser) != 0) {
-            NuFParGetWord(parser);
-
-            load_refscripthdr = &script->ref_scripts;
-
-            NuFParInterpretWord(parser);
-        }
-
-        load_buff = NULL;
-        load_endbuff = NULL;
-        load_aiscript = NULL;
-        load_refscripthdr = NULL;
+    if (*script_ref == NULL) {
+        NuFParDestroy(parser);
+        return;
     }
+
+    script = *script_ref;
+
+    load_buff = buf;
+    load_endbuff = buf_end;
+    load_aiscript = script;
+    aiscript_const_curr = 0;
+
+    NuFParPushCom(parser, cfgtab_Script);
+
+    while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+
+        load_refscripthdr = &script->ref_scripts;
+
+        NuFParInterpretWord(parser);
+    }
+
+    load_buff = NULL;
+    load_endbuff = NULL;
+    load_aiscript = NULL;
+    load_refscripthdr = NULL;
 
     NuFParDestroy(parser);
 }
