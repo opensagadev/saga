@@ -1205,8 +1205,8 @@ u32 NuMemoryManager::FindAndTouchMatchingBlocks(DebugHeader *reference, u32 *tot
             if (header != &reference->block_header && (header->value & ALLOC_MASK) != 0) {
                 DebugHeader *candidate = reinterpret_cast<DebugHeader *>(header);
                 u32 block_size = BLOCK_SIZE(header->value);
-                bool same_flags = candidate->flags.ctx_id == reference->flags.ctx_id &&
-                                  candidate->flags.alloc_flags == reference->flags.alloc_flags;
+                bool same_flags = (candidate->flags.ctx_id == reference->flags.ctx_id) &
+                                  (candidate->flags.alloc_flags == reference->flags.alloc_flags);
                 u16 candidate_category = candidate->category;
                 u16 reference_category = reference->category;
                 if (candidate->name != NULL && reference->name != NULL &&
