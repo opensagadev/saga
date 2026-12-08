@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.29353,
+    "fuzzy_match_percent": 88.31732,
     "total_code": "4722419",
-    "matched_code": "1160611",
-    "matched_code_percent": 24.57662,
+    "matched_code": "1160860",
+    "matched_code_percent": 24.581892,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9101,
-    "matched_functions_percent": 67.62018,
+    "matched_functions": 9104,
+    "matched_functions_percent": 67.64247,
     "total_units": 1
   },
   "text": {
@@ -67748,7 +67748,7 @@
           "address": 4345040,
           "offset": 3455072,
           "size": 93,
-          "match_percent": 78.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager16EnterLevelThingsEP14ThingLevelData",
@@ -67756,7 +67756,7 @@
           "address": 4345136,
           "offset": 3455168,
           "size": 78,
-          "match_percent": 79.51613
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager15ExitLevelThingsEP14ThingLevelData",
@@ -67764,7 +67764,7 @@
           "address": 4345216,
           "offset": 3455248,
           "size": 78,
-          "match_percent": 79.51613
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12ThingManager12edTimingInitEv",
@@ -67820,7 +67820,7 @@
           "address": 4346112,
           "offset": 3456144,
           "size": 240,
-          "match_percent": 89.6265
+          "match_percent": 89.50603
         },
         {
           "name": "_ZN12ThingManager13EffectsThingsEP15ThingRenderData",
@@ -67828,7 +67828,7 @@
           "address": 4346352,
           "offset": 3456384,
           "size": 193,
-          "match_percent": 56.396824
+          "match_percent": 99.92063
         },
         {
           "name": "_ZN12ThingManager13DisplayThingsEP15ThingRenderData",
@@ -67836,7 +67836,7 @@
           "address": 4346560,
           "offset": 3456592,
           "size": 193,
-          "match_percent": 56.396824
+          "match_percent": 99.92063
         },
         {
           "name": "_ZN12ThingManager12RenderThingsEP15ThingRenderData",
@@ -67844,7 +67844,7 @@
           "address": 4346768,
           "offset": 3456800,
           "size": 193,
-          "match_percent": 56.396824
+          "match_percent": 99.92063
         },
         {
           "name": "_ZN12ThingManager13ProcessThingsEP16ThingProcessData",
@@ -67852,7 +67852,7 @@
           "address": 4346976,
           "offset": 3457008,
           "size": 523,
-          "match_percent": 42.652172
+          "match_percent": 99.90683
         },
         {
           "name": "_ZN12ThingManager11ResetThingsEP14ThingResetData",
@@ -67860,7 +67860,7 @@
           "address": 4347504,
           "offset": 3457536,
           "size": 193,
-          "match_percent": 56.396824
+          "match_percent": 99.92063
         },
         {
           "name": "_ZN13MemoryManager9AllocPoolEji",
@@ -68776,7 +68776,7 @@
           "address": 4750128,
           "offset": 3860160,
           "size": 864,
-          "match_percent": 56.895927
+          "match_percent": 71.8009
         },
         {
           "name": "_Z18Door_RegisterGizmoi",
@@ -68927,7 +68927,7 @@
           "address": 1969680,
           "offset": 1079712,
           "size": 897,
-          "match_percent": 61.834225
+          "match_percent": 95.86631
         },
         {
           "name": "_ZL27SecurityDoors_StoreProgressPvS_S_",
