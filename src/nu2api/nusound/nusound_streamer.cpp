@@ -102,14 +102,14 @@ i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
     status = this->file_loader->OpenForStreaming(this->name, start_offset, desc, weak_flag);
     if (status == 1) {
         NuSoundBuffer::Context context;
+        context.end_of_stream = 0;
+        context.start_of_stream = 1;
         context.read_size = 0;
         context.size2 = 0;
-        context.flags &= ~2;
-        context.flags |= 1;
         context.field5_0x20 = 0;
         context.size3 = 0;
 
-        for (i32 i = 0; i < 2 && (context.flags & 2) == 0 && status == 1; i++) {
+        for (i32 i = 0; i < 2 && !context.end_of_stream && status == 1; i++) {
             context = this->file_loader->FillStreamBuffer(this->sound_buffers[i], loop);
             if (context.size2 != 0) {
                 this->some_count++;
@@ -118,7 +118,7 @@ i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
                 status = 4;
             }
             this->sound_buffers[i]->SetCurrentContext(context);
-            context.flags &= ~1u;
+            context.start_of_stream = 0;
         }
     }
 
@@ -228,19 +228,19 @@ i32 NuSoundStreamingSample::ReCue(f32 start_offset, bool loop) {
     this->file_loader->SeekTime(start_offset);
 
     NuSoundBuffer::Context context;
+    context.end_of_stream = 0;
+    context.start_of_stream = 1;
     context.read_size = 0;
     context.size2 = 0;
-    context.flags &= ~2;
-    context.flags |= 1;
     context.field5_0x20 = 0;
     context.size3 = 0;
 
-    for (i32 i = 0; (context.flags & 2) == 0 && i < 2; i++) {
+    for (i32 i = 0; !context.end_of_stream && i < 2; i++) {
         this->sound_buffers[i]->Lock();
         context = this->file_loader->FillStreamBuffer(this->sound_buffers[i], loop);
 
         if (context.size2 == 0) {
-            if ((context.flags & 2) == 0) {
+            if (!context.end_of_stream) {
                 this->file_loader->CloseStream();
                 return 2;
             }
@@ -248,7 +248,7 @@ i32 NuSoundStreamingSample::ReCue(f32 start_offset, bool loop) {
             this->some_count++;
         }
         this->sound_buffers[i]->SetCurrentContext(context);
-        context.flags &= ~1;
+        context.start_of_stream = 0;
         this->sound_buffers[i]->Unlock();
     }
 
