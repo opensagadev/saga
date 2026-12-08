@@ -11435,6 +11435,26 @@ extern "C" {
 
 }
 
+void DebrisCleanUpDmaDebTypeTables() {
+    static i32 count1;
+    static i32 count2 = 1;
+    if (++count1 > 5) {
+        count1 = 0;
+        debinftype *effect = debtab[count2];
+        if (effect != NULL && effect->native_data != NULL) {
+            f32 now = effect->time_group == 4 ? panelglobaltime : globaltime;
+            if (now > effect->last_render_time + 5.0f) {
+                DmaDebTypes[--freeDmaDebType] = effect->native_data;
+                debtab[count2]->native_data = NULL;
+                if (debtab[count2]->scale != 1.0f)
+                    edppDeleteEffect(count2);
+            }
+        }
+        if (++count2 >= EDPP_MAX_TYPES)
+            count2 = 1;
+    }
+}
+
 i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
     debkeydatatype_s *key = &debkeydata[key_index];
     const i32 effect_index = key->effect_index;
@@ -15017,26 +15037,6 @@ static void cbPtlDeleteEffect(eduimenu_s *menu, eduiitem_s *, u32) {
     }
     if (menu->callback) {
         menu->callback(menu, parent);
-    }
-}
-
-void DebrisCleanUpDmaDebTypeTables() {
-    static i32 count1;
-    static i32 count2 = 1;
-    if (++count1 > 5) {
-        count1 = 0;
-        debinftype *effect = debtab[count2];
-        if (effect != NULL && effect->native_data != NULL) {
-            f32 now = effect->time_group == 4 ? panelglobaltime : globaltime;
-            if (now > effect->last_render_time + 5.0f) {
-                DmaDebTypes[--freeDmaDebType] = effect->native_data;
-                debtab[count2]->native_data = NULL;
-                if (debtab[count2]->scale != 1.0f)
-                    edppDeleteEffect(count2);
-            }
-        }
-        if (++count2 >= EDPP_MAX_TYPES)
-            count2 = 1;
     }
 }
 
@@ -19444,8 +19444,8 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
             EShadRoofNorm.x = eroof_nx;
             EShadRoofNorm.y = eroof_ny;
             EShadRoofNorm.z = eroof_nz;
-            ecastroofnum = eroof_group;
             eshadroofhit = 1;
+            ecastroofnum = eroof_group;
         }
     } else {
         EShadRoofPoly = NULL;
@@ -19485,10 +19485,10 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
         shadroofhit = 1;
         ShadRoofNorm.x = roof_nx;
         ShadRoofNorm.y = roof_ny;
-        castroofnum = roof_group;
         ShadRoofNorm.z = roof_nz;
         ShadRoofY = roof_y;
         ShadRoofPoly = roof_poly;
+        castroofnum = roof_group;
     } else {
         ShadRoofPoly = NULL;
         ShadRoofY = 2000000.0f;
