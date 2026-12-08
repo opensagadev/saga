@@ -343,6 +343,7 @@ execute_command:
     MiniCam.elapsed_time += FRAMETIME;
     if (MiniCam.duration != 0.0f && MiniCam.elapsed_time > MiniCam.duration) {
         Minicam_AddDeltas(command_duration);
+        Minicam_CalcCamPos();
         goto end_cut;
     }
     if (MiniCam.current_command >= MiniCam.command_count) {
@@ -372,6 +373,7 @@ execute_command:
             return;
         }
         ObstacleCamAlwaysSnapAngles = 0;
+        Minicam_CalcCamPos();
         goto end_cut;
     }
     if (MiniCam.commands[MiniCam.current_command].type == 4 && MiniCam.delta_time == 0.0f) {
@@ -422,7 +424,6 @@ execute_command:
     Minicam_CalcCamPos();
     return;
 end_cut:
-    Minicam_CalcCamPos();
     ObstacleCamEnd = 0.0f;
     if (ObstacleCamBlendOutTime == 0.0f) {
         GameCam->mode = -1;
