@@ -103,10 +103,6 @@ struct nurenderscene_s {
     u32 unknown_214; // 0x214
 };
 
-enum {
-    NU_DISPLAYSCENE_FLAG_NEEDS_BUILD = 0x10,
-};
-
 // NuVisiEvaluate returns a view beginning at NUGSCN::visibility_result_instance_count.
 typedef struct nuvisibilityresult_s {
     i32 instance_count;            // 0x00

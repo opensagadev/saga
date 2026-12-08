@@ -764,7 +764,7 @@ static i32 ClipUsedBlockCount(i32 nclip) {
 }
 
 static void DisplayListBeforeFrame(nudisplayscene_s *scene, i32 flip) {
-    if (flip && (scene->flags & 6) == 0) {
+    if (flip && !scene->flags.clip_materials && !scene->flags.clipping) {
         return;
     }
 
@@ -793,7 +793,9 @@ static void DisplayListBeforeFrame(nudisplayscene_s *scene, i32 flip) {
         dl->scene_next = dl->scene_first[dl->scene_buffer];
         ResetRenderStateCache(dl->state);
     }
-    scene->flags &= 0xf1;
+    scene->flags.clip_materials = 0;
+    scene->flags.clipping = 0;
+    scene->flags.end_scene = 0;
 }
 
 template <typename T> static T *CloneSceneAllocate(VARIPTR *buffer, usize count, usize alignment = 4) {
@@ -807,7 +809,6 @@ template <typename T> static T *CloneSceneAllocate(VARIPTR *buffer, usize count,
 // binary (verified against NuDisplayListSwapBuffersEndFrame visibility test).
 #define MTL_BLEND_FLAG(mtl) (*(const u32 *)((const u8 *)(mtl) + 0xb0))
 #define MTL_BLEND_OP2(mtl) (*(const u8 *)((const u8 *)(mtl) + 0xf8))
-#define MTL_ATTRIB_DWORD1(mtl) (*(const u32 *)((const u8 *)(mtl) + 0x44))
 
 // Dynamic material link / unlink
 
@@ -14548,7 +14549,7 @@ i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matr
 }
 
 unsigned char NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
-    scene->display_list->material_layer_mask = mask;
+    scene->display_list->flags.material_layer_mask = mask;
     return mask;
 }
 
@@ -17286,8 +17287,8 @@ extern "C" void NuDisplaySceneAdd(NUDLDLISTSCENE *scene) {
         scene->material_animations->next = global_dlist_manager.mtlanim_list;
         global_dlist_manager.mtlanim_list = scene->material_animations;
     }
-    scene->flags &= 0xef;
-    scene->render_buffer &= 0xdf;
+    scene->flags.needs_build = 0;
+    scene->flags.cloned = 0;
     scene->alpha_values = nullptr;
     NuDisplaySceneAddPS(scene);
 
@@ -17489,7 +17490,7 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[6]));
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[7]));
 
-    if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
+    if (scene->flags.center_extent_bounds) {
         NUVEC lo = *as_vec(&minimum);
         NUVEC hi = *as_vec(&maximum);
         NUVEC extent;
@@ -17544,7 +17545,7 @@ extern "C" void NuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NuVecMtxTransform(reinterpret_cast<NUVEC *>(&local_center), reinterpret_cast<NUVEC *>(&local_center), &draw_matrix);
     local_center.w = NuFsqrt(world_extent.x + world_extent.y + world_extent.z);
 
-    if ((display_scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
+    if (display_scene->flags.center_extent_bounds) {
         NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(display_scene->clip_bounds);
         const i32 bounds_index = display->instance_ix * 2;
         clip_bounds[bounds_index] = local_center;
@@ -17712,7 +17713,7 @@ extern "C" void NuSpecialSetDrawPos(nuhspecial_s *special, NUVEC *pos) {
     static inline void DisplayListCopyMaterialGeometry(NUDISPLAYLIST *dl, nudisplaylistitem_s *first,
                                                        nudisplayscene_s *sc) {
         *dl->dyn_geom = *first;
-        if ((sc->flags & 4) == 0) {
+        if (!sc->flags.clipping) {
             NuDisplayListSetNext(dl->mtl_last, dl->mtl_item->next);
         } else if (dl->scene_first[dl->scene_buffer] != dl->scene_next) {
             NuDisplayListSetNext(dl->mtl_last, dl->scene_first[dl->scene_buffer]);
@@ -17731,13 +17732,10 @@ extern "C" void NuDisplayListSwapBuffersEndFrame(void) {
 
     for (i32 i = 0; i < mgr->ndisplay_lists; ++i) {
         nudisplayscene_s *sc = mgr->dlists[i];
-        u8 flags = sc->flags;
-
-        if ((flags & 4) != 0) {
+        if (sc->flags.clipping) {
             DisplaySceneUpdateClip(sc);
-            flags = sc->flags;
         }
-        if ((flags & 6) != 0) {
+        if (sc->flags.clip_materials || sc->flags.clipping) {
             DisplayListMaterialClipUpdate(sc);
         }
     }
@@ -17768,7 +17766,7 @@ extern "C" void NuDisplayListSwapBuffersEndFrame(void) {
             RndrStateUpdateFx(&tmp_state, sp->items);
             continue;
         }
-        if ((sc->flags & 6) == 0)
+        if (!sc->flags.clip_materials && !sc->flags.clipping)
             continue;
 
         for (i32 m = 0; m < sp->nmtls; ++m) {
@@ -17780,7 +17778,7 @@ extern "C" void NuDisplayListSwapBuffersEndFrame(void) {
             NUMTL *mtl = sc->mtls[mi];
             nuglobalrndrstate_s *ls = sc->local_state;
 
-            if (ls && (sc->flags & 4) != 0) {
+            if (ls && sc->flags.clipping) {
                 if (dl->mtl_last != dl->first) {
                     DisplayListUpdateRenderState(dl, ls);
                     last_local = sc->local_state;
@@ -17800,9 +17798,7 @@ extern "C" void NuDisplayListSwapBuffersEndFrame(void) {
             RndrStateUpdate(&tmp_state, mtl, dl->mtl_item);
 
             // Visibility cull — hide materials that fail the scene's flag test.
-            u16 scene_flags = *reinterpret_cast<const u16 *>(&sc->flags);
-            if ((scene_flags & 0x1fe0) != 0 &&
-                ((static_cast<u8>(scene_flags >> 5) & static_cast<u8>(MTL_ATTRIB_DWORD1(mtl) >> 0xe)) != 0)) {
+            if (sc->flags.material_layer_mask != 0 && (sc->flags.material_layer_mask & mtl->attribs.layers) != 0) {
                 dl->mtl_item->id = kItemId_Next;
                 i32 mid = dl->mtl_id;
                 sc->mtl_used[NuDisplaySceneCurrentBuffer(sc)][mid / 8] &= ~(1 << (mid % 8));
@@ -17824,12 +17820,12 @@ extern "C" void NuDisplayListSwapBuffersBeginFrame(void) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
 
     // Flip the dynamic-material scene's render buffer.
-    global_dlist_manager.dyn_mtl_dlist.current_buffer = !global_dlist_manager.dyn_mtl_dlist.current_buffer;
+    global_dlist_manager.dyn_mtl_dlist.flags.current_buffer = !global_dlist_manager.dyn_mtl_dlist.flags.current_buffer;
     DisplayListBeforeFrame(&global_dlist_manager.dyn_mtl_dlist, 1);
 
     for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         nudisplayscene_s *sc = global_dlist_manager.dlists[i];
-        sc->current_buffer = !sc->current_buffer;
+        sc->flags.current_buffer = !sc->flags.current_buffer;
         DisplayListBeforeFrame(sc, 1);
         if (sc->gscene) {
             *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(sc->gscene) + 0x44) = 0;
@@ -17851,11 +17847,11 @@ void NuDisplayListEndScene(void) {
     NuDisplayListBeginCriticalSection();
     for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         NUDLDLISTSCENE *scene = global_dlist_manager.dlists[i];
-        if (scene->flags & (NUDL_SCENE_FLAG_CLIP_MATERIALS | NUDL_SCENE_FLAG_CLIPPING))
-            scene->flags |= NUDL_SCENE_FLAG_END_SCENE;
+        if (scene->flags.clip_materials || scene->flags.clipping)
+            scene->flags.end_scene = 1;
     }
-    if (global_dlist_manager.dyn_mtl_dlist.flags & NUDL_SCENE_FLAG_CLIP_MATERIALS)
-        global_dlist_manager.dyn_mtl_dlist.flags |= NUDL_SCENE_FLAG_END_SCENE;
+    if (global_dlist_manager.dyn_mtl_dlist.flags.clip_materials)
+        global_dlist_manager.dyn_mtl_dlist.flags.end_scene = 1;
     NuDisplayListEndCriticalSection();
 }
 
@@ -17958,12 +17954,12 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
         return;
     NUCLIPOBJECT *object = special->clip_objects;
     f32 *range = special->clip_range;
-    while (!(*range <= 0) && object->nmaterials == 0) {
+    while (*range > 0.0f && object->nmaterials == 0) {
         ++range;
         ++object;
     }
     NUDLDLISTSCENE *scene = handle->scene->display_list;
-    scene->flags |= 2;
+    scene->flags.clip_materials = 1;
     for (u32 material = 0; material < static_cast<u32>(object->nmaterials); ++material) {
         NUDISPLAYLIST *list = scene->mtls[object->material_ids[material]]->display_list;
         scene->mtl_used[NuDisplaySceneCurrentBuffer(scene)][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
@@ -18432,14 +18428,14 @@ extern "C" i32 NuDisplayListAddRenderScene(void) {
     i32 count = 0;
     for (nusortpri_s *sp = mgr->sort_list; sp; sp = sp->sys_next) {
         nudisplayscene_s *sc = sp->display_scene;
-        if (sc == nullptr || (sc->flags & NUDL_SCENE_FLAG_NEEDS_BUILD) == 0) {
+        if (sc == nullptr || !sc->flags.needs_build) {
             // FX sortpri (no scene) or already-built scene — carry over unless
             // already captured this frame.
-            if ((sp->flags & 2) == 0 && (sc == nullptr || (sc->flags & 6) != 0)) {
+            if ((sp->flags & 2) == 0 && (sc == nullptr || sc->flags.clip_materials || sc->flags.clipping)) {
                 pris[count++] = sp;
                 sp->flags |= 2;
             }
-        } else if ((sc->flags & 2) != 0) {
+        } else if (sc->flags.clip_materials) {
             // Rebuild this sortpri's material chains into the stream buffer.
             nusortpri_s *new_sp = reinterpret_cast<nusortpri_s *>((buf->addr + 3U) & ~0x3U);
             nudisplaylistitem_s *area = reinterpret_cast<nudisplaylistitem_s *>(new_sp + 1);
@@ -18745,7 +18741,7 @@ void DisplayListCreateDynMtlList(variptr_u *buffer, variptr_u buffer_end) {
     list->state = reinterpret_cast<NURNDRSTATE *>(ALIGN(buffer->addr, 4));
     buffer->addr = reinterpret_cast<usize>(list->state + 1);
     NuDisplayListReset(list);
-    scene->flags |= NUDL_SCENE_FLAG_NEEDS_BUILD;
+    scene->flags.needs_build = 1;
 }
 
 NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
@@ -19171,8 +19167,8 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
         global_dlist_manager.sort_list = sort_list;
         global_dlist_manager.nused_sort_pris = used_sort_pris;
     }
-    scene->flags &= 0xef;
-    scene->render_buffer |= 0x20;
+    scene->flags.needs_build = 0;
+    scene->flags.cloned = 1;
     NuDisplaySceneAddPS(scene);
     NuThreadCriticalSectionEnd(global_dlist_manager.loading_critical_section);
     return scene;
@@ -19797,7 +19793,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
                 if (clip_state != 0) {
                     NUDISPLAYLIST *list = material->display_list;
                     NUDLDLISTSCENE *material_scene = list->dlist;
-                    material_scene->flags |= NUDL_SCENE_FLAG_CLIP_MATERIALS;
+                    material_scene->flags.clip_materials = 1;
                     const i32 used_material = list->mtl_id;
                     u8 *used = material_scene->mtl_used[NuDisplaySceneCurrentBuffer(material_scene)];
                     used[used_material / 8] |= static_cast<u8>(1 << (used_material % 8));
@@ -19841,7 +19837,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
 
     void NuDisplaySceneRndr(void *display_scene) {
         NUDLDLISTSCENE *scene = static_cast<NUDLDLISTSCENE *>(display_scene);
-        if ((scene->flags & NUDL_SCENE_FLAG_CLIPPING) != 0)
+        if (scene->flags.clipping)
             return;
         u8 visibility_context[0x2800];
         RndrStateCopyGlobalState(scene->local_state);
@@ -19948,7 +19944,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
             }
         }
         if (scene->nclip_objects != 0)
-            scene->flags |= NUDL_SCENE_FLAG_CLIPPING;
+            scene->flags.clipping = 1;
         DisplayListGenerateTransforms(scene);
 
         NUGSCN temporary_scene;

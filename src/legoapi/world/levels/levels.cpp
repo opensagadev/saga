@@ -1636,14 +1636,14 @@ static void LoadAreaData(bgprocinfo_s *) {
         scene = NuGScnRead(&characterbuffer_ptr, characterbuffer_end, pathbuf);
         area_scene = scene;
         if (scene != NULL && scene->display_list != NULL)
-            scene->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+            scene->display_list->flags.needs_build = 1;
 
         if ((ADataList[area].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA)) != 0 && area != last_area) {
             characterbuffer_ptr.addr = ALIGN(characterbuffer_ptr.addr, 4);
             scene = NuGScnRead(&characterbuffer_ptr, characterbuffer_end, "stuff\\vehicle_things.gsc");
             vehicle_scene = scene;
             if (scene != NULL && scene->display_list != NULL)
-                scene->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+                scene->display_list->flags.needs_build = 1;
         }
     }
 
@@ -1653,7 +1653,7 @@ static void LoadAreaData(bgprocinfo_s *) {
             scene = NuGScnRead(&characterbuffer_ptr, characterbuffer_end, "stuff\\icons\\starwars_icons_all.gsc");
             big_icon_scene = scene;
             if (scene != NULL && scene->display_list != NULL)
-                scene->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+                scene->display_list->flags.needs_build = 1;
         }
     }
 
@@ -2080,7 +2080,7 @@ void LoadPerm1() {
         edbitsRegisterThingsScene(things_scene);
         terrain_scene = things_scene;
         if (things_scene->display_list != NULL) {
-            things_scene->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+            things_scene->display_list->flags.needs_build = 1;
         }
     }
 
@@ -2666,7 +2666,7 @@ void CalculateWorldSize(WORLDINFO *world) {
         NUVEC box_minimum;
         NUVEC box_maximum;
         if (scene->display_list != NULL &&
-            (scene->display_list->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
+            scene->display_list->flags.center_extent_bounds) {
             box_minimum.x = first->x - second->x;
             box_minimum.y = first->y - second->y;
             box_minimum.z = first->z - second->z;
