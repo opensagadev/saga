@@ -117,7 +117,11 @@ template <class T, i32 Tag> class MechWeakPtr : public NuMechPtr<T, Tag> {
   public:
     MechWeakPtr() : NuMechPtr<T, Tag>() {
     }
-    explicit MechWeakPtr(T *value) : NuMechPtr<T, Tag>(value) {
+    // Unlink-then-attach like the assignments below (no Set): the movement globals' static
+    // initialisers keep the out-of-line NuMechPtr::Unlink call retail has.
+    explicit MechWeakPtr(T *value) {
+        this->Unlink();
+        this->Attach(value);
     }
     // Unlike NuMechPtr's assignment, the retail wrapper has no self-assignment check.
     MechWeakPtr &operator=(const NuMechPtr<T, Tag> &other) {
