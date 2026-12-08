@@ -16017,12 +16017,13 @@ extern "C" i32 NuRndrCircle(f32 x, f32 y, f32 radius, f32 aspect, i32 count, f32
         f32 angle = static_cast<f32>(i) * step;
         f32 sine = NuSinf(angle);
         f32 cosine = NuCosf(angle);
-        f32 half_cosine = 0.5f * cosine;
+        f32 texture_cosine = -cosine; // texture v runs opposite to screen y
+        f32 half_texture_cosine = 0.5f * texture_cosine;
         f32 half_sine = 0.5f * sine;
+        f32 next_u = (half_sine + 0.5f) * u1 + u0;
+        f32 next_v = v1 * (0.5f + half_texture_cosine) + v0;
         f32 next_x = sine * radius * aspect + x;
         f32 next_y = cosine * radius + y;
-        f32 next_u = (half_sine + 0.5f) * u1 + u0;
-        f32 next_v = v1 * (0.5f - half_cosine) + v0;
         NuRndrPrimSetColour(colour);
         NuRndrPrimUV(0.5f * u1 + u0, 0.5f * v1 + v0);
         NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * x, static_cast<f32>(PS2_VREZ_H) * y, 0.0f);

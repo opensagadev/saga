@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.345695,
+    "fuzzy_match_percent": 88.34831,
     "total_code": "4722419",
-    "matched_code": "1170825",
-    "matched_code_percent": 24.792908,
+    "matched_code": "1170906",
+    "matched_code_percent": 24.794622,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9131,
-    "matched_functions_percent": 67.84308,
+    "matched_functions": 9140,
+    "matched_functions_percent": 67.90995,
     "total_units": 1
   },
   "text": {
@@ -88223,7 +88223,7 @@
           "address": 2762640,
           "offset": 1872672,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_Z28NuFramebuffer360GetTileCountP15nuframebuffer_s",
@@ -96090,7 +96090,7 @@
           "address": 3030864,
           "offset": 2140896,
           "size": 1530,
-          "match_percent": 89.34807
+          "match_percent": 95.441986
         },
         {
           "name": "NuWindInitialise",
@@ -96674,7 +96674,7 @@
           "address": 3083312,
           "offset": 2193344,
           "size": 864,
-          "match_percent": 88.25306
+          "match_percent": 88.88571
         },
         {
           "name": "_ZN14NuDynamicLight9RenderSetC2Ev",
@@ -96682,7 +96682,7 @@
           "address": 3083312,
           "offset": 2193344,
           "size": 864,
-          "match_percent": 88.25306
+          "match_percent": 88.88571
         },
         {
           "name": "_ZN14NuDynamicLightC1Ev",
@@ -108282,7 +108282,7 @@
           "address": 3244704,
           "offset": 2354736,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK6NuFile5IFile11GetFilenameEv",
@@ -108290,7 +108290,7 @@
           "address": 3244720,
           "offset": 2354752,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK6NuFile5IFile7GetTypeEv",
@@ -108298,7 +108298,7 @@
           "address": 3244736,
           "offset": 2354768,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_ZN6NuFile5IFile4SeekExNS_10SeekOrigin1TE",
@@ -108306,7 +108306,7 @@
           "address": 3244752,
           "offset": 2354784,
           "size": 9,
-          "match_percent": 64.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN6NuFile5IFile4ReadEPvj",
@@ -108314,7 +108314,7 @@
           "address": 3244768,
           "offset": 2354800,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_ZN6NuFile5IFile5WriteEPKvj",
@@ -108322,7 +108322,7 @@
           "address": 3244784,
           "offset": 2354816,
           "size": 9,
-          "match_percent": 82.22222
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK6NuFile5IFile6GetPosEv",
@@ -108330,7 +108330,7 @@
           "address": 3244800,
           "offset": 2354832,
           "size": 9,
-          "match_percent": 64.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK6NuFile5IFile7GetSizeEv",
@@ -108338,7 +108338,7 @@
           "address": 3244816,
           "offset": 2354848,
           "size": 9,
-          "match_percent": 64.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN6NuFile5IFile5CloseEv",
