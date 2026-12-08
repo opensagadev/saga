@@ -532,7 +532,7 @@ void TatooineC_Init(WORLDINFO_s *world) {
 // ===========================================================================
 
 void MosEisleyA_Init(WORLDINFO_s *world) {
-    char name[32];
+    char name[20];
     for (i32 i = 1; i <= 5; ++i) {
         sprintf(name, "big_bin_lid_gr%d", i);
         GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, name);
