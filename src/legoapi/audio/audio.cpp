@@ -1282,11 +1282,11 @@ void ProcessMusicChanges(LEVELDATA_s *level, OPTIONSSAVE_s *opts) {
 }
 
 void MusicClearAll() {
+    sticky_attack_time = 0.0f;
+    MusicSwapDelay = 0.0f;
     MusicPlrsUnderAttack = 0;
     MusicActive = -1;
-    sticky_attack_time = 0.0f;
     MusicActiveReset = 0;
-    MusicSwapDelay = 0.0f;
     MusicSeekIndex = 0;
     PlayersUnderAttack = 0;
     MusicInside = 0;
