@@ -530,14 +530,13 @@ void Bolts_Draw(WORLDINFO_s *world) {
             drawn[0] = NuSpecialDrawAt(type->pad_68, &matrix);
         if (NuSpecialExistsFn(type->pad_68 + 12))
             drawn[1] = NuSpecialDrawAt(type->pad_68 + 12, &matrix);
-        if (bolt->field_0xe8 != 2000000.0f) {
-            NUMTX reflection;
-            if (MatrixReflectionVU0_AXISY(&matrix, bolt->field_0xe8, world->current_level->unknown_0cc, &reflection)) {
-                if (NuSpecialExistsFn(type->pad_68 + 24) != 0)
-                    NuSpecialDrawAt(type->pad_68 + 24, &reflection);
-                if (NuSpecialExistsFn(type->pad_68 + 36))
-                    NuSpecialDrawAt(type->pad_68 + 36, &reflection);
-            }
+        NUMTX reflection;
+        if (bolt->field_0xe8 != 2000000.0f &&
+            MatrixReflectionVU0_AXISY(&matrix, bolt->field_0xe8, world->current_level->unknown_0cc, &reflection)) {
+            if (NuSpecialExistsFn(type->pad_68 + 24))
+                NuSpecialDrawAt(type->pad_68 + 24, &reflection);
+            if (NuSpecialExistsFn(type->pad_68 + 36))
+                NuSpecialDrawAt(type->pad_68 + 36, &reflection);
         }
         if (bolt->field_0xe4 != 2000000.0f) {
             scale.x = scale.z = scale.y;
