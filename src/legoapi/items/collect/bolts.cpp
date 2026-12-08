@@ -1228,6 +1228,7 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
     u16 bolt_index, object_index;
     NUVEC points[3];
     i32 hit, client;
+    NUMTX matrix;
     if (message.data != NULL) {
         memmove(&bolt_index, message.data->bytes + message.read_offset, 2);
         if (message.swap_endianness)
@@ -1311,7 +1312,6 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
                 temp_xrot = i_temp_xrot;
             }
             NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
-            NUMTX matrix;
             NUANGVEC angles;
             angles.y = static_cast<u16>(temp_yrot);
             angles.x = static_cast<u16>(temp_xrot);
@@ -1342,7 +1342,6 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
                                          bolt->position.z - object->apiobj.collision_position.z);
                     temp_yrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 5461.0f);
                     temp_xrot = static_cast<i32>(-1820.0f - (qrand() * (1.0f / 65535.0f)) * 6371.0f);
-                    NUMTX matrix;
                     NUANGVEC angles;
                     angles.y = static_cast<u16>(temp_yrot);
                     angles.x = static_cast<u16>(temp_xrot);
