@@ -1365,8 +1365,8 @@ void InitPlayerAI(GameObject_s *object) {
     *reinterpret_cast<f32 *>(b + 0xed0) = 0.0f;
     *reinterpret_cast<f32 *>(b + 0x3a0) = 1000000000.0f;
     object->ai.alerted = 0;
-    object->ai.field_0x1e5_bit6 = 0;
     *reinterpret_cast<u32 *>(b + 0x3a4) = 0;
+    object->ai.field_0x1e5_bit6 = 0;
     *reinterpret_cast<u32 *>(b + 0x3ac) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a0) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a4) = 0;
