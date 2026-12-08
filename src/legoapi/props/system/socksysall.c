@@ -423,8 +423,7 @@ extern "C" {
                 }
                 sprintf(name, "%s%.2i", tSockLIMIT, i);
                 sock->limit = NuSplineFind(gscn, name);
-                sock->max = sock->a->pts[0];
-                sock->min = sock->max;
+                sock->min = sock->max = sock->a->pts[0];
                 for (j = 0; j < len; j++) {
                     AdjustMinMaxBox(&sock->a->pts[j], &sock->min, &sock->max);
                     AdjustMinMaxBox(&sock->b->pts[j], &sock->min, &sock->max);
