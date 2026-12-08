@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.22446,
+    "fuzzy_match_percent": 88.23306,
     "total_code": "4722419",
     "matched_code": "1155546",
     "matched_code_percent": 24.469366,
@@ -55652,7 +55652,7 @@
           "address": 5068048,
           "offset": 4178080,
           "size": 642,
-          "match_percent": 56.34302
+          "match_percent": 62.680233
         },
         {
           "name": "_Z22Grapples_RegisterGizmoi",
@@ -99624,7 +99624,7 @@
           "address": 1002944,
           "offset": 112976,
           "size": 588,
-          "match_percent": 43.6962
+          "match_percent": 82.29747
         },
         {
           "name": "_ZN15NuMemoryManager16UnTouchAllBlocksEv",
@@ -111984,7 +111984,7 @@
           "address": 3252000,
           "offset": 2362032,
           "size": 146,
-          "match_percent": 78.902435
+          "match_percent": 83.04878
         },
         {
           "name": "_ZN13NuSoundSystem10LoadSampleEP13NuSoundSamplePviP23NuSoundOutOfMemCallback",
@@ -112248,7 +112248,7 @@
           "address": 3257024,
           "offset": 2367056,
           "size": 325,
-          "match_percent": 84.0101
+          "match_percent": 90.85859
         },
         {
           "name": "_ZN13NuSoundSystem8ShutdownEv",
@@ -112408,7 +112408,7 @@
           "address": 3261104,
           "offset": 2371136,
           "size": 1141,
-          "match_percent": 82.13355
+          "match_percent": 86.52117
         },
         {
           "name": "_ZN13NuSoundSystemD2Ev",
@@ -112416,7 +112416,7 @@
           "address": 3261104,
           "offset": 2371136,
           "size": 1141,
-          "match_percent": 82.13355
+          "match_percent": 86.52117
         },
         {
           "name": "_ZN13NuSoundSystemD0Ev",
@@ -114794,7 +114794,7 @@
           "address": 3270448,
           "offset": 2380480,
           "size": 118,
-          "match_percent": 61.581394
+          "match_percent": 61.837208
         },
         {
           "name": "_ZN12NuSoundClockD2Ev",
@@ -114802,7 +114802,7 @@
           "address": 3270448,
           "offset": 2380480,
           "size": 118,
-          "match_percent": 61.581394
+          "match_percent": 61.837208
         },
         {
           "name": "_ZNK12NuSoundClock8GetTicksEv",
@@ -114834,7 +114834,7 @@
           "address": 3270768,
           "offset": 2380800,
           "size": 82,
-          "match_percent": 54.035713
+          "match_percent": 65.14286
         },
         {
           "name": "_ZN12NuSoundClock15HandleCallbacksEv",
