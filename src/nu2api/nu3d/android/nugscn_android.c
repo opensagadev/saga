@@ -510,8 +510,8 @@ void NuGScnDestroyPS(nugscn_s *scene) {
     }
 }
 
-extern "C" void NuGSceneSetCrossFade(void) {
-    STUBBED();
+// The cross-fade parameters are accepted and ignored on this platform.
+extern "C" void NuGSceneSetCrossFade(struct nugscn_s *scene, i16 fade_from, i16 fade_to) {
 }
 
 extern "C" void NuGSceneSetCrossFadeAlpha(void) {
