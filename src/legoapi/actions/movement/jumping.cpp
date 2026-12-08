@@ -690,7 +690,7 @@ static void LungeLandCode(GameObject_s *object, i32 restart_jump) {
     object->character_context = LEGOCONTEXT_LAND_LUNGE;
     object->context_animation = LEGOACT_LUNGELAND;
     object->context_animation_timer = AnimDuration(object->id, LEGOACT_LUNGELAND, 0.0f, 0.0f, 1);
-    object->context_flags &= ~0x40;
+    object->context_hit_landed = 0;
     object->jump_reentry_timer = 0.0f;
     if (!restart_jump)
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
@@ -1071,7 +1071,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                             object->context_animation = LEGOACT_COMBATROLL_LAND;
                             object->context_animation_timer =
                                 AnimDuration(object->id, LEGOACT_COMBATROLL_LAND, 0.0f, 0.0f, 1);
-                            object->context_flags &= ~0x40;
+                            object->context_hit_landed = 0;
                             object->jump_reentry_timer = 0.0f;
                             if (!restart_jump)
                                 ResetAnimPacket(&object->apiobj.anim_packet, -1);

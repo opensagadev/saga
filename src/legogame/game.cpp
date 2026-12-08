@@ -3411,12 +3411,12 @@ void FindGameCutScenes() {
 }
 
 i32 CutScene_StartFn_LSW(CUTINFO *cut) {
+    NUMTX matrix;
     LOG_INFO("cutscene start requested cut=%p world=%p", (void *)cut, (void *)WORLD);
     if (PODRACE_ADATA != NULL && PODRACE_ADATA == WORLD->area) {
         if (cut != game_cutscenes.podrace_pod_explode && cut != game_cutscenes.podrace_out_of_time) {
             return 0;
         }
-        NUMTX matrix;
         NUVEC *position;
         NUANG rotation;
         if (WORLD->current_level == PODRACEA_LDATA) {
@@ -3438,7 +3438,6 @@ i32 CutScene_StartFn_LSW(CUTINFO *cut) {
         return 0;
     }
 
-    NUMTX matrix;
     NUVEC *position = WORLD->current_level == BONUS_GUNSHIPA_LDATA ? &GunshipADiePos : &GunshipBDiePos;
     NuMtxSetRotationY(&matrix, 0);
     NuMtxTranslate(&matrix, position);

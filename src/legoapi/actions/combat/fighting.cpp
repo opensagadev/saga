@@ -607,7 +607,7 @@ i32 StepBackFromTarget(GameObject_s *object) {
 }
 
 void ComboHitFrame(GameObject_s *object, i32 damage) {
-    object->context_flags |= 0x40;
+    object->context_hit_landed = 1;
     object->sabre_flags |= 5;
     object->sabre_damage = damage;
     if ((object->apiobj.flags_low & 0x80) && Player_HasDoubleWeaponDamage(object)) {
@@ -653,7 +653,7 @@ void HoldCode_Copy(GameObject_s *object) {
 
 void Punch_Hit(GameObject_s *attacker, GameObject_s *target, float, float gap) {
     NUVEC *hit_position = NULL;
-    attacker->context_flags |= 0x40;
+    attacker->context_hit_landed = 1;
 
     if (LEGOCONTEXT_PUNCH != -1 && attacker->character_context == LEGOCONTEXT_PUNCH) {
         ANIMLIST_s *animation =

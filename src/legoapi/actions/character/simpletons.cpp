@@ -748,9 +748,22 @@ void DrawMiniSnowTroopers(WORLDINFO_s *world) {
             NUMTX *matrix = next[frame];
             const f32 cosine = NU_COS_LUT(draw_rotation);
             const f32 sine = NU_SIN_LUT(static_cast<u16>(draw_rotation));
-            NUMTX rotation = {cosine, 0.0f, -sine,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                              sine,   0.0f, cosine, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-            *matrix = rotation;
+            matrix->m00 = cosine;
+            matrix->m01 = 0.0f;
+            matrix->m02 = -sine;
+            matrix->m03 = 0.0f;
+            matrix->m10 = 0.0f;
+            matrix->m11 = 1.0f;
+            matrix->m12 = 0.0f;
+            matrix->m13 = 0.0f;
+            matrix->m20 = sine;
+            matrix->m21 = 0.0f;
+            matrix->m22 = cosine;
+            matrix->m23 = 0.0f;
+            matrix->m30 = 0.0f;
+            matrix->m31 = 0.0f;
+            matrix->m32 = 0.0f;
+            matrix->m33 = 1.0f;
 
             const u16 frame_phase = static_cast<u16>(trooper->step_frame << 14);
             const f32 step_time = 1.0f / static_cast<f32>(static_cast<i32>(trooper->speed_divisor));

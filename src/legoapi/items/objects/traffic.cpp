@@ -301,6 +301,7 @@ void TrafficAnimSys_Update(TRAFFICANIMSYS_s *system) {
 
 void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
     i32 room;
+    NUMTXVU0 matrix;
     if (g_lowEndLevelBehaviour != 0 || system == NULL) {
         return;
     }
@@ -330,7 +331,6 @@ void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
                 }
 
                 if (animation_rooms == 0xffffffff || (visible_rooms & animation_rooms) != 0) {
-                    NUMTXVU0 matrix;
                     EvalAnim(&animation->special, instance->frame, &matrix.mtx, 1);
                     matrix.mtx.m31 += instance->animation->y_offset;
                     NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix.mtx);
@@ -346,7 +346,6 @@ void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
         while (instance != NULL) {
             TRAFFICANIM_s *animation = instance->animation;
             if (animation->disabled == 0) {
-                NUMTXVU0 matrix;
                 EvalAnim(&animation->special, instance->frame, &matrix.mtx, 1);
                 matrix.mtx.m31 += instance->animation->y_offset;
                 NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix.mtx);

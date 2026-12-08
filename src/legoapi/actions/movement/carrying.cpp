@@ -185,6 +185,8 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (first == -1 || object->apiobj.character_model->points_of_interest[first] == NULL)
         return;
     NUMTX matrix;
+    NUMTX left;
+    NUMTX rotation;
     if (SuperCarry_KeepObjectLevel != 0) {
         if (SuperCarry_AlignObject != 0) {
             NuMtxSetRotationY(&matrix, object->context_y_rotation);
@@ -203,11 +205,11 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
         NUVEC position = *NUMTX_GET_ROW_VEC(&matrix, 3);
         if (SuperCarry_KeepObjectLevel == 0) {
-            NUMTX left = matrix;
-            NUMTX right = object->joint_matrices[second];
+            left = matrix;
+            rotation = object->joint_matrices[second];
             left.m30 = left.m31 = left.m32 = 0.0f;
-            right.m30 = right.m31 = right.m32 = 0.0f;
-            QuatInterpolateRotationMatrix(&matrix, &left, &right, 0.5f);
+            rotation.m30 = rotation.m31 = rotation.m32 = 0.0f;
+            QuatInterpolateRotationMatrix(&matrix, &left, &rotation, 0.5f);
         }
         matrix.m30 = (position.x + object->joint_matrices[second].m30) * 0.5f;
         matrix.m31 = (position.y + object->joint_matrices[second].m31) * 0.5f;
@@ -215,11 +217,10 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     }
     if (SuperCarry_KeepObjectLevel == 0) {
         NUVEC position = *NUMTX_GET_ROW_VEC(&matrix, 3);
-        NUMTX basis;
-        *NUMTX_GET_ROW_VEC(&basis, 0) = object->carried_object_basis[0];
-        *NUMTX_GET_ROW_VEC(&basis, 1) = object->carried_object_basis[1];
-        *NUMTX_GET_ROW_VEC(&basis, 2) = object->carried_object_basis[2];
-        NuMtxMulR(&matrix, &basis, &matrix);
+        *NUMTX_GET_ROW_VEC(&rotation, 0) = object->carried_object_basis[0];
+        *NUMTX_GET_ROW_VEC(&rotation, 1) = object->carried_object_basis[1];
+        *NUMTX_GET_ROW_VEC(&rotation, 2) = object->carried_object_basis[2];
+        NuMtxMulR(&matrix, &rotation, &matrix);
         *NUMTX_GET_ROW_VEC(&matrix, 3) = position;
     } else if (SuperCarry_AlignObject != 0) {
 
@@ -277,7 +278,7 @@ i32 SuperCarry_Possible(GameObject_s *object, i32 require_grounded) {
 // Original 0x4fbae0, 1204 bytes.
 void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate) {
     object->character_context = static_cast<i8>(LEGOCONTEXT_SUPERCARRY);
-    object->context_flags &= static_cast<u8>(~0x40);
+    object->context_hit_landed = 0;
     object->action_movement_state = 0;
     object->field_0x788 = blowup;
     if (immediate == 0) {

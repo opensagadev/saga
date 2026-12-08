@@ -406,13 +406,13 @@ static inline void MiniKitRotateX(NUMTX *m, NUANG a) {
     m->m32 = m31 * sinx + m->m32 * cosx;
 }
 
+// The Y and Z turns only rotate the 3x3 part: the caller sets the translation row afterwards.
 static inline void MiniKitRotateY(NUMTX *m, NUANG a) {
     f32 cosx = NU_COS_LUT(a);
     f32 sinx = NU_SIN_LUT(a);
     f32 m00 = m->m00;
     f32 m10 = m->m10;
     f32 m20 = m->m20;
-    f32 m30 = m->m30;
 
     m->m00 = m00 * cosx + m->m02 * sinx;
     m->m02 = m->m02 * cosx - m00 * sinx;
@@ -420,8 +420,6 @@ static inline void MiniKitRotateY(NUMTX *m, NUANG a) {
     m->m12 = m->m12 * cosx - m10 * sinx;
     m->m20 = m20 * cosx + m->m22 * sinx;
     m->m22 = m->m22 * cosx - m20 * sinx;
-    m->m30 = m30 * cosx + m->m32 * sinx;
-    m->m32 = m->m32 * cosx - m30 * sinx;
 }
 
 static inline void MiniKitRotateZ(NUMTX *m, NUANG a) {
@@ -430,7 +428,6 @@ static inline void MiniKitRotateZ(NUMTX *m, NUANG a) {
     f32 m00 = m->m00;
     f32 m10 = m->m10;
     f32 m20 = m->m20;
-    f32 m30 = m->m30;
 
     m->m00 = m00 * cosx - m->m01 * sinx;
     m->m01 = m00 * sinx + m->m01 * cosx;
@@ -438,8 +435,6 @@ static inline void MiniKitRotateZ(NUMTX *m, NUANG a) {
     m->m11 = m10 * sinx + m->m11 * cosx;
     m->m20 = m20 * cosx - m->m21 * sinx;
     m->m21 = m20 * sinx + m->m21 * cosx;
-    m->m30 = m30 * cosx - m->m31 * sinx;
-    m->m31 = m30 * sinx + m->m31 * cosx;
 }
 
 static inline HUBAREAINFO_s *Hub_FindAreaInfoByIndex(i32 area) {
@@ -2340,6 +2335,7 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
         const f32 bob = NU_SIN_LUT(kit->phase_rotation) * 0.025f * scale;
         const f32 tilt_scale = (info ? info->panel_scale : 1.0f) * scale;
         NUMTX matrix;
+        NUMTX draw_matrix;
         MiniKitSetRotationX(&matrix, (i32)(RotDiff(0, kit->tilt) * tilt_scale));
         MiniKitRotateX(&matrix, (i32)(RotDiff(0, phase_x) * scale));
         MiniKitRotateZ(&matrix, (i32)(RotDiff(0, phase_z) * scale));
@@ -2352,12 +2348,12 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
             if (pieces->pieces[piece].enabled) {
                 if (NuSpecialExistsFn(&pieces->pieces[piece].special)) {
                     if (piece < kit->displayed_piece_count) {
-                        NUMTX piece_matrix = pieces->pieces[piece].matrix;
-                        NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
+                        draw_matrix = pieces->pieces[piece].matrix;
+                        NuMtxMulVU0(&draw_matrix, &draw_matrix, &matrix);
                         NUMTX reflected;
-                        const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
+                        const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &draw_matrix);
                         if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
-                            MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
+                            MatrixReflection(&draw_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
                             NuRndrStartReflectionRender(drawn);
                             NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
                             NuRndrEndReflectionRender();
@@ -2367,12 +2363,11 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
             }
         }
         if (NuSpecialExistsFn(&pieces->base.special)) {
-            NUMTX base_matrix;
-            NuMtxSetRotationY(&base_matrix, rotation);
-            base_matrix.m30 = x;
-            base_matrix.m31 = 0.143f;
-            base_matrix.m32 = hub_minikitviewer_pos.z;
-            NuSpecialDrawAtAlpha(&pieces->base.special, &base_matrix, 1.0f - 0.5f * kit->scale);
+            NuMtxSetRotationY(&draw_matrix, rotation);
+            draw_matrix.m30 = x;
+            draw_matrix.m31 = 0.143f;
+            draw_matrix.m32 = hub_minikitviewer_pos.z;
+            NuSpecialDrawAtAlpha(&pieces->base.special, &draw_matrix, 1.0f - 0.5f * kit->scale);
         }
     }
     SetLevelLights(world->rtl_set, 1.0f);

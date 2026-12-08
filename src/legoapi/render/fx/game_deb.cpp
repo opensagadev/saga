@@ -252,6 +252,7 @@ void AddSurfaceRipples(GameObject_s *object) {
 
     if (!(WORLD->ripple_effects == NULL || object->apiobj.field_0x287 != 0)) {
         NUVEC position;
+        NUMTX matrix;
         if (object->field_0x1084 != 1) {
             if (!object->apiobj.intersects_water || !object->apiobj.model_draw_result)
                 return;
@@ -263,7 +264,6 @@ void AddSurfaceRipples(GameObject_s *object) {
             if (count <= 0)
                 return;
             NUVEC position = {0.0f, 0.0f, 0.0f};
-            NUMTX matrix;
             BuildRippleMtx(&matrix, &v010, &position, 0, 0);
             f32 size = 0.5f * object->apiobj.field_0x1dc;
             static f32 randrad = 0.15f;
@@ -288,7 +288,6 @@ void AddSurfaceRipples(GameObject_s *object) {
             if (count > 0) {
                 position = object->contact_position;
                 NUVEC normal = object->contact_normal;
-                NUMTX matrix;
                 BuildRippleMtx(&matrix, &normal, &position, 0, 0);
                 const NUVEC seed = {normal.y * FRAMETIME, -(normal.z * FRAMETIME), -(normal.x * FRAMETIME)};
                 for (i32 i = 0; i < count; ++i) {

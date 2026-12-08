@@ -496,10 +496,12 @@ void SuperCounter_ActivateGizmoPickup(GIZMO_s *gizmo, GIZMOPICKUP_s *gizmo_picku
     SUPERCOUNTERPICKUP *pickup;
     SUPERCOUNTER *counter = SuperCounters_FindPickup(WORLD, gizmo, &position, &pickup);
     if (counter != NULL) {
-        gizmo_pickup->state_flags &= ~(GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE);
+        gizmo_pickup->state_enabled = 0;
+        gizmo_pickup->state_visible = 0;
         if (counter->collected_count < counter->pickup_count) {
             if (++counter->collected_count == counter->pickup_count) {
-                gizmo_pickup->state_flags |= GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE;
+                gizmo_pickup->state_enabled = 1;
+                gizmo_pickup->state_visible = 1;
             }
             NUVEC *message_position;
             if (pickup->position_gizmo != NULL) {
