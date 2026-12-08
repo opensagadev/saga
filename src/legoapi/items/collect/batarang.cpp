@@ -364,17 +364,12 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
             bool ricochet = batarang->field_0x7d != 0 && batarang->current_target >= batarang->active;
             if (!ricochet) {
                 BATARANG_TARGET_s *current = &batarang->targets[batarang->current_target];
-                switch (current->type) {
-                    case 0:
-                    case 1:
-                    case 3:
-                        ricochet = true;
-                        break;
-                    case 2:
-                        ricochet = platform != static_cast<GIZMOBLOWUP_s *>(current->object)->platform_id;
-                        break;
-                    default:
-                        break;
+                if (current->type == 0 || current->type == 1) {
+                    ricochet = true;
+                } else if (current->type == 2) {
+                    ricochet = platform != static_cast<GIZMOBLOWUP_s *>(current->object)->platform_id;
+                } else if (current->type == 3) {
+                    ricochet = true;
                 }
             }
             if (ricochet != 0) {
