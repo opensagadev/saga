@@ -203,7 +203,7 @@ static VARIPTR *sockpar_buffer_ptr;
 static VARIPTR *sockpar_buffer_end;
 
 static i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
-    if ((x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f)
+    if ((x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f)
         return 1;
     return 0;
 }
