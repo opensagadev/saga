@@ -708,13 +708,13 @@ static void Push_Activate(GIZMO *gizmo, i32 active) {
         if (active != 0) {
             push_block->flags_0cb |= 1;
             WORLDINFO *world = WORLD;
-            pushblock_s *candidate = world->push_blocks;
-            for (i32 index = 0; index < world->push_block_count; ++index, ++candidate) {
-                if (candidate == push_block) {
-                    ResetSinglePushBlock(world, push_block, index);
+            i32 index;
+            for (index = 0; index < world->push_block_count; ++index) {
+                if (&world->push_blocks[index] == push_block)
                     break;
-                }
             }
+            if (index < world->push_block_count)
+                ResetSinglePushBlock(world, push_block, index);
             push_block->flags_0ca |= PUSHBLOCK_FLAG_VISIBLE;
         } else {
             push_block->flags_0cb &= ~1;
