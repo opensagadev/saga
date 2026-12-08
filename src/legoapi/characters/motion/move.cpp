@@ -9891,7 +9891,7 @@ static inline void RequestJediFallOrIdle(GameObject_s *object) {
 
 void Animate_CHARACTER(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    if (object->id == id_JABBA && WORLD != NULL && WORLD->current_level == HUB_LDATA) {
+    if (object->id == id_JABBA && WORLD->current_level == HUB_LDATA) {
         packet.requested_animation = CHARACTER_ANIMATION_IDLE;
         if (object->pad_gamepad->input_magnitude > 0.0f && object->apiobj.character_model->model_data_b[0] != NULL) {
             packet.requested_animation = CHARACTER_ANIMATION_WALK;
@@ -9900,8 +9900,6 @@ void Animate_CHARACTER(GameObject_s *object) {
         }
         return;
     }
-    bool check_movement_animation = false;
-
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) == 0) {
         if (object->context_target_position != NULL) {
             if (object->apiobj.character_model->model_data_b[43] != NULL) {
@@ -9941,14 +9939,10 @@ void Animate_CHARACTER(GameObject_s *object) {
                     packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
                 }
             }
-            check_movement_animation = true;
+            MoveAnim_Check(object);
         }
     } else {
         packet.requested_animation = object->context_animation;
-    }
-
-    if (check_movement_animation) {
-        MoveAnim_Check(object);
     }
     if (object->apiobj.player_controlled && (object->pad_gamepad->buttons_held & GAMEPAD_SPECIAL) != 0) {
         if (object->id == id_GAMORREANGUARD) {
@@ -9990,14 +9984,13 @@ void Animate_CHARACTER(GameObject_s *object) {
                                  FRAMETIME);
         }
     } else {
-        if (apicharsys == NULL || id_UMBRELLA < 0)
-            return;
         i16 model_id = apicharsys->playermodelids[id_UMBRELLA];
         if (model_id == -1)
             return;
-        object->mini_animation.requested_animation_id =
-            animation == -1 || apicharsys->models[model_id].model_data_b[animation] == NULL ? CHARACTER_ANIMATION_IDLE
-                                                                                            : animation;
+        if (animation != -1 && apicharsys->models[model_id].model_data_b[animation] != NULL)
+            object->mini_animation.requested_animation_id = animation;
+        else
+            object->mini_animation.requested_animation_id = CHARACTER_ANIMATION_IDLE;
         UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->mini_animation, FRAMETIME * 30.0f, 0.0f,
                              FRAMETIME);
     }
