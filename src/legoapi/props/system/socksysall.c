@@ -1528,7 +1528,7 @@ extern "C" {
         sockpar_sock->terrain_camera_inactive = 0;
 
         NuFParPushComCTX(parser, SockSys_ConfigKeywords);
-        while (NuStrICmp(parser->word_buf, "sock_end") != 0) {
+        while (NuStrICmp(parser->line_buf, "sock_end") != 0) {
             if (NuFParGetWord(parser) != 0) {
                 NuFParInterpretWordCTX(parser, context);
             }
@@ -1536,6 +1536,7 @@ extern "C" {
                 return;
         }
         NuFParPopCom(parser);
+        return;
     }
 
     void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32, VARIPTR *buf, VARIPTR *buf_end, NUGSCN *gscn) {
