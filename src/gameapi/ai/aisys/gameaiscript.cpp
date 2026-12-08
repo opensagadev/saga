@@ -4395,6 +4395,7 @@ static void *Condition_PlayerInSockInit(AISYS_s *, char *name, AISCRIPT_s *) {
 
 static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6) {
+    i32 index;
     (void)sys;
     (void)processor;
     (void)param_6;
@@ -4406,7 +4407,7 @@ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     object->sock_speed_override = 1;
     object->current_speed_multiplier = 1.0f;
     i32 snap_to_speed = 0;
-    for (i32 index = 0; index < param_4; ++index) {
+    for (index = 0; index < param_4; ++index) {
         if (NuStrICmp(params[index], "FALSE") == 0) {
             object->sock_speed_override = 0;
         } else if (char *value = NuStrIStr(params[index], "multiplier")) {
