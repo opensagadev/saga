@@ -1184,6 +1184,10 @@ extern "C" {
         return pointer == NULL ? NULL : reinterpret_cast<void *>(reinterpret_cast<usize>(pointer) + delta);
     }
 
+    static inline void NuLegacyFixPointer(void **pointer, isize delta) {
+        *pointer = *pointer == NULL ? NULL : static_cast<char *>(*pointer) + delta;
+    }
+
 }
 
 extern "C" {
@@ -5365,18 +5369,16 @@ extern "C" {
 
         if (isBitCountTable == 0)
             buildBitCountTable();
-        if (animation != NULL)
-            animation = reinterpret_cast<void *>(reinterpret_cast<usize>(animation) + delta);
+        NuLegacyFixPointer(&animation, delta);
         nuanimdata_s *data = static_cast<nuanimdata_s *>(animation);
-        data->node_name = static_cast<char *>(NuLegacyRelocatePointer(data->node_name, delta));
-        data->chunks = static_cast<nuanimdatachunk_s **>(NuLegacyRelocatePointer(data->chunks, delta));
+        NuLegacyFixPointer(reinterpret_cast<void **>(&data->node_name), delta);
+        NuLegacyFixPointer(reinterpret_cast<void **>(&data->chunks), delta);
         if (data->chunks != NULL) {
             for (i32 i = 0; i < data->chunk_count; ++i) {
                 data->chunks[i] = static_cast<nuanimdatachunk_s *>(NuLegacyRelocatePointer(data->chunks[i], delta));
                 nuanimdatachunk_s *chunk = data->chunks[i];
                 if (chunk != NULL) {
-                    chunk->curve_sets =
-                        static_cast<nuanimcurveset_s **>(NuLegacyRelocatePointer(chunk->curve_sets, delta));
+                    NuLegacyFixPointer(reinterpret_cast<void **>(&chunk->curve_sets), delta);
                     if (chunk->curve_sets != NULL) {
                         for (i32 j = 0; j < chunk->node_count; ++j) {
                             chunk->curve_sets[j] =
@@ -5384,8 +5386,7 @@ extern "C" {
                             nuanimcurveset_s *set = chunk->curve_sets[j];
                             if (set != NULL) {
                                 set->constants = static_cast<f32 *>(NuLegacyRelocatePointer(set->constants, delta));
-                                set->curves =
-                                    static_cast<nuanimcurve_s **>(NuLegacyRelocatePointer(set->curves, delta));
+                                NuLegacyFixPointer(reinterpret_cast<void **>(&set->curves), delta);
                                 if (set->curves != NULL) {
                                     for (i32 k = 0; k < set->curve_count; ++k) {
                                         void *relocated = NuLegacyRelocatePointer(set->curves[k], delta);
