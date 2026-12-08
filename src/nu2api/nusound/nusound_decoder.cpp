@@ -266,9 +266,7 @@ void NuSoundDecodeThread::RequestDecode(NuSoundDecoder &decoder, NuSoundBuffer &
     request.buffer = &buffer;
     request.callback = callback;
     request.loop = loop;
-    LoaderSlot &slot = this->queue.slots[(i32)this->queue.tail_index % 128];
-    new (&slot) Loader(request);
-    __sync_fetch_and_add(&this->queue.tail_index, 1);
+    this->queue.Push(request);
 
     this->queue.semaphore.Signal();
 }
@@ -283,10 +281,7 @@ void NuSoundDecodeThread::ThreadFunc(void *self_) {
     do {
         self->queue.semaphore.Wait();
 
-        Loader &entry = *reinterpret_cast<Loader *>(&self->queue.slots[(i32)self->queue.head_index % 128]);
-        Loader request(entry);
-        entry.~Loader();
-        __sync_fetch_and_add(&self->queue.head_index, 1);
+        Loader request = self->queue.Pop();
 
         // libTTapp.so 0x31f4d3: an empty request is the shutdown marker; the
         // request copy is still released at the end of the iteration.
@@ -338,9 +333,7 @@ void NuSoundDecodeThread::Shutdown() {
     // An empty request tells the worker to exit.
     Loader request{NULL, NULL, {}, false};
     request.callback.Assign(NULL); // retail runs the (empty) pointer update under the list lock
-    LoaderSlot &slot = this->queue.slots[(i32)this->queue.tail_index % 128];
-    new (&slot) Loader(request);
-    __sync_fetch_and_add(&this->queue.tail_index, 1);
+    this->queue.Push(request);
 
     this->queue.semaphore.Signal();
     NuSoundDecodeThread::sShutdownSemaphore.Wait();

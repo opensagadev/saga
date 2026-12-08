@@ -7,6 +7,7 @@
 #include "nu2api/nusound/nusound_sync.hpp"
 #include "nu2api/nusound/nusound_weakptr.hpp"
 
+#include <new>
 #include <string.h>
 
 class NuSoundBufferCallback;
@@ -117,6 +118,20 @@ class NuSoundDecodeThread {
             memset(this->slots, 0, sizeof(this->slots));
             this->tail_index = 0;
             this->head_index = 0;
+        }
+
+        void Push(const Loader &loader) {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->tail_index % 128]);
+            new (slot) Loader(loader);
+            __sync_fetch_and_add(&this->tail_index, 1);
+        }
+
+        Loader Pop() {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->head_index % 128]);
+            Loader loader(*slot);
+            slot->~Loader();
+            __sync_fetch_and_add(&this->head_index, 1);
+            return loader;
         }
     };
 
