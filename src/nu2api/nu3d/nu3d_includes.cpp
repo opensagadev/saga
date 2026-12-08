@@ -14552,8 +14552,9 @@ i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matr
     return NuCameraClipTestExtents(&min.vec, &max.vec, &translated_world.mtx, 0.0f, 0);
 }
 
-void NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
+unsigned char NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
     scene->display_list->material_layer_mask = mask;
+    return mask;
 }
 
 extern "C" {
