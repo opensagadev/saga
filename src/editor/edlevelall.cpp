@@ -3630,7 +3630,9 @@ void ClassEditor::SelectLED(i32 class_id) {
     f32 y;
     eduiGetCursorCoords(&x, &y);
     xClassId = class_id;
-    eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x * 640.0f), static_cast<i32>(y * 448.0f), 300, 250,
+    x *= 640.0f;
+    y *= 448.0f;
+    eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 300, 250,
                                           reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy,
                                           const_cast<char *>("Select LED File"));
     if (led_menu == NULL)
