@@ -268,19 +268,19 @@ static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
     if (pnt->x < min->x) {
         min->x = pnt->x;
     }
-    if (max->x < pnt->x) {
+    if (pnt->x > max->x) {
         max->x = pnt->x;
     }
     if (pnt->y < min->y) {
         min->y = pnt->y;
     }
-    if (max->y < pnt->y) {
+    if (pnt->y > max->y) {
         max->y = pnt->y;
     }
     if (pnt->z < min->z) {
         min->z = pnt->z;
     }
-    if (max->z < pnt->z) {
+    if (pnt->z > max->z) {
         max->z = pnt->z;
     }
 }
