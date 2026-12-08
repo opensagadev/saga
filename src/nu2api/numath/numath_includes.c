@@ -41,6 +41,9 @@ extern "C" {
 #endif
 
 
+static i32 curve_points;
+static nuvec_s *curve;
+static nuvec_s *control;
 static f32 pow_x[32], pow_y[32], pow_rv[32];
 static i32 pow_cache_free;
 
@@ -82,9 +85,9 @@ NUMTX numtx_identity QUADWORD_ALIGNED = {
 };
 // clang-format on
 
+u32 fseed;
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
 f32 NUTRIG_TA0;
-u32 fseed;
 
 static NURAND global_rand = {1};
 
@@ -139,9 +142,6 @@ f32 NUTRIG_TA1 = 0.5235987901687622f;
 f32 NUTRIG_TA2 = 1.5707963705062866f;
 f32 NUTRIG_TA3 = 1.0471975803375244f;
 
-static i32 curve_points;
-static nuvec_s *curve;
-static nuvec_s *control;
 
 struct legacy_nugraph_s {
     u8 pad_00[0x38];
