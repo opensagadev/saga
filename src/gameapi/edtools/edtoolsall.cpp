@@ -5369,9 +5369,9 @@ extern "C" {
                 return editor_return;
             if (ed_curr->deactivate)
                 ed_curr->deactivate();
+            ed_module_active = 0;
             if (result == 2)
                 editor_return = 1;
-            ed_module_active = 0;
             return editor_return;
         }
 
@@ -5381,15 +5381,15 @@ extern "C" {
             eduiSetDefaultActiveMenu(ed_main_menu);
         }
 
-        if (ed_main_menu) {
-            for (eduiitem_s *item = ed_main_menu->first; item; item = item->next) {
-                if (item->data) {
-                    ed_module_s *module = reinterpret_cast<ed_module_s *>(item->data);
-                    item->disabled = (module->flags & 1) != 0;
-                }
+        if (!ed_main_menu)
+            return editor_return;
+        for (eduiitem_s *item = ed_main_menu->first; item; item = item->next) {
+            if (item->data) {
+                ed_module_s *module = reinterpret_cast<ed_module_s *>(item->data);
+                item->disabled = (module->flags & 1) != 0;
             }
-            eduiMenuProcess(ed_main_menu, delta_time, pad);
         }
+        eduiMenuProcess(ed_main_menu, delta_time, pad);
         return editor_return;
     }
 

@@ -5665,8 +5665,7 @@ u32 NuAnimGetAnimDataSizeANI3(ani3_animheader_s *animation) {
     return reinterpret_cast<usize>(block->node_flags) + block->node_count - reinterpret_cast<usize>(animation);
 }
 
-void NuAnimRelocatePtrsANI3(ani3_animheader_s *animation, i32 offset) {
-    ani3_animheader_s *block = animation;
+void NuAnimRelocatePtrsANI3(ani3_animheader_s *block, i32 offset) {
     do {
         if (block->scale_min != NULL) {
             block->scale_min = reinterpret_cast<ani3_scalemin_s *>(reinterpret_cast<usize>(block->scale_min) + offset);

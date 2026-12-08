@@ -178,14 +178,14 @@ static void SecurityDoors_Update(void *world_data, void *, float) {
 }
 
 static void SecurityDoors_Draw(void *world_data, void *, float) {
-    GameObject_s *nearest_player;
+    GameObject_s *nearest_player = NULL;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
     SECURITYDOOR *door = world->security_doors;
     if (door == NULL) {
         return;
     }
 
-    const u16 rotation = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f));
+    const u16 rotation = static_cast<u16>(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f);
     const f32 pulse_phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f;
     const f32 pulse = 0.8f + NU_SIN_LUT(static_cast<i32>(pulse_phase)) * 0.2f;
 

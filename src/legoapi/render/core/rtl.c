@@ -359,15 +359,15 @@ extern "C" {
         }
     }
 
-    i32 rtlDynamicAllocTemplate(rtlset *set, i32 user_id) {
+    i32 rtlDynamicAllocTemplate(usize rtl_set, i32 user_id) {
         i32 id = -1;
-        i32 template_id = rtlFindByUserId(reinterpret_cast<usize>(set), user_id);
+        i32 template_id = rtlFindByUserId(rtl_set, user_id);
         if (template_id >= 0) {
             id = rtlDynamicAlloc();
             if (id >= 0) {
                 rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
-                rtlset *source = set;
-                *light = source->lights[template_id];
+                rtlset *set = reinterpret_cast<rtlset *>(rtl_set);
+                *light = set->lights[template_id];
                 return id;
             }
         }
@@ -522,7 +522,7 @@ extern "C" {
         maximum_x = -FLT_MAX;
         minimum_z = FLT_MAX;
         maximum_z = -FLT_MAX;
-        for (light = set->lights; light < set->lights + 128 && light->type != 0; ++light) {
+        for (light = set->lights; light->type != 0; ++light) {
             minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
             maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
             minimum_z = MIN(minimum_z, light->position.z - light->outer_radius);
@@ -563,7 +563,7 @@ extern "C" {
                 maximum_x = static_cast<f32>(column + 1) / grid->scale - grid->offset_x;
                 light = set->lights;
                 index = 0;
-                while (light < set->lights + 128 && light->type != 0) {
+                while (light->type != 0) {
                     // Original JBE overlap branches accept unordered comparisons.
                     if (light->type != 5) {
                         if (minimum_x > light->position.x + light->outer_radius) {
@@ -587,10 +587,6 @@ extern "C" {
                             continue;
                         }
                     }
-                    // GetNextRTL's original char count cannot represent 128.
-                    // Stop at a full cell instead of wrapping the count.
-                    if (*indices == 127)
-                        return;
                     *indices += 1;
                     indices[*indices] = static_cast<char>(index);
                     ++buffer->addr;
@@ -838,9 +834,9 @@ static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlid
             if (invalid)
                 lighting_data->intensity_vectors[slot] = black;
             else {
-                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data,
-                                           lighting_data->directional_strengths[slot] *
-                                               lighting_data->directional_lights[slot]->intensity);
+                strength = lighting_data->directional_strengths[slot] *
+                           lighting_data->directional_lights[slot]->intensity;
+                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data, strength);
                 // Re-read selected lights after service callbacks, as in the reference.
                 lighting_data->intensity_vectors[slot].x =
                     lighting_data->directional_lights[slot]->ambient.x * strength;
@@ -864,9 +860,8 @@ static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlid
     NuVecClear(&lighting_data->ambient);
     for (slot = 0; slot < 3; ++slot) {
         if (lighting_data->ambient_lights[slot] != NULL) {
-            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data,
-                                       lighting_data->ambient_lights[slot]->intensity *
-                                           lighting_data->ambient_strengths[slot]);
+            strength = lighting_data->ambient_lights[slot]->intensity * lighting_data->ambient_strengths[slot];
+            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data, strength);
 #define RTL_AMBIENT_COMPONENT(component)                                                                               \
     lighting_data->ambient.component =                                                                                 \
         lighting_data->ambient.component + lighting_data->ambient_lights[slot]->ambient.component * strength > 1.0f    \
@@ -891,7 +886,6 @@ static rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
                 light = NULL;
             } else {
                 ++*index;
-                // IndexLights stores only indices 0..127, so this lookup stays in bounds.
                 light = &lights->lights[indices[*index]];
             }
         } else {
@@ -975,9 +969,6 @@ static void rtlApplySetScaleLoop(void *set, rtlidata_s *lighting_data, NUVEC *po
     } while (0)
     if (light != NULL) {
         while (light != NULL) {
-            if (set != NULL &&
-                (light < static_cast<rtlset *>(set)->lights || light >= static_cast<rtlset *>(set)->lights + 128))
-                break;
             if (light->type == 0)
                 break;
             if (light->field_7a != -1) {
@@ -3706,7 +3697,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
     switch (curr_set->lights[index].type) {
         case 1:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 4:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3714,7 +3705,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             NuVecSub(&line[1].position, &line[0].position, &line[1].position);
             edrtlRndrLine3d(line, NULL, NULL);
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 5:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3725,14 +3716,16 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             RndrOSphere(&curr_set->lights[index].position, 2.0f, colour, numsegs, mtls[rtl_zoff ? 1 : 0]);
             if (&curr_set->lights[index] == curr_rtl)
                 RndrOSquare(&curr_set->lights[index].position, 2.0f, -1, mtls[rtl_zoff ? 1 : 0]);
-            return;
+            break;
         case 2:
         case 3:
         case 6:
         case 7:
         case 8:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
+        default:
+            break;
     }
 #undef EDRTL_RADIUS_PAIR
 }

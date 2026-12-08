@@ -8699,8 +8699,9 @@ void SlideCode(GameObject_s *object) {
 // Original 0x166f30, 403 bytes.
 i32 Slide_SetTargetMom(GameObject_s *object, u16 input_angle, float input_speed) {
     u16 direction;
-    if (object->apiobj.field_0x27d != 0 &&
-        (fabsf(object->surface_normal.x) > 0.001f || fabsf(object->surface_normal.z) > 0.001f))
+    bool on_slope = object->apiobj.field_0x27d != 0 &&
+                    (fabsf(object->surface_normal.x) > 0.001f || fabsf(object->surface_normal.z) > 0.001f);
+    if (on_slope)
         direction = NuAtan2D(object->surface_normal.x, object->surface_normal.z);
     else
         direction = object->apiobj.movement_facing_angle;

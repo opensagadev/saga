@@ -203,7 +203,7 @@ static VARIPTR *sockpar_buffer_ptr;
 static VARIPTR *sockpar_buffer_end;
 
 static i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
-    if ((x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f)
+    if ((x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f)
         return 1;
     return 0;
 }
@@ -268,42 +268,46 @@ static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
     if (pnt->x < min->x) {
         min->x = pnt->x;
     }
-    if (max->x < pnt->x) {
+    if (pnt->x > max->x) {
         max->x = pnt->x;
     }
     if (pnt->y < min->y) {
         min->y = pnt->y;
     }
-    if (max->y < pnt->y) {
+    if (pnt->y > max->y) {
         max->y = pnt->y;
     }
     if (pnt->z < min->z) {
         min->z = pnt->z;
     }
-    if (max->z < pnt->z) {
+    if (pnt->z > max->z) {
         max->z = pnt->z;
     }
 }
 
 static f32 SplineLength(NUGSPLINE *spline, i32 closed) {
+    NUVEC *previous;
+    i32 segment;
+    i32 next;
+    i32 segment_count;
+    f32 length;
+    NUVEC *point;
+    NUVEC difference;
     if (spline == NULL || spline->length < 2) {
         return 0.0f;
     }
-    i32 segment_count;
     if (closed != 0)
         segment_count = spline->length;
     else
         segment_count = spline->length - 1;
-    f32 length = 0.0f;
-    NUVEC *previous = spline->pts;
-    for (i32 segment = 0; segment < segment_count; ++segment) {
-        i32 next;
+    length = 0.0f;
+    previous = spline->pts;
+    for (segment = 0; segment < segment_count; ++segment) {
         if (segment == spline->length - 1)
             next = 0;
         else
             next = segment + 1;
-        NUVEC *point = &spline->pts[next];
-        NUVEC difference;
+        point = &spline->pts[next];
         NuVecSub(&difference, point, previous);
         length += NuVecMag(&difference);
         previous = point;
@@ -477,8 +481,13 @@ static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
 }
 
 static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
-    for (i32 point = 0; point < sock->cam->length; ++point, ++rotations) {
-        i32 samples[3];
+    i32 point;
+    i32 edge_count;
+    f32 midpoint_scale;
+    NUVEC previous_pos, position, next_pos;
+    u16 x[2], y[2];
+    i32 samples[3];
+    for (point = 0; point < sock->cam->length; ++point, ++rotations) {
         samples[0] = point - 1;
         if (samples[0] < 0)
             samples[0] = sock->cam->length - 1;
@@ -486,11 +495,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
         samples[2] = point + 1;
         if (samples[2] >= sock->cam->length)
             samples[2] = 0;
-        NUVEC previous_pos, position, next_pos;
-        f32 midpoint_scale;
         if (spline != NULL) {
-            position = spline->pts[samples[1]];
             previous_pos = spline->pts[samples[0]];
+            position = spline->pts[samples[1]];
             next_pos = spline->pts[samples[2]];
         } else {
             // These three fixed samples are the reference's corner-average path,
@@ -509,10 +516,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
             SOCK_RAIL_CORNER_SAMPLE(next_pos, samples[2]);
 #undef SOCK_RAIL_CORNER_SAMPLE
         }
-        u16 x[2], y[2];
         x[0] = x[1] = 0;
         y[0] = y[1] = 0;
-        i32 edge_count = 2;
+        edge_count = 2;
         if (point == 0) {
             if (sock->looping == 0) {
                 SockEdgeAnglesXY(&position, &next_pos, &x[0], &y[0]);
@@ -753,9 +759,9 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     NUVEC *a0 = NULL, *b0 = NULL, *c0 = NULL, *d0 = NULL, *a1 = NULL, *b1 = NULL, *c1 = NULL, *d1 = NULL;
     i32 segment = 0, next = 0, initial_segment = 0;
     i32 ascending_segment = 0, descending_segment = 0;
-    i32 direction = 0, exhausted_directions = 0, segment_count = 0;
-    SOCK *sock = NULL;
+    i32 direction = 0, exhausted_directions = 0, found = 0, segment_count = 0;
     f32 distance_squared = 0.0f;
+    SOCK *sock = NULL;
     SOCKSEGMENT *segment_data = NULL;
     sock = &sock_sys->sock[sock_index];
     result->location.sock = -1;
@@ -783,6 +789,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     descending_segment = initial_segment - 1;
     // Valid bounds without an accepted segment use the reference failure distance.
     distance_squared = 1000000.0f;
+    found = 0;
     direction = 0;
     exhausted_directions = 0;
 
@@ -844,7 +851,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
                 distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
                 FillSockPosition(sock_sys, result);
                 TempSLoc = *(SOCKSLOC *)result;
-                break;
+                return distance_squared;
             }
         } else
             exhausted_directions |= direction;
@@ -973,6 +980,9 @@ extern "C" {
         i32 length;
         NUVEC *from;
         NUVEC *to;
+        NUVEC *target;
+        f32 remaining;
+        f32 ratio;
         SOCK *sock = &system->sock[result->location.sock];
         NUVEC *point = &result->midpoint;
         if (sock->looping != 0)
@@ -990,8 +1000,8 @@ extern "C" {
                 from = &sock->segments[result->location.segment].midpoint;
                 to = &sock->segments[result->location.segment].next_midpoint;
             }
-            NUVEC *target = direction == 1 ? to : from;
-            f32 remaining = NuVecDist(point, target, NULL);
+            target = direction == 1 ? to : from;
+            remaining = NuVecDist(point, target, NULL);
             if (distance > remaining) {
                 *point = *target;
                 result->ratio = 0.0f;
@@ -1020,7 +1030,7 @@ extern "C" {
                 continue;
             }
             if (remaining > 0.0f && distance > 0.0f) {
-                f32 ratio = distance / remaining;
+                ratio = distance / remaining;
                 point->x += (target->x - point->x) * ratio;
                 point->y += (target->y - point->y) * ratio;
                 point->z += (target->z - point->z) * ratio;
@@ -1042,27 +1052,30 @@ extern "C" {
     }
 
     void ComplexSockAngles(SOCKROT *angles) {
+        i32 i;
         SOCKPOSITION *positions = TempSPosList;
         i32 count = TempSPosCount;
+        f32 distance;
+        f32 ratio;
+        f32 projection;
+        NUVEC from, to, direction, offset, midpoint;
         if (count > 0) {
             angles->x = positions[0].midpoint_rotation.x;
             angles->y = positions[0].midpoint_rotation.y;
             if (count > 1) {
-                NUVEC midpoint = positions[0].midpoint;
-                for (i32 i = 1; i < count; ++i) {
-                    NUVEC from = midpoint;
-                    NUVEC direction;
-                    NUVEC offset;
-                    NUVEC to = positions[i].midpoint;
+                midpoint = positions[0].midpoint;
+                for (i = 1; i < count; ++i) {
+                    from = midpoint;
+                    to = positions[i].midpoint;
                     NuVecSub(&direction, &to, &from);
-                    f32 distance =
+                    distance =
                         NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-                    f32 ratio = NuFdiv(1.0f, distance);
+                    ratio = NuFdiv(1.0f, distance);
                     direction.x *= ratio;
                     direction.y *= ratio;
                     direction.z *= ratio;
                     NuVecSub(&offset, &temp_pos, &from);
-                    f32 projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
+                    projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
                     if (projection > 0.0f) {
                         if (projection >= 1.0f) {
                             angles->x = positions[i].midpoint_rotation.x;

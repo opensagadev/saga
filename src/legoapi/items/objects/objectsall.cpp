@@ -3462,7 +3462,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
         part->field_210 = 0.0f;
         if ((part->flags & 0x2000) != 0 && params->lighting_template != NULL && PartRTL != NULL) {
             part->lighting_template = params->lighting_template;
-            *params->lighting_template = rtlDynamicAllocTemplate(PartRTL, params->field_84);
+            *params->lighting_template = rtlDynamicAllocTemplate(reinterpret_cast<usize>(PartRTL), params->field_84);
         }
         if (++i_part == MAXPARTS)
             i_part = 0;
