@@ -671,27 +671,26 @@ void Grapple_DrawLine(GameObject_s *object) {
     NURND_VERTEX3D vertices[2];
     vertices[1].colour = vertices[0].colour = grapple->reversed ? 0xff003f5f : 0xffffffff;
     GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
-    const NUVEC *first_attachment;
-    const NUVEC *second_attachment = NULL;
     const i32 joint_a = config->grapple_locators[0];
-    if (!(joint_a != -1 && object->apiobj.character_model->points_of_interest[joint_a] != NULL)) {
-        first_attachment = grapple->disabled ? &object->apiobj.collision_position : &object->apiobj.upper_position;
-    } else {
-        first_attachment = NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_a], 3);
+    if (joint_a != -1 && object->apiobj.character_model->points_of_interest[joint_a] != NULL) {
         const i32 joint_b = config->grapple_locators[1];
         if (joint_b != -1 && object->apiobj.character_model->points_of_interest[joint_b] != NULL) {
-            second_attachment = NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_b], 3);
+            vertices[0].position = grapple->hook_position;
+            vertices[1].position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_a], 3);
+            NuRndrLine3d(vertices, SolidMtl3D, NULL);
+            vertices[0].position = vertices[1].position;
+            vertices[1].position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_b], 3);
+            NuRndrLine3d(vertices, SolidMtl3D, NULL);
+        } else {
+            vertices[0].position = grapple->hook_position;
+            vertices[1].position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_a], 3);
+            NuRndrLine3d(vertices, SolidMtl3D, NULL);
         }
-    }
-
-    vertices[0].position = grapple->hook_position;
-    vertices[1].position = *first_attachment;
-    if (second_attachment != NULL) {
+    } else {
+        vertices[0].position = grapple->hook_position;
+        vertices[1].position = grapple->disabled ? object->apiobj.collision_position : object->apiobj.upper_position;
         NuRndrLine3d(vertices, SolidMtl3D, NULL);
-        vertices[0].position = vertices[1].position;
-        vertices[1].position = *second_attachment;
     }
-    NuRndrLine3d(vertices, SolidMtl3D, NULL);
     grapple = static_cast<GRAPPLE *>(object->field_0x788);
     if (grapple->disabled && !grapple->reversed) {
         vertices[0].position = vertices[1].position;
