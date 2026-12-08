@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.37556,
+    "fuzzy_match_percent": 88.37767,
     "total_code": "4722419",
-    "matched_code": "1174320",
-    "matched_code_percent": 24.866917,
+    "matched_code": "1174699",
+    "matched_code_percent": 24.874943,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9151,
-    "matched_functions_percent": 67.99168,
+    "matched_functions": 9154,
+    "matched_functions_percent": 68.01397,
     "total_units": 1
   },
   "text": {
@@ -112655,7 +112655,7 @@
           "address": 908112,
           "offset": 18144,
           "size": 721,
-          "match_percent": 99.92857
+          "match_percent": 99.942856
         },
         {
           "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
@@ -114913,7 +114913,7 @@
           "address": 3271408,
           "offset": 2381440,
           "size": 83,
-          "match_percent": 76.066666
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuSoundDecoder4LockEv",
@@ -114921,7 +114921,7 @@
           "address": 3271504,
           "offset": 2381536,
           "size": 83,
-          "match_percent": 76.066666
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuSoundDecoder11CloseStreamEv",
@@ -114929,7 +114929,7 @@
           "address": 3271600,
           "offset": 2381632,
           "size": 213,
-          "match_percent": 95.12857
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuSoundDecoder10OpenStreamEb",
@@ -114937,7 +114937,7 @@
           "address": 3271824,
           "offset": 2381856,
           "size": 321,
-          "match_percent": 84.833336
+          "match_percent": 99.977776
         },
         {
           "name": "_ZN14NuSoundDecoderD1Ev",
@@ -115033,7 +115033,7 @@
           "address": 3273104,
           "offset": 2383136,
           "size": 1243,
-          "match_percent": 89.35294
+          "match_percent": 89.47059
         },
         {
           "name": "_ZN19NuSoundDecodeThread13RequestDecodeER14NuSoundDecoderR13NuSoundBuffer14NuSoundWeakPtrI21NuSoundBufferCallbackEb",

@@ -1478,12 +1478,7 @@ void NuSound3SampleLoadThread(void *arg) {
     (void)arg;
 
     while (true) {
-        pthread_mutex_lock(&g_NuSoundLoadTrigger.mutex);
-        while (!g_NuSoundLoadTrigger.a) {
-            pthread_cond_wait(&g_NuSoundLoadTrigger.cond, &g_NuSoundLoadTrigger.mutex);
-        }
-        g_NuSoundLoadTrigger.a = g_NuSoundLoadTrigger.b;
-        pthread_mutex_unlock(&g_NuSoundLoadTrigger.mutex);
+        g_NuSoundLoadTrigger.Wait();
 
         if (g_NuSoundLoadBits != NULL) {
             g_NuSoundLoadCriticalSection.Lock();

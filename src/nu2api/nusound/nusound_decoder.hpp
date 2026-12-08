@@ -55,7 +55,18 @@ class NuSoundDecoder : public NuSoundSource {
 
   protected:
     NuSoundSource *source;    // +0x20: wrapped source
-    NuSoundBuffer buffers[2]; // +0x24: two inline 0x40-byte ring buffers
+    // The ring of decode buffers the voice consumes in turn. Every loop over
+    // it hoists &buffers[0] (this+0x24) as its own base in libTTapp.so: the
+    // buffers are indexed through this wrapper, not as a plain member array.
+    struct BufferRing {
+        NuSoundBuffer buffers[2];
+
+        NuSoundBuffer &operator[](i32 index) {
+            return buffers[index];
+        }
+    };
+
+    BufferRing buffers; // +0x24: two inline 0x40-byte ring buffers
     u32 buffer_size;          // bytes per ring buffer
     i32 ring_count;           // buffers filled so far
     i32 decode_pos;           // next buffer index to decode
@@ -70,11 +81,7 @@ class NuSoundDecoder : public NuSoundSource {
     bool stream_open; // +0xd8
     bool closing;     // +0xd9
     u8 padding_0xda[2];
-    NuSoundMutex decode_mutex;    // +0xdc: decode-completion sync pair
-    NuSoundCondition decode_cond; // +0xe0
-    bool decode_done;             // +0xe4
-    bool decode_broadcast;        // +0xe5: manual-reset/broadcast mode
-    u8 padding_0xe6[2];
+    NuThreadEvent decode_event; // +0xdc: raised by the decode thread per completed request
 };
 
 // libTTapp.so: the async decode worker. RequestDecode parks a 0x1c-byte
