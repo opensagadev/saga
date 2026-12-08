@@ -6396,11 +6396,11 @@ AISCRIPT *AIScriptFind(AISYS *sys, char *name, i32 can_use_default, i32 check_le
 }
 
 static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int) {
-    char label[32];
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Script Params");
     if (menu != nullptr) {
+        char label[32];
 
         if (NuLinkedListGetHead(creatureEditor_AreaList()) != nullptr) {
             if (creatureEditor_Current()->trigger_area == nullptr) {
