@@ -2416,7 +2416,7 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
 }
 
 static i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32) {
-    if (cut == NULL || cut->instance == NULL) {
+    if (world == NULL || cut == NULL) {
         return 0;
     }
     if (cut->music_handle != -1) {

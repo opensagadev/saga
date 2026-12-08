@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.386086,
+    "fuzzy_match_percent": 88.38808,
     "total_code": "4722419",
-    "matched_code": "1176826",
-    "matched_code_percent": 24.919983,
+    "matched_code": "1177092",
+    "matched_code_percent": 24.925615,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9158,
-    "matched_functions_percent": 68.04369,
+    "matched_functions": 9159,
+    "matched_functions_percent": 68.05112,
     "total_units": 1
   },
   "text": {
@@ -14888,7 +14888,7 @@
           "address": 4448432,
           "offset": 3558464,
           "size": 7833,
-          "match_percent": 61.42876
+          "match_percent": 61.44063
         },
         {
           "name": "_ZN20MechInputTouchSystemD1Ev",
@@ -42367,7 +42367,7 @@
           "address": 1053472,
           "offset": 163504,
           "size": 1752,
-          "match_percent": 97.23757
+          "match_percent": 99.98619
         },
         {
           "name": "_Z10MovePlayerP12GameObject_s",
@@ -49562,7 +49562,7 @@
           "address": 4846656,
           "offset": 3956688,
           "size": 1487,
-          "match_percent": 90.85333
+          "match_percent": 92.54933
         },
         {
           "name": "_Z15CutScenes_StartP11WORLDINFO_s",
@@ -49570,7 +49570,7 @@
           "address": 4848144,
           "offset": 3958176,
           "size": 266,
-          "match_percent": 95.111115
+          "match_percent": 100.0
         }
       ]
     },
@@ -114446,7 +114446,7 @@
           "address": 3322320,
           "offset": 2432352,
           "size": 1129,
-          "match_percent": 99.043304
+          "match_percent": 99.58662
         }
       ]
     },
