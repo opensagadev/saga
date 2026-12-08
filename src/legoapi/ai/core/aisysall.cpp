@@ -9113,11 +9113,9 @@ extern "C" {
     void AISysCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                     f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (timer < 0.0f) {
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
                 objects[index]->ai->antinode_timer = 0.0f;
-            } else {
-                objects[index]->ai->antinode_timer = timer;
             }
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
@@ -9201,11 +9199,10 @@ extern "C" {
     void LEGO_AISysCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                          f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (!(timer >= 0.0f)) {
-                timer = 0.0f;
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
+                objects[index]->ai->antinode_timer = 0.0f;
             }
-            objects[index]->ai->antinode_timer = timer;
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
             APIOBJECT *first = objects[first_index];
@@ -9330,11 +9327,9 @@ extern "C" {
     void AISysCreatureInteraction3D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                     f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (timer < 0.0f) {
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
                 objects[index]->ai->antinode_timer = 0.0f;
-            } else {
-                objects[index]->ai->antinode_timer = timer;
             }
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
