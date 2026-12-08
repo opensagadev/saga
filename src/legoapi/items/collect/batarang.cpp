@@ -356,7 +356,7 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
 
     const f32 rate = batarang->flight_time > 1.0f ? (batarang->flight_time - 1.0f) * 5.0f + 5.0f : 5.0f;
     if (batarang->flight_time < 4.0f) {
-        NUVEC travel, destination;
+        NUVEC destination, travel;
         NuVecScale(&travel, &batarang->velocity, FRAMETIME * 2.0f);
         NuVecAdd(&destination, &batarang->position, &travel);
         if (GameRayCast(&batarang->position, &travel, 0.1f, 0x1f) != 0) {
