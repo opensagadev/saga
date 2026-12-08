@@ -3341,10 +3341,8 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
 extern "C" {
 extern "C" {
 extern "C" void NuGCutSceneSysUpdate(i32 paused, i32 skip, f32 elapsed) {
-    if (cutscene_synchro_counter + 1 > 0xff) {
+    if (++cutscene_synchro_counter > 0xff) {
         cutscene_synchro_counter = 1;
-    } else {
-        cutscene_synchro_counter++;
     }
     cutscene_quit_prompt = 0;
     cutscene_has_quit = 0;
