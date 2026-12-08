@@ -923,7 +923,8 @@ MechTouchUITagButton *MechSystems::NewTagButton(GameObject_s &object, TouchHolde
 
 void MechSystems::RenderCurrentPlayerHighlight() {
     if (player != NULL && WORLD->lev_objs[166].active != 0) {
-        NUVEC scale = {0.6f, 0.6f, 0.6f};
+        NUVEC scale;
+        scale.x = scale.y = scale.z = 0.6f;
         NUVEC position = player->apiobj.position;
         position.y = GameShadow(player, &position, 2.0f, -1) + 0.001f;
 
