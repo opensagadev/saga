@@ -2058,12 +2058,7 @@ i32 NuFileRead(NUFILE file, void *buf, i32 size) {
 
             available = MIN(info->buf_len + (i32)(info->buf_start - info->read_pos), size);
             if (available != 0) {
-                u32 to_read;
-                void *file_buf;
-
-                to_read = available;
-                file_buf = info->buf;
-                memcpy(char_buf, (void *)((usize)file_buf + (info->read_pos - info->buf_start) + 8), to_read);
+                memcpy(char_buf, &info->buf->data[info->read_pos - info->buf_start], available);
             }
 
             char_buf += available;
