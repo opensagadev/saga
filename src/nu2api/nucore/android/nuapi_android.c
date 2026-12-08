@@ -21,6 +21,8 @@
 
 i32 language_selected = 1;
 i32 g_vaoLifetimeMutex = -1;
+char *xbox_command_line_ptrs[64];
+char xbox_command_line_buffer[4096];
 
 void NuXboxLiveInit(void) {
     STUBBED();

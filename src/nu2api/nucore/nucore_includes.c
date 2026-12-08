@@ -73,19 +73,10 @@
 
 static i32 gExplodeInitialised = 1;
 
-i32 highallocaddr = 0;
 
-char *implode_inbuffer;
-char *implode_outbuffer;
-usize implode_origsize;
-usize implode_compsize;
-i32 write_byte;
-i32 get_next_block;
 
-static i32 bytes_to_copy;
 static void decode_start();
 static void decode(u32 size, unsigned char *buf);
-static unsigned char buffer[0x2000];
 
 static u32 getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
 
@@ -110,44 +101,14 @@ static u32 getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
         ImplodeFillBuf((len)[(dst)]);                                                                                  \
     })
 
-static u32 blocksize;
-static u16 offset_table[0x100];
-static u8 offset_len[0x13];
-static u16 literal_table[0x1000];
-static u8 literal_len[0x1fe];
 
-u16 implode_left[0x3fb];
-u16 implode_right[0x3fb];
-char *xbox_command_line_ptrs[64];
-char xbox_command_line_buffer[4096];
 
-u32 implode_bitbuf;
-static u32 subbitbuf;
-static u32 bitcount;
 
 // Encoding-side memory I/O shares the decoder's input/output buffers.
-static i32 inlen;
 
 // The encoder and decoder share the Huffman branch arrays. The encoder builds
 // a frequency heap, limits code lengths to 16 bits, then assigns canonical codes.
-static i32 n;
-static i32 heapsize;
-static i16 heap[511];
-static u16 *freq;
-static u16 *sortptr;
-static u16 len_cnt[17];
-static unsigned char *len;
-static NUMEMALLOCATION *alloc_list;
-static NUMEMEXTERNAL *memexternal;
-static NUMEMEXTERNAL memext;
-static i32 alloccnt;
-static NUMEMDISCARDABLE *discardbuff;
-static isize peakallocaddr;
-static i32 totalloc;
 
-extern "C" {
-    void *NuMem_Heap CACHELINE_ALIGNED;
-}
 
 void memmove(void *dest, const void *source, i32 size);
 
@@ -170,43 +131,17 @@ enum NUHEAPBLOCKFLAGS { NUHEAPBLOCK_IN_USE = 0x80000000u, NUHEAPBLOCK_SIZE_MASK 
 #include "nu2api/nufile/android/nufile_android.h"
 #endif
 
-static NUDATHDR *curr_dat;
-i32 nufile_try_packed = 0;
-i32 nufile_validate_name;
-static FILEINFO file_info[33];
-i32 nufile_buffering_enabled;
-static i32 nufile_lasterror = 0;
-NUDATFILEINFO dat_file_infos[20];
 
 NUFILE_DEVICE *default_device = &host_device;
 
-static i32 file_time_count;
-static FILEBUFF file_buff[4];
 
-i32 numdevices = 0;
 
-NUFILE_DEVICE devices[16] = {0};
-NUFILE_DEVICE enum_devices[16];
-i32 enum_numdevices;
 
-i32 file_criticalsection;
 
-i32 DontDoFileUpperCaseHack;
 
-i32 NuFile_SwapEndianOnWrite;
 
-static NUDATFILEINFO *unpack_file_info;
-static NUDATOPENFILEINFO *unpack_file_odi;
-static i64 unpack_file_pos;
-static i32 decode_buffer_left;
-static char decode_buffer[0x40000];
-static i32 decode_buffer_pos;
-static char read_buffer[0x40000] CACHELINE_ALIGNED;
 // Volatile in the original: -O0 comparisons of these emit setcc/test/jcc.
-static volatile i32 read_buffer_size;
-static volatile i32 read_buffer_decoded_size;
 
-NUMEMFILE memfiles[20];
 
 struct NUPPHEADER {
     u32 magic;
@@ -229,8 +164,6 @@ union NUPPADDR {
     u8 *bytes;
 };
 
-static FILEEXTINFO extensions[64];
-static i32 num_extensions;
 static void NuFileExtInit(void);
 
 char *iop_image_name = "ioprp300.img";
@@ -241,11 +174,6 @@ struct NuFileAddress {
     i64 position;
 };
 
-static i32 MAX_FILE_ADDRESS;
-static NuFileAddress *addr_ref;
-static NuFileAddress *addr_pos;
-static i32 ref_count;
-static i32 pos_count;
 
 struct NuFileWriteBlock {
     i32 tag;
@@ -253,7 +181,6 @@ struct NuFileWriteBlock {
     i64 position;
 };
 
-static NuFileWriteBlock nufile_wblkinfo[1024];
 static i32 wblkcnt = 1;
 static i32 iff_padsize = 16;
 i32 nufile_lsn_allowed = 1;
@@ -263,30 +190,21 @@ struct NuFileReadBlock {
     i32 size;
     i64 position;
 };
-static NuFileReadBlock nufile_blkinfo[1024];
 static i32 blkcnt = 1;
 
 // The original unit constructs its six homogeneous vectors.
 
-i32 datsys_offset = 0;
 
-static NUFILEPAK_ERROR fpk_err;
 
 #define PARSER_COUNT 4
 #define PARSER_BUF_SIZE 0x1000
 
-static NUFPAR _fpars[PARSER_COUNT];
-static char _fparbuffers[PARSER_COUNT * PARSER_BUF_SIZE];
-static NUFPAR *fpars;
-static char *fparbuffers;
-static i32 old_line_pos;
 
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
-nufpcomfn *fnInterpreterError;
 
 struct NUMEMHIGHBLOCK {
     NUMEMHIGHBLOCK *next;
@@ -294,7 +212,6 @@ struct NUMEMHIGHBLOCK {
     u8 reserved[8];
 };
 
-static NUMEMHIGHBLOCK *freep;
 
 typedef struct rdpfctxt_s {
     i32 cur_tok;
@@ -319,10 +236,7 @@ enum {
 
 static f32 f_expr(RDPFCTXT *ctx);
 
-i32 global_tr;
 
-static NUSTRINGBANK StringBank[3];
-static i16 CurrentStringBank;
 static i32 nustring_format = 1;
 char *NuBlankString = " ";
 
@@ -330,38 +244,17 @@ static u16 bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'},
                              {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
 static u16 bad_fluff[] = {'!', 0xffa3, '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=',
                           '{', '}',    '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' '};
-static NUWCHAR **BadWords;
-static i32 NumBadWords;
-static u32 frameStartTime;
 
-NUAPI nuapi;
 
-i32 nuapi_use_target_manager;
-char *nuapi_target_manager_mac_address;
-i32 g_frameCount;
-i32 PadRecInfo;
-i32 PadDemoEnd;
-i32 NuPS2OffDPad;
-i32 multi_touch_enabled;
-i32 padrec_end;
-i32 elapsedShaderTimeAPI;
-i32 nuapi_deferspotfxload;
-i32 nuapi_use_target_manager_for_sound;
 
-float nuapi_forced_frame_time;
 i32 nuapi_max_fps = 60;
 
 static i32 NUAPI_PADREC_DEFAULT_BUFFERSIZE = 0x500000;
 // The Android command-line provider is empty. These are still the original
 // private cursors consumed by ParseCommandLine, not host process arguments.
-static i32 argc;
-static char **argv;
 
 extern "C" {
     // Frame-end hooks (original bss @0x6bdaec / 0x6bdaf0 / 0x6bdad0).
-    void (*preRenderFlashingHack)() = NULL;
-    void (*postRenderFlashingHack)() = NULL;
-    void (*nuapi_endframe_callbackfn)() = NULL;
     static i32 min_delay = 20;
 f32 NuFrameEnd(void);
 
@@ -397,15 +290,10 @@ extern "C" {
 
 #define ANALOG_CENTER 0x80
 
-static NUGENERICPAD g_nupadScannedPads[MAX_GAME_PAD_COUNT];
-static i32 g_atLeastOnePadBeenActivated;
-static i32 g_directpadMapping;
 
-NUPADMAPPING g_nupadMapping[MAX_GAME_PAD_COUNT];
 i32 g_profilePlayerPad = -1;
 i32 MaxGamePads = MAX_GAME_PAD_COUNT;
 i16 PlayerLastPort[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-char UseCorrectDeadZoning;
 i32 enable_touch_controls = 1;
 
 static f32 ramp_vals[][2] = {{0.0f, 0.0f}, {0.5f, 0.1f}, {0.75f, 0.25f}, {0.85f, 0.5f}, {1.0f, 1.0f}};
@@ -458,21 +346,139 @@ enum {
 static i32 i_expr(RDPICTXT *ctx);
 
 extern "C" {
-    typedef void (*NuErrorFunctionPtr)(char *, ...);
-    typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
-    static i32 bHaveErr;
-    // Volatile in the original: NuErrorCheck keeps the otherwise unused load and test.
-    static volatile i32 nuerror_status;
-    static char ErrMsg[1024];
+    void *NuMem_Heap CACHELINE_ALIGNED;
+}
+i32 highallocaddr = 0;
+i32 DontDoFileUpperCaseHack;
+NUMEMFILE memfiles[20];
+NUDATFILEINFO dat_file_infos[20];
+i32 file_criticalsection;
+i32 nufile_buffering_enabled;
+i32 nufile_try_packed = 0;
+i32 nufile_validate_name;
+i32 datsys_offset = 0;
+NUFILE_DEVICE devices[16] = {0};
+i32 numdevices = 0;
+NUFILE_DEVICE enum_devices[16];
+i32 enum_numdevices;
+i32 NuFile_SwapEndianOnWrite;
+nufpcomfn *fnInterpreterError;
+i32 global_tr;
+NUAPI nuapi;
+extern "C" {
+    void (*nuapi_endframe_callbackfn)() = NULL;
+}
+i32 elapsedShaderTimeAPI;
+i32 nuapi_deferspotfxload;
+i32 nuapi_use_target_manager;
+float nuapi_forced_frame_time;
+i32 nuapi_use_target_manager_for_sound;
+char *nuapi_target_manager_mac_address;
+extern "C" {
+    void (*preRenderFlashingHack)() = NULL;
+    void (*postRenderFlashingHack)() = NULL;
+}
+i32 g_frameCount;
+i32 PadRecInfo;
+i32 PadDemoEnd;
+i32 NuPS2OffDPad;
+i32 multi_touch_enabled;
+i32 padrec_end;
+char UseCorrectDeadZoning;
+NUPADMAPPING g_nupadMapping[MAX_GAME_PAD_COUNT];
+extern "C" {
+    void (*nuerror_handler)(char *);
+    void (*nuwarning_handler)(char *);
+    void (*nudebug_handler)(char *);
+    i32 DisableDebugMsg;
+}
+char *implode_inbuffer;
+char *implode_outbuffer;
+u32 implode_bitbuf;
+usize implode_origsize;
+usize implode_compsize;
+i32 write_byte;
+i32 get_next_block;
+u16 implode_left[0x3fb];
+u16 implode_right[0x3fb];
+static NUMEMALLOCATION *alloc_list;
+static i32 totalloc;
+static NUMEMDISCARDABLE *discardbuff;
+static i32 alloccnt;
+static NUMEMEXTERNAL *memexternal;
+static NUMEMEXTERNAL memext;
+static isize peakallocaddr;
+static NuFileReadBlock nufile_blkinfo[1024];
+static NuFileWriteBlock nufile_wblkinfo[1024];
+static NUDATHDR *curr_dat;
+static FILEINFO file_info[33];
+static FILEBUFF file_buff[4];
+static i32 file_time_count;
+static char decode_buffer[0x40000];
+static i32 decode_buffer_pos;
+static i32 decode_buffer_left;
+static char read_buffer[0x40000] CACHELINE_ALIGNED;
+static volatile i32 read_buffer_size;
+static volatile i32 read_buffer_decoded_size;
+static i64 unpack_file_pos;
+static NUDATFILEINFO *unpack_file_info;
+static NUDATOPENFILEINFO *unpack_file_odi;
+static i32 nufile_lasterror = 0;
+static i32 MAX_FILE_ADDRESS;
+static NuFileAddress *addr_ref;
+static NuFileAddress *addr_pos;
+static i32 ref_count;
+static i32 pos_count;
+static FILEEXTINFO extensions[64];
+static i32 num_extensions;
+static NUFILEPAK_ERROR fpk_err;
+static NUFPAR *fpars;
+static char *fparbuffers;
+static NUFPAR _fpars[PARSER_COUNT];
+static char _fparbuffers[PARSER_COUNT * PARSER_BUF_SIZE];
+static i32 old_line_pos;
+static NUMEMHIGHBLOCK *freep;
+static NUSTRINGBANK StringBank[3];
+static i16 CurrentStringBank;
+static NUWCHAR **BadWords;
+static i32 NumBadWords;
+static u32 frameStartTime;
+static i32 argc;
+static char **argv;
+static i32 g_directpadMapping;
+static NUGENERICPAD g_nupadScannedPads[MAX_GAME_PAD_COUNT];
+static i32 g_atLeastOnePadBeenActivated;
+extern "C" {
     static char *nufile;
     static i32 nuline;
+    static volatile i32 nuerror_status;
+    static char err_msg_filter[32];
     static char txt[16384];
     static char captxt[16384];
-    static char err_msg_filter[32];
-    void (*nuerror_handler)(char *);
-    void (*nudebug_handler)(char *);
-    void (*nuwarning_handler)(char *);
-    i32 DisableDebugMsg;
+    static char ErrMsg[1024];
+    static i32 bHaveErr;
+}
+static i32 inlen;
+static u32 subbitbuf;
+static u32 bitcount;
+static i32 bytes_to_copy;
+static unsigned char buffer[0x2000];
+static u32 blocksize;
+static u16 literal_table[0x1000];
+static u8 literal_len[0x1fe];
+static u16 offset_table[0x100];
+static u8 offset_len[0x13];
+static i32 n;
+static i32 heapsize;
+static i16 heap[511];
+static u16 *freq;
+static u16 *sortptr;
+static u16 len_cnt[17];
+static unsigned char *len;
+extern "C" {
+    typedef void (*NuErrorFunctionPtr)(char *, ...);
+    typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
+    // Volatile in the original: NuErrorCheck keeps the otherwise unused load and test.
 
 }
 
