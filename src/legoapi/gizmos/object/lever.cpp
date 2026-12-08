@@ -275,7 +275,6 @@ static void Levers_Draw(void *world_ptr, void *, float) {
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GameObject_s *nearest_player = NULL;
-    f32 distance_squared;
     if (world->lev_objs[LEVER_SPECIAL_ANIMATED].active == 0) {
         return;
     }
@@ -307,7 +306,9 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
+        NUVEC target_position;
         TouchHacks::TintStack tint;
+        f32 distance_squared;
         lever.flash_timer -= FRAMETIME;
         if (TouchHacks::ShouldFlash(lever.flash_timer)) {
             NUCOLOUR3 *flash_colour = TouchHacks::GetFlashColour();
@@ -315,6 +316,8 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuRndrSetAmbientLightPS(flash_colour);
         }
 
+        NUMTX target_matrix;
+        NUMTX base_matrix;
         NUMTX animated_matrix;
         if (animated_special == NULL) {
             NuMtxSetRotationX(&animated_matrix, 0);
@@ -351,8 +354,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuSpecialDrawAt(animated_special, &animated_matrix);
         }
 
-        NUMTX target_matrix = animated_matrix;
-        NUMTX base_matrix;
+        target_matrix = animated_matrix;
         NuMtxSetRotationY(&base_matrix, lever.y_rotation);
         NuMtxTranslate(&base_matrix, &lever.position);
 
@@ -387,7 +389,6 @@ static void Levers_Draw(void *world_ptr, void *, float) {
                      NuTrigTable[(static_cast<i32>(distance_factor * 16384.0f + 49152.0f + 16384.0f) >> 1) & 0x7fff]) *
                     target_pulse;
                 if (target_alpha > 0.0f && draw_target) {
-                    NUVEC target_position;
                     Lever_GetAbsTargetPos(&lever, &target_position);
                     NuMtxSetRotationY(&animated_matrix, target_spin_angle);
                     if (lever.target_z_rotation != 0) {
