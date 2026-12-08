@@ -375,7 +375,7 @@ void MechAutoJumpManager::ProcessJumpConnections() {
         if (jump->active == 0 && jump->is_using == 0 && !(jump->cooldown > 0.0f)) {
             DeleteJumpConnection(jump);
         } else {
-            const u32 colour = jump->colour;
+            const i32 colour = jump->colour;
             if (colour != jump->base_colour) {
                 jump->base_colour_components.x = SeekLinearF(
                     jump->base_colour_components.x, static_cast<f32>(colour & 0xff), FRAMETIME * testColourSecF);
@@ -384,7 +384,7 @@ void MechAutoJumpManager::ProcessJumpConnections() {
                 jump->base_colour_components.z =
                     SeekLinearF(jump->base_colour_components.z, static_cast<f32>((colour >> 16) & 0xff),
                                 FRAMETIME * testColourSecF);
-                jump->streak_alpha = SeekLinearF(jump->streak_alpha, static_cast<f32>(static_cast<i32>(colour >> 24)),
+                jump->streak_alpha = SeekLinearF(jump->streak_alpha, static_cast<f32>((colour >> 24) & 0xff),
                                                  FRAMETIME * testColourSecF);
                 jump->base_colour =
                     (static_cast<u32>(static_cast<i32>(jump->base_colour_components.x)) & 0xff) |
