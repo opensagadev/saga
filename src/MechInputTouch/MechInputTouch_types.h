@@ -894,25 +894,20 @@ struct MoveToMarker : NuMechPtr<MoveToMarker, 4>::ManagedBase {
     i32 field_fc;
     i32 field_100;
     f32 field_104;
-    union {
-        u8 flags;
-        struct {
-            u8 field_108_0 : 1;
-            u8 field_108_1 : 1;
-            u8 fading_out : 1;
-            u8 field_108_3 : 1;
-            u8 blowing_up : 1;
-            u8 temporary_target : 1;
-            u8 persistent : 1;
-            u8 field_108_7 : 1;
-        };
-    };
+    u8 field_108_0 : 1;
+    u8 field_108_1 : 1;
+    u8 fading_out : 1;
+    u8 field_108_3 : 1;
+    u8 blowing_up : 1;
+    u8 temporary_target : 1;
+    u8 persistent : 1;
+    u8 field_108_7 : 1;
 };
 DECOMP_ASSERT(sizeof(MoveToMarker) == 0x10c, "Move marker ABI");
 DECOMP_ASSERT(offsetof(MoveToMarker, colour) == 0x18, "Move marker colour offset");
 DECOMP_ASSERT(offsetof(MoveToMarker, rotation) == 0x64, "Move marker rotation offset");
 DECOMP_ASSERT(offsetof(MoveToMarker, target) == 0xf0, "Move marker target offset");
-DECOMP_ASSERT(offsetof(MoveToMarker, flags) == 0x108, "Move marker flags offset");
+DECOMP_ASSERT(offsetof(MoveToMarker, field_104) == 0x104, "Move marker field_104 offset (flags follow at 0x108)");
 
 struct MechAddonCollection {
     explicit MechAddonCollection(MechObjectInterface &object) : target(&object), first(NULL) {
