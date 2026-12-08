@@ -796,10 +796,10 @@ static void DrawSpaceLevel(spacelevel_s *space) {
     QuickBolt_Draw(
         reinterpret_cast<quickboltinfo *>(reinterpret_cast<u8 *>(space) + offsetof(spacelevel_s, quick_bolts)));
 
-    DrawSpaceJet(0, 0, false);
-    DrawSpaceJet(0, 1, true);
-    DrawSpaceJet(1, 2, false);
-    DrawSpaceJet(1, 3, true);
+    for (i32 player_index = 0; player_index < 2; ++player_index) {
+        for (i32 side = 0; side < 2; ++side)
+            DrawSpaceJet(player_index, player_index * 2 + side, side != 0);
+    }
 }
 
 static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {

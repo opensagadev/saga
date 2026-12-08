@@ -570,7 +570,7 @@ void ResetTrooperCannons(WORLDINFO_s *world, i32 trooper_id) {
                 }
                 GizBuildIt_Finish(troopercannons[cannon_index].buildit);
                 GizBuildit_SetVisibility(troopercannons[cannon_index].buildit, 0);
-                troopercannons[cannon_index].rebuilding = 0;
+                troopercannons[number - 1].rebuilding = 0;
                 ActivateCharacter(name, NULL, 0);
                 AddGameDebris(world->debris_sys, 0x5c, &troopercannons[cannon_index].object->apiobj.collision_position);
                 GameObject_s *trooper =
@@ -581,7 +581,7 @@ void ResetTrooperCannons(WORLDINFO_s *world, i32 trooper_id) {
                     TakeOverGameObject(trooper, troopercannons[cannon_index].object, 0, 1);
             } else {
                 GizBuildIt_SetToStart(troopercannons[cannon_index].buildit, 0, 0);
-                troopercannons[cannon_index].rebuilding = 1;
+                troopercannons[number - 1].rebuilding = 1;
             }
         }
         ++cannon_index;

@@ -395,9 +395,8 @@ i32 StartDoorPositions(void) {
         return 0;
     }
     DOOR_s *a = WORLD->doors;
-    if (a != NULL && WORLD->door_count > 0) {
-        i32 i = 0;
-        do {
+    if (a != NULL) {
+        for (i32 i = 0; i < WORLD->door_count; i++, a++) {
             if (a->spline != NULL && NuStrICmp(a->name, Door_ExitName) == 0) {
                 for (i32 player = 0; player < 8; player++) {
                     if (a->spline->length < player * 2 + 6) {
@@ -414,9 +413,7 @@ i32 StartDoorPositions(void) {
                 Door_Start = 1;
                 return 1;
             }
-            i++;
-            a++;
-        } while (i < WORLD->door_count);
+        }
     }
     Door_ExitName[0] = '\0';
     return 0;
