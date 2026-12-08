@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.2421,
+    "fuzzy_match_percent": 88.24221,
     "total_code": "4722419",
-    "matched_code": "1158289",
-    "matched_code_percent": 24.52745,
+    "matched_code": "1158304",
+    "matched_code_percent": 24.52777,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9093,
-    "matched_functions_percent": 67.56074,
+    "matched_functions": 9094,
+    "matched_functions_percent": 67.56817,
     "total_units": 1
   },
   "text": {
@@ -88231,7 +88231,7 @@
           "address": 2762656,
           "offset": 1872688,
           "size": 15,
-          "match_percent": 68.57143
+          "match_percent": 100.0
         }
       ]
     },
