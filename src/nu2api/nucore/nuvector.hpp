@@ -4,6 +4,7 @@
 #include "nu2api/nucore/numemory.h"
 
 #include <cstring>
+#include <new>
 
 template <typename T> class NuVector {
   public:
@@ -35,6 +36,21 @@ template <typename T> class NuVector {
         resize((length + 4) & ~usize(3));
         data[length] = value;
         length++;
+    }
+
+    void Reserve(usize new_capacity) {
+        if (new_capacity > capacity) {
+            resize(new_capacity);
+        }
+    }
+
+    void Resize(usize new_length) {
+        Reserve(new_length);
+        while (length < new_length) {
+            new (&data[length]) T;
+            length++;
+        }
+        length = new_length;
     }
 
   private:

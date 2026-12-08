@@ -58,29 +58,15 @@ NuSoundBus *NuSoundSystem::GetBus(const char *name) {
 }
 
 NuSoundVoiceFactoryList::NuSoundVoiceFactoryList() {
-    factories = NULL;
-    capacity = 0;
-    length = 0;
-    NuSoundVoiceFactory **replacement =
-        static_cast<NuSoundVoiceFactory **>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
-            factories, 16 * sizeof(NuSoundVoiceFactory *), 4, 0x41, "", NUMEMORY_CATEGORY_NONE));
-    if (replacement != factories) {
-        for (u32 i = 0; i < length; ++i) {
-            replacement[i] = factories[i];
-        }
-        NuMemoryGet()->GetThreadMem()->BlockFree(factories, 0);
-    }
-    capacity = 16;
-    factories = replacement;
-    length = 16;
+    factories.Resize(16);
 }
 
 void NuSoundVoiceFactoryList::RegisterFactory(NuSoundVoiceFactory *factory, NuSoundStreamDesc::DataFormat format) {
-    this->factories[(u32)format] = factory;
+    this->factories.data[(u32)format] = factory;
 }
 
 NuSoundVoiceFactory *NuSoundVoiceFactoryList::GetFactory(NuSoundStreamDesc::DataFormat format) {
-    return this->factories[(u32)format];
+    return this->factories.data[(u32)format];
 }
 
 void NuSoundSystem::SetGfxMemorySize(u32 size) {
