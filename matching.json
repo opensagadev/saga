@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.21747,
+    "fuzzy_match_percent": 88.220634,
     "total_code": "4722419",
     "matched_code": "1152023",
     "matched_code_percent": 24.394764,
@@ -114732,7 +114732,7 @@
           "address": 3268320,
           "offset": 2378352,
           "size": 308,
-          "match_percent": 94.13
+          "match_percent": 97.5
         },
         {
           "name": "_ZN10NuSoundBus9AddEffectEP13NuSoundEffect",
@@ -114740,7 +114740,7 @@
           "address": 3268640,
           "offset": 2378672,
           "size": 158,
-          "match_percent": 44.8
+          "match_percent": 85.43636
         }
       ]
     },
@@ -118600,7 +118600,7 @@
           "address": 3318464,
           "offset": 2428496,
           "size": 308,
-          "match_percent": 94.28
+          "match_percent": 97.8
         },
         {
           "name": "_ZN12NuSoundVoice13UpdateEffectsEfN13NuSoundEffect18EffectProcessStageE",
@@ -118672,7 +118672,7 @@
           "address": 3319872,
           "offset": 2429904,
           "size": 158,
-          "match_percent": 45.072727
+          "match_percent": 85.70909
         },
         {
           "name": "_ZN12NuSoundVoice4PlayEv",

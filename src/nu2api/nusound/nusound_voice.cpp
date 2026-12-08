@@ -532,7 +532,7 @@ void NuSoundVoice::UpdateHardwareVoice(f32) {
 // ---------------------------------------------------------------------------
 
 bool NuSoundVoice::AddEffect(NuSoundEffect *effect) {
-    if (effects.Contains(effect) != 0) {
+    if (effects.Find(effect) != NULL) {
         return false;
     }
 
