@@ -838,9 +838,9 @@ static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlid
             if (invalid)
                 lighting_data->intensity_vectors[slot] = black;
             else {
-                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data,
-                                           lighting_data->directional_strengths[slot] *
-                                               lighting_data->directional_lights[slot]->intensity);
+                strength = lighting_data->directional_strengths[slot] *
+                           lighting_data->directional_lights[slot]->intensity;
+                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data, strength);
                 // Re-read selected lights after service callbacks, as in the reference.
                 lighting_data->intensity_vectors[slot].x =
                     lighting_data->directional_lights[slot]->ambient.x * strength;
@@ -864,9 +864,8 @@ static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlid
     NuVecClear(&lighting_data->ambient);
     for (slot = 0; slot < 3; ++slot) {
         if (lighting_data->ambient_lights[slot] != NULL) {
-            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data,
-                                       lighting_data->ambient_lights[slot]->intensity *
-                                           lighting_data->ambient_strengths[slot]);
+            strength = lighting_data->ambient_lights[slot]->intensity * lighting_data->ambient_strengths[slot];
+            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data, strength);
 #define RTL_AMBIENT_COMPONENT(component)                                                                               \
     lighting_data->ambient.component =                                                                                 \
         lighting_data->ambient.component + lighting_data->ambient_lights[slot]->ambient.component * strength > 1.0f    \
