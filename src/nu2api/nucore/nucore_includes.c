@@ -4559,7 +4559,7 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, i32 alignment_mask) {
     i32 header_size;
     i32 stride;
     NUMEMBLK *pool;
-    usize data;
+    i32 data;
     u32 stride_words;
 
     if (element_size < sizeof(NUMEMBLKLINK)) {
@@ -4568,10 +4568,10 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, i32 alignment_mask) {
     header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     stride = (element_size + alignment_mask) & ~alignment_mask;
     pool = (NUMEMBLK *)NuMemoryGet()->GetThreadMem()->_BlockAlloc(header_size + stride * count, 4, 1, "", 0);
-    data = (usize)pool;
-    data = (usize)((NUMEMBLK *)data + 1);
+    data = (i32)pool;
+    data += sizeof(NUMEMBLK);
     data += alignment_mask;
-    data &= ~(usize)alignment_mask;
+    data &= ~alignment_mask;
     pool->free_list = (NUMEMBLKLINK *)data;
     pool->stride = stride;
     pool->capacity = count;
@@ -4593,7 +4593,7 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, i32 alignment_mask, void
     i32 header_size;
     i32 stride;
     NUMEMBLK *pool;
-    usize data;
+    i32 data;
     u32 stride_words;
 
     if (element_size < sizeof(NUMEMBLKLINK)) {
@@ -4602,7 +4602,7 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, i32 alignment_mask, void
     header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     stride = (element_size + alignment_mask) & ~alignment_mask;
     pool = (NUMEMBLK *)storage;
-    data = (usize)pool;
+    data = (i32)pool;
     data += (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     pool->stride = stride;
     pool->capacity = count;
@@ -4626,7 +4626,7 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, i32 alignment_mask, void
 NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, i32 alignment_mask, VARIPTR *buffer) {
     i32 size = NuMemBlkSize(element_size, count, alignment_mask);
     buffer->addr += alignment_mask;
-    buffer->addr &= ~(usize)alignment_mask;
+    buffer->addr &= ~alignment_mask;
     NUMEMBLK *pool = NuMemBlkCreateEx(element_size, count, alignment_mask, buffer->void_ptr);
     buffer->addr += size;
     return pool;
