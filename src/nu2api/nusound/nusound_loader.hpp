@@ -11,39 +11,6 @@
 
 class NuSoundLoaderWAV;
 
-class NuThreadEvent {
-  public:
-    pthread_mutex_t mutex;
-    pthread_cond_t cond;
-    bool a;
-    bool b;
-
-    NuThreadEvent() {
-        pthread_mutex_init(&mutex, NULL);
-        pthread_cond_init(&cond, NULL);
-        a = false;
-        b = false;
-    }
-    ~NuThreadEvent() {
-        pthread_mutex_destroy(&mutex);
-        pthread_cond_destroy(&cond);
-    }
-
-    void Set() {
-        pthread_mutex_lock(&mutex);
-        if (!a) {
-            bool broadcast = b;
-            a = true;
-            if (!broadcast) {
-                pthread_cond_signal(&cond);
-            } else {
-                pthread_cond_broadcast(&cond);
-            }
-        }
-        pthread_mutex_unlock(&mutex);
-    }
-};
-
 class NuSoundLoader {
   protected:
     NUFILE file;

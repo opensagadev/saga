@@ -21,10 +21,6 @@ NuThreadSemaphore NuSoundDecodeThread::sShutdownSemaphore(1);
 // ov_read() through the handle the loader opened.
 NuSoundDecoder::NuSoundDecoder(char const *name, NuSoundSource *wrapped)
     : NuSoundSource(NULL, SourceType::STREAMING, NuSoundSource::FeedType::STREAMING) {
-    // The decode-sync pair the decode thread raises per completed request
-    // (device offsets +0xdc/+0xe0/+0xe4).
-    NuSoundMutexInit(&this->decode_mutex);
-    NuSoundConditionInit(&this->decode_cond);
     (void)name;
     this->source = wrapped;
 
@@ -35,8 +31,6 @@ NuSoundDecoder::NuSoundDecoder(char const *name, NuSoundSource *wrapped)
     this->buffer_size = 0x2000;
 
     NuSoundStreamDesc *desc = wrapped->GetStreamDesc();
-    this->decode_broadcast = false;
-    this->decode_done = false;
     this->field_0xc0 = 0;
     this->field_0xc4 = 0;
     this->total_decoded_bytes = 0;
@@ -47,10 +41,9 @@ NuSoundDecoder::NuSoundDecoder(char const *name, NuSoundSource *wrapped)
     this->field_0x1c = 1;
 }
 
-// libTTapp.so 0x31ede0 / 0x31ee70.
+// libTTapp.so 0x31ede0 / 0x31ee70: the members' destructors release the
+// decode event and the ring buffers.
 NuSoundDecoder::~NuSoundDecoder() {
-    NuSoundMutexDestroy(&this->decode_mutex);
-    NuSoundConditionDestroy(&this->decode_cond);
 }
 
 // libTTapp.so 0x31ec90: fill the ring buffers upfront. Each buffer is
@@ -107,12 +100,7 @@ void NuSoundDecoder::CloseStream() {
     this->closing = true;
 
     while (this->field_0xd4 > 0) {
-        NuSoundMutexLock(&this->decode_mutex);
-        while (this->decode_done == false) {
-            NuSoundConditionWait(&this->decode_cond, &this->decode_mutex);
-        }
-        this->decode_done = this->decode_broadcast;
-        NuSoundMutexUnlock(&this->decode_mutex);
+        this->decode_event.Wait();
     }
 
     for (i32 i = 0; i < this->ring_count; i++) {
@@ -307,22 +295,12 @@ void NuSoundDecodeThread::ThreadFunc(void *self_) {
             }
 
             // libTTapp.so 0x31f1c8: the request is complete; drop the pending
-            // count (a locked atomic sub on device) and raise the decode-done
-            // flag through the decoder's decode-sync pair (mutex +0xdc,
-            // cond +0xe0, done flag +0xe4). This never touches the decoder's
-            // lifetime lock mutex, which the owning voice holds.
+            // count (a locked atomic sub on device) and raise the decoder's
+            // decode event (+0xdc), which CloseStream waits on. This never
+            // touches the decoder's lifetime lock mutex, which the owning
+            // voice holds.
             __sync_fetch_and_sub(&request.decoder->field_0xd4, 1);
-            NuSoundDecoder *decoder = request.decoder;
-            NuSoundMutexLock(&decoder->decode_mutex);
-            if (decoder->decode_done == false) {
-                decoder->decode_done = true;
-                if (!decoder->decode_broadcast) {
-                    NuSoundConditionSignal(&decoder->decode_cond);
-                } else {
-                    NuSoundConditionBroadcast(&decoder->decode_cond);
-                }
-            }
-            NuSoundMutexUnlock(&decoder->decode_mutex);
+            request.decoder->decode_event.Set();
             running = true;
         }
     } while (running);
