@@ -4051,11 +4051,13 @@ static void edrtlDrawBurnInfo() {
         y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Default Falloff: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->field_55c));
-        y += 2 * height;
+        y += height;
+        y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Current Global Scale/Intensity: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->parameters_copy.field_14));
     } else {
         NuQFntPrintEx(system_qfont, x, y, 16, "NO BURNSET LOADED");
+        y += height;
     }
 }
 
