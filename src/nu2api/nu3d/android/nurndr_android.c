@@ -152,27 +152,29 @@ extern "C" {
     }
 }
 
-// Original 0x2936f4, 163 bytes.
-extern "C" void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+extern "C" {
+    // Original 0x2936f4, 163 bytes.
+    static void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                 i32 component_count) {
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
-}
 
-// Original 0x293797, 170 bytes.
-extern "C" void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+    // Original 0x293797, 170 bytes.
+    static void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                   i32 component_count) {
-    register_index |= 0x8000;
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        register_index |= 0x8000;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
 }
