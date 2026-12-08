@@ -3216,7 +3216,7 @@ struct debkeydatatype_s {
     f32 cutoff_distance;
     f32 last_update_time;
     f32 emission_epoch;
-    i16 render_priority;
+    u16 render_priority;
     i16 allocation_index;
     void *user_data;
 };
@@ -3503,7 +3503,7 @@ struct particlechunkrendertype_s {
     NUVEC position;
     particlechunkrendertype_s *previous;
     particlechunkrendertype_s *next;
-    i16 render_priority;
+    u16 render_priority;
     u8 fields_062[2];
 };
 DECOMP_ASSERT(sizeof(particlechunkrendertype_s) == 0x64, "particlechunkrendertype_s size");
@@ -3527,7 +3527,7 @@ struct edpp_particle_s {
     f32 reflection_offset;
     f32 reflection_bounce;
     i16 render_group;
-    i16 render_priority;
+    u16 render_priority;
     i8 dynamic_priority;
     i8 page;
     union {
