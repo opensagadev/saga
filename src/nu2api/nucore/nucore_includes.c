@@ -4553,11 +4553,11 @@ NULISTLNK *NuLinkedListGetPrev(NULISTHDR *list, NULISTLNK *node) {
     }
 }
 
-NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
+NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, i32 alignment_mask) {
     NUMEMBLKLINK *link;
     i32 i;
-    u32 header_size;
-    u32 stride;
+    i32 header_size;
+    i32 stride;
     NUMEMBLK *pool;
     usize data;
     u32 stride_words;
@@ -4587,11 +4587,11 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
     return pool;
 }
 
-NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void *storage) {
+NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, i32 alignment_mask, void *storage) {
     NUMEMBLKLINK *link;
     i32 i;
-    u32 header_size;
-    u32 stride;
+    i32 header_size;
+    i32 stride;
     NUMEMBLK *pool;
     usize data;
     u32 stride_words;
@@ -4623,7 +4623,7 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void
     return pool;
 }
 
-NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask, VARIPTR *buffer) {
+NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, i32 alignment_mask, VARIPTR *buffer) {
     i32 size = NuMemBlkSize(element_size, count, alignment_mask);
     buffer->addr += alignment_mask;
     buffer->addr &= ~(usize)alignment_mask;
