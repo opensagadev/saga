@@ -113,6 +113,10 @@ namespace NuInputDevicePS {
         return false;
     }
 
+    i32 GetIdentifierPS(u32 port) {
+        return 0;
+    }
+
     NUPADTYPE GetTypePS(u32 port) {
         return port == 0 ? NUPADTYPE_TOUCH : NUPADTYPE_GAMEPAD;
     }
