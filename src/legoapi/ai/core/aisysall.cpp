@@ -14747,11 +14747,10 @@ void locatorEditor_Enter(void) {
             }
             strcpy(locator->name, source->name);
             path = pathEditor_GetPath((const char *)source->path_info.path);
-            offset = 0.0f;
-            pathEditor_OnPathCheck(&locator->position, &locator->path_check, path, offset);
-            while (!locator->path_check.on_path) {
-                offset += 0.01f;
+            for (offset = 0.0f;; offset += 0.01f) {
                 pathEditor_OnPathCheck(&locator->position, &locator->path_check, path, offset);
+                if (locator->path_check.on_path)
+                    break;
             }
             locator->path_check.angle = NuAngSub(locator->direction, locator->path_check.angle);
         }
