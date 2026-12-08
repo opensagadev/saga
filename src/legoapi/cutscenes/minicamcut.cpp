@@ -136,8 +136,8 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target, nuve
             break;
         case 8:
             MiniCam.commands[MiniCam.command_count].type = 8;
-            MiniCam.commands[MiniCam.command_count].argument = 0;
             MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+            MiniCam.commands[MiniCam.command_count].argument = 0;
             MiniCam.commands[MiniCam.command_count].position = v000;
             MiniCam.commands[MiniCam.command_count].target = (NUVEC *)target;
             break;
