@@ -619,8 +619,8 @@ static char *SpecialRouteCharacterName(u8 route_id) {
     return NULL;
 }
 
-static i32 LevelCharacterTypeID(char *name) {
-    i32 result = 0x40;
+static u8 LevelCharacterTypeID(char *name) {
+    u8 result = 0x40;
     if (NuStrICmp(name, "Everyone") != 0) {
         result = -1;
         if (CurrentStoryCList != NULL) {
@@ -689,7 +689,7 @@ static u32 AIRespawnOnPath(APIOBJECT *object) {
     return 0;
 }
 
-static i32 SpecialRouteCharacterTypeID(char *name) {
+static u8 SpecialRouteCharacterTypeID(char *name) {
     if (NuStrICmp(name, "Everyone") == 0) {
         return 0x40;
     }

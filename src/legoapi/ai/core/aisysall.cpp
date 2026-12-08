@@ -8247,7 +8247,7 @@ extern "C" {
         LevelCharacterGlobalIDFn = function;
     }
 
-    void InitFn_GlobalCharacterTypeID(CHARACTERTYPEIDFN *function) {
+    void InitFn_GlobalCharacterTypeID(i32 (*function)(char *name)) {
         GlobalCharacterTypeIDFn = function;
     }
 

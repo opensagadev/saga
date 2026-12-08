@@ -791,7 +791,7 @@ static i32 Action_DontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
         char *value = NuStrIStr(params[index], const_cast<char *>("type"));
         if (value != NULL) {
             if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                const i32 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 5);
                 if (local_type != 0xff) {
                     const i32 global_type = LevelCharacterGlobalIDFn(local_type);
                     if (global_type != -1 && type_count < 10) {
@@ -4078,7 +4078,7 @@ static i32 Action_CreateRider(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
                 char *value = NuStrIStr(params[index], "type");
                 if (value != NULL) {
                     if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                        model = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                        model = LevelCharacterTypeIDFn(value + 5);
                         if (model != 0xff) {
                             model = LevelCharacterGlobalIDFn(model);
                         }
@@ -7561,7 +7561,7 @@ static i32 Action_SetStateArea(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
             range_squared = range * range;
         } else if ((value = NuStrIStr(params[index], const_cast<char *>("type"))) != NULL) {
             if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                const i32 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 5);
                 if (local_type != 0xff) {
                     const i32 global_type = LevelCharacterGlobalIDFn(local_type);
                     if (global_type != -1 && type_count < 10) {
@@ -8987,7 +8987,7 @@ static i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         char *value = NuStrIStr(params[index], const_cast<char *>("type"));
         if (value != NULL) {
             if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                const i32 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 5);
                 if (local_type != 0xff) {
                     const i32 global_type = LevelCharacterGlobalIDFn(local_type);
                     if (global_type != -1 && type_count < 10) {
@@ -9662,7 +9662,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
         } else if ((value = NuStrIStr(params[index], "opponentType")) != NULL) {
             i32 type = 0xff;
             if (LevelCharacterGlobalIDFn != NULL && LevelCharacterTypeIDFn != NULL) {
-                const u8 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 13));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 13);
                 if (local_type != 0xff)
                     type = LevelCharacterGlobalIDFn(local_type);
             }
@@ -9707,7 +9707,7 @@ static i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
             side = 3;
         } else if (char *value = NuStrIStr(params[index], "type")) {
             if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                const i32 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 5);
                 if (local_type != 0xff) {
                     const i32 global_type = LevelCharacterGlobalIDFn(local_type);
                     if (global_type != -1) {
