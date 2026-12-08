@@ -88,9 +88,7 @@ namespace nu2api {
             block[0x15] = 0;
             specularId = 0;
         } else {
-            if (filter->desc->mtl_flags.lightmap) {
-                block[0x15] = descBytes[0xa9];
-            } else if (filter->desc->mtl_flags.lightmap_alt) {
+            if (filter->desc->mtl_flags.lightmap || filter->desc->mtl_flags.lightmap_alt) {
                 block[0x15] = descBytes[0xa9];
             } else {
                 block[0x15] = 0;

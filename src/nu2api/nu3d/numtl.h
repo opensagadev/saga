@@ -98,7 +98,9 @@ typedef struct nuvertexdescriptor_s {
             u32 unknown_2_64 : 1;
             u32 unknown_2_128 : 1;
 
-            u32 unknown_3_1_2_3 : 3;
+            u32 unknown_3_1 : 1;
+            u32 unknown_3_2 : 1;
+            u32 unknown_3_4 : 1;
             u32 has_half_uvs : 1;
         };
 

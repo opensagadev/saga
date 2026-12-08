@@ -200,7 +200,7 @@ void NuMtlUpdatePS(numtl_s *mtl) {
         mtl->shader_desc.vtx_desc.tex_coord_mode = units != 0 ? units : 1;
     }
 
-    if ((((u8 *)&mtl->shader_desc.vtx_desc)[3] & 4) != 0) {
+    if (mtl->shader_desc.vtx_desc.unknown_3_4) {
         mtl->shader_desc.mtl_flags.vertex_unknown_3_4 = 1;
         mtl->shader_desc.flags |= 0x200000;
     }

@@ -40,9 +40,7 @@ extern u32 g_textureSemanticMask[4];
 i32 g_shaderBufferCriticalSection = -1;
 
 void ShaderManagerOpenGL::adaptShaderMaterialForShaderVersion(NUSHADERMTLDESC *desc) {
-    u8 *vtx_desc = reinterpret_cast<u8 *>(&desc->vtx_desc);
-
-    if ((vtx_desc[3] & 4) != 0) {
+    if (desc->vtx_desc.unknown_3_4) {
         desc->mtl_flags.vertex_unknown_3_4 = 1;
         desc->flags |= 0x200000;
     }
@@ -68,12 +66,14 @@ void ShaderManagerOpenGL::adaptShaderMaterialForShaderVersion(NUSHADERMTLDESC *d
     desc->mtl_flags.extra_map = 0;
     desc->mtl_flags.extra_map_alt = 0;
 
-    if ((desc->flags & 0x10000) != 0) {
+    if ((desc->flags & 0x10000) == 0) {
+        if ((desc->flags & 0x20) != 0) {
+            desc->flags &= ~0x8;
+            desc->mtl_flags.unknown_0_8 = 0;
+        }
+    } else {
         desc->flags &= ~0x20;
         desc->mtl_flags.unknown_0_32 = 0;
-    } else if ((desc->flags & 0x20) != 0) {
-        desc->flags &= ~0x8;
-        desc->mtl_flags.unknown_0_8 = 0;
     }
 
     if ((desc->flags & 0x40200) == 0) {
@@ -94,9 +94,13 @@ void ShaderManagerOpenGL::adaptShaderMaterialForShaderVersion(NUSHADERMTLDESC *d
     desc->mtl_flags.vertex_unknown_3_4 = 0;
 
     if (::RemoveNormalMaps != 0 && ::RemoveDirectionalMaps != 0) {
-        vtx_desc[3] &= 0xfc;
+        desc->vtx_desc.has_tangent = 0;
+        desc->vtx_desc.has_packed_tangent = 0;
+        desc->vtx_desc.unknown_3_1 = 0;
+        desc->vtx_desc.unknown_3_2 = 0;
         desc->normal_map_tid = 0;
-        vtx_desc[0] &= 0x0f;
+        desc->vtx_desc.has_binormal = 0;
+        desc->vtx_desc.has_packed_binormal = 0;
         desc->lightmap_tex_id[1] = 0;
         desc->flags &= ~0x1;
         if (desc->mtl_flags.unknown_3_4) {
