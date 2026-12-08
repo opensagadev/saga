@@ -2542,7 +2542,7 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         if (remove != 0) {
             object->apiobj.character = 0;
             object->ai.reset_mode = 4;
-        } else if (respawn && (creature != NULL)) {
+        } else if (respawn) {
             object->apiobj.character = 0;
             object->ai.reset_mode = 1;
             object->ai.spawn_delay = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
