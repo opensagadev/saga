@@ -20810,11 +20810,11 @@ extern "C" {
         memset(result, 0, sizeof(VUFNT) + sizeof(VUFNT_ANDROID));
         result->glyph_count = font->glyph_count;
         result->platform_data = reinterpret_cast<VUFNT_ANDROID *>(result + 1);
+        result->legacy_font = font;
         result->height = font->height;
         result->baseline = font->baseline;
         result->ic_gap = font->ic_gap;
         result->hdr = static_cast<VUFNTHDR *>(buf->void_ptr);
-        result->legacy_font = font;
 
         result->space_width = font->glyphs[0].u1 * texture_width - font->glyphs[0].u0 * texture_width;
         *buf->f32_ptr++ = result->ic_gap;
@@ -20848,10 +20848,13 @@ extern "C" {
 
         result->mtl = reinterpret_cast<NUMTL *>(ALIGN(buf->addr, 16));
         buf->addr = ALIGN(buf->addr, 16) + sizeof(NUMTL);
-        memcpy(result->mtl, font->mtl, sizeof(NUMTL));
+        *result->mtl = *font->mtl;
         NUMTL *material = result->mtl;
+        if ((flags & 8) != 0)
+            material->attribs.uv_mode = 0;
+        else
+            material->attribs.uv_mode = 1;
         material->attribs.unknown_2_1_2 = 2;
-        material->attribs.uv_mode = (flags & 8) == 0;
         material->attribs.alpha_mode = (flags & 2) == 0;
         if ((flags & 0x40) != 0)
             material->attribs.z_mode = 0;
