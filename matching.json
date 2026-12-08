@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.16082,
+    "fuzzy_match_percent": 88.16495,
     "total_code": "4722419",
-    "matched_code": "919790",
-    "matched_code_percent": 19.477095,
+    "matched_code": "920104",
+    "matched_code_percent": 19.483744,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 8318,
-    "matched_functions_percent": 61.802513,
+    "matched_functions": 8321,
+    "matched_functions_percent": 61.8248,
     "total_units": 1
   },
   "text": {
@@ -23135,7 +23135,7 @@
           "address": 5528272,
           "offset": 4638304,
           "size": 87,
-          "match_percent": 81.27273
+          "match_percent": 100.0
         },
         {
           "name": "_ZN22EdSpecialObjectControl8cbButtonEP10eduimenu_sP10eduiitem_sj",
@@ -23639,7 +23639,7 @@
           "address": 5537504,
           "offset": 4647536,
           "size": 364,
-          "match_percent": 90.11818
+          "match_percent": 99.972725
         },
         {
           "name": "_ZN5EdRef11GetTypeSizeEii",
@@ -45634,7 +45634,7 @@
           "address": 4633152,
           "offset": 3743184,
           "size": 361,
-          "match_percent": 59.944443
+          "match_percent": 90.25926
         },
         {
           "name": "_Z15MovingBackwardsP12GameObject_s",
@@ -68806,7 +68806,7 @@
           "address": 1967248,
           "offset": 1077280,
           "size": 87,
-          "match_percent": 77.5
+          "match_percent": 100.0
         },
         {
           "name": "_ZL21SecurityDoor_ActivateP7GIZMO_si",
@@ -77288,7 +77288,7 @@
           "address": 3702064,
           "offset": 2812096,
           "size": 295,
-          "match_percent": 91.97298
+          "match_percent": 94.5946
         },
         {
           "name": "NewPlatPickupInst",
@@ -79731,7 +79731,7 @@
           "address": 3234576,
           "offset": 2344608,
           "size": 1059,
-          "match_percent": 63.388157
+          "match_percent": 63.375
         },
         {
           "name": "_Z22DecompressHuffmanTreesP14DEFLATECONTEXT",
@@ -79739,7 +79739,7 @@
           "address": 3235648,
           "offset": 2345680,
           "size": 1488,
-          "match_percent": 63.57528
+          "match_percent": 63.573032
         },
         {
           "name": "_Z23DecodeUncompressedBlockP14DEFLATECONTEXT",
@@ -84690,7 +84690,7 @@
           "address": 1761632,
           "offset": 871664,
           "size": 140,
-          "match_percent": 94.74359
+          "match_percent": 100.0
         },
         {
           "name": "_Z15HubShopUnlockedv",
