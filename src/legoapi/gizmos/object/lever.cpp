@@ -308,7 +308,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
     auto world_nlevers = world->nlevers;
     for (i32 index = 0; index < world_nlevers; ++index) {
         LEVER_s &lever = world->levers[index];
-        if ((lever.flags & LEVER_FLAG_VISIBLE) == 0) {
+        if (!lever.visible) {
             continue;
         }
 
@@ -331,12 +331,12 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             if (!(lever.pull_progress <= 0.0f)) {
                 if (lever.auto_reset_timer > 0.0f) {
                     animation_frame = 32.0f;
-                } else if ((lever.flags & LEVER_FLAG_RETURNING) == 0) {
+                } else if (!lever.returning) {
                     animation_frame = lever.pull_progress * 31.0f + 1.0f;
                 } else {
                     animation_frame = 32.0f + ((0.6f - lever.pull_progress) * 32.0f) / 0.6f;
                 }
-            } else if ((lever.flags & LEVER_FLAG_IDLE_STATE_MASK) == LEVER_FLAG_ENABLED) {
+            } else if (!lever.interacting && !lever.being_pulled && lever.enabled) {
                 if (lever.idle_animation_timer > 0.0f) {
                     lever.idle_animation_timer -= FRAMETIME;
                     if (!(lever.idle_animation_timer < 0.0f)) {
@@ -366,19 +366,19 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuSpecialDrawAt(&model_entry.special, &animated_matrix);
         }
 
-        if (world->lev_objs[LEVER_SPECIAL_BASE].active != 0 && (lever.flags & LEVER_FLAG_HIDE_BASE) == 0) {
+        if (world->lev_objs[LEVER_SPECIAL_BASE].active != 0 && !lever.hide_base) {
             NuSpecialDrawAt(&world->lev_objs[LEVER_SPECIAL_BASE].special, &lever.transform);
         }
 
         i32 status_special = LEVER_SPECIAL_INCOMPLETE;
-        if ((lever.flags & LEVER_FLAG_ENABLED) != 0) {
+        if (lever.enabled) {
             status_special = !(lever.pull_progress >= 1.0f) ? LEVER_SPECIAL_INCOMPLETE : LEVER_SPECIAL_COMPLETE;
             bool draw_target = false;
-            if ((lever.flags & LEVER_FLAG_HIDE_TARGET_INDICATOR) == 0 && lever.target_offset.y != 2000000.0f) {
+            if (!lever.hide_target_indicator && lever.target_offset.y != 2000000.0f) {
                 draw_target = world->lev_objs[LEVER_SPECIAL_TARGET].active != 0;
             }
 
-            if ((lever.flags & LEVER_FLAG_IDLE_STATE_MASK) == LEVER_FLAG_ENABLED &&
+            if (!lever.interacting && !lever.being_pulled && lever.enabled &&
                 world->lev_objs[LEVER_SPECIAL_READY].active != 0) {
                 NuSpecialDrawAtAlpha(&world->lev_objs[LEVER_SPECIAL_READY].special, &target_matrix, ready_alpha);
             } else if (!draw_target) {
@@ -415,7 +415,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
         }
 
     draw_status:
-        if (world->lev_objs[status_special].active != 0 && (lever.flags & LEVER_FLAG_HIDE_BASE) == 0) {
+        if (world->lev_objs[status_special].active != 0 && !lever.hide_base) {
             NuSpecialDrawAt(&world->lev_objs[status_special].special, &base_matrix);
         }
     }
