@@ -601,7 +601,8 @@ DOOR_s *Door_FindByIndex(WORLDINFO_s *world, i32 area, i32 level, NUVEC *positio
     f32 best_distance = 1000000.0f;
     DOOR_s *best = NULL;
     for (i32 i = 0; i < world->door_count; ++i, ++door) {
-        if ((door->flags & 4) != 0 || (door->level == -1))
+        const bool unusable = (door->flags & DOOR_FLAG_DO_NOT_USE) != 0 || door->level == -1;
+        if (unusable)
             continue;
         if ((level == -1 || door->level != level) && (area == -1 || LDataList[door->level].area_index != area))
             continue;
