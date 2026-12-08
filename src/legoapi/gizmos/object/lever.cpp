@@ -276,8 +276,13 @@ static void Levers_Draw(void *world_ptr, void *, float) {
     };
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (world == NULL || world->lev_objs == NULL || world->levers == NULL ||
-        world->lev_objs[LEVER_SPECIAL_ANIMATED].active == 0) {
+    GameObject_s *nearest_player = NULL;
+    f32 distance_squared;
+    if (world->lev_objs[LEVER_SPECIAL_ANIMATED].active == 0) {
+        return;
+    }
+    LEVER_s *lever_ptr = world->levers;
+    if (lever_ptr == NULL) {
         return;
     }
 
@@ -298,9 +303,8 @@ static void Levers_Draw(void *world_ptr, void *, float) {
         }
     }
 
-    auto world_nlevers = world->nlevers;
-    for (i32 index = 0; index < world_nlevers; ++index) {
-        LEVER_s &lever = world->levers[index];
+    for (i32 index = 0; index < world->nlevers; ++index, ++lever_ptr) {
+        LEVER_s &lever = *lever_ptr;
         if (!lever.visible) {
             continue;
         }
@@ -321,7 +325,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuSpecialDrawAt(&world->lev_objs[LEVER_SPECIAL_ANIMATED].special, &animated_matrix);
         } else {
             f32 animation_frame = 0.0f;
-            if (!(lever.pull_progress <= 0.0f)) {
+            if (lever.pull_progress > 0.0f) {
                 if (lever.auto_reset_timer > 0.0f) {
                     animation_frame = 32.0f;
                 } else if (!lever.returning) {
@@ -366,7 +370,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
         i32 status_special = LEVER_SPECIAL_INCOMPLETE;
         if (lever.enabled) {
             status_special = !(lever.pull_progress >= 1.0f) ? LEVER_SPECIAL_INCOMPLETE : LEVER_SPECIAL_COMPLETE;
-            bool draw_target = false;
+            i32 draw_target = 0;
             if (!lever.hide_target_indicator && lever.target_offset.y != 2000000.0f) {
                 draw_target = world->lev_objs[LEVER_SPECIAL_TARGET].active != 0;
             }
@@ -378,8 +382,6 @@ static void Levers_Draw(void *world_ptr, void *, float) {
                 goto draw_status;
             }
 
-            GameObject_s *nearest_player;
-            f32 distance_squared;
             if (FindNearestPlayerToVec(&lever.position, &nearest_player, distance_squared, false, 0)) {
                 const f32 distance_factor = NuFmin(distance_squared / 6.0f, 1.0f);
                 const f32 target_alpha =
