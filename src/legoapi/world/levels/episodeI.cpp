@@ -47,6 +47,7 @@
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 
 #include "legoapi/world/levels/episodeI_types.h"
 #include "legoapi/core/net/netplay.h"
@@ -1366,19 +1367,20 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     float duration = time_factor * PodRace->prev_lap_display;
     pod->speed = duration > 0.0f ? (range * spline->length) / duration : 1.0f;
 
-    _vuv_s position;
-    _vuv_s next_position;
-    CalcSplinePointFromDist(spline, &position, start * spline->length);
-    CalcSplinePointFromDist(spline, &next_position, (start + PODRACE_SPLINEINC) * spline->length);
+    NUVEC4VU0 position;
+    NUVEC4VU0 next_position;
+    CalcSplinePointFromDist(spline, reinterpret_cast<_vuv_s *>(&position.vec), start * spline->length);
+    CalcSplinePointFromDist(spline, reinterpret_cast<_vuv_s *>(&next_position.vec),
+                            (start + PODRACE_SPLINEINC) * spline->length);
     NuMtxSetIdentity(&pod->matrix);
-    *(_vuv_s *)&pod->matrix.m30 = position;
-    _vuv_s direction;
-    direction.x = next_position.x - position.x;
-    direction.y = next_position.y - position.y;
-    direction.z = next_position.z - position.z;
-    RacePodAlign(pod, &direction, 1.0f, 0);
+    *(NUVEC4 *)&pod->matrix.m30 = position.vec;
+    NUVEC4VU0 direction;
+    direction.vec.x = next_position.vec.x - position.vec.x;
+    direction.vec.y = next_position.vec.y - position.vec.y;
+    direction.vec.z = next_position.vec.z - position.vec.z;
+    RacePodAlign(pod, reinterpret_cast<_vuv_s *>(&direction.vec), 1.0f, 0);
     pod->previous_axis = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
-    pod->previous_position = position;
+    *(NUVEC4 *)&pod->previous_position = position.vec;
     pod->distance = start;
 
     GameObject_s *object =
