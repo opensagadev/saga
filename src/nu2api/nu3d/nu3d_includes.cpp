@@ -19369,7 +19369,9 @@ extern "C" NUMTL *NuMtlCreate3D(i32 count) {
     i32 i;
     i32 j;
     const i32 render_plane = numtl_renderplane;
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
 
     for (i = 0; i < count; i++) {
         NUMTL *next = mtl;
@@ -19393,11 +19395,12 @@ extern "C" NUMTL *NuMtlCreate3D(i32 count) {
         NuDisplayListCreateMtl(mtl);
 
         mtl->next = next;
+        result = mtl;
     }
 
-    NuMtlCreatePS(mtl, 1);
+    NuMtlCreatePS(result, 1);
 
-    return mtl;
+    return result;
 }
 
 }
