@@ -155,32 +155,32 @@ NuNetEmu::EmuPacket *NuNetEmu::FindPacket(nunetaddr_s *, i32 size) {
 }
 
 i32 NuNetEmu::RecvFrom(void *data, i32 size, nunetaddr_s &address) {
-    if (field_10 == 0) {
-        return NuNetSessionRecvFrom(data, size, &address);
-    }
-
     i32 received = 0;
-    if (field_17b0 >= field_17b4) {
-        received = NuNetSessionRecvFrom(packed_buffer, 0xbb8, &address);
-        if (received > 0) {
-            packet_stats.total.values[1] += received;
-            packet_stats.total.values[3]++;
-            field_17b0 = 0;
-            field_17b8 = received;
-            u32 start_time = UtilGetTime();
-            field_17b4 = unref(packed_buffer, unpacked_buffer);
-            packet_stats.packed_values[1] += UtilGetTime() - start_time;
-            raw_stats.total.values[3]++;
-            raw_stats.total.values[1] += field_17b4;
+    if (field_10 == 0) {
+        received = NuNetSessionRecvFrom(data, size, &address);
+    } else {
+        if (field_17b0 >= field_17b4) {
+            received = NuNetSessionRecvFrom(packed_buffer, 0xbb8, &address);
+            if (received > 0) {
+                packet_stats.total.values[1] += received;
+                packet_stats.total.values[3]++;
+                field_17b0 = 0;
+                field_17b8 = received;
+                u32 start_time = UtilGetTime();
+                field_17b4 = unref(packed_buffer, unpacked_buffer);
+                packet_stats.packed_values[1] += UtilGetTime() - start_time;
+                raw_stats.total.values[3]++;
+                raw_stats.total.values[1] += field_17b4;
+            }
         }
-    }
 
-    if (field_17b0 < field_17b4 && received >= 0) {
-        i32 payload_size = unpacked_buffer[field_17b0] | (unpacked_buffer[field_17b0 + 1] << 8);
-        i32 copy_size = payload_size <= size ? payload_size : size;
-        memmove(data, unpacked_buffer + field_17b0 + 2, copy_size);
-        field_17b0 += payload_size + 2;
-        return copy_size;
+        if (field_17b0 < field_17b4 && received >= 0) {
+            i32 payload_size = unpacked_buffer[field_17b0] | (unpacked_buffer[field_17b0 + 1] << 8);
+            i32 copy_size = payload_size <= size ? payload_size : size;
+            memmove(data, unpacked_buffer + field_17b0 + 2, copy_size);
+            field_17b0 += payload_size + 2;
+            return copy_size;
+        }
     }
     return received;
 }
