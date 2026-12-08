@@ -25,26 +25,26 @@
 
 f32 g_NuSoundTripwireVolume = 1.0f;
 
-NuSoundBus *NuSoundSystem::sMasterBus = NULL;
-i32 NuSoundSystem::sDefragIntervalTimer;
+NuSoundSystem *NuSoundSystem::s_staticInstance = NULL;
+u32 NuSoundSystem::sGfxMemorySize = 0;
 i32 NuSoundSystem::sAllocdMemory[3] = {0};
 i32 NuSoundSystem::sTotalMemory[3] = {0};
 i32 NuSoundSystem::sPeakAllocdMemory[3] = {0};
-u32 NuSoundSystem::sGfxMemorySize = 0;
+i32 NuSoundSystem::sDefragIntervalTimer;
+NuSoundBus *NuSoundSystem::sMasterBus = NULL;
+NuSoundRoutingTable *NuSoundSystem::sDefaultRoutingTable = NULL;
+i32 NuSoundSystem::sNumAvailableOutputDevices = 0;
+i32 NuSoundSystem::mMainThreadId;
+NuMemoryManager *NuSoundSystem::sScratchMemMgr = NULL;
 void *NuSoundSystem::sScratchMemory = NULL;
-void *NuSoundSystem::sSampleMemory = NULL;
-void *NuSoundSystem::sDecoderMemory = NULL;
 NuSoundMemoryManager *NuSoundSystem::s_mmSample = NULL;
+void *NuSoundSystem::sSampleMemory = NULL;
 NuSoundMemoryManager *NuSoundSystem::s_mmDecoder = NULL;
+void *NuSoundSystem::sDecoderMemory = NULL;
 NuSoundSystemCallbacks g_handler;
 const char *NuSoundSystem::sFileExtensions[12] = {"wav", "adp", "ima", "caf", "xma", "ogg",
                                                   "dsp", "msf", "vag", "gcm", "wua", "cbx"};
-NuSoundSystem *NuSoundSystem::s_staticInstance = NULL;
-NuSoundRoutingTable *NuSoundSystem::sDefaultRoutingTable = NULL;
-i32 NuSoundSystem::sNumAvailableOutputDevices = 0;
 i32 NuSoundSystem::sOutputConfig = 2;
-NuMemoryManager *NuSoundSystem::sScratchMemMgr = NULL;
-i32 NuSoundSystem::mMainThreadId;
 
 NuSoundBus *NuSoundSystem::GetBus(const char *name) {
     NuSoundBus *bus = bus_list.Front();

@@ -1,8 +1,8 @@
 #include "gamelib/util/CRC16.h"
 #include "nu2api/nucore/nuvuvec.hpp"
 
-CRC16 CRC16::instance;
 u32 CRC16::crcTable[256];
+CRC16 CRC16::instance;
 
 CRC16::CRC16() {
     for (u32 i = 0; i < 256; ++i) {

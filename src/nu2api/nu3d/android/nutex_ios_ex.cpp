@@ -22,17 +22,14 @@
 #include "nu2api/nuplatform/nuplatform.h"
 #include "nu2api/nucore/nuvuvec.hpp"
 
+i32 g_logoTexture;
+i32 g_fileSize;
 i32 g_loadDefaultTexture;
-GLuint g_lastBound2DTexIds[16];
-GLuint g_lastBoundCubeTexIds[16];
-
 u32 g_textureHash;
+const char *g_textureName;
 i32 skipLoop;
 bool comeFromHash;
 i32 g_biggestFile;
-i32 g_logoTexture;
-const char *g_textureName;
-i32 g_fileSize;
 
 extern i32 g_loadingCharacterInHub;
 

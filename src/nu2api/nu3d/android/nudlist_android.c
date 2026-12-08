@@ -225,9 +225,9 @@ extern "C" VARIPTR *NuDisplayListLinkItems(nudisplaylist_s *list, i32 count) {
 extern "C" void *DisplayListCreateGeomTransformPS(VARIPTR *buffer, NUMTX *transform, NUMTL *mtl, void *next, void *tx) {
     static NUMTX scale QUADWORD_ALIGNED;
     static NUMTX translate QUADWORD_ALIGNED;
-    static NUMTX viewtranslate QUADWORD_ALIGNED;
-    static NUMTX viewscale QUADWORD_ALIGNED;
     static NUMTX viewTransform QUADWORD_ALIGNED;
+    static NUMTX viewscale QUADWORD_ALIGNED;
+    static NUMTX viewtranslate QUADWORD_ALIGNED;
 
     (void)mtl;
     (void)next;
