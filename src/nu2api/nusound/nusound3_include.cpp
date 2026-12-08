@@ -1255,11 +1255,11 @@ f32 PS2VolumeToScalar(i32 volume) {
 }
 
 void NuSound3Init(i32 zero) {
-    bool is_crappy = NuIOS_IsLowEndDevice();
+    const i32 sound_memory = 0x633333 + (NuIOS_IsLowEndDevice() ? 0 : 0x1ccccd);
 
     NuCore::Initialize();
 
-    NuSound.Initialise(0x633333 + (is_crappy ? 0 : 0x1ccccd));
+    NuSound.Initialise(sound_memory);
     // libTTapp.so 0x3109af: NuSound3Init brings up the decoder singleton
     // thread right after the sound system.
     NuSoundDecoder::Initialise();

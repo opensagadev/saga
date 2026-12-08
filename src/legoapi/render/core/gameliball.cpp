@@ -23106,10 +23106,9 @@ extern "C" u8 *CrashDataPtr(void) {
         const i16 group_index = terrain->group_count;
         if (group_index >= terrain->max_groups || object == NULL)
             return -1;
-        TERRAIN_PLATFORM *platforms = terrain->platforms;
         i32 index = -1;
         for (i32 i = 0; i < terrain->max_platforms; i++) {
-            if (platforms[i].scene_object == NULL) {
+            if (terrain->platforms[i].scene_object == NULL) {
                 index = i;
                 break;
             }
@@ -23120,7 +23119,7 @@ extern "C" u8 *CrashDataPtr(void) {
         group = terrain->groups[source];
         group.scene_index = index;
         group.chunk_type = 1;
-        TERRAIN_PLATFORM &platform = platforms[index];
+        TERRAIN_PLATFORM &platform = terrain->platforms[index];
         platform.scene_object = object;
         platform.terrain_group_index = group_index;
         platform.scene_object_index = source;
