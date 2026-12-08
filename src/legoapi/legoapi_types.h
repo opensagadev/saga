@@ -4412,7 +4412,10 @@ struct GIZMOBLOWUP_s {
                         struct {
                             u8 output_blown_up : 1;
                             u8 output_punched : 1;
-                            u8 output_reserved : 6;
+                            u8 output_hit_bits_2_3 : 2;
+                            u8 output_touched_special : 1; // proximity hit by a special character
+                            u8 output_touched : 1;         // proximity hit by any other player
+                            u8 output_hit_bits_6_7 : 2;
                         };
                     };
                     union {

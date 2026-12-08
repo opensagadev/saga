@@ -2141,10 +2141,10 @@ i32 GizmoBlowupCheckProximity(WORLDINFO_s *world, GameObject_s *object) {
             continue;
         i32 hit_type;
         if (special) {
-            blowup->output_flags |= 0x10;
+            blowup->output_touched_special = 1;
             hit_type = 5;
         } else {
-            blowup->output_flags |= 0x20;
+            blowup->output_touched = 1;
             hit_type = 4;
         }
         nuinstanim_s *animation = NuSpecialGetInstAnim(&blowup->type->animated_special);
