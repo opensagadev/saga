@@ -709,12 +709,11 @@ void Torpedo_UpdateBolt(BOLT_s *bolt) {
         }
     }
 
-    if (bolt->time >= bolt->lifetime && bolt->owner != NULL && bolt->owner->torpedo != NULL &&
+    if (bolt->time >= bolt->lifetime && bolt->owner->torpedo != NULL &&
         (bolt->owner->torpedo->field_0x1 & 8) != 0) {
         NUVEC offset;
-        offset.x = 0.0f;
-        offset.y = 2.0f * bolt->collision_radius;
-        offset.z = 0.0f;
+        offset.x = offset.y = 0.0f;
+        offset.z = 2.0f * bolt->collision_radius;
         NuVecMtxRotate(&offset, &offset, &bolt->orientation);
         NUVEC points;
         NuVecSub(&points, &bolt->position, &offset);
