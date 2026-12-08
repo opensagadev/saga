@@ -163,8 +163,7 @@ LEVER_s *Lever_FindNearest(WORLDINFO_s *world, nuvec_s *position, GameObject_s *
     for (i32 index = 0; index < world->nlevers; ++index, ++lever) {
         f32 candidate_distance;
         if (object != NULL) {
-            if ((lever->flags & (LEVER_FLAG_INTERACTING | LEVER_FLAG_BEING_PULLED | LEVER_FLAG_VISIBLE |
-                                 LEVER_FLAG_ENABLED)) != (LEVER_FLAG_VISIBLE | LEVER_FLAG_ENABLED) ||
+            if (lever->interacting || lever->being_pulled || !lever->visible || !lever->enabled ||
                 lever->pull_progress != 0.0f || lever->floor_position.y == 2000000.0f)
                 continue;
 

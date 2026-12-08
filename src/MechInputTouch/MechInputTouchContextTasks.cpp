@@ -1184,7 +1184,7 @@ bool MechTouchTaskPullLever::Update() {
     } else if (MechTouchTaskGoTo::Update()) {
         return true;
     }
-    return (lever->flags & 0x82) == 0x80;
+    return lever->enabled && !lever->being_pulled;
 }
 
 MechTouchTaskHatMachine::MechTouchTaskHatMachine(MechInputTouchGestureBasedController &owner,

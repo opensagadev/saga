@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.53107,
+    "fuzzy_match_percent": 88.53202,
     "total_code": "4722419",
-    "matched_code": "1187815",
-    "matched_code_percent": 25.15268,
+    "matched_code": "1188276",
+    "matched_code_percent": 25.162443,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9187,
-    "matched_functions_percent": 68.259155,
+    "matched_functions": 9189,
+    "matched_functions_percent": 68.27402,
     "total_units": 1
   },
   "text": {
@@ -14467,7 +14467,7 @@
           "address": 4492880,
           "offset": 3602912,
           "size": 469,
-          "match_percent": 96.86207
+          "match_percent": 99.80173
         },
         {
           "name": "_ZN19MechAutoJumpManager7ProcessEv",
@@ -15637,7 +15637,7 @@
           "address": 4469408,
           "offset": 3579440,
           "size": 524,
-          "match_percent": 90.17647
+          "match_percent": 92.117645
         },
         {
           "name": "_ZN20MechTouchTaskBuildIt6UpdateEv",
@@ -15677,7 +15677,7 @@
           "address": 4472144,
           "offset": 3582176,
           "size": 277,
-          "match_percent": 96.76471
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13MechTouchTaskC1ER36MechInputTouchGestureBasedController",
@@ -49593,7 +49593,7 @@
           "address": 4401488,
           "offset": 3511520,
           "size": 184,
-          "match_percent": 95.583336
+          "match_percent": 100.0
         },
         {
           "name": "_ZL23instNuGCutSceneClipTestP17instNUGCUTSCENE_s",
@@ -55294,7 +55294,7 @@
           "address": 1903616,
           "offset": 1013648,
           "size": 462,
-          "match_percent": 99.168144
+          "match_percent": 99.840706
         },
         {
           "name": "_Z21Lever_FullyPulledDownP7LEVER_s",
