@@ -934,7 +934,7 @@ i32 ReleaseHearts() {
         if (player != NULL && player->apiobj.field_0x287 == 0) {
             const i32 hitpoints = player->hitpoints;
             const i32 current_hitpoints = static_cast<i8>(player->current_hp);
-            if (hitpoints != 0) {
+            if (hitpoints > 0) {
                 missing_hitpoints += hitpoints - current_hitpoints;
                 total_hitpoints += hitpoints;
             }

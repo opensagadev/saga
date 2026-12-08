@@ -209,23 +209,7 @@ static i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
 }
 
 f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *point_b, NUVEC *normal_b);
-
-static f32 SockDistanceToLineXZ(NUVEC *point, NUVEC *line_a, NUVEC *line_b) {
-    f32 dx = line_b->x - line_a->x;
-    f32 dz = line_b->z - line_a->z;
-    f32 length = NuFsqrt(dx * dx + dz * dz);
-    if (length == 0.0f) {
-        return 0.0f;
-    }
-    f32 cross = (point->x - line_a->x) * dz - (point->z - line_a->z) * dx;
-    return cross < 0.0f ? -cross / length : cross / length;
-}
-
-static f32 RatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC *edge_b0, NUVEC *edge_b1) {
-    f32 distance_a = SockDistanceToLineXZ(point, edge_a0, edge_a1);
-    f32 distance_b = SockDistanceToLineXZ(point, edge_b0, edge_b1);
-    return distance_a / (distance_a + distance_b);
-}
+f32 RatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC *edge_b0, NUVEC *edge_b1);
 
 extern "C" {
 f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys);
