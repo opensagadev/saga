@@ -423,13 +423,15 @@ class NuSoundVoiceFactoryAndroid_PCM : public NuSoundVoiceFactory {
 class NuSoundVoiceFactoryList {
   public:
     NuSoundVoiceFactory **factories;
-    u32 length;
     u32 capacity;
+    u32 length;
 
   public:
     NuSoundVoiceFactoryList();
     ~NuSoundVoiceFactoryList() {
-        length = 0;
+        if (length != 0) {
+            length = 0;
+        }
         if (factories != NULL) {
             NuMemoryGet()->GetThreadMem()->BlockFree(factories, 0);
             capacity = 0;
