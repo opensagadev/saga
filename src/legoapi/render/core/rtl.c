@@ -3508,7 +3508,7 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
     f32 desired_intensity;
     f32 desired_dispersion;
     if (nearest_index != -1) {
-        if (!(nearest_distance <= set->burnouts[nearest_index].field_1c)) {
+        if (nearest_distance > set->burnouts[nearest_index].field_1c) {
             f32 fraction =
                 (nearest_distance - set->burnouts[nearest_index].field_1c) / set->burnouts[nearest_index].field_20;
             desired_threshold =
