@@ -739,7 +739,7 @@ void Torpedo_EndBolt(BOLT_s *bolt) {
 void Torpedo_Shoot(GameObject_s *object) {
     NUVEC position = object->torpedo->pickup_positions[object->torpedo->count - 1];
     NUVEC direction;
-    const i32 angle = static_cast<u16>(BoltSys->shoot_direction(object, &direction));
+    const i32 angle = BoltSys->shoot_direction(object, &direction);
     NUMTX matrix;
     matrix.m00 = NU_COS_LUT(angle);
     matrix.m01 = 0.0f;

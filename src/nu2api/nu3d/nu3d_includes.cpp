@@ -4539,7 +4539,7 @@ void OcclusionManager::OnCameraSet() {
 }
 
 extern "C" {
-    bool NuOcclusionManagerIsInitialised(void) {
+    i32 NuOcclusionManagerIsInitialised(void) {
         return g_OcclusionManager.initialized;
     }
 

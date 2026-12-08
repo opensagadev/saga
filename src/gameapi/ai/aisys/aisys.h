@@ -653,10 +653,9 @@ enum AISCRIPT_REGISTRY_INDEX {
 
 typedef i32 GAMEPARAMTOFLOAT(AIPACKET *, AISCRIPTPROCESS *, char *, f32 *);
 typedef i32 AICHARACTERTYPEID(char *name);
-// Character lookups return -1 when no entry exists.  This must remain a
-// signed integer callback: the level-character lookup is also installed as
-// the default special-route lookup during game AI initialisation.
-typedef i32 AISPECIALROUTECHARACTERTYPEID(char *name);
+// The level-character lookup is also installed as the default special-route
+// lookup during game AI initialisation; both return 0xff when no entry exists.
+typedef u8 AISPECIALROUTECHARACTERTYPEID(char *name);
 typedef f32 AICHARACTERDISTANCE(i32 character_type);
 typedef void GAMEAILOAD(AISYS *system, i32 version, NUGSCN *scene, VARIPTR *buf, VARIPTR *buf_end);
 typedef i32 AIACTIONPARSESPEED(char *name, u8 *speed);

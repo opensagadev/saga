@@ -1513,7 +1513,7 @@ void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float ela
                     NextStatusStage(packet);
                 }
             } else {
-                if (static_cast<u32>(GameTimer.update_count) % 6 < 3 && (GameTimer.update_count - 1U) % 6 > 2)
+                if (GameTimer.update_count % 6 < 3 && (GameTimer.update_count - 1) % 6 > 2)
                     NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
             }
             break;

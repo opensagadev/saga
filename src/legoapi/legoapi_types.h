@@ -605,7 +605,7 @@ struct BOLTSYS {
     void (*stop_targeting)(GameObject_s *, NUVEC *);
     void (*debris)(BOLT_s *, NUVEC *, i32, NUVEC *, i32);
     void (*shoot_origin)(GameObject_s *, NUVEC *);
-    i32 (*shoot_direction)(GameObject_s *, NUVEC *);
+    u16 (*shoot_direction)(GameObject_s *, NUVEC *);
     i32 (*hit_part)(BOLT_s *, PART_s *);
     i32 (*alternate_fire)(GameObject_s *, i32);
 };

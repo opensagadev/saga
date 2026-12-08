@@ -54,7 +54,7 @@ GameObject_s *TargetGameObject(GameObject_s *, NUVEC *, NUVEC *, f32, f32, u32, 
 i32 SetGizmoBlowUpTarget(GameObject_s *object, GIZMOBLOWUP_s *target);
 f32 Bolt_ObjTargetPosYAdjust(GameObject_s *object);
 i32 BoltType_FindIDByCreature(GameObject_s *object, i32 fallback);
-i32 GetShootDirection_LSW(GameObject_s *, NUVEC *);
+u16 GetShootDirection_LSW(GameObject_s *, NUVEC *);
 void GetShootOrigin_LSW(GameObject_s *, NUVEC *);
 extern CHARPIVOT CharPivot_LSW[32];
 void CharPivot_Init(CHARPIVOT *table);
