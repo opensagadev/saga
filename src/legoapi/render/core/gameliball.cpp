@@ -11350,8 +11350,9 @@ extern "C" {
     }
 
     i32 DebrisFindAllOfType(i32 effect_index, NUVEC *positions, i32 *handles, i32 capacity, i32 skip, i32 active_only) {
+        i32 i;
         i32 count = 0;
-        for (i32 i = 0; i < maxdebkeys; ++i) {
+        for (i = 0; i < maxdebkeys; ++i) {
             debkeydatatype_s *key = &debkeydata[i];
             if (key->effect_index == effect_index) {
                 if (key->allocated_chunk_count != 0 || active_only == 0) {
@@ -18515,6 +18516,7 @@ NUVEC TerrainStaticMtx(PLATSKININFO *info, nuvec_s *position, i32) {
 }
 
 void TerrainSkinAllocate(terrsitu_s *terrain_group) {
+    i32 i;
     TERRAIN_GROUP *group = reinterpret_cast<TERRAIN_GROUP *>(terrain_group);
     const i16 scene_index = group->scene_index;
     i32 skin_index = ~scene_index;
@@ -18528,7 +18530,7 @@ void TerrainSkinAllocate(terrsitu_s *terrain_group) {
         slot = 0;
         if (SkinMemInfo[0].skin_index != -1) {
             i32 oldest = SkinMemInfo[0].last_used;
-            for (i32 i = 1; i < PlatSkinMaxStore; ++i) {
+            for (i = 1; i < PlatSkinMaxStore; ++i) {
                 if (SkinMemInfo[i].skin_index == -1) {
                     slot = i;
                     break;
