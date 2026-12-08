@@ -23143,15 +23143,15 @@ extern "C" u8 *CrashDataPtr(void) {
             return -1;
         i16 group_index = terrain->group_count;
         TERRAIN_GROUP &group = terrain->groups[group_index];
-        group.platform_flags &= ~1;
+        group.platform_rotating = 0;
         group.origin = *position;
         group.data = data;
         group.bounds_min = *minimum;
         group.bounds_max = *maximum;
+        group.radius = radius;
         group.field_0x32 = -1;
         group.scene_index = -1;
         group.chunk_type = 0;
-        group.radius = radius;
         terrain->group_indices[index_count] = group_index;
         terrain->group_index_count = index_count + 1;
         ++terrain->cells[TERRAIN_PLATFORM_CELL].group_count;

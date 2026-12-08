@@ -2688,6 +2688,9 @@ struct TERRAIN_GROUP {
     union {
         u32 platform_flags; // 0x28
         u32 field_0x28;
+        struct {
+            u32 platform_rotating : 1; // copied to TERRAIN_PLATFORM_FLAG_ROTATING
+        };
     };
     i32 chunk_type; // 0x2c, TERRAIN_CHUNK_GROUP_PRIMARY/SECONDARY
     i16 scene_index; // 0x30 on input; platform index after TerrainInitEx

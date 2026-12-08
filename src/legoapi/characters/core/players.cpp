@@ -521,7 +521,6 @@ void Player_ResetContexts(PLAYERPACKET_s *packet) {
     packet->secondary_flags &= static_cast<u8>(~0x04);
     packet->field_0x648 = 0;
 
-    packet->random_context = static_cast<u8>(qrand() / 0x8000);
     packet->field_0x6a0 = 0;
     packet->field_0x6a4 = 0;
     packet->field_0x674 = 0;
@@ -531,6 +530,7 @@ void Player_ResetContexts(PLAYERPACKET_s *packet) {
     packet->field_0x724 = 0;
     packet->field_0x730 = 0;
     packet->field_0x734 = 0;
+    packet->random_context = static_cast<u8>(qrand() / 0x8000);
     packet->context_animation = 0;
     packet->movement_angle_0 = -1;
     packet->context_mode = 0;

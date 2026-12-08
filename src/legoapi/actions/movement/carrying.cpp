@@ -73,7 +73,7 @@ static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u
     blowup->state_flags |= 0x80;
     blowup->visibility_flags |= 0x40;
     GizBlowup_Respawn(blowup);
-    blowup->state_flags |= 1;
+    blowup->state_active = 1;
     f32 distance;
     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, position, &distance, 1);
     if (plug != NULL && distance < 0.5625f) {
@@ -362,7 +362,7 @@ static void SuperCarry_PutDownInPlug(GameObject_s *object) {
     blowup->state_flags |= 0x80;
     blowup->visibility_flags |= 0x40;
     GizBlowup_Respawn(blowup);
-    blowup->state_flags |= 1;
+    blowup->state_active = 1;
     f32 distance;
     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
     if (!(plug != NULL && distance < 0.5625f)) {

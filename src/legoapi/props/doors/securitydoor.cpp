@@ -387,17 +387,15 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
 
 static void *SecurityDoors_ReserveBufferSpace(void *world_data) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
-    SECURITYDOOR *doors = NULL;
     world->security_doors = NULL;
     world->security_door_count = 0;
 
     if (world->current_level->max_security_doors != 0) {
         world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 16);
-        doors = static_cast<SECURITYDOOR *>(world->giz_buffer.void_ptr);
-        world->security_doors = doors;
+        world->security_doors = static_cast<SECURITYDOOR *>(world->giz_buffer.void_ptr);
         world->giz_buffer.addr += sizeof(SECURITYDOOR) * world->current_level->max_security_doors;
     }
-    return doors;
+    return world->security_doors;
 }
 
 static i32 SecurityDoors_Load(void *world_data, void *) {

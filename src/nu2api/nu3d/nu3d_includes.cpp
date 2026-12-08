@@ -4319,13 +4319,14 @@ void OccluderSet::PrepareForQueries(numtx_s const *query, numtx_s const *project
     queries_prepared = true;
 }
 
-static float OccluderEdgeDistance(const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point, float radius) {
-    NUVEC4 normal;
-    normal.y = -(end->x - start->x);
-    normal.x = end->y - start->y;
-    normal.z = normal.w = 0.0f;
-    NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-    return (point->x - start->x) * normal.x + (point->y - start->y) * normal.y + 0.0f - radius;
+static float OccluderEdgeDistance(NUVEC4 *normal, const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point,
+                                  float radius) {
+    normal->y = -(end->x - start->x);
+    normal->x = end->y - start->y;
+    normal->z = normal->w = 0.0f;
+    NuVecNorm(reinterpret_cast<NUVEC *>(normal), reinterpret_cast<NUVEC *>(normal));
+    normal->z = normal->w = 0.0f;
+    return (point->x - start->x) * normal->x + (point->y - start->y) * normal->y + 0.0f - radius;
 }
 
 bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
@@ -4340,6 +4341,7 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     projected.y /= projected.w;
     projected.z /= projected.w;
     float screen_radius = radius / projected.w;
+    NUVEC4 normal;
     for (i32 i = 0; i != limit; ++i) {
         if (indices[i] == 0xffffffffu)
             continue;
@@ -4353,19 +4355,19 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
         NUVEC4 *start = &v[(winding <= 0.0f) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(!(winding > 0.0f)) + 1];
         end = &v[(winding > 0.0f) + 1];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) + 1];
         end = &v[(winding > 0.0f) * 3];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) * 3];
         end = &v[(!(winding > 0.0f)) * 3];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;
     }
@@ -10268,11 +10270,12 @@ nutexanimprog_s *NuTexAnimProgParseFile(i32 file, VARIPTR *buffer, VARIPTR, i32)
     while (NuFParGetLine(parser) != 0) {
         i32 length = NuFParGetWord(parser);
         if (length != 0) {
-            if (NuFParInterpretWord(parser) == 0 && parser->word_buf[0] != '\0' &&
-                parser->word_buf[length - 1] == ':') {
-                parser->word_buf[length - 1] = '\0';
-                i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
-                nta_labels[label] = parprog->instruction_count;
+            if (NuFParInterpretWord(parser) == 0) {
+                if (parser->word_buf[0] != '\0' && parser->word_buf[length - 1] == ':') {
+                    parser->word_buf[length - 1] = '\0';
+                    i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
+                    nta_labels[label] = parprog->instruction_count;
+                }
             }
         }
     }
@@ -11448,67 +11451,66 @@ extern "C" {
                 }
             }
         }
-        if (total == 0) {
-            return 1;
-        }
-        i16 counts[256];
-        for (i32 i = 0; i < total; ++i) {
-            counts[i] = 0;
-        }
-        for (i32 i = 0; i < count; ++i) {
-            ++counts[(static_cast<i32>(NuWindRand()) >> 8) % total];
-        }
-        if (count > 0) {
-            groups = object->shadow_groups;
-        }
-        i32 index = 0;
-        NUMTX combined;
-        NUVEC4 point;
-        for (nuhgobjshadowgroup_s *group = groups; group->joint_index != 0xff; ++group) {
-            if (count == 0) {
-                continue;
+        if (total != 0) {
+            i16 counts[256];
+            for (i32 i = 0; i < total; ++i) {
+                counts[i] = 0;
             }
-            i32 matrix_ready = 0;
-            for (i32 i = 0; i < group->ellipse_count; ++i) {
-                if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+            for (i32 i = 0; i < count; ++i) {
+                ++counts[(static_cast<i32>(NuWindRand()) >> 8) % total];
+            }
+            if (count > 0) {
+                groups = object->shadow_groups;
+            }
+            i32 index = 0;
+            NUMTX combined;
+            NUVEC4 point;
+            for (nuhgobjshadowgroup_s *group = groups; group->joint_index != 0xff; ++group) {
+                if (count == 0) {
                     continue;
                 }
-                i32 n = counts[index];
-                if (n != 0) {
-                    if (matrix_ready == 0) {
-                        NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                i32 matrix_ready = 0;
+                for (i32 i = 0; i < group->ellipse_count; ++i) {
+                    if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+                        continue;
                     }
-                    for (i32 j = 0; j < n; ++j) {
-                        NuRndrCalcRandEllipsePos(&point, &combined, reinterpret_cast<NUVEC *>(group->ellipses[i]));
-                        --count;
-                        positions[count].x = point.x;
-                        positions[count].y = point.y;
-                        positions[count].z = point.z;
+                    i32 n = counts[index];
+                    if (n != 0) {
+                        if (matrix_ready == 0) {
+                            NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                        }
+                        for (i32 j = 0; j < n; ++j) {
+                            NuRndrCalcRandEllipsePos(&point, &combined, reinterpret_cast<NUVEC *>(group->ellipses[i]));
+                            --count;
+                            positions[count].x = point.x;
+                            positions[count].y = point.y;
+                            positions[count].z = point.z;
+                        }
+                        matrix_ready = 1;
                     }
-                    matrix_ready = 1;
+                    ++index;
                 }
-                ++index;
-            }
-            for (i32 i = 0; i < group->cylinder_count; ++i) {
-                // Original 0x2cfcf7 uses the ellipse table for this filter too.
-                if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
-                    continue;
-                }
-                i16 n = counts[index];
-                if (n != 0) {
-                    if (matrix_ready == 0) {
-                        NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                for (i32 i = 0; i < group->cylinder_count; ++i) {
+                    // Original 0x2cfcf7 uses the ellipse table for this filter too.
+                    if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+                        continue;
                     }
-                    for (i32 j = 0; j < n; ++j) {
-                        NuRndrCalcRandCylinderPos(&point, &combined, reinterpret_cast<NUVEC *>(group->cylinders[i]));
-                        --count;
-                        positions[count].x = point.x;
-                        positions[count].y = point.y;
-                        positions[count].z = point.z;
+                    i16 n = counts[index];
+                    if (n != 0) {
+                        if (matrix_ready == 0) {
+                            NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                        }
+                        for (i32 j = 0; j < n; ++j) {
+                            NuRndrCalcRandCylinderPos(&point, &combined, reinterpret_cast<NUVEC *>(group->cylinders[i]));
+                            --count;
+                            positions[count].x = point.x;
+                            positions[count].y = point.y;
+                            positions[count].z = point.z;
+                        }
+                        matrix_ready = 1;
                     }
-                    matrix_ready = 1;
+                    ++index;
                 }
-                ++index;
             }
         }
         return 1;
@@ -18562,159 +18564,157 @@ void NuLgtArcLaserDraw(i32 paused) {
     }
     NUVEC4 *vertices = (NUVEC4 *)NuScratchAlloc32(0xc0);
     NUMTX *clip = NuCameraGetVPCSMtx();
-    if (!NuRndrBeginSceneEx(-1, -2, 0)) {
-        NuScratchRelease();
-        return;
-    }
-    ++NuPrimCSPos;
-    NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_PS2);
-    NuPrim2DBegin(0, 5, NuLgtArcMtl[0].material);
-    NULGTARCLASER *laser = NuLgtArcLaserData;
-    for (i32 i = 0; i < NuLgtArcLaserCnt; ++i, ++laser) {
-        vertices[4].x = laser->start.x;
-        vertices[4].y = laser->start.y;
-        vertices[4].z = laser->start.z;
-        vertices[4].w = 1.0f;
-        NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
-        vertices[5].x = laser->end.x;
-        vertices[5].y = laser->end.y;
-        vertices[5].z = laser->end.z;
-        vertices[5].w = 1.0f;
-        NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
-        if (vertices[4].w < 0.5f && !(vertices[5].w >= 0.5f))
-            continue;
-        if (vertices[4].w < 0.5f) {
-            f32 numerator = vertices[5].w - 0.5f;
-            f32 denominator = vertices[5].w - vertices[4].w;
-            vertices[6].x = (laser->start.x - laser->end.x) * numerator / denominator + laser->end.x;
-            vertices[6].y = (laser->start.y - laser->end.y) * numerator / denominator + laser->end.y;
-            vertices[6].z = (laser->start.z - laser->end.z) * numerator / denominator + laser->end.z;
-            vertices[6].w = 1.0f;
-        } else {
-            vertices[6].x = laser->start.x;
-            vertices[6].y = laser->start.y;
-            vertices[6].z = laser->start.z;
-            vertices[6].w = 1.0f;
-        }
-        f32 dx = vertices[6].x - laser->end.x;
-        f32 dy = vertices[6].y - laser->end.y;
-        f32 dz = vertices[6].z - laser->end.z;
-        sqrt((double)(dx * dx + dy * dy + dz * dz));
-        if (vertices[5].w < 0.5f) {
-            f32 denominator = vertices[4].w - vertices[5].w;
-            f32 numerator = vertices[4].w - 0.5f;
-            vertices[7].x = (laser->end.x - laser->start.x) * numerator / denominator + laser->start.x;
-            vertices[7].y = (laser->end.y - laser->start.y) * numerator / denominator + laser->start.y;
-            vertices[7].z = (laser->end.z - laser->start.z) * numerator / denominator + laser->start.z;
-            vertices[7].w = 1.0f;
-        } else {
-            vertices[7].x = laser->end.x;
-            vertices[7].y = laser->end.y;
-            vertices[7].z = laser->end.z;
-            vertices[7].w = 1.0f;
-        }
-        NuVec4MtxTransformVU0(&vertices[4], &vertices[6], clip);
-        NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
-        NuVec4MtxTransformVU0(&vertices[5], &vertices[7], clip);
-        NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
-        NUVEC perpendicular = {(vertices[5].y - vertices[4].y) * ((f32)nurndr_pixel_width / 240.0f),
-                               vertices[4].x - vertices[5].x, 0.0f};
-        NuVecNorm(&perpendicular, &perpendicular);
-        perpendicular.x *= (((f32)nurndr_pixel_width * 150.0f) / 240.0f) * laser->width;
-        perpendicular.y *= laser->width * 150.0f;
-        vertices[7].x -= vertices[6].x;
-        vertices[7].y -= vertices[6].y;
-        vertices[7].z -= vertices[6].z;
-        vertices[7].w -= vertices[6].w;
-        f32 length =
-            NuFsqrt(vertices[7].x * vertices[7].x + vertices[7].y * vertices[7].y + vertices[7].z * vertices[7].z);
-        if (!(length > 0.0f))
-            continue;
-        vertices[10].x = laser->bend.x;
-        vertices[10].y = laser->bend.y;
-        vertices[10].z = laser->bend.z;
-        f32 factor =
-            vertices[10].x * vertices[10].x + vertices[10].y * vertices[10].y + vertices[10].z * vertices[10].z;
-        if (factor > 0.0f)
-            factor = laser->bend_amount / NuFsqrt(factor);
-        vertices[10].x *= factor;
-        vertices[10].y *= factor;
-        vertices[10].z *= factor;
-        NuLgtSeed = laser->seed;
-        f32 step = laser->segment_length / length;
-        if (1.0f < step) {
-            step = 1.0f;
-        }
-        f32 u = NuLgtArcMtl[0].u0, u1 = NuLgtArcMtl[0].u1;
-        vertices[4].w = 1.0f;
-        vertices[4].x = vertices[6].x;
-        vertices[4].y = vertices[6].y;
-        vertices[4].z = vertices[6].z;
-        NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
-        NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
-        vertices[1].x = vertices[4].x;
-        vertices[1].y = vertices[4].y;
-        vertices[1].z = vertices[4].z;
-        vertices[3].x = vertices[4].x;
-        vertices[3].y = vertices[4].y;
-        vertices[3].z = vertices[4].z;
-        f32 progress = 0.0f;
-        do {
-            f32 next = progress + step;
-            if (next >= 1.0f) {
-                vertices[5].x = vertices[6].x + vertices[7].x;
-                vertices[5].y = vertices[6].y + vertices[7].y;
-                vertices[5].z = vertices[6].z + vertices[7].z;
-                u = (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) * (1.0f - progress) / step + NuLgtArcMtl[0].u1;
-            } else {
-                i32 angle = ((i32)(32768.0f * next) >> 1) & 0x7fff;
-                vertices[5].x = next * vertices[7].x + vertices[6].x + vertices[10].x * NuTrigTable[angle];
-                vertices[5].y = next * vertices[7].y + vertices[6].y + vertices[10].y * NuTrigTable[angle];
-                vertices[5].z = next * vertices[7].z + vertices[6].z + vertices[10].z * NuTrigTable[angle];
-            }
+    if (NuRndrBeginSceneEx(-1, -2, 0)) {
+        ++NuPrimCSPos;
+        NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_PS2);
+        NuPrim2DBegin(0, 5, NuLgtArcMtl[0].material);
+        NULGTARCLASER *laser = NuLgtArcLaserData;
+        for (i32 i = 0; i < NuLgtArcLaserCnt; ++i, ++laser) {
+            vertices[4].x = laser->start.x;
+            vertices[4].y = laser->start.y;
+            vertices[4].z = laser->start.z;
+            vertices[4].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
+            vertices[5].x = laser->end.x;
+            vertices[5].y = laser->end.y;
+            vertices[5].z = laser->end.z;
             vertices[5].w = 1.0f;
             NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
-            f32 reciprocal = 1.0f / vertices[5].w;
-            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], reciprocal);
-            f32 jitter_x = 0.0f, jitter_y = 0.0f;
-            if (1.0f - 1.5f * step > progress && NuLgtSeed != 0) {
-                f32 random = (f32)((NuLgtRand() & 0xff) - 128);
-                jitter_x = perpendicular.x * random * laser->wobble * reciprocal;
-                jitter_y = perpendicular.y * random * laser->wobble * reciprocal;
+            if (!(vertices[4].w >= 0.5f) && !(vertices[5].w >= 0.5f))
+                continue;
+            if (vertices[4].w < 0.5f) {
+                f32 numerator = vertices[5].w - 0.5f;
+                f32 denominator = vertices[5].w - vertices[4].w;
+                vertices[6].x = (laser->start.x - laser->end.x) * numerator / denominator + laser->end.x;
+                vertices[6].y = (laser->start.y - laser->end.y) * numerator / denominator + laser->end.y;
+                vertices[6].z = (laser->start.z - laser->end.z) * numerator / denominator + laser->end.z;
+                vertices[6].w = 1.0f;
+            } else {
+                vertices[6].x = laser->start.x;
+                vertices[6].y = laser->start.y;
+                vertices[6].z = laser->start.z;
+                vertices[6].w = 1.0f;
             }
-            vertices[0].x = vertices[5].x - perpendicular.x * reciprocal + jitter_x;
-            vertices[0].y = vertices[5].y - perpendicular.y * reciprocal + jitter_y;
-            vertices[0].z = vertices[5].z;
-            vertices[2].x = perpendicular.x * reciprocal + vertices[5].x + jitter_x;
-            vertices[2].y = perpendicular.y * reciprocal + vertices[5].y + jitter_y;
-            vertices[2].z = vertices[5].z;
-            if (!(vertices[0].x < -50.0f && vertices[1].x < 50.0f) &&
-                !(vertices[0].x > 700.0f && vertices[1].x > 700.0f) &&
-                !(vertices[0].y < -50.0f && vertices[1].y < -50.0f) &&
-                !(vertices[0].y > 530.0f && vertices[1].y > 530.0f)) {
-                NuLgtArcVertex(&vertices[0], laser->colour, u, v0);
-                NuLgtArcVertex(&vertices[1], laser->colour, u1, v0);
-                NuLgtArcVertex(&vertices[2], laser->colour, u, v1);
-                NuLgtArcVertex(&vertices[1], laser->colour, u1, v0);
-                NuLgtArcVertex(&vertices[3], laser->colour, u1, v1);
-                NuLgtArcVertex(&vertices[2], laser->colour, u, v1);
+            f32 dx = vertices[6].x - laser->end.x;
+            f32 dy = vertices[6].y - laser->end.y;
+            f32 dz = vertices[6].z - laser->end.z;
+            sqrt((double)(dx * dx + dy * dy + dz * dz));
+            if (vertices[5].w < 0.5f) {
+                f32 denominator = vertices[4].w - vertices[5].w;
+                f32 numerator = vertices[4].w - 0.5f;
+                vertices[7].x = (laser->end.x - laser->start.x) * numerator / denominator + laser->start.x;
+                vertices[7].y = (laser->end.y - laser->start.y) * numerator / denominator + laser->start.y;
+                vertices[7].z = (laser->end.z - laser->start.z) * numerator / denominator + laser->start.z;
+                vertices[7].w = 1.0f;
+            } else {
+                vertices[7].x = laser->end.x;
+                vertices[7].y = laser->end.y;
+                vertices[7].z = laser->end.z;
+                vertices[7].w = 1.0f;
             }
-            vertices[1].x = vertices[0].x;
-            vertices[1].y = vertices[0].y;
-            vertices[1].z = vertices[0].z;
-            vertices[3].x = vertices[2].x;
-            vertices[3].y = vertices[2].y;
-            vertices[3].z = vertices[2].z;
-            progress = next;
-        } while (1.0f > progress);
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[6], clip);
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            NuVec4MtxTransformVU0(&vertices[5], &vertices[7], clip);
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+            NUVEC perpendicular = {(vertices[5].y - vertices[4].y) * ((f32)nurndr_pixel_width / 240.0f),
+                                   vertices[4].x - vertices[5].x, 0.0f};
+            NuVecNorm(&perpendicular, &perpendicular);
+            perpendicular.x *= (((f32)nurndr_pixel_width * 150.0f) / 240.0f) * laser->width;
+            perpendicular.y *= laser->width * 150.0f;
+            vertices[7].x -= vertices[6].x;
+            vertices[7].y -= vertices[6].y;
+            vertices[7].z -= vertices[6].z;
+            vertices[7].w -= vertices[6].w;
+            f32 length =
+                NuFsqrt(vertices[7].x * vertices[7].x + vertices[7].y * vertices[7].y + vertices[7].z * vertices[7].z);
+            if (!(length > 0.0f))
+                continue;
+            vertices[10].x = laser->bend.x;
+            vertices[10].y = laser->bend.y;
+            vertices[10].z = laser->bend.z;
+            f32 factor =
+                vertices[10].x * vertices[10].x + vertices[10].y * vertices[10].y + vertices[10].z * vertices[10].z;
+            if (factor > 0.0f)
+                factor = laser->bend_amount / NuFsqrt(factor);
+            vertices[10].x *= factor;
+            vertices[10].y *= factor;
+            vertices[10].z *= factor;
+            NuLgtSeed = laser->seed;
+            f32 step = laser->segment_length / length;
+            if (1.0f < step) {
+                step = 1.0f;
+            }
+            f32 u = NuLgtArcMtl[0].u0, u1 = NuLgtArcMtl[0].u1;
+            vertices[4].w = 1.0f;
+            vertices[4].x = vertices[6].x;
+            vertices[4].y = vertices[6].y;
+            vertices[4].z = vertices[6].z;
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            vertices[1].x = vertices[4].x;
+            vertices[1].y = vertices[4].y;
+            vertices[1].z = vertices[4].z;
+            vertices[3].x = vertices[4].x;
+            vertices[3].y = vertices[4].y;
+            vertices[3].z = vertices[4].z;
+            f32 progress = 0.0f;
+            do {
+                f32 next = progress + step;
+                if (next >= 1.0f) {
+                    vertices[5].x = vertices[6].x + vertices[7].x;
+                    vertices[5].y = vertices[6].y + vertices[7].y;
+                    vertices[5].z = vertices[6].z + vertices[7].z;
+                    u = (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) * (1.0f - progress) / step + NuLgtArcMtl[0].u1;
+                } else {
+                    i32 angle = ((i32)(32768.0f * next) >> 1) & 0x7fff;
+                    vertices[5].x = next * vertices[7].x + vertices[6].x + vertices[10].x * NuTrigTable[angle];
+                    vertices[5].y = next * vertices[7].y + vertices[6].y + vertices[10].y * NuTrigTable[angle];
+                    vertices[5].z = next * vertices[7].z + vertices[6].z + vertices[10].z * NuTrigTable[angle];
+                }
+                vertices[5].w = 1.0f;
+                NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
+                f32 reciprocal = 1.0f / vertices[5].w;
+                NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], reciprocal);
+                f32 jitter_x = 0.0f, jitter_y = 0.0f;
+                if (1.0f - 1.5f * step > progress && NuLgtSeed != 0) {
+                    f32 random = (f32)((NuLgtRand() & 0xff) - 128);
+                    jitter_x = perpendicular.x * random * laser->wobble * reciprocal;
+                    jitter_y = perpendicular.y * random * laser->wobble * reciprocal;
+                }
+                vertices[0].x = vertices[5].x - perpendicular.x * reciprocal + jitter_x;
+                vertices[0].y = vertices[5].y - perpendicular.y * reciprocal + jitter_y;
+                vertices[0].z = vertices[5].z;
+                vertices[2].x = perpendicular.x * reciprocal + vertices[5].x + jitter_x;
+                vertices[2].y = perpendicular.y * reciprocal + vertices[5].y + jitter_y;
+                vertices[2].z = vertices[5].z;
+                if (!(vertices[0].x < -50.0f && vertices[1].x < 50.0f) &&
+                    !(vertices[0].x > 700.0f && vertices[1].x > 700.0f) &&
+                    !(vertices[0].y < -50.0f && vertices[1].y < -50.0f) &&
+                    !(vertices[0].y > 530.0f && vertices[1].y > 530.0f)) {
+                    NuLgtArcVertex(&vertices[0], laser->colour, u, v0);
+                    NuLgtArcVertex(&vertices[1], laser->colour, u1, v0);
+                    NuLgtArcVertex(&vertices[2], laser->colour, u, v1);
+                    NuLgtArcVertex(&vertices[1], laser->colour, u1, v0);
+                    NuLgtArcVertex(&vertices[3], laser->colour, u1, v1);
+                    NuLgtArcVertex(&vertices[2], laser->colour, u, v1);
+                }
+                vertices[1].x = vertices[0].x;
+                vertices[1].y = vertices[0].y;
+                vertices[1].z = vertices[0].z;
+                vertices[3].x = vertices[2].x;
+                vertices[3].y = vertices[2].y;
+                vertices[3].z = vertices[2].z;
+                progress = next;
+            } while (1.0f > progress);
+        }
+        NuPrim2DEnd();
+        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
+        NuRndrEndSceneEx(0);
+        NuLgtArcLaserOldCnt = NuLgtArcLaserCnt;
+        NuLgtArcLaserCnt = 0;
+        if (!paused)
+            ++NuLgtArcLaserFrame;
     }
-    NuPrim2DEnd();
-    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
-    NuRndrEndSceneEx(0);
-    NuLgtArcLaserOldCnt = NuLgtArcLaserCnt;
-    NuLgtArcLaserCnt = 0;
-    if (!paused)
-        ++NuLgtArcLaserFrame;
     NuScratchRelease();
 }
 
@@ -19158,10 +19158,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
             sort->sort_pri &= 0x1ffff;
             if (render_plane != 0)
                 sort->sort_pri += render_plane_offset;
-            if (sort_list == NULL) {
-                sort->sys_next = NULL;
-                sort_list = sort;
-            } else {
+            if (sort_list != NULL) {
                 const i32 key = sort->sort_pri;
                 NUSORTPRI *previous = NULL;
                 NUSORTPRI *current = sort_list;
@@ -19176,6 +19173,9 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
                     sort->sys_next = sort_list;
                     sort_list = sort;
                 }
+            } else {
+                sort->sys_next = NULL;
+                sort_list = sort;
             }
             ++used_sort_pris;
         }

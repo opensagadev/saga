@@ -2491,8 +2491,9 @@ void NuMusic::Process(f32 delta) {
 
     f32 duck_target = 1.0f;
     for (i32 vi = 0; vi < 2; ++vi) {
-        Track *track = this->voices[vi].tracks[this->voices[vi].track_index];
-        if (track != NULL && this->voices[vi].status == VOICE_STATUS_PLAYING_LOADED) {
+        Voice *voice = &this->voices[vi];
+        Track *track = voice->tracks[voice->track_index];
+        if (track != NULL && voice->status == VOICE_STATUS_PLAYING_LOADED) {
             duck_target = MIN(duck_target, track->duck_volume);
             this->duck_gain = duck_target;
 
@@ -2513,7 +2514,7 @@ void NuMusic::Process(f32 delta) {
 
     for (i32 vi = 0; vi < 2; ++vi) {
         Voice *voice = &this->voices[vi];
-        Track *track = this->voices[vi].tracks[this->voices[vi].track_index];
+        Track *track = voice->tracks[voice->track_index];
         i32 key_status = NuSound3StreamKeyStatus(voice->stream_index);
         if (key_status == NUSOUND_STEREO_STREAM_INACTIVE) {
             NuSound3StopStereoStream(voice->stream_index);

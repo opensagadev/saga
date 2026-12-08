@@ -711,39 +711,37 @@ NuSoundSample *NuSoundSystem::AddSample(const char *name, FileType file_type, Nu
     NuFileNormalise(buf, 0x100, buf);
 
     NuSoundSample *sample = GetSample(buf);
-    if (sample != NULL) {
-        return sample;
-    }
+    if (sample == NULL) {
+        if (feed_type == NuSoundSource::FeedType::ZERO) {
+            sample = (NuSoundSample *)_AllocMemory(MemoryDiscipline::SCRATCH, 0x80, 4,
+                                                   "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:646");
+            if (sample == NULL) {
+                return NULL;
+            }
 
-    if (feed_type == NuSoundSource::FeedType::ZERO) {
-        sample = (NuSoundSample *)_AllocMemory(MemoryDiscipline::SCRATCH, 0x80, 4,
-                                               "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:646");
-        if (sample == NULL) {
+            new (sample) NuSoundSample(buf, NuSoundSource::FeedType::ZERO);
+        } else if (feed_type == NuSoundSource::FeedType::STREAMING) {
+
+            sample = (NuSoundSample *)_AllocMemory(MemoryDiscipline::SCRATCH, 0x9c, 4,
+                                                   "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:654");
+            if (sample == NULL) {
+                return NULL;
+            }
+
+            new (sample) NuSoundStreamingSample(buf);
+        } else {
             return NULL;
         }
 
-        new (sample) NuSoundSample(buf, NuSoundSource::FeedType::ZERO);
-    } else if (feed_type == NuSoundSource::FeedType::STREAMING) {
+        // NuSoundSample and NuSoundDecoder share the intrusive links at +0x20.
+        // The system's first offset list is the target's global sample/source
+        // list, despite the provisional decoder_list name in this reconstruction.
+        this->decoder_list.PushBack(reinterpret_cast<NuSoundDecoder *>(sample));
+        i32 hash = GenerateHash(buf);
+        sample->next = this->samples[hash];
+        this->samples[hash] = sample;
 
-        sample = (NuSoundSample *)_AllocMemory(MemoryDiscipline::SCRATCH, 0x9c, 4,
-                                               "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:654");
-        if (sample == NULL) {
-            return NULL;
-        }
-
-        new (sample) NuSoundStreamingSample(buf);
-    } else {
-        return NULL;
     }
-
-    // NuSoundSample and NuSoundDecoder share the intrusive links at +0x20.
-    // The system's first offset list is the target's global sample/source
-    // list, despite the provisional decoder_list name in this reconstruction.
-    this->decoder_list.PushBack(reinterpret_cast<NuSoundDecoder *>(sample));
-    i32 hash = GenerateHash(buf);
-    sample->next = this->samples[hash];
-    this->samples[hash] = sample;
-
     return sample;
 }
 
