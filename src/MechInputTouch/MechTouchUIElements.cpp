@@ -468,9 +468,9 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
 }
 
 void MechTouchUITexButton::Process(float) {
-    ProcessScale(FRAMETIME);
-    ProcessAlpha(FRAMETIME);
-    visible = alpha > 0.001f;
+    scale.Process(FRAMETIME);
+    alpha.Process(FRAMETIME);
+    visible = alpha.value > 0.001f;
 }
 
 MechTouchUITexButton::~MechTouchUITexButton() {
@@ -697,7 +697,7 @@ void MechTouchUICharIcon::Process(float) {
     const u8 was_disabled = disabled;
     SetupDisabled();
     if (field_0x45 == 0 && was_disabled != disabled) {
-        if (!fade.IsActive()) {
+        if (fade.IsFinished()) {
             const f32 destination = disabled != 0 ? 0.3f : 1.0f;
             const f32 start = *fade.target;
             fade.elapsed = 0.0f;
@@ -1077,8 +1077,9 @@ void RndrTexQuad(f32 x, f32 y, f32 width, f32 height, i32 colour, numtl_s *mater
 }
 
 void MechTouchUITexButton::Render() {
-    RndrTexQuad((position.x + 1.0f) * 0.5f, (1.0f - position.y) * 0.5f, scale * radius.x, radius.y * scale,
-                static_cast<i32>((static_cast<u32>(static_cast<i32>(alpha * 128.0f)) << 24) | 0x808080), material, 0);
+    RndrTexQuad((position.x + 1.0f) * 0.5f, (1.0f - position.y) * 0.5f, scale.value * radius.x, radius.y * scale.value,
+                static_cast<i32>((static_cast<u32>(static_cast<i32>(alpha.value * 128.0f)) << 24) | 0x808080), material,
+                0);
 }
 
 void RndrTexQuad3D(VuMtx const &matrix, i32 colour, numtl_s *material) {
@@ -1091,16 +1092,8 @@ void RndrTexQuad3D(VuMtx const &matrix, i32 colour, numtl_s *material) {
 }
 
 MechTouchUITexButton::MechTouchUITexButton(VuVec const &pos, float radius) : MechTouchUIElement(pos, radius) {
-    alpha_target = &alpha;
-    alpha_elapsed = 0.0f;
-    alpha_duration = -1.0f;
-    alpha_delay = 0.0f;
-    scale_target = &scale;
-    scale_elapsed = 0.0f;
-    scale_duration = -1.0f;
-    scale_delay = 0.0f;
-    alpha_from = alpha_to = alpha = 1.0f;
-    scale_from = scale_to = scale = 1.0f;
+    alpha.from = alpha.to = alpha.value = 1.0f;
+    scale.from = scale.to = scale.value = 1.0f;
     material = NuMtlCreate(1);
     material->attribs.cull_mode = 2;
     material->attribs.z_mode = 1;

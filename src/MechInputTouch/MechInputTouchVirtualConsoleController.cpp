@@ -79,10 +79,10 @@ void VirtualControlDPad_LockButton::Process(float) {
     const f32 desired_y = position.y - (dpad->radius.y * 0.75f + button_radius_y);
     position.x = MAX(button_radius_x - 0.975f, MIN(desired_x, 0.1f));
     position.y = MAX(button_radius_y - 0.975f, MIN(desired_y, 1.0f - button_radius_y));
-    alpha_to = alpha = hovered != 0 ? 1.0f : 0.4f;
-    alpha_elapsed = alpha_duration;
-    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
-    scale_elapsed = scale_duration;
+    alpha.to = alpha.value = hovered != 0 ? 1.0f : 0.4f;
+    alpha.elapsed = alpha.duration;
+    scale.to = scale.value = hovered != 0 ? 1.2f : 1.0f;
+    scale.elapsed = scale.duration;
 }
 
 void VirtualControlDPad_OnDown_Callback(MechTouchUIElement &element, TouchHolder &touch) {
@@ -114,15 +114,16 @@ void VirtualControlButton::Process(float) {
         MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
     }
 
-    alpha_to = alpha = hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
-    alpha_elapsed = alpha_duration;
-    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
-    scale_elapsed = scale_duration;
+    alpha.to = alpha.value =
+        hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
+    alpha.elapsed = alpha.duration;
+    scale.to = scale.value = hovered != 0 ? 1.2f : 1.0f;
+    scale.elapsed = scale.duration;
     if (MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) {
         const f32 pulse =
             1.0f +
             0.05f * NU_SIN_LUT(static_cast<i32>(MechInputTouchVirtualConsoleController::s_noInputTimer * 65536.0f));
-        scale_to = scale = scale * pulse;
+        scale.to = scale.value = scale.value * pulse;
     }
 }
 
@@ -142,9 +143,9 @@ void VirtualControlDPad::Process(float elapsed) {
     if (MechInputTouchVirtualConsoleController::s_noInputTimer >= 0.0f &&
         (owner != NULL || SuperOptions.dpad_locked == 0 || GetMenuID() == 25)) {
         const f32 opacity = owner != NULL ? 0.75f : 0.4f;
-        alpha = opacity;
-        alpha_to = opacity;
-        alpha_elapsed = alpha_duration;
+        alpha.value = opacity;
+        alpha.to = opacity;
+        alpha.elapsed = alpha.duration;
     }
     disabled = !(!(MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) && owner != NULL) &&
                SuperOptions.dpad_locked != 0 && GetMenuID() != 25;
@@ -152,14 +153,14 @@ void VirtualControlDPad::Process(float elapsed) {
 
     if (timer < 0.0f) {
         visible = 1;
-        if (scale_duration < 0.0f || scale_elapsed >= scale_duration + scale_delay) {
+        if (scale.IsFinished()) {
             const f32 pulse = 1.0f + 0.05f * NU_SIN_LUT(static_cast<i32>(timer * 65536.0f));
-            scale_elapsed = scale_duration;
-            alpha = 0.75f;
-            alpha_to = 0.75f;
-            scale = pulse;
-            scale_to = pulse;
-            alpha_elapsed = alpha_duration;
+            scale.elapsed = scale.duration;
+            alpha.value = 0.75f;
+            alpha.to = 0.75f;
+            scale.value = pulse;
+            scale.to = pulse;
+            alpha.elapsed = alpha.duration;
         }
     }
 
@@ -209,39 +210,39 @@ void VirtualControlDPad::Render() {
     f32 centre_y = 1.0f - position.y;
     centre_x = 0.5f * centre_x;
     centre_y = 0.5f * centre_y;
-    const f32 scaled_x = radius.x * scale;
-    const f32 scaled_y = radius.y * scale;
+    const f32 scaled_x = radius.x * scale.value;
+    const f32 scaled_y = radius.y * scale.value;
     const bool all_active =
         (GetMenuID() == 25 && owner != NULL) || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f;
 
     const f32 bottom_factor = stick_values.y > 0.2f || all_active ? 0.75f : 0.5f;
     const f32 arrow_radius = !NuIOS_IsSmallScreen() ? 0.035f : 0.07f;
     numtl_s *arrow = arrow_material;
-    i32 colour = (static_cast<i32>(128.0f * alpha * bottom_factor) << 24) | 0x808080;
-    f32 arrow_height = arrow_radius * scale;
+    i32 colour = (static_cast<i32>(128.0f * alpha.value * bottom_factor) << 24) | 0x808080;
+    f32 arrow_height = arrow_radius * scale.value;
     f32 aspect = GetAspectRatio();
     const f32 vertical_offset = 0.4f * scaled_y;
     RndrTexQuad(centre_x, centre_y + vertical_offset, aspect * arrow_height, arrow_height, colour, arrow, 0x8000);
 
     const f32 left_factor = stick_values.x < -0.2f || all_active ? 1.0f : 0.5f;
     arrow = arrow_material;
-    colour = (static_cast<i32>(128.0f * alpha * left_factor) << 24) | 0x808080;
-    arrow_height = arrow_radius * scale;
+    colour = (static_cast<i32>(128.0f * alpha.value * left_factor) << 24) | 0x808080;
+    arrow_height = arrow_radius * scale.value;
     aspect = GetAspectRatio();
     const f32 horizontal_offset = scaled_x * 0.4f;
     RndrTexQuad(centre_x - horizontal_offset, centre_y, aspect * arrow_height, arrow_height, colour, arrow, 0xc000);
 
     const f32 top_factor = stick_values.y < -0.2f || all_active ? 1.0f : 0.5f;
     arrow = arrow_material;
-    colour = (static_cast<i32>(128.0f * alpha * top_factor) << 24) | 0x808080;
-    arrow_height = arrow_radius * scale;
+    colour = (static_cast<i32>(128.0f * alpha.value * top_factor) << 24) | 0x808080;
+    arrow_height = arrow_radius * scale.value;
     aspect = GetAspectRatio();
     RndrTexQuad(centre_x, centre_y - vertical_offset, aspect * arrow_height, arrow_height, colour, arrow, 0);
 
     const f32 right_factor = stick_values.x > 0.2f || all_active ? 1.0f : 0.5f;
     arrow = arrow_material;
-    colour = (static_cast<i32>(128.0f * alpha * right_factor) << 24) | 0x808080;
-    arrow_height = arrow_radius * scale;
+    colour = (static_cast<i32>(128.0f * alpha.value * right_factor) << 24) | 0x808080;
+    arrow_height = arrow_radius * scale.value;
     aspect = GetAspectRatio();
     RndrTexQuad(centre_x + horizontal_offset, centre_y, aspect * arrow_height, arrow_height, colour, arrow, 0x4000);
 
@@ -253,10 +254,10 @@ void VirtualControlDPad::Render() {
         mover_position.z = position.z;
         mover_position.w = position.w;
         mover.radius = button_mover->radius;
-        mover.scale_to = mover.scale = button_mover->scale;
-        mover.scale_elapsed = mover.scale_duration;
+        mover.scale.to = mover.scale.value = button_mover->scale.value;
+        mover.scale.elapsed = mover.scale.duration;
         if (owner != NULL) {
-            mover.scale_to = mover.scale = 1.1f;
+            mover.scale.to = mover.scale.value = 1.1f;
         }
         mover.MechTouchUITexButton::Render();
     }
@@ -410,8 +411,8 @@ VirtualControlButtonMover::VirtualControlButtonMover(MechInputTouchVirtualConsol
 VirtualControlDPad::VirtualControlDPad(NuVec2 const &pos, float radius, MechInputTouchVirtualConsoleController &console)
     : MechTouchUITexButton(VuVec(pos.x, pos.y, 0.0f, 1.0f), radius), controller(&console), mover(console) {
     on_down = VirtualControlDPad_OnDown_Callback;
-    scale_to = scale = 0.0f;
-    scale_elapsed = scale_duration;
+    scale.to = scale.value = 0.0f;
+    scale.elapsed = scale.duration;
     stick_values.x = 0.0f;
     stick_values.y = 0.0f;
     UpdateTexture(console.s_textures[4]);
@@ -477,11 +478,11 @@ void MechInputTouchVirtualConsoleController::UpdateButtonPositions() {
 void VirtualControlButtonMover::Process(float elapsed) {
     pulse_phase += static_cast<i32>(elapsed * 65536.0f);
     f32 pulse = 1.0f + 0.1f * NU_SIN_LUT(pulse_phase);
-    scale_to = scale = pulse;
-    scale_elapsed = scale_duration;
+    scale.to = scale.value = pulse;
+    scale.elapsed = scale.duration;
 
     if (owner != NULL) {
-        scale_to = scale = 1.1f;
+        scale.to = scale.value = 1.1f;
         position.x = owner->touch_position.x + drag_offset.x;
         position.y = owner->touch_position.y + drag_offset.y;
         if (NuIOS_IsSmallScreen()) {
@@ -636,13 +637,13 @@ void MechInputTouchVirtualConsoleController::Activate() {
     pad->position.y = SuperOptions.left_control_y;
 
     if (!SuperOptions.dpad_locked || GetMenuID() != -1) {
-        pad->alpha = 1.0f;
-        pad->alpha_to = 1.0f;
-        pad->scale = 1.0f;
-        pad->scale_to = 1.0f;
-        pad->alpha_elapsed = pad->alpha_duration;
+        pad->alpha.value = 1.0f;
+        pad->alpha.to = 1.0f;
+        pad->scale.value = 1.0f;
+        pad->scale.to = 1.0f;
+        pad->alpha.elapsed = pad->alpha.duration;
         pad->visible = 1;
-        pad->scale_elapsed = pad->scale_duration;
+        pad->scale.elapsed = pad->scale.duration;
     }
 
     if (GetMenuID() != -1) {

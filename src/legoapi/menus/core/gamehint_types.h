@@ -58,12 +58,12 @@ struct MechHintUIButton : MechTouchUITexButton {
             slide_delay = 0.0f;
             active_hint = NULL;
             slide_duration = blend;
-            alpha_from = *alpha_target;
+            alpha.from = *alpha.target;
             pulse_active = 0;
-            alpha_to = 0.0f;
-            alpha_elapsed = 0.0f;
-            alpha_delay = 0.0f;
-            alpha_duration = blend;
+            alpha.to = 0.0f;
+            alpha.elapsed = 0.0f;
+            alpha.delay = 0.0f;
+            alpha.duration = blend;
         }
     }
     void Show(HINT_s *hint) {
@@ -85,11 +85,11 @@ struct MechHintUIButton : MechTouchUITexButton {
         slide_elapsed = 0.0f;
         slide_delay = 0.0f;
         slide_duration = blend;
-        alpha_from = *alpha_target;
-        alpha_to = 1.0f;
-        alpha_elapsed = 0.0f;
-        alpha_duration = blend;
-        alpha_delay = 0.0f;
+        alpha.from = *alpha.target;
+        alpha.to = 1.0f;
+        alpha.elapsed = 0.0f;
+        alpha.duration = blend;
+        alpha.delay = 0.0f;
     }
     void StartPulse() {
         static f32 PulseAgainTime = 2.0f;
@@ -104,9 +104,10 @@ struct MechHintUIButton : MechTouchUITexButton {
         LEVEL_OBJECT_RUNTIME *icon = &WORLD->lev_objs[0xd4];
         if (icon->active == 0)
             return;
-        const f32 opacity = alpha;
+        const f32 opacity = alpha.value;
         const u16 angle = static_cast<u16>((NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5f) * 65536.0f);
-        DrawPanel3DObject(position.x, position.y, 1.0f, scale, scale, scale, 0, angle, 0, &icon->special, 2, opacity);
+        DrawPanel3DObject(position.x, position.y, 1.0f, scale.value, scale.value, scale.value, 0, angle, 0,
+                          &icon->special, 2, opacity);
     }
 
     void Process(float elapsed) override {
@@ -119,13 +120,13 @@ struct MechHintUIButton : MechTouchUITexButton {
         HINT_s *next_hint = pending_hint;
         const u8 was_pulsing = pulse_active;
         if (hovered) {
-            scale_to = 0.6f;
-            scale = scale_to;
+            scale.to = 0.6f;
+            scale.value = scale.to;
         } else {
-            scale_to = 0.5f;
-            scale = scale_to;
+            scale.to = 0.5f;
+            scale.value = scale.to;
         }
-        scale_elapsed = scale_duration;
+        scale.elapsed = scale.duration;
         ProcessSlide(elapsed);
         position.x = slide;
         if (next_hint != NULL && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay))
