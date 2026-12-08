@@ -1972,14 +1972,14 @@ void InitGameAfterConfig(void) {
                     level->area_level_index = area_level;
                     level->area_index = area_index;
                 }
-                if (level->area_index != 0xff) {
+                if (level->area_index != -1) {
                     AREADATA *level_area = &ADataList[static_cast<i8>(level->area_index)];
                     level->episode_index = level_area->episode_index;
                     if ((level_area->flags & 1) != 0) {
                         level->camera_judder_distance = 0x32;
                         level->unknown_0da = 0x14;
                     }
-                    if (level->episode_index != 0xff && (level_area->flags & 0x106) == 0 &&
+                    if (level->episode_index != -1 && (level_area->flags & 0x106) == 0 &&
                         (level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)
                         level->flags |= 0x2000;
                     found = true;

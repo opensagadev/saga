@@ -4804,7 +4804,7 @@ static void DrawParaphernalia(GameObject_s *object) {
             reflected = object->apiobj.field_0x138;
             CharScene_Draw(WORLD, object->id, &matrix, object->field_0x1088 ? &reflected : NULL);
         } else if (object->id == id_CATAPULT && (object->field_0x7a5 != 0x0a || (object->context_flags & 0x40) == 0 ||
-                                                 object->quick_shoot_bolt_id != -1 ||
+                                                 static_cast<i8>(object->quick_shoot_bolt_id) != -1 ||
                                                  (object->context_animation_timer < 0.5f &&
                                                   PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest))) {
             dco_prerotatez = 0xc000;
