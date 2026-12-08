@@ -548,138 +548,148 @@ static void SockDataError() {
 
 extern "C" {
     void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
+        SOCKSEGMENT *segment;
+        SOCK *sock;
+        SOCK *other;
+        i32 i;
+        i32 j;
+        i32 n;
+        i32 ignore_y;
+        f32 distance_from_start;
+        i32 segment_count;
+        i32 other_segment_count;
+        i32 k;
+        i32 other_segment;
+
         if (sock_sys == NULL)
             return;
 
-        SOCK *sock = sock_sys->sock;
-        for (i32 sock_index = 0; sock_index < 0x40; ++sock_index, ++sock) {
-            if (sock->valid != 0) {
-
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->cam_rotations = static_cast<SOCKROT *>(buf->void_ptr);
-                buf->void_ptr = SockRailAngles(sock, sock->cam, sock->cam_rotations);
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->mid_rotations = static_cast<SOCKROT *>(buf->void_ptr);
-                buf->void_ptr = SockRailAngles(sock, sock->mid, sock->mid_rotations);
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKSEGMENT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->segments = static_cast<SOCKSEGMENT *>(buf->void_ptr);
-                SOCKSEGMENT *segment = sock->segments;
-                f32 distance_from_start = 0.0f;
-                for (i32 segment_index = 0; segment_index < sock->cam->length; ++segment_index, ++segment) {
-                    i32 next = (segment_index + 1) % sock->cam->length;
-                    if ((sock->flags & 1) == 0) {
-                        NuVecSurfaceNormal(&segment->planes[0], &sock->a->pts[segment_index],
-                                           &sock->b->pts[segment_index], &sock->d->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[1], &sock->a->pts[next], &sock->b->pts[next],
-                                           &sock->b->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[2], &sock->b->pts[next], &sock->c->pts[next],
-                                           &sock->c->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[3], &sock->c->pts[next], &sock->d->pts[next],
-                                           &sock->d->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[4], &sock->d->pts[next], &sock->a->pts[next],
-                                           &sock->a->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[5], &sock->b->pts[next], &sock->a->pts[next],
-                                           &sock->c->pts[next]);
-                        NuVecAdd(&segment->midpoint, &sock->a->pts[segment_index], &sock->b->pts[segment_index]);
-                        NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->c->pts[segment_index]);
-                        NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->d->pts[segment_index]);
-                        NuVecScale(&segment->midpoint, &segment->midpoint, 0.25f);
-                        NuVecAdd(&segment->next_midpoint, &sock->a->pts[next], &sock->b->pts[next]);
-                        NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->c->pts[next]);
-                        NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->d->pts[next]);
-                        NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.25f);
-                        segment->min = segment->max = sock->a->pts[segment_index];
-                        AdjustMinMaxBox(&sock->b->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->c->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->d->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->a->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->b->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->c->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->d->pts[next], &segment->min, &segment->max);
-                    } else {
-                        NuVecAdd(&segment->midpoint, &sock->a->pts[segment_index], &sock->b->pts[segment_index]);
-                        NuVecScale(&segment->midpoint, &segment->midpoint, 0.5f);
-                        NuVecAdd(&segment->next_midpoint, &sock->a->pts[next], &sock->b->pts[next]);
-                        NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.5f);
-                        segment->min = segment->max = sock->a->pts[segment_index];
-                        AdjustMinMaxBox(&sock->b->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->a->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->b->pts[next], &segment->min, &segment->max);
-                    }
-                    if (sock->mid != NULL)
-                        segment->length = NuVecDist(&sock->mid->pts[segment_index], &sock->mid->pts[next], NULL);
-                    else
-                        segment->length = NuVecDist(&sock->segments[segment_index].midpoint,
-                                                    &sock->segments[segment_index].next_midpoint, NULL);
-                    segment->distance_from_start = distance_from_start;
-                    distance_from_start += segment->length;
-                }
-                if (sock->mid != NULL) {
-                    sock->unknown_98 = SplineLength(sock->mid, sock->looping);
-                } else {
-                    sock->unknown_98 = 0.0f;
-                    i32 segment_count;
-                    if (sock->looping != 0)
-                        segment_count = sock->length + 1;
-                    else
-                        segment_count = sock->length;
-                    for (i32 segment_index = 0; segment_index < segment_count; ++segment_index) {
-                        sock->unknown_98 += NuVecDist(&sock->segments[segment_index].midpoint,
-                                                      &sock->segments[segment_index].next_midpoint, NULL);
-                    }
-                }
-                buf->void_ptr = segment;
+        sock = sock_sys->sock;
+        for (i = 0; i < 0x40; ++i, ++sock) {
+            if (sock->valid == 0)
+                continue;
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
+                SockDataError();
+                return;
             }
+            sock->cam_rotations = static_cast<SOCKROT *>(buf->void_ptr);
+            buf->void_ptr = SockRailAngles(sock, sock->cam, sock->cam_rotations);
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
+                SockDataError();
+                return;
+            }
+            sock->mid_rotations = static_cast<SOCKROT *>(buf->void_ptr);
+            buf->void_ptr = SockRailAngles(sock, sock->mid, sock->mid_rotations);
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKSEGMENT) >= buf_end.addr) {
+                SockDataError();
+                return;
+            }
+            sock->segments = static_cast<SOCKSEGMENT *>(buf->void_ptr);
+            segment = sock->segments;
+            distance_from_start = 0.0f;
+            for (j = 0; j < sock->cam->length; ++j, ++segment) {
+                n = (j + 1) % sock->cam->length;
+                if ((sock->flags & 1) == 0) {
+                    NuVecSurfaceNormal(&segment->planes[0], &sock->a->pts[j],
+                                       &sock->b->pts[j], &sock->d->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[1], &sock->a->pts[n], &sock->b->pts[n],
+                                       &sock->b->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[2], &sock->b->pts[n], &sock->c->pts[n],
+                                       &sock->c->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[3], &sock->c->pts[n], &sock->d->pts[n],
+                                       &sock->d->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[4], &sock->d->pts[n], &sock->a->pts[n],
+                                       &sock->a->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[5], &sock->b->pts[n], &sock->a->pts[n],
+                                       &sock->c->pts[n]);
+                    NuVecAdd(&segment->midpoint, &sock->a->pts[j], &sock->b->pts[j]);
+                    NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->c->pts[j]);
+                    NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->d->pts[j]);
+                    NuVecScale(&segment->midpoint, &segment->midpoint, 0.25f);
+                    NuVecAdd(&segment->next_midpoint, &sock->a->pts[n], &sock->b->pts[n]);
+                    NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->c->pts[n]);
+                    NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->d->pts[n]);
+                    NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.25f);
+                    segment->min = segment->max = sock->a->pts[j];
+                    AdjustMinMaxBox(&sock->b->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->c->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->d->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->a->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->b->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->c->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->d->pts[n], &segment->min, &segment->max);
+                } else {
+                    NuVecAdd(&segment->midpoint, &sock->a->pts[j], &sock->b->pts[j]);
+                    NuVecScale(&segment->midpoint, &segment->midpoint, 0.5f);
+                    NuVecAdd(&segment->next_midpoint, &sock->a->pts[n], &sock->b->pts[n]);
+                    NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.5f);
+                    segment->min = segment->max = sock->a->pts[j];
+                    AdjustMinMaxBox(&sock->b->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->a->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->b->pts[n], &segment->min, &segment->max);
+                }
+                if (sock->mid != NULL)
+                    segment->length = NuVecDist(&sock->mid->pts[j], &sock->mid->pts[n], NULL);
+                else
+                    segment->length = NuVecDist(&sock->segments[j].midpoint,
+                                                &sock->segments[j].next_midpoint, NULL);
+                segment->distance_from_start = distance_from_start;
+                distance_from_start += segment->length;
+            }
+            if (sock->mid != NULL) {
+                sock->unknown_98 = SplineLength(sock->mid, sock->looping);
+            } else {
+                sock->unknown_98 = 0.0f;
+                if (sock->looping != 0)
+                    n = sock->length + 1;
+                else
+                    n = sock->length;
+                for (j = 0; j < n; ++j) {
+                    sock->unknown_98 += NuVecDist(&sock->segments[j].midpoint,
+                                                  &sock->segments[j].next_midpoint, NULL);
+                }
+            }
+            buf->void_ptr = segment;
         }
 
         buf->addr = ALIGN(buf->addr, 16);
         sock = sock_sys->sock;
-        for (i32 sock_index = 0; sock_index < 0x40; ++sock_index, ++sock) {
+        for (i = 0; i < 0x40; ++i, ++sock) {
             if (sock->valid == 0)
                 continue;
-            SOCK *other = sock_sys->sock;
-            for (i32 other_index = 0; other_index < 0x40; ++other_index, ++other) {
-                if (sock_index == other_index || other->valid == 0)
-                    continue;
-                i32 ignore_y;
-                if ((sock->flags & 1) != 0 || (other->flags & 1) != 0)
-                    ignore_y = 1;
-                else
-                    ignore_y = 0;
-                if (sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z ||
-                    sock->min.z > other->max.z ||
-                    (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y))) {
-                    SetSockBit(sock, other_index);
-                } else {
-                    i32 segment_count = sock->length;
-                    if (sock->looping != 0)
-                        ++segment_count;
-                    i32 other_segment_count = other->length;
-                    if (other->looping != 0)
-                        ++other_segment_count;
-                    for (i32 segment_index = 0; segment_index < segment_count; ++segment_index) {
-                        for (i32 other_segment = 0; other_segment < other_segment_count; ++other_segment) {
-                            if (sock->segments[segment_index].max.x >= other->segments[other_segment].min.x &&
-                                sock->segments[segment_index].min.x <= other->segments[other_segment].max.x &&
-                                sock->segments[segment_index].max.z >= other->segments[other_segment].min.z &&
-                                sock->segments[segment_index].min.z <= other->segments[other_segment].max.z &&
-                                (ignore_y ||
-                                 (sock->segments[segment_index].max.y >= other->segments[other_segment].min.y &&
-                                  sock->segments[segment_index].min.y <= other->segments[other_segment].max.y))) {
-                                goto next_sock_pair;
+            other = sock_sys->sock;
+            for (j = 0; j < 0x40; ++other, ++j) {
+                if (j != i && other->valid != 0) {
+                    if ((sock->flags & 1) != 0 || (other->flags & 1) != 0)
+                        ignore_y = 1;
+                    else
+                        ignore_y = 0;
+                    if (sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z ||
+                        sock->min.z > other->max.z ||
+                        (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y))) {
+                        SetSockBit(sock, j);
+                    } else {
+                        segment_count = sock->length;
+                        if (sock->looping != 0)
+                            ++segment_count;
+                        other_segment_count = other->length;
+                        if (other->looping != 0)
+                            ++other_segment_count;
+                        for (k = 0; k < segment_count; ++k) {
+                            for (other_segment = 0; other_segment < other_segment_count; ++other_segment) {
+                                if (sock->segments[k].max.x >= other->segments[other_segment].min.x &&
+                                    sock->segments[k].min.x <= other->segments[other_segment].max.x &&
+                                    sock->segments[k].max.z >= other->segments[other_segment].min.z &&
+                                    sock->segments[k].min.z <= other->segments[other_segment].max.z &&
+                                    (ignore_y ||
+                                     (sock->segments[k].max.y >= other->segments[other_segment].min.y &&
+                                      sock->segments[k].min.y <= other->segments[other_segment].max.y))) {
+                                    goto next_sock_pair;
+                                }
                             }
                         }
+                        SetSockBit(sock, j);
                     }
-                    SetSockBit(sock, other_index);
                 }
             next_sock_pair:;
             }
