@@ -99,10 +99,10 @@ struct MechAutoJumpConnection {
     AIPATH_s *path;
     AIPATHCNX_s *connection;
     i32 direction;
-    u8 active;
-    u8 use_path_direction;
-    u8 is_using;
-    u8 allow_streak;
+    bool active;
+    bool use_path_direction;
+    bool is_using;
+    bool allow_streak;
     f32 cooldown;
     u32 base_colour;
     u32 colour;
