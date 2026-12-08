@@ -5686,7 +5686,8 @@ void do_Pad_flymode_camera(edcam_s *camera, float delta_time, nupad_s *pad) {
 
 extern "C" {
     void do_Pad_Standard_camera(edcam_s *camera, f32 delta_time, nupad_s *pad) {
-        NUVEC movement = {0.0f, 0.0f, 0.0f};
+        NUVEC movement;
+        movement.x = movement.y = movement.z = 0.0f;
         if (!pad->is_valid)
             return;
 
