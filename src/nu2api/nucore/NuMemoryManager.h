@@ -241,6 +241,7 @@ class NuMemoryManager {
     void SetOverrideCategory(u16 category);
     void SetOverrideCategoryBGThread(u16 category);
     void SortLargeBin(u32 index);
+    void SortDirtyLargeBins();
     FreeHeader *SortLargeBinSegment(FreeHeader *header, u32 count);
     void UnTouchAllBlocks();
     void ValidateBlock(void *ptr);

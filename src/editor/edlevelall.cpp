@@ -6350,7 +6350,12 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
             if (current == NULL)
                 current = entry->item.ed_class->interface->GetNextObject(NULL);
         } while (current != entry->item.object && --remaining != 0);
-        object = previous;
+        if (previous != NULL) {
+            ClassObject selected = {entry->item.ed_class, previous, NULL};
+            theClassEditor.SelectObject(selected, 0);
+            theClassEditor.ViewSelected();
+        }
+        return;
     }
     if (object != NULL) {
         ClassObject selected = {entry->item.ed_class, object, NULL};
