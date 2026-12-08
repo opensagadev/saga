@@ -7476,50 +7476,53 @@ static void DodgeCode(GameObject_s *object, i32 action_pressed, i32 jump_pressed
         if (object->pad_gamepad->input_magnitude <= (data->walk_speed + data->run_speed) * 0.5f) {
             BOLT_s *bolt = FindIncomingBolt(object, 1, 1);
             object->incoming_bolt = bolt;
-            if (bolt == NULL)
-                return;
-            if (action_pressed == 0)
-                return;
+            if (bolt != NULL) {
+                if (action_pressed != 0) {
+                    const i16 previous_animation = object->context_animation;
+                    NUVEC dodge_direction = bolt->field_0xac;
+                    NuVecRotateY(&dodge_direction, &dodge_direction, 0x4000);
 
-            const i16 previous_animation = object->context_animation;
-            NUVEC dodge_direction = bolt->field_0xac;
-            NuVecRotateY(&dodge_direction, &dodge_direction, 0x4000);
-
-            if (object->field_0xe21_bit5) {
-                if (object->field_0xe12 == 0x26)
-                    object->context_animation = 0x4f;
-                else
-                    object->context_animation = 0x26;
-            } else {
-                const f32 side = (object->apiobj.collision_position.x - bolt->position.x) * dodge_direction.x +
-                                 (object->apiobj.collision_position.z - bolt->position.z) * dodge_direction.z;
-                object->context_animation = side < 0.0f ? 0x4f : 0x26;
-            }
-            object->field_0xe12 = object->context_animation;
-
-            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
-                object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-                if (object->context_animation_timer > 0.0f) {
-                    object->character_context = 0x25;
-                    object->blowup_target = NULL;
-                    object->landing_followup = 2;
-                    ResetAnimPacket(&object->apiobj.anim_packet, -1);
-                    if (object->context_animation == 0x58 && object->pad_gamepad->input_magnitude > 0.0f) {
-                        object->force_target = NULL;
+                    if (object->field_0xe21_bit5) {
+                        if (object->field_0xe12 == 0x26)
+                            object->context_animation = 0x4f;
+                        else
+                            object->context_animation = 0x26;
                     } else {
-                        object->force_target = bolt->owner;
-                        if (FaceOpponent(object, NULL) != 0) {
-                            object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
-                            object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
+                        const f32 side = (object->apiobj.collision_position.x - bolt->position.x) * dodge_direction.x +
+                                         (object->apiobj.collision_position.z - bolt->position.z) * dodge_direction.z;
+                        if (side < 0.0f)
+                            object->context_animation = 0x4f;
+                        else
+                            object->context_animation = 0x26;
+                    }
+                    object->field_0xe12 = object->context_animation;
+
+                    if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
+                        object->context_animation_timer =
+                            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                        if (object->context_animation_timer > 0.0f) {
+                            object->character_context = 0x25;
+                            object->blowup_target = NULL;
+                            object->landing_followup = 2;
+                            ResetAnimPacket(&object->apiobj.anim_packet, -1);
+                            if (object->context_animation == 0x58 && object->pad_gamepad->input_magnitude > 0.0f) {
+                                object->force_target = NULL;
+                            } else {
+                                object->force_target = bolt->owner;
+                                if (FaceOpponent(object, NULL) != 0) {
+                                    object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
+                                    object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
+                                }
+                            }
+                            if (object->apiobj.player_controlled) {
+                                Hint_SetComplete(0x265);
+                            }
                         }
                     }
-                    if (object->apiobj.player_controlled) {
-                        Hint_SetComplete(0x265);
+                    if (object->character_context != 0x25) {
+                        object->context_animation = previous_animation;
                     }
                 }
-            }
-            if (object->character_context != 0x25) {
-                object->context_animation = previous_animation;
             }
         }
     }
