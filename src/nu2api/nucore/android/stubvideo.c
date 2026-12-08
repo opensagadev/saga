@@ -13,6 +13,7 @@ i32 PS2_VREZ_W = 640;
 i32 PS2_VREZ_H = 224;
 i32 PS2_SREZ_W = 4096;
 i32 PS2_SREZ_H = 4096;
+volatile i32 nuvideo_global_vbcnt = 0;
 
 i32 ScreenDumpAviBegin(i32, char *, i32, i32, i32, i32, f32, f32, i32) {
     STUBBED();

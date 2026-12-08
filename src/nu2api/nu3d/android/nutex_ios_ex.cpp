@@ -25,13 +25,6 @@
 i32 g_loadDefaultTexture;
 GLuint g_lastBound2DTexIds[16];
 GLuint g_lastBoundCubeTexIds[16];
-GLuint g_earlyColorFramebuffer;
-GLuint g_defaultFramebuffer;
-GLuint g_currentFramebuffer;
-GLuint g_earlyColorMSAAFramebuffer;
-i32 g_depthMSAARenderbuffer;
-i32 g_earlyColorMSAARenderbuffer;
-SAGA_HOST_WEAK GLuint g_earlyColorTexture = 0;
 
 u32 g_textureHash;
 i32 skipLoop;
