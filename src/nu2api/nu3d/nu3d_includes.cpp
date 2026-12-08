@@ -7793,39 +7793,19 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
 
         for (i32 group = 0; group < 3; ++group) {
             if ((flags & CurveGroupMasks[group]) != 0) {
-                f32 decoded =
-                    DecodeAni4Quat3Scalar(anim, key_stride, constants, curves[0], quarter, fraction, keys, scale_min);
-                f32 delta = decoded - group_values[0];
-                if (group == 1) {
-                    delta = WrapAni4BlendRotation(delta);
-                }
-                if (root_translation != NULL) {
-                    root_translation->x = decoded;
-                }
-                group_values[0] += delta * blend;
-
-                decoded =
-                    DecodeAni4Quat3Scalar(anim, key_stride, constants, curves[1], quarter, fraction, keys, scale_min);
-                delta = decoded - group_values[1];
-                if (group == 1) {
-                    delta = WrapAni4BlendRotation(delta);
-                }
-                if (root_translation != NULL) {
-                    root_translation->y = decoded;
-                }
-                group_values[1] += delta * blend;
-
-                decoded =
-                    DecodeAni4Quat3Scalar(anim, key_stride, constants, curves[2], quarter, fraction, keys, scale_min);
-                delta = decoded - group_values[2];
-                if (group == 1) {
-                    delta = WrapAni4BlendRotation(delta);
-                }
-                if (root_translation != NULL) {
-                    root_translation->z = -decoded;
+                for (i32 component = 0; component < 3; ++component) {
+                    const f32 decoded = DecodeAni4Quat3Scalar(anim, key_stride, constants, curves[component], quarter,
+                                                              fraction, keys, scale_min);
+                    f32 delta = decoded - group_values[component];
+                    if (group == 1) {
+                        delta = WrapAni4BlendRotation(delta);
+                    }
+                    if (root_translation != NULL) {
+                        reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -decoded : decoded;
+                    }
+                    group_values[component] += delta * blend;
                 }
                 root_translation = NULL;
-                group_values[2] += delta * blend;
             } else if (group == 2) {
                 group_values[0] = group_values[0] * inverse_blend + blend;
                 group_values[1] = group_values[1] * inverse_blend + blend;
