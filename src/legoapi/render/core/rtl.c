@@ -172,7 +172,7 @@ static i32 rtl_dynamic_lights_enabled = 1;
 static i32 curr_version = 5;
 static f32 rtl_shadow_blend_rate = 2.0f;
 static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
-static i16 rtl_uid = 1;
+static u16 rtl_uid = 1;
 f32 edrtl_text_scale = 1.0f;
 static f32 default_modifiers = 1.0f;
 i32 modifier_cnt = 1;
@@ -428,16 +428,16 @@ extern "C" {
         return 0;
     }
 
-    bool rtlDynamicEnable(i32 id, i32 enabled) {
+    i32 rtlDynamicEnable(i32 id, i32 enabled) {
         if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max)
-            return false;
+            return 0;
         rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
         if (light != NULL) {
             i32 previous = !light->disabled;
             light->disabled = enabled == 0;
             return previous;
         }
-        return false;
+        return 0;
     }
 
     i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
@@ -591,7 +591,7 @@ extern "C" {
                     // Stop at a full cell instead of wrapping the count.
                     if (*indices == 127)
                         return;
-                    ++*indices;
+                    *indices += 1;
                     indices[*indices] = static_cast<char>(index);
                     ++buffer->addr;
                     ++index;
@@ -1448,9 +1448,9 @@ extern "C" {
         i32 index = light - curr_set->lights;
         for (rtl_s *entry = curr_set->lights; entry < &curr_set->lights[128]; ++entry) {
             if (entry->field_79 >= index)
-                --entry->field_79;
+                entry->field_79 -= 1;
             if (entry->field_7a >= index)
-                --entry->field_7a;
+                entry->field_7a -= 1;
         }
         rtl_s *next = light + 1;
         while (light < &curr_set->lights[128] && light->type != 0) {
@@ -3005,9 +3005,8 @@ void SelectPrevRTL() {
         i32 count = 0;
         light = curr_rtl;
         while (count < 128) {
-            if (light != curr_set->lights)
-                --light;
-            else
+            --light;
+            if (light < curr_set->lights)
                 light = &curr_set->lights[127];
             if (light->type != 0 && light->field_7a == -1)
                 break;
@@ -3509,7 +3508,7 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
     f32 desired_intensity;
     f32 desired_dispersion;
     if (nearest_index != -1) {
-        if (!(nearest_distance <= set->burnouts[nearest_index].field_1c)) {
+        if (nearest_distance > set->burnouts[nearest_index].field_1c) {
             f32 fraction =
                 (nearest_distance - set->burnouts[nearest_index].field_1c) / set->burnouts[nearest_index].field_20;
             desired_threshold =
@@ -3605,7 +3604,7 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
 
 extern "C" void edrtlCalculateBurnoutEx(burnset_s *set, NuBloomParameters *parameters, NUVEC *camera_position,
                                         f32 frame_time) {
-    memcpy(parameters, &set->parameters, sizeof(*parameters));
+    *reinterpret_cast<burn_parameters_s *>(parameters) = set->parameters;
     edrtlCalculateBurnout(set, &parameters->threshold, &parameters->intensity, &parameters->blur_iterations,
                           camera_position, frame_time);
 }
@@ -3645,7 +3644,7 @@ static i32 edrtlProc(float delta_time, nupad_s *pad) {
 }
 
 static void edrtlDrawCursor() {
-    nuvtx_tc1_s line[2];
+    nuvtx_tc1_s line[3];
     line[0].position.x = pcpos.x - cursor_size;
     line[0].position.y = pcpos.y;
     line[0].position.z = pcpos.z;
@@ -4052,11 +4051,13 @@ static void edrtlDrawBurnInfo() {
         y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Default Falloff: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->field_55c));
-        y += 2 * height;
+        y += height;
+        y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Current Global Scale/Intensity: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->parameters_copy.field_14));
     } else {
         NuQFntPrintEx(system_qfont, x, y, 16, "NO BURNSET LOADED");
+        y += height;
     }
 }
 

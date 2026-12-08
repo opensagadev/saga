@@ -1852,7 +1852,7 @@ void SenateA_Init(WORLDINFO_s *world) {
 
 void NewTown_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "dummy_exp8");
-    char buf[0x18];
+    char buf[32];
     i32 i = 1;
     for (;;) {
         sprintf(buf, "Pop_%d_House_61", i);

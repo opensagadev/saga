@@ -183,7 +183,7 @@ SOCKPOSITION *TempBestSPos;
 i32 TempSPosCount;
 NUVEC temp_pos;
 SOCKPOSITION TempSPos;
-u32 TempSLoc[2];
+u64 TempSLoc;
 i32 complexsockposition_forcesock = -1;
 
 static NUVEC temp_sockmidpos;
@@ -423,8 +423,7 @@ extern "C" {
                 }
                 sprintf(name, "%s%.2i", tSockLIMIT, i);
                 sock->limit = NuSplineFind(gscn, name);
-                sock->max = sock->a->pts[0];
-                sock->min = sock->max;
+                sock->min = sock->max = sock->a->pts[0];
                 for (j = 0; j < len; j++) {
                     AdjustMinMaxBox(&sock->a->pts[j], &sock->min, &sock->max);
                     AdjustMinMaxBox(&sock->b->pts[j], &sock->min, &sock->max);
@@ -723,7 +722,7 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
         (u16)(sock->mid_rotations[segment].y +
               (f32)RotDiff(sock->mid_rotations[segment].y, sock->mid_rotations[next].y) * position->ratio);
 
-    position->distance = position->ratio + (f32)position->location.segment;
+    position->distance = (f32)position->location.segment + position->ratio;
     position->normalized_distance = position->distance / (f32)(sock->looping != 0 ? sock->length + 1 : sock->length);
 }
 
@@ -839,7 +838,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
                 SockSysPointAlongMID(sock, result, &temp_sockmidpos);
                 distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
                 FillSockPosition(sock_sys, result);
-                memcpy(TempSLoc, result, sizeof(TempSLoc));
+                TempSLoc = *(u64 *)result;
                 break;
             }
         } else
@@ -918,7 +917,7 @@ extern "C" {
                             best = &positions[candidate_count];
                             best_distance = distance;
                         }
-                        candidate_mask |= 1U << (prior_sock & 0x1f);
+                        candidate_mask |= 1U << prior_sock;
                         ++candidate_count;
                         if (candidate_count == 4) {
                             break;
@@ -952,7 +951,7 @@ extern "C" {
         result->candidate_count = (i8)candidate_count;
         TempBestSPos = best;
         TempSPosCount = candidate_count;
-        memcpy(TempSLoc, result, sizeof(TempSLoc));
+        TempSLoc = *(u64 *)result;
     }
 
     void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
@@ -1528,7 +1527,7 @@ extern "C" {
         sockpar_sock->terrain_camera_inactive = 0;
 
         NuFParPushComCTX(parser, SockSys_ConfigKeywords);
-        while (NuStrICmp(parser->word_buf, "sock_end") != 0) {
+        while (NuStrICmp(parser->line_buf, "sock_end") != 0) {
             if (NuFParGetWord(parser) != 0) {
                 NuFParInterpretWordCTX(parser, context);
             }
@@ -1536,6 +1535,7 @@ extern "C" {
                 return;
         }
         NuFParPopCom(parser);
+        return;
     }
 
     void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32, VARIPTR *buf, VARIPTR *buf_end, NUGSCN *gscn) {

@@ -4774,7 +4774,11 @@ extern "C" {
         f32 saturation = 0.0f;
         f32 intensity = 1.0f;
         if (stage != nullptr) {
-            time = ((stage->next != nullptr ? stage->next->time : 1.0f) + stage->time) * 0.5f;
+            if (stage->next != nullptr) {
+                time = (stage->next->time + stage->time) * 0.5f;
+            } else {
+                time = (1.0f + stage->time) * 0.5f;
+            }
             hue = stage->hue;
             saturation = stage->saturation;
             intensity = stage->value;
@@ -5024,7 +5028,7 @@ extern "C" {
 
     void cbInteractMenuKeySelect(eduimenu_s *menu) {
         u32 modifiers;
-        char text[16];
+        char text[2];
         i32 key = NuKeyGet(&modifiers);
         if (key >= 0) {
             text[0] = NuKeyToAscii(key, modifiers & 1);

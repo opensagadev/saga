@@ -1961,9 +1961,8 @@ i32 FindMtlInHGObj(nugscn_s *scene, i32 material_type) {
 }
 
 i32 FindTexAnimFromMtl(nugscn_s *scene, numtl_s *material) {
-    nutexanim_s *animations = static_cast<nutexanim_s *>(scene->texture_anims);
     for (i32 animation_index = 0; animation_index < scene->num_texture_anims; ++animation_index) {
-        if (animations[animation_index].material == material) {
+        if (static_cast<nutexanim_s *>(scene->texture_anims)[animation_index].material == material) {
             return animation_index + 1;
         }
     }

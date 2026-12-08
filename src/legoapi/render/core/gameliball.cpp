@@ -11788,8 +11788,8 @@ void edanimDetermineNearestAnim(float distance) {
         return;
     }
 
-    nuhspecial_s special;
     NUVEC delta;
+    nuhspecial_s special;
     if (edanim_nearest != -1) {
         NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
         NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
@@ -11824,11 +11824,11 @@ void edanimDetermineNearestParticle(float distance) {
         edanim_nearest_particle = -1;
         return;
     }
+    NUVEC delta;
+    NUVEC world_position;
     nuhspecial_s special;
     NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
     NUVEC *base_position = NuSpecialGetPos(&special);
-    NUVEC delta;
-    NUVEC world_position;
     if (edanim_nearest_particle != -1) {
         NuVecAdd(
             &world_position, base_position,
@@ -11856,11 +11856,11 @@ void edanimDetermineNearestSound(float distance) {
         edanim_nearest_sound = -1;
         return;
     }
+    NUVEC delta;
+    NUVEC world_position;
     nuhspecial_s special;
     NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
     NUVEC *base_position = NuSpecialGetPos(&special);
-    NUVEC delta;
-    NUVEC world_position;
     if (edanim_nearest_sound != -1) {
         NuVecAdd(&world_position, base_position,
                  reinterpret_cast<NUVEC *>(AnimParams[edanim_nearest_param_id].sound_positions[edanim_nearest_sound]));

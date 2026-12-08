@@ -155,7 +155,7 @@ i32 MakePlayerList(i32 count);
 // ---- Player/gameobject helpers (defined in players.cpp) ----
 
 void DrawOffsetCode(GameObject_s *obj, i32 param);
-extern "C" bool rtlDynamicEnable(i32 id, i32 param);
+extern "C" i32 rtlDynamicEnable(i32 id, i32 param);
 float GetHoverPosY(GameObject_s *obj);
 i32 Player_HasPurpleForce(GameObject_s *obj);
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object);
