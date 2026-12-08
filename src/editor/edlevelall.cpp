@@ -4187,11 +4187,11 @@ void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     EdSpecialObjectControl *control = reinterpret_cast<EdSpecialObjectControl *>(item->data);
     nuhspecial_s selected;
     NuSpecialClear(&selected);
-    char *name = reinterpret_cast<edui_prop_s *>(item)->property_text;
     for (Placeable *object = static_cast<Placeable *>(thePlaceableHelper.GetNextObject(NULL, SpecialObjectFilter));
          object != NULL;
          object = static_cast<Placeable *>(thePlaceableHelper.GetNextObject(object, SpecialObjectFilter))) {
-        if (NuStrICmp(name, const_cast<char *>(object->GetName())) == 0) {
+        if (NuStrICmp(reinterpret_cast<edui_prop_s *>(item)->property_text,
+                      const_cast<char *>(object->GetName())) == 0) {
             selected = *static_cast<SpecialObject *>(object)->GetNuHSpecial();
             break;
         }
