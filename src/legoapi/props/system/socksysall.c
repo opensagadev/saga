@@ -481,8 +481,13 @@ static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
 }
 
 static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
-    for (i32 point = 0; point < sock->cam->length; ++point, ++rotations) {
-        i32 samples[3];
+    i32 point;
+    i32 edge_count;
+    f32 midpoint_scale;
+    NUVEC previous_pos, position, next_pos;
+    u16 x[2], y[2];
+    i32 samples[3];
+    for (point = 0; point < sock->cam->length; ++point, ++rotations) {
         samples[0] = point - 1;
         if (samples[0] < 0)
             samples[0] = sock->cam->length - 1;
@@ -490,11 +495,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
         samples[2] = point + 1;
         if (samples[2] >= sock->cam->length)
             samples[2] = 0;
-        NUVEC previous_pos, position, next_pos;
-        f32 midpoint_scale;
         if (spline != NULL) {
-            position = spline->pts[samples[1]];
             previous_pos = spline->pts[samples[0]];
+            position = spline->pts[samples[1]];
             next_pos = spline->pts[samples[2]];
         } else {
             // These three fixed samples are the reference's corner-average path,
@@ -513,10 +516,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
             SOCK_RAIL_CORNER_SAMPLE(next_pos, samples[2]);
 #undef SOCK_RAIL_CORNER_SAMPLE
         }
-        u16 x[2], y[2];
         x[0] = x[1] = 0;
         y[0] = y[1] = 0;
-        i32 edge_count = 2;
+        edge_count = 2;
         if (point == 0) {
             if (sock->looping == 0) {
                 SockEdgeAnglesXY(&position, &next_pos, &x[0], &y[0]);
