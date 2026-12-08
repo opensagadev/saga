@@ -252,8 +252,10 @@ static i16 NuASin(f32 sin) {
 }
 }
 
-i16 NuACos(f32 cos) {
+extern "C" {
+static i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
+}
 }
 
 extern "C" {

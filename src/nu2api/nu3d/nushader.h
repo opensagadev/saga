@@ -143,10 +143,6 @@ extern "C" {
     void NuShaderObjectSetElementsfv_transpose(NUSHADEROBJECT *shader_object, i32 semantic, i32 first_element,
                                                i32 count, const f32 *values);
     NUSHADERPROGRAM *NuShaderProgramCreateIOS(const char *vertex_source, const char *fragment_source);
-    void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
-                                         i32 component_count);
-    void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
-                                           i32 component_count);
 #ifdef __cplusplus
 }
 #endif

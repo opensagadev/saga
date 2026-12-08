@@ -118,24 +118,26 @@ extern "C" {
 
     // Original 0x293488, 620 bytes. Negation precedes unsigned-to-float conversion.
     static void NuIOS_GetAlphaTestParameters(f32 parameters[2]) {
+        static const f32 oneOver255 = 1.0f / 255.0f;
+
         if (g_alphaTestEnabled != 0) {
             switch (g_alphaFunc) {
                 case 5:
                     parameters[0] = 1.0f;
-                    parameters[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(g_alphaRef) * oneOver255;
                     break;
                 case 3:
                     parameters[0] = -1.0f;
-                    parameters[1] = static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(-g_alphaRef) * oneOver255;
                     break;
                 case 6:
                     parameters[0] = 1.0f;
-                    parameters[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f) + (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(g_alphaRef) * oneOver255 + oneOver255;
                     break;
                 case 2:
                     parameters[0] = -1.0f;
-                    parameters[1] = static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f) > 0.0f
-                                        ? static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f)
+                    parameters[1] = static_cast<f32>(-g_alphaRef) * oneOver255 - oneOver255 > 0.0f
+                                        ? static_cast<f32>(-g_alphaRef) * oneOver255 - oneOver255
                                         : 0.0f;
                     break;
                 default:
@@ -150,27 +152,29 @@ extern "C" {
     }
 }
 
-// Original 0x2936f4, 163 bytes.
-extern "C" void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+extern "C" {
+    // Original 0x2936f4, 163 bytes.
+    static void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                 i32 component_count) {
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
-}
 
-// Original 0x293797, 170 bytes.
-extern "C" void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+    // Original 0x293797, 170 bytes.
+    static void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                   i32 component_count) {
-    register_index |= 0x8000;
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        register_index |= 0x8000;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
 }
