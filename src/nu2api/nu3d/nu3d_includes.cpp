@@ -20076,18 +20076,20 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             f32 oz = box.first.z - set.capsule_center.z;
             f32 dot = sx * ox + sy * oy + sz * oz;
             f32 projection = (1.0f / length) * dot;
-            f32 positive = (0.0f >= projection ? 0.0f : 1.0f) * projection;
+            f32 positive = (0.0f < projection ? 1.0f : 0.0f) * projection;
             f32 t = (positive <= 1.0f ? 1.0f : 0.0f) * positive + (1.0f < positive ? 1.0f : 0.0f);
             f32 distance = (ox * ox + oy * oy + oz * oz) + (length * t) * t - (dot + dot) * t;
             if (distance > radius * radius)
                 continue;
             VuVec minimum, maximum;
-            minimum.x = box.first.x - box.second.x;
-            minimum.z = box.first.z - box.second.z;
-            minimum.y = box.first.y - box.second.y;
-            maximum.x = box.first.x + box.second.x;
-            maximum.y = box.first.y + box.second.y;
-            maximum.z = box.first.z + box.second.z;
+            const f32 *center = &box.first.x;
+            const f32 *extent = &box.second.x;
+            f32 *box_min = &minimum.x;
+            f32 *box_max = &maximum.x;
+            for (i32 axis = 0; axis < 3; ++axis) {
+                box_min[axis] = center[axis] - extent[axis];
+                box_max[axis] = center[axis] + extent[axis];
+            }
             if (!testShadowExtrusion(minimum, maximum, i)) {
                 continue;
             }
