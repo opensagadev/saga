@@ -5329,8 +5329,8 @@ static void cbPtlCopySize(eduimenu_s *, eduiitem_s *item, u32) {
         }
         gradient = static_cast<edui_gradient_pick_s *>(grad_size_w_item);
     }
-    while (gradient->first_stage)
-        eduiGradStageDelete(gradient, gradient->first_stage);
+    for (edui_gradient_node_s *stage = gradient->first_stage; stage != NULL; stage = gradient->first_stage)
+        eduiGradStageDelete(gradient, stage);
     for (i32 i = 0; i < 8; ++i) {
         if (item->data == 1) {
             f32 grey = (effect->height_keys[i].value - effect->min_size) / (effect->max_size - effect->min_size);
