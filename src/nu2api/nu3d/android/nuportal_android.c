@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+u8 PortalVisiFlags[0x271] = {0};
+
 extern "C" void Initialise_PS(NUGSCN *scene) {
     scene->instance_visibility_flags = PortalVisiFlags;
 }
