@@ -295,10 +295,9 @@ void MechInputTouchVirtualConsoleController::Deactivate() {
         MechSystems::Get()->TouchUI().RemoveUIElement(*buttons[3]);
     }
 
-    MechTouchUIAnimation *animations = reinterpret_cast<MechTouchUIAnimation *>(reinterpret_cast<u8 *>(dpad) + 0x40);
-    animations[1].value = 0.0f;
-    animations[1].to = 0.0f;
-    animations[1].elapsed = animations[1].duration;
+    dpad->scale.value = 0.0f;
+    dpad->scale.to = 0.0f;
+    dpad->scale.elapsed = dpad->scale.duration;
     MechSystems::Get()->TouchUI().RemoveUIElement(*dpad);
     drag_touch = NULL;
     dpad->owner = NULL;
@@ -325,9 +324,8 @@ bool MechInputTouchVirtualConsoleController::OnRelease(GameObject_s &, TouchHold
         return false;
     }
 
-    MechTouchUIAnimation *animations = reinterpret_cast<MechTouchUIAnimation *>(reinterpret_cast<u8 *>(dpad) + 0x40);
-    animations[0].Start(*animations[0].target, 0.0f, 0.15f);
-    animations[1].Start(*animations[1].target, 0.0f, 0.15f);
+    dpad->alpha.Start(*dpad->alpha.target, 0.0f, 0.15f);
+    dpad->scale.Start(*dpad->scale.target, 0.0f, 0.15f);
     drag_touch = NULL;
     return false;
 }
@@ -349,12 +347,10 @@ bool MechInputTouchVirtualConsoleController::OnDown(GameObject_s &object, TouchH
     }
 
     if (drag_touch == NULL && touch.down_position.x < 0.0f) {
-        MechTouchUIElement *const pad = dpad;
+        VirtualControlDPad *const pad = dpad;
         if (s_noInputTimer >= 0.0f) {
-            MechTouchUIAnimation *animations =
-                reinterpret_cast<MechTouchUIAnimation *>(reinterpret_cast<u8 *>(pad) + 0x40);
-            animations[0].Start(*animations[0].target, 1.0f, 0.15f);
-            animations[1].Start(*animations[1].target, 1.0f, 0.15f);
+            pad->alpha.Start(*pad->alpha.target, 1.0f, 0.15f);
+            pad->scale.Start(*pad->scale.target, 1.0f, 0.15f);
             pad->position.x = touch.down_position.x;
             pad->position.y = touch.down_position.y;
         }
@@ -632,7 +628,7 @@ void MechInputTouchVirtualConsoleController::Activate() {
         MechSystems::Get()->TouchUI().AddUIElement(*buttons[3]);
     }
     MechSystems::Get()->TouchUI().AddUIElement(*dpad);
-    VirtualControlDPad *pad = static_cast<VirtualControlDPad *>(dpad);
+    VirtualControlDPad *pad = dpad;
     pad->position.x = SuperOptions.left_control_x;
     pad->position.y = SuperOptions.left_control_y;
 
@@ -652,8 +648,7 @@ void MechInputTouchVirtualConsoleController::Activate() {
             delete lock_button;
             lock_button = NULL;
         }
-        lock_button = reinterpret_cast<MechTouchUIElement *>(
-            new VirtualControlDPad_LockButton(*reinterpret_cast<VirtualControlDPad *>(dpad)));
+        lock_button = reinterpret_cast<MechTouchUIElement *>(new VirtualControlDPad_LockButton(*dpad));
         MechSystems::Get()->TouchUI().AddUIElement(*lock_button);
 
         if (button_mover != NULL) {
@@ -682,7 +677,7 @@ void MechInputTouchVirtualConsoleController::Update(NuInputTouchData const *) {
         const f32 dpad_size = small_screen ? 0.40f : 0.25f;
         const f32 aspect_radius = GetAspectRatio() * radius;
         const NuVec2 left_position = {SuperOptions.left_control_x, SuperOptions.left_control_y};
-        dpad = reinterpret_cast<MechTouchUIElement *>(new VirtualControlDPad(left_position, dpad_size, *this));
+        dpad = new VirtualControlDPad(left_position, dpad_size, *this);
 
         const f32 zero_x = 0.0f * aspect_radius;
         const f32 x = SuperOptions.right_control_x;
@@ -720,23 +715,21 @@ void MechInputTouchVirtualConsoleController::Update(NuInputTouchData const *) {
             }
             s_noInputTimer = 20.0f;
         } else {
-            MechTouchUIAnimation *animations =
-                reinterpret_cast<MechTouchUIAnimation *>(reinterpret_cast<u8 *>(dpad) + 0x40);
-            if (!animations[0].IsActive()) {
+            if (dpad->alpha.IsFinished()) {
                 if (lookAtMeBlendDone) {
                     s_noInputTimer -= FRAMETIME;
                 }
                 if (SuperOptions.dpad_locked && drag_touch == NULL && !lookAtMeBlendDone) {
-                    animations[0].Start(*animations[0].target, 1.0f, 0.3f);
-                    animations[1].Start(*animations[1].target, 1.0f, 0.3f);
+                    dpad->alpha.Start(*dpad->alpha.target, 1.0f, 0.3f);
+                    dpad->scale.Start(*dpad->scale.target, 1.0f, 0.3f);
                     lookAtMeBlendDone = true;
                 }
             }
             if (s_noInputTimer < -5.0f) {
                 s_noInputTimer = 20.0f;
                 if (SuperOptions.dpad_locked && drag_touch == NULL) {
-                    animations[0].Start(*animations[0].target, 0.0f, 0.3f);
-                    animations[1].Start(*animations[1].target, 0.0f, 0.3f);
+                    dpad->alpha.Start(*dpad->alpha.target, 0.0f, 0.3f);
+                    dpad->scale.Start(*dpad->scale.target, 0.0f, 0.3f);
                     lookAtMeBlendDone = false;
                 }
             }

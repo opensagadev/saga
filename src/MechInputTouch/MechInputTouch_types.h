@@ -82,6 +82,7 @@ struct ThingProcessData;
 struct ThingRenderData;
 struct ThingResetData;
 struct TouchHolder;
+struct VirtualControlDPad;
 struct WORLDINFO_s;
 struct nuvec_s;
 
@@ -679,7 +680,7 @@ struct MechInputTouchVirtualConsoleController : MechInputTouchMainController, Me
     TouchHolder *dpad_touch;
     TouchHolder *drag_touch;
     MechTouchUIElement *buttons[4];
-    MechTouchUIElement *dpad;
+    VirtualControlDPad *dpad;
     MechTouchUIElement *lock_button;
     MechTouchUIElement *button_mover;
 };
