@@ -2018,6 +2018,7 @@ void KillParts_ATAT(ADDPART_s *params, i32, i32 variant, GameObject_s *) {
 void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode, float vertical_scale,
                i32 use_vehicle_velocity, u16 *angle_override) {
     CHARACTERDATA *character = object->apiobj.character_data;
+    NUMTX matrix;
     if ((character->model_flags & 0x02000000) != 0 ||
         (character->game_character->flags_090 & GAMECHARACTER_FLAG_GRAB_DISABLED) != 0)
         return;
@@ -2036,7 +2037,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
             HUBMINIKITPIECE_s *piece = &pieces->pieces[i];
             if (!NuSpecialExistsFn(&piece->special))
                 continue;
-            NUMTX matrix = pieces->pieces[i].matrix;
+            matrix = pieces->pieces[i].matrix;
             NuMtxMul(&matrix, &matrix, &object->apiobj.field_0xb8);
             NUVEC momentum;
             SetKillPartMom(&momentum);
@@ -2102,7 +2103,6 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
                 nuhspecial_s *special = static_cast<nuhspecial_s *>(render->rigid_specials[joint]);
                 if (special == NULL)
                     continue;
-                NUMTX matrix;
                 NUVEC momentum;
                 ADDPART_s params;
                 if (VehicleArea != 0 && (object->apiobj.character_data->model_flags & 0x2000) != 0 &&
@@ -2175,7 +2175,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
         object->apiobj.character_data->game_character->field_0x28 > 0.0f) {
         nuhspecial_s *special = CharScene_FindHSpecial(WORLD, object->id);
         if (special != NULL) {
-            NUMTX matrix = object->apiobj.field_0xb8;
+            matrix = object->apiobj.field_0xb8;
             NUVEC momentum;
             SetKillPartMom(&momentum);
             NuVecScale(&momentum, &momentum, 4.0f);

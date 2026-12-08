@@ -1055,7 +1055,8 @@ void MoveBlocks(WORLDINFO_s *world, pushblock_s *block, i32 index, nuvec_s *velo
     }
     if (block->runtime_flags_0c8 & 8) {
         delta.y = velocity->y;
-        delta.x = delta.z = 0;
+        delta.x = 0;
+        delta.z = 0;
         block->position->y -= delta.y;
         block->ground_offset -= delta.y;
         pushblock_s *hit = BlockInBlock(world, block, index, &block->supporting_block);

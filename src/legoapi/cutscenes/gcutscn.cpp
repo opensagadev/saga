@@ -1644,19 +1644,21 @@ extern "C" {
 }
 
 f32 *NuGCutLocatorCalcMtx_3(NUGCUTLOCATOR_s *locator, numtx_s *mtx, float frame) {
-    ani3_animheader_s *animation = reinterpret_cast<ani3_animheader_s *>(locator->animation);
-    f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, 0, frame, NULL);
-    if ((*animation->node_flags & 1) != 0) {
-        NUANGVEC angles = {
-            static_cast<NUANG>(values[3] * 10430.378f),
-            static_cast<NUANG>(values[4] * 10430.378f),
-            static_cast<NUANG>(values[5] * 10430.378f),
-        };
+    NUVEC translation;
+    NUANGVEC angles;
+    f32 *values =
+        NuAnimCurveExtractAllNodeCurves_3(reinterpret_cast<ani3_animheader_s *>(locator->animation), 0, frame, NULL);
+    if ((*reinterpret_cast<ani3_animheader_s *>(locator->animation)->node_flags & 1) != 0) {
+        angles.x = static_cast<NUANG>(values[3] * 10430.378f);
+        angles.y = static_cast<NUANG>(values[4] * 10430.378f);
+        angles.z = static_cast<NUANG>(values[5] * 10430.378f);
         NuMtxSetRotateXYZ(mtx, &angles);
     } else {
         NuMtxSetIdentity(mtx);
     }
-    NUVEC translation = {values[0], values[1], values[2]};
+    translation.x = values[0];
+    translation.y = values[1];
+    translation.z = values[2];
     NuMtxTranslate(mtx, &translation);
     mtx->m02 = -mtx->m02;
     mtx->m12 = -mtx->m12;
