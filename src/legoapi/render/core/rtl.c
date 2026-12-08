@@ -3705,7 +3705,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
     switch (curr_set->lights[index].type) {
         case 1:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 4:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3713,7 +3713,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             NuVecSub(&line[1].position, &line[0].position, &line[1].position);
             edrtlRndrLine3d(line, NULL, NULL);
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 5:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3724,14 +3724,16 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             RndrOSphere(&curr_set->lights[index].position, 2.0f, colour, numsegs, mtls[rtl_zoff ? 1 : 0]);
             if (&curr_set->lights[index] == curr_rtl)
                 RndrOSquare(&curr_set->lights[index].position, 2.0f, -1, mtls[rtl_zoff ? 1 : 0]);
-            return;
+            break;
         case 2:
         case 3:
         case 6:
         case 7:
         case 8:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
+        default:
+            break;
     }
 #undef EDRTL_RADIUS_PAIR
 }
