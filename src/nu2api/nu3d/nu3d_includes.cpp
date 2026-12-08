@@ -14017,8 +14017,8 @@ extern "C" {
         }
 
         NUROOM &first = scene->rooms[candidates[0]];
-        NUROOM &second = scene->rooms[candidates[1]];
-        for (i32 first_portal = 0; first_portal < first.portal_count; ++first_portal) {
+        for (i16 first_portal = 0; first_portal < first.portal_count; ++first_portal) {
+            NUROOM &second = scene->rooms[candidates[1]];
             const i16 portal_index = first.portal_indices[first_portal];
             for (i32 second_portal = 0; second_portal < second.portal_count; ++second_portal) {
                 if (second.portal_indices[second_portal] == portal_index) {
