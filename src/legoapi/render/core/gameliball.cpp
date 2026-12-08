@@ -3323,9 +3323,9 @@ static void edptlcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     const u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edptl_switchtype_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edptlcbCancelSwitchTypeMenu, "Switch Type");
     if (edptl_switchtype_menu != NULL) {
-        eduiMenuAddItem(edptl_switchtype_menu, eduiItemCheckCreate(0, colours, edpp_ptls[edpp_nearest].switch_type == 0,
+        eduiMenuAddItem(edptl_switchtype_menu, eduiItemCheckCreate(0, colours, edpp_ptls[edpp_nearest].switch_type == 0 ? 1 : 0,
                                                                    1, edptlcbSetSwitchType, "None"));
-        eduiMenuAddItem(edptl_switchtype_menu, eduiItemCheckCreate(1, colours, edpp_ptls[edpp_nearest].switch_type == 1,
+        eduiMenuAddItem(edptl_switchtype_menu, eduiItemCheckCreate(1, colours, edpp_ptls[edpp_nearest].switch_type == 1 ? 1 : 0,
                                                                    1, edptlcbSetSwitchType, "Global Switch"));
         eduiMenuAttach(parent, edptl_switchtype_menu);
         edptl_switchtype_menu->x = parent->x + 10;
