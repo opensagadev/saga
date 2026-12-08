@@ -62,6 +62,7 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/nucore/nuhgobj.h"
+#include "legoapi/misc/supportall.h"
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
@@ -1006,6 +1007,70 @@ void HeadMovement(GameObject_s *object) {
             object->field_0x1089 = object->field_0x1089 + 1;
         }
     }
+}
+
+void CloakMovement(GameObject_s *object) {
+    const u8 index = object->field_0x1089;
+    if (index > 2) {
+        return;
+    }
+    GAMECHARACTERDATA_s *character = object->apiobj.character_data->game_character;
+    if (character->cloak_joint == -1) {
+        return;
+    }
+
+    f32 phase = NuFsqrt((object->joint_modifiers[index].rotation.z - character->field_0x60) /
+                        (character->field_0x5c - character->field_0x60));
+    f32 high_weight;
+    f32 low_weight;
+    if (LEGOACT_FALL != -1 &&
+        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL == object->apiobj.anim_packet.blend_animation_b
+                                                  : LEGOACT_FALL == object->apiobj.anim_packet.animation_index)) {
+        phase = FRAMETIME + FRAMETIME + phase;
+        if (phase > 1.0f) {
+            high_weight = 1.0f;
+            low_weight = 0.0f;
+        } else {
+            high_weight = phase * phase;
+            low_weight = 1.0f - high_weight;
+        }
+    } else {
+        phase = phase - (FRAMETIME + FRAMETIME);
+        if (phase < 0.0f) {
+            high_weight = 0.0f;
+            low_weight = 1.0f;
+        } else {
+            high_weight = phase * phase;
+            low_weight = 1.0f - high_weight;
+        }
+    }
+
+    const u8 current_index = object->field_0x1089;
+    const u32 current = current_index;
+    object->joint_modifiers[current].joint_index =
+        static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint);
+    character = object->apiobj.character_data->game_character;
+    const f32 angle = high_weight * character->field_0x5c + low_weight * character->field_0x60;
+    object->joint_modifiers[current].rotation.z = angle;
+    if (angle != 0.0f) {
+        object->joint_modifiers[current].flags =
+            static_cast<NUJOINTANIM_FLAGS>(NUJOINTANIM_ROTATION | NUJOINTANIM_LIMIT_ROTATION_Z);
+        character = object->apiobj.character_data->game_character;
+        if (character->field_0x5c < character->field_0x60) {
+            object->joint_modifiers[current].rotation_limit_start[2] =
+                static_cast<i16>(character->field_0x60 * 10430.378f);
+            object->joint_modifiers[current].rotation_limit_end[2] =
+                static_cast<i16>(character->field_0x5c * 10430.378f);
+        } else {
+            object->joint_modifiers[current].rotation_limit_start[2] =
+                static_cast<i16>(character->field_0x5c * 10430.378f);
+            object->joint_modifiers[current].rotation_limit_end[2] =
+                static_cast<i16>(character->field_0x60 * 10430.378f);
+        }
+    } else {
+        object->joint_modifiers[current].flags = static_cast<NUJOINTANIM_FLAGS>(0);
+    }
+    object->field_0x1089 = current_index + 1;
 }
 
 void HairMovement(GameObject_s *object) {

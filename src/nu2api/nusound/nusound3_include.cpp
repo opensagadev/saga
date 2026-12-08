@@ -215,6 +215,7 @@ static NuMusic *the_music_player = NULL;
 NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"IDENT", NuMusic::xsIdent},
     {"ID", NuMusic::xsIdent},
+    {"IDENT", NuMusic::xsIdent},
     {"INDEX", NuMusic::xsIndex},
     {"IX", NuMusic::xsIndex},
     {"NOMUSIC", NuMusic::xsNoMusic},

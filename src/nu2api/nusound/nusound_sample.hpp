@@ -73,7 +73,9 @@ class NuSoundSample : public NuSoundSource {
     }
     void CloseStream() override {
     }
-    bool IsStreamOpen() const override;
+    bool IsStreamOpen() const override {
+        return GetLoadState() == LoadState::LOADED;
+    }
     void RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBufferCallback> callback) override;
 
     ~NuSoundSample();

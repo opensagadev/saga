@@ -348,7 +348,6 @@ ORIGINAL_LINK_ORDER = [
     "gamelib/util/Utilities.cpp",
     "gamelib/util/Ftp.cpp",
     "gamelib/util/Nos.cpp",
-    "gamelib/util/Network_stubs.cpp",
     "gamelib/util/V2SessionManager.cpp",
     "gamelib/util/Stats.cpp",
     "gamelib/util/Refpack.cpp",

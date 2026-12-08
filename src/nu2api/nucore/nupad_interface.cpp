@@ -139,11 +139,6 @@ bool used_touch_IDs[10];
 i32 white = 0x32ffffff;
 i32 grey = 0x32646464;
 
-i32 NuInputDevicePS::GetIdentifierPS(u32) {
-    STUBBED();
-    return 0;
-}
-
 extern "C" {
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE

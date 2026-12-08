@@ -24534,7 +24534,9 @@ extern "C" i32 TerrainTrackBack(NUVEC *position, NUVEC *direction, f32 radius, f
         case 18:
         case 19:
         case 20:
-            *result = TerI->position;
+            result->x = TerI->position.x;
+            result->y = TerI->position.y;
+            result->z = TerI->position.z;
             break;
         case 1:
         case 2:
