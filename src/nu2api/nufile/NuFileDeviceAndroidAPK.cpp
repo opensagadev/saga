@@ -121,7 +121,7 @@ NuFileAndroidAPK::NuFileAndroidAPK(const char *filepath, NuFile::OpenMode::T mod
 }
 
 NuFileAndroidAPK *NuFileAndroidAPK::Open(const char *path, NuFile::OpenMode::T mode) {
-    if (mode == 1 || mode == 2) {
+    if (mode == NuFile::OpenMode::WRITE || mode == NuFile::OpenMode::APPEND) {
         return NULL;
     }
     AAsset *first_asset = AAssetManager_open(g_assetManager, path, AASSET_MODE_UNKNOWN);
