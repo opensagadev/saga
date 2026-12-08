@@ -109,7 +109,7 @@ i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
         context.field5_0x20 = 0;
         context.size3 = 0;
 
-        for (i32 i = 0; status == 1 && (context.flags & 2) == 0 && i < 2; i++) {
+        for (i32 i = 0; i < 2 && (context.flags & 2) == 0 && status == 1; i++) {
             context = this->file_loader->FillStreamBuffer(this->sound_buffers[i], loop);
             if (context.size2 != 0) {
                 this->some_count++;
