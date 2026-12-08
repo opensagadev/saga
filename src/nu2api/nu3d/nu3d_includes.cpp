@@ -275,15 +275,6 @@ static inline void FilterEnd(NuPostFilterGen *filter) {
 
 // ── Post-effect API ─────────────────────────────────────────────────────────
 
-static const VuVec unitCube[8] = {
-    {-1, -1, -1, 1}, {-1, 1, -1, 1}, {1, 1, -1, 1}, {1, -1, -1, 1},
-    {-1, -1, 1, 1},  {-1, 1, 1, 1},  {1, 1, 1, 1},  {1, -1, 1, 1},
-};
-static const VuVec halfUnitCube[8] = {
-    {-1, -1, 0, 1}, {-1, 1, 0, 1}, {1, 1, 0, 1}, {1, -1, 0, 1},
-    {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
-};
-
 template <typename T> struct LightObjectPool {
     union Slot {
         // Construction is explicit; reserving the pool must not construct every light.
@@ -2367,6 +2358,15 @@ OcclusionManager g_OcclusionManager;
 NUMTL *OccluderSet::ms_pZOnlyMtl3D;
 NUMTL *OccluderSet::ms_pZOnlyMtl2D;
 NUMTL *OccluderSet::ms_pAlphaMtl2D;
+static const VuVec unitCube[8] = {
+    {-1, -1, -1, 1}, {-1, 1, -1, 1}, {1, 1, -1, 1}, {1, -1, -1, 1},
+    {-1, -1, 1, 1},  {-1, 1, 1, 1},  {1, 1, 1, 1},  {1, -1, 1, 1},
+};
+static const VuVec halfUnitCube[8] = {
+    {-1, -1, 0, 1}, {-1, 1, 0, 1}, {1, 1, 0, 1}, {1, -1, 0, 1},
+    {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
+};
+
 NUMTX NuDynamicLight::cacheCameraView;
 NUMTX NuDynamicLight::cacheCameraProj;
 const NuVec NuVec::vnull(0, 0, 0);
