@@ -911,30 +911,26 @@ void PerformPauseButtonStuff() {
         if (GameMenuLevel == 0 && Paused != 0) {
             ResumeGame(0, 1);
         }
-        return;
-    }
-    if (GameMenuLevel == 0) {
-        PauseGame(0);
-        return;
-    }
-
-    if (GetMenuID() == 12) {
-        CharacterCustomiser->field_0xd17 = 1;
-        return;
-    }
-
-    const i32 menu_id = GetMenuID();
-    // Menu 22 is tested twice: the original list probably named two menus that share the ID.
-    if (menu_id == 1 || menu_id == 13 || menu_id == 17 || menu_id == 8 || menu_id == 16 || menu_id == 18 ||
-        menu_id == 14 || menu_id == 15 || menu_id == 20 || menu_id == 21 || menu_id == 1000 || menu_id == 22 ||
-        menu_id == 22 || menu_id == 33 || menu_id == 1008 || menu_id == 1016 || menu_id == 1012 ||
-        menu_id == 1013 || menu_id == 1017) {
-        GameMenu[GameMenuLevel].close_requested = 1;
-    } else {
-        MechInputTouchMainController *controller = MechSystems::Get()->active_main_controller;
-        if (controller != NULL) {
-            controller->button_pressed[3] = 1;
+    } else if (GameMenuLevel != 0) {
+        if (GetMenuID() == 12) {
+            CharacterCustomiser->field_0xd17 = 1;
+        } else {
+            const i32 menu_id = GetMenuID();
+            // Menu 22 is tested twice: the original list probably named two menus that share the ID.
+            if (menu_id == 1 || menu_id == 13 || menu_id == 17 || menu_id == 8 || menu_id == 16 || menu_id == 18 ||
+                menu_id == 14 || menu_id == 15 || menu_id == 20 || menu_id == 21 || menu_id == 1000 ||
+                menu_id == 22 || menu_id == 22 || menu_id == 33 || menu_id == 1008 || menu_id == 1016 ||
+                menu_id == 1012 || menu_id == 1013 || menu_id == 1017) {
+                GameMenu[GameMenuLevel].close_requested = 1;
+            } else {
+                MechInputTouchMainController *controller = MechSystems::Get()->active_main_controller;
+                if (controller != NULL) {
+                    controller->button_pressed[3] = 1;
+                }
+            }
         }
+    } else {
+        PauseGame(0);
     }
 }
 

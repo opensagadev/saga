@@ -19254,7 +19254,9 @@ extern "C" i32 NuSpecialForceToAlpha(nuhspecial_s *special) {
 
 NUMTL *NuMtlCreate(i32 count) {
     const i32 render_plane = numtl_renderplane;
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
 
     for (i32 i = 0; i < count; i++) {
         NUMTL *next = mtl;
@@ -19277,11 +19279,12 @@ NUMTL *NuMtlCreate(i32 count) {
         mtl->attribs.unknown_6_128 = true;
 
         mtl->next = next;
+        result = mtl;
     }
 
-    NuMtlCreatePS(mtl, 0);
+    NuMtlCreatePS(result, 0);
 
-    return mtl;
+    return result;
 }
 
 i32 NuQFntReadPS(VUFNT *font, i32 tex_id, i32 flags, i32 render_plane, VARIPTR *buf, VARIPTR buf_end) {
@@ -19338,7 +19341,9 @@ i32 NuQFntReadPS(VUFNT *font, i32 tex_id, i32 flags, i32 render_plane, VARIPTR *
 
 extern "C" {
 extern "C" NUMTL *NuMtlCreateEx(i32 count, i32 render_plane) {
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
     for (i32 i = 0; i < count; ++i) {
         NUMTL *next = mtl;
         mtl = NULL;
@@ -19355,9 +19360,10 @@ extern "C" NUMTL *NuMtlCreateEx(i32 count, i32 render_plane) {
         mtl->renderplane = render_plane;
         mtl->attribs.unknown_6_128 = true;
         mtl->next = next;
+        result = mtl;
     }
-    NuMtlCreatePS(mtl, 0);
-    return mtl;
+    NuMtlCreatePS(result, 0);
+    return result;
 }
 
 // original 0x2f24a0 — same allocation sweep as NuMtlCreate, but WITHOUT
@@ -19369,7 +19375,9 @@ extern "C" NUMTL *NuMtlCreate3D(i32 count) {
     i32 i;
     i32 j;
     const i32 render_plane = numtl_renderplane;
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
 
     for (i = 0; i < count; i++) {
         NUMTL *next = mtl;
@@ -19393,11 +19401,12 @@ extern "C" NUMTL *NuMtlCreate3D(i32 count) {
         NuDisplayListCreateMtl(mtl);
 
         mtl->next = next;
+        result = mtl;
     }
 
-    NuMtlCreatePS(mtl, 1);
+    NuMtlCreatePS(result, 1);
 
-    return mtl;
+    return result;
 }
 
 }
@@ -19522,7 +19531,9 @@ extern "C" {
     }
 
 extern "C" NUMTL *NuMtlCreateEx3D(i32 count, i32 render_plane) {
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
     for (i32 i = 0; i < count; ++i) {
         NUMTL *next = mtl;
         mtl = NULL;
@@ -19539,9 +19550,10 @@ extern "C" NUMTL *NuMtlCreateEx3D(i32 count, i32 render_plane) {
         mtl->renderplane = render_plane;
         NuDisplayListCreateMtl(mtl);
         mtl->next = next;
+        result = mtl;
     }
-    NuMtlCreatePS(mtl, 1);
-    return mtl;
+    NuMtlCreatePS(result, 1);
+    return result;
 }
 
 extern "C" NUMTL *NuMtlCreateBuff(i32, VARIPTR *buffer) {
