@@ -1620,23 +1620,26 @@ extern "C" {
                       SOCKPOSITION *camera_socket_position, NUVEC *camera_position, NUVEC *camera_target,
                       f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake,
                       f32 *separation_scale) {
-        i32 player;
-        NUVEC average_camera_position, average_player_position, accumulated_target;
+        f32 working_scale, pair_offset;
+        i32 i, player, contributing_sockets;
+        f32 single_player_pullback, height_sum, two_player_pullback, camera_height_above_ground;
+        f32 magnitude, side, half_width;
+        NUVEC average_camera_position, average_player_position;
+        i32 look_from, look_to;
+        NUVEC accumulated_target;
         NUVEC scratch = {0.0f, 0.0f, 0.0f};
-        NUVEC candidate_camera, look_position, displacement, local_right, local_x, local_y;
+        NUVEC candidate_camera, look_position, displacement, local_right, limit_offset, local_x, local_y;
         if (sock_sys == NULL) {
             return 0;
         }
 
         average_camera_position.x = average_camera_position.y = average_camera_position.z = 0.0f;
         average_player_position.x = average_player_position.y = average_player_position.z = 0.0f;
-        i32 i;
-        f32 magnitude, side, half_width, height_sum, pair_offset;
         for (i = 0; i < player_count; ++i) {
             NuVecAdd(&average_camera_position, &average_camera_position, &player_camera_positions[i]);
             NuVecAdd(&average_player_position, &average_player_position, &player_positions[i]);
         }
-        f32 working_scale = 1.0f / (f32)player_count;
+        working_scale = 1.0f / (f32)player_count;
         NuVecScale(&average_camera_position, &average_camera_position, working_scale);
         NuVecScale(&average_player_position, &average_player_position, working_scale);
 
@@ -1656,7 +1659,7 @@ extern "C" {
 
         camera_position->x = camera_position->y = camera_position->z = 0.0f;
         accumulated_target.x = accumulated_target.y = accumulated_target.z = 0.0f;
-        i32 contributing_sockets = 0;
+        contributing_sockets = 0;
         if (overlap_blend != NULL) {
             *overlap_blend = 0.0f;
         }
@@ -1673,9 +1676,9 @@ extern "C" {
             *separation_scale = 0.0f;
         }
 
-        f32 two_player_pullback = 0.0f;
-        f32 single_player_pullback = 0.0f;
-        f32 camera_height_above_ground = 0.0f;
+        single_player_pullback = 0.0f;
+        two_player_pullback = 0.0f;
+        camera_height_above_ground = 0.0f;
         for (i = 0; i < TempSPosCount; ++i) {
             SOCKPOSITION *candidate = &TempSPosList[i];
             if (socket_changed == 0 || candidate->location.sock == camera_socket_position->location.sock ||
@@ -1684,8 +1687,8 @@ extern "C" {
 
                 if ((sock->flags & SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER) != 0) {
 
-                    local_y = {0.0f, 1.0f, 0.0f};
                     local_x = {1.0f, 0.0f, 0.0f};
+                    local_y = {0.0f, 1.0f, 0.0f};
                     NuVecSub(&scratch, &average_camera_position, &candidate->midpoint);
                     NuVecRotateX(&local_x, &local_x, candidate->camera_rotation.x);
                     NuVecRotateY(&local_x, &local_x, candidate->camera_rotation.y);
@@ -1769,9 +1772,9 @@ extern "C" {
                             have_limit = 1;
                         }
                         if (have_limit) {
-                            local_x.x = scratch.x - candidate->camera_position.x;
-                            local_x.z = scratch.z - candidate->camera_position.z;
-                            half_width = NuFsqrt(local_x.x * local_x.x + local_x.z * local_x.z);
+                            limit_offset.x = scratch.x - candidate->camera_position.x;
+                            limit_offset.z = scratch.z - candidate->camera_position.z;
+                            half_width = NuFsqrt(limit_offset.x * limit_offset.x + limit_offset.z * limit_offset.z);
                             if (half_width < magnitude) {
                                 working_scale = half_width / magnitude;
                                 displacement.x *= working_scale;
@@ -1851,8 +1854,6 @@ extern "C" {
                     } else {
                         look_position.x = look_position.y = 0.0f;
                         look_position.z = NuVecDist(&candidate_camera, camera_target, NULL);
-                        i32 look_from;
-                        i32 look_to;
                         i32 segments_ahead = SockSegmentsAhead(sock, candidate->location.segment, &look_from, &look_to);
                         if (segments_ahead != 0) {
                             const u16 pitch = static_cast<u16>(static_cast<i32>(
@@ -1893,8 +1894,8 @@ extern "C" {
                 if (camera_shake != NULL) {
                     *camera_shake += sock->camera_shake;
                 }
-                two_player_pullback += sock->two_player_pullback;
                 single_player_pullback += sock->single_player_pullback;
+                two_player_pullback += sock->two_player_pullback;
                 camera_height_above_ground += sock->camera_height_above_ground;
                 ++contributing_sockets;
             }
@@ -1915,8 +1916,8 @@ extern "C" {
             if (camera_shake != NULL) {
                 *camera_shake *= working_scale;
             }
-            two_player_pullback *= working_scale;
             single_player_pullback *= working_scale;
+            two_player_pullback *= working_scale;
             if (separation_scale != NULL) {
                 *separation_scale = two_player_pullback * working_scale;
             }

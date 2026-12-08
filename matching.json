@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.36764,
+    "fuzzy_match_percent": 88.37111,
     "total_code": "4722419",
-    "matched_code": "1173640",
-    "matched_code_percent": 24.852518,
+    "matched_code": "1174320",
+    "matched_code_percent": 24.866917,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9148,
-    "matched_functions_percent": 67.96939,
+    "matched_functions": 9151,
+    "matched_functions_percent": 67.99168,
     "total_units": 1
   },
   "text": {
@@ -51046,7 +51046,7 @@
           "address": 4932752,
           "offset": 4042784,
           "size": 937,
-          "match_percent": 68.97769
+          "match_percent": 69.237915
         },
         {
           "name": "_Z21DynamicAddGizmoToFlowP9GIZFLOW_sP7GIZMO_s",
@@ -58703,7 +58703,7 @@
           "address": 5100672,
           "offset": 4210704,
           "size": 1076,
-          "match_percent": 87.64465
+          "match_percent": 91.908806
         },
         {
           "name": "_Z23GameAudio_GetPlrSfxBitsPv",
@@ -59855,7 +59855,7 @@
           "address": 2064096,
           "offset": 1174128,
           "size": 767,
-          "match_percent": 80.78713
+          "match_percent": 81.90099
         },
         {
           "name": "_Z11TorpedoCodeP12GameObject_sif",
@@ -68329,7 +68329,7 @@
           "address": 4796320,
           "offset": 3906352,
           "size": 288,
-          "match_percent": 97.14634
+          "match_percent": 100.0
         },
         {
           "name": "_Z19GetNearestSplinePosP7nuvec_sP11SPLINEPOS_sP11nugspline_siss",
@@ -70554,7 +70554,7 @@
           "address": 3939610,
           "offset": 3049642,
           "size": 9247,
-          "match_percent": 99.70152
+          "match_percent": 99.95975
         },
         {
           "name": "_Z30CalculateDistanceToNearestSideP7nuvec_sP14SOCKPOSITION_siP7SOCKSYS",
@@ -79614,7 +79614,7 @@
           "address": 4909568,
           "offset": 4019600,
           "size": 253,
-          "match_percent": 87.94118
+          "match_percent": 100.0
         },
         {
           "name": "_Z19edSpline_FindAllSubP8nugscn_sPcPP11nugspline_si",
@@ -98624,7 +98624,7 @@
           "address": 930752,
           "offset": 40784,
           "size": 139,
-          "match_percent": 67.78049
+          "match_percent": 100.0
         },
         {
           "name": "getCurrentTime",
