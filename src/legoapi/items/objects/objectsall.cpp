@@ -1220,12 +1220,12 @@ static void edpartDataMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         if (edpart_create_type != -1) {
             eduiMenuAddItem(edpart_data_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartCopyType, "Copy Type"));
             eduiMenuAddItem(edpart_data_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartDeleteType, "Delete Type"));
-            char *move_name;
-            if (part_types[edpart_create_type].field_b3 != 0)
-                move_name = "Move Type to General List";
+            if (part_types[edpart_create_type].field_b3 == 0)
+                eduiMenuAddItem(edpart_data_menu,
+                                eduiItemSelCreate(1, edblack, 0, 0, edpartMoveList, "Move Type to Level List"));
             else
-                move_name = "Move Type to Level List";
-            eduiMenuAddItem(edpart_data_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartMoveList, move_name));
+                eduiMenuAddItem(edpart_data_menu,
+                                eduiItemSelCreate(1, edblack, 0, 0, edpartMoveList, "Move Type to General List"));
         } else {
             eduiMenuAddItem(edpart_data_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Copy Type"));
             eduiMenuAddItem(edpart_data_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Delete Type"));
