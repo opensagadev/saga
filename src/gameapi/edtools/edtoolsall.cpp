@@ -6128,12 +6128,18 @@ void EdFileFlushBuffer() {
         return;
     }
 
-    if (edfile_buffer_pointer == 0 || edfile_media != 1) {
+    if (edfile_buffer_pointer == 0) {
         return;
     }
 
-    NuFileWrite(edfile_handle, edfile_buffer, edfile_buffer_pointer);
-    edfile_buffer_pointer = 0;
+    switch (edfile_media) {
+        case 0:
+            return;
+        case 1:
+            NuFileWrite(edfile_handle, edfile_buffer, edfile_buffer_pointer);
+            edfile_buffer_pointer = 0;
+            return;
+    }
 }
 
 i32 EdFileClose() {
