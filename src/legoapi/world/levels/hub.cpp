@@ -2787,14 +2787,14 @@ i32 Percent_UpdateHint(HINT_s *hint) {
     return 1;
 }
 
-i32 IndyUnlocked_UpdateHint(HINT_s *hint) {
+bool IndyUnlocked_UpdateHint(HINT_s *hint) {
     i32 control_mode = MechInputTouchSystem::s_baseControlMode;
     if (hint->completion_flags[control_mode] != 0 || WORLD->current_level != HUB_LDATA)
-        return 0;
+        return false;
     if (FadeSys.fade != 0.0f || Game.indy_unlocked == 0)
-        return 0;
+        return false;
     hint->pad_0x05[0] = 4;
-    return 1;
+    return true;
 }
 
 bool HubShopUnlocked() {
