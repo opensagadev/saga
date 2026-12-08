@@ -328,7 +328,14 @@ struct instNUGCUTSCENE_s {
                     u8 flags_89_high : 3;
                 };
             };
-            u8 flags_8a;
+            union {
+                u8 flags_8a;
+                struct {
+                    u8 flags_8a_low : 2;
+                    u8 reversed : 1; // the scene plays backwards from its end
+                    u8 flags_8a_high : 5;
+                };
+            };
             u8 flags_8b;
         };
         struct {
