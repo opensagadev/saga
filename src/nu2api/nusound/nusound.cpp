@@ -59,21 +59,20 @@ NuSoundBus *NuSoundSystem::GetBus(const char *name) {
 
 NuSoundVoiceFactoryList::NuSoundVoiceFactoryList() {
     factories = NULL;
-    length = 0;
     capacity = 0;
+    length = 0;
     NuSoundVoiceFactory **replacement =
         static_cast<NuSoundVoiceFactory **>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
             factories, 16 * sizeof(NuSoundVoiceFactory *), 4, 0x41, "", NUMEMORY_CATEGORY_NONE));
     if (replacement != factories) {
-        u32 previous_capacity = capacity;
-        for (u32 i = 0; i < previous_capacity; ++i) {
+        for (u32 i = 0; i < length; ++i) {
             replacement[i] = factories[i];
         }
         NuMemoryGet()->GetThreadMem()->BlockFree(factories, 0);
     }
-    length = 16;
-    factories = replacement;
     capacity = 16;
+    factories = replacement;
+    length = 16;
 }
 
 void NuSoundVoiceFactoryList::RegisterFactory(NuSoundVoiceFactory *factory, NuSoundStreamDesc::DataFormat format) {

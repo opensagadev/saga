@@ -1114,8 +1114,8 @@ void PodRaceADraw(WORLDINFO_s *world) {
             MINESYS_s *mines = &minesys;
             for (MINEENTRY_s *entry = mines->mines; entry != &mines->mines[64]; entry++) {
                 if (entry->active != 0) {
-                    float s = entry->grow_alpha;
-                    NUVEC scale = {s, s, s};
+                    NUVEC scale;
+                    scale.x = scale.y = scale.z = entry->grow_alpha;
                     NuMtxSetScale(&mtx.mtx, &scale);
                     NuMtxTranslate(&mtx.mtx, &entry->pos);
                     NuMtxPreRotateX(&mtx.mtx, entry->rotx);
