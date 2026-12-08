@@ -1577,9 +1577,11 @@ extern "C" {
     }
 
     void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position) {
-        f32 first_distance = NuVecDist(camera_position, first, NULL);
-        f32 second_distance = NuVecDist(camera_position, second, NULL);
-        f32 ratio = first_distance / (first_distance + second_distance);
+        f32 distance[2];
+        f32 ratio;
+        distance[0] = NuVecDist(camera_position, first, NULL);
+        distance[1] = NuVecDist(camera_position, second, NULL);
+        ratio = distance[0] / (distance[0] + distance[1]);
         result->x = first->x + (second->x - first->x) * ratio;
         result->y = first->y + (second->y - first->y) * ratio;
         result->z = first->z + (second->z - first->z) * ratio;
