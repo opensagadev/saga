@@ -183,7 +183,12 @@ SOCKPOSITION *TempBestSPos;
 i32 TempSPosCount;
 NUVEC temp_pos;
 SOCKPOSITION TempSPos;
-u64 TempSLoc;
+// The location and ratio head of the last resolved SOCKPOSITION.
+typedef struct SOCKSLOC_s {
+    SOCKLOCATION location;
+    f32 ratio;
+} SOCKSLOC;
+SOCKSLOC TempSLoc;
 i32 complexsockposition_forcesock = -1;
 
 static NUVEC temp_sockmidpos;
@@ -838,7 +843,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
                 SockSysPointAlongMID(sock, result, &temp_sockmidpos);
                 distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
                 FillSockPosition(sock_sys, result);
-                TempSLoc = *(u64 *)result;
+                TempSLoc = *(SOCKSLOC *)result;
                 break;
             }
         } else
@@ -951,7 +956,7 @@ extern "C" {
         result->candidate_count = (i8)candidate_count;
         TempBestSPos = best;
         TempSPosCount = candidate_count;
-        TempSLoc = *(u64 *)result;
+        TempSLoc = *(SOCKSLOC *)result;
     }
 
     void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
