@@ -135,11 +135,16 @@ static f32 CutReflectRange2;
 
 void *CutStopInfo = NULL;
 i32 CUTSTOPGAME = 0;
+i32 CUTCAMONLY = 0;
 i32 CUTDRAWWORLD = 0;
+i32 CUTCAM = 0;
+i32 CUTNOFOG;
 i32 CUTSKIPLOCK = 0;
 i32 CutSceneWaiting = 0;
 i32 cut_waiting_for_new_level;
 CUTINFO *newmode_cutinfo = NULL;
+i32 ACTIVECUTCOUNT = 0;
+i32 NewCutInfoCount;
 
 i32 CutInstEndCount;
 static instNUGCUTSCENE_s *CutInstEnd[4];
@@ -150,18 +155,8 @@ static f32 g_lastCutsceneTime;
 static f32 g_accumCutsceneTime;
 static i32 CutFrame;
 static i32 stream_cut_issued;
-i32 NewCutInfoCount;
 static CUTINFO *NewCutInfo[8];
 
-// Cut-scene / gameplay hook wiring (original .data function pointers).
-i32 (*CutScene_StartFn)(CUTINFO *) = NULL;
-void (*CutScene_PreUpdateFn)(CUTINFO *) = NULL;
-void (*CutScene_PostUpdateFn)(void) = NULL;
-void (*CutScene_StoppedFn)(CUTINFO *) = NULL;
-i32 (*CutScene_ReplaceCharacterModelFn)(CUTINFO *, NUGCUTCHAR_s *) = NULL;
-
-u8 cutskip_dontplaylevelintro;
-i32 CUTNOFOG;
 extern f32 LevelNameMul;
 extern f32 LevelNameTime;
 
@@ -198,11 +193,6 @@ static i32 CS_fadefogcount;
 static void CS_play_sfx(NUFPAR *fp);
 static void CS_sfx(NUFPAR *fp);
 
-i32 CUTCOUNT = 0;
-GameObject_s *CutDeadVehiclePlayer;
-CutSceneListEntry *CutList = NULL;
-void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = NULL;
-i32 ACTIVECUTCOUNT = 0;
 extern "C" {
     u8 CUTSUBTITLEDEFAULT_R = 0xff;
     u8 CUTSUBTITLEDEFAULT_G = 0xff;
@@ -215,8 +205,19 @@ extern "C" {
     f32 CUTSUBTITLEDEFAULT_SCALEY = 1.0f;
     f32 CUTSUBTITLEDEFAULT_FITWIDTH = 1.7f;
 }
-i32 CUTCAM = 0;
-i32 CUTCAMONLY = 0;
+
+// Cut-scene / gameplay hook wiring (original .data function pointers).
+i32 (*CutScene_StartFn)(CUTINFO *) = NULL;
+void (*CutScene_PreUpdateFn)(CUTINFO *) = NULL;
+void (*CutScene_PostUpdateFn)(void) = NULL;
+void (*CutScene_StoppedFn)(CUTINFO *) = NULL;
+i32 (*CutScene_ReplaceCharacterModelFn)(CUTINFO *, NUGCUTCHAR_s *) = NULL;
+void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = NULL;
+
+GameObject_s *CutDeadVehiclePlayer;
+CutSceneListEntry *CutList = NULL;
+i32 CUTCOUNT = 0;
+u8 cutskip_dontplaylevelintro;
 
 static void CS_no_fog(NUFPAR *);
 static void CS_lowend_lowbits(NUFPAR *);
@@ -384,10 +385,9 @@ struct instNUGCUTLOCATOR_s;
 struct NUGCUTLOCATOR_s;
 struct numtx_s;
 
+CUTSCENEPLAYER_s *CutScenePlayer = NULL;
 i32 (*CutScenePlayer_AcceptFn)(CUTSCENEPLAYERCLIP *) = NULL;
 extern i16 tCHAPTER;
-
-CUTSCENEPLAYER_s *CutScenePlayer = NULL;
 
 struct ani3_animheader_s;
 

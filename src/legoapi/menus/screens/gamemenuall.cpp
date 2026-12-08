@@ -103,71 +103,71 @@
 #include "legoapi/lib/text.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
-i32 MenuLoadOccurred = 0;
-i32 MenuSaveOccurred = 0;
+i32 MenuDisableHeaders;
+i32 MenuStopDraw;
 // Original bss @0x124f9c0.
-i32 menu_flash = 0;
-i32 memcard_autosavedisabled = 0;
-i32 memcard_autosaveenabled = 0;
-vufnt_s *QFont2D = nullptr;
-vufnt_s *QFont2DLower = nullptr;
-vufnt_s *QFont2DZ = nullptr;
-vufnt_s *QFont3D = nullptr;
-vufnt_s *QFont3DZ = nullptr;
-vufnt_s *SmartTextFont = nullptr;
-vufnt_s *QFont2DButtons = nullptr;
-i32 create_qfont2dlower = 0;
-i32 create_qfont2dz = 0;
-i32 create_qfont3d = 0;
-i32 create_qfont3dz = 0;
-f32 QFont3DTime = 0.0f;
+MENU GameMenu[10];
+i32 MenuLoadOccurred = 0;
+i32 MenuLoadStarted;
+i32 MenuSaveOccurred = 0;
+i32 MenuResult;
+i32 Menu_Overwriteflag;
+i32 MenuCardWarningState;
+i32 MenuASCancelFinished;
+i32 MenuValidated;
+i32 Menu_InSaveFlow;
+i32 Menu_InLoadFlow;
+i32 Menu_InWarningFlow;
+i32 Menu_InHeaderSave;
+i32 Menu_LastFlow;
+f32 MenuAlpha;
 
 extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
 extern "C" f32 MENUBOTY;
 
-i32 memcard_cardchanged;
-i32 MenuASCancelFinished;
-i32 MenuCardWarningState;
-i32 ButtonScaleMode;
-i32 Menu_InLoadFlow;
-i32 Menu_InWarningFlow;
-i32 Menu_LastFlow;
-i32 MenuLoadStarted;
+i32 MenuA;
+i32 MenuFadeEnabled;
+i32 menu_pulsate_angle;
+f32 menu_pulsate_speed;
+f32 menu_pulsate;
+i32 menu_pulse_angle;
+f32 menu_pulse_speed;
+f32 menu_pulse;
+char MenuHeader[64];
+void (*predrawfn)(MENU *) = NULL;
+i32 MenuDrawDropShadows;
+i32 Menu_DisableCancel;
+NUMTL *MenuFadeMtl;
+i32 CurrentMenuId;
+f32 sfx_wait;
+u8 MENUNORMALB;
+u8 MENUENTRYR;
+u8 MENUHEADERR = 0;
+u8 MENUWARNG;
+u8 MENUWARNB;
+u8 MENUFLASH0R;
+u8 MENUFLASH1G;
+i32 dme_rgb;
+i32 dme_align;
+u8 dme_r;
+u8 dme_g;
+u8 dme_b;
+i32 menu_flash = 0;
+char *extrasavetext;
+u8 RAP_WARNING_G;
 i32 SaveSlotPointer;
 i32 SaveSlotSize;
 i32 memcard_slot;
-i32 Menu_InSaveFlow;
-i32 Menu_DisableCancel;
-i32 Menu_InHeaderSave;
-i32 Menu_Overwriteflag;
-i32 memcard_slotsused;
-i32 memcard_saveneeded;
-i32 memcard_savestarted;
-i32 memcard_savefailed;
 i32 memcard_in;
 i32 memcard_formatted;
 i32 memcard_loadneeded;
 i32 memcard_loadstarted;
 i32 memcard_loadfailed;
 i32 memcard_loadcorrupt;
-i32 memcard_deleteneeded;
-i32 memcard_deletestarted;
-i32 memcard_deletefailed;
-f32 memcard_deletemessage_delay;
-f32 memcard_deleteresult_delay;
-i32 memcard_formatting;
-i32 memcard_formatme;
-i32 memcard_formatfailed;
-f32 memcard_formatmessage_delay;
-f32 memcard_formatresult_delay;
-f32 memcard_savemessage_delay;
-f32 memcard_saveresult_delay;
-i32 memcard_createme;
-i32 memcard_creating;
-i32 memcard_createfailed;
-f32 memcard_loadmessage_delay;
-f32 memcard_loadresult_delay;
+i32 memcard_saveneeded;
+i32 memcard_savestarted;
+i32 memcard_savefailed;
 i32 MenuSFX = -1;
 i32 GameMenuLevel = -1;
 i32 g_introState = 1;
@@ -306,8 +306,8 @@ static i32 lastslot;
 static i32 slideleft;
 static i32 slideright;
 
-char *extrasavetext;
-u8 RAP_WARNING_G;
+i32 memcard_autosaveneeded = 0;
+i32 memcard_autosavestarted = 0;
 
 static i32 g_enableButtonPrompts = 1;
 
@@ -320,28 +320,32 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
 
 void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
                     void (*draw_save_slots_fn)(MENU *, f32), i32 is_fade_enabled, i32 is_shadow_enabled);
+f32 memcard_autosavepredelay = 0.0f;
+f32 memcard_autosavepostdelay = 0.0f;
+i32 memcard_autosaveinprogress = 0;
+i32 memcard_autosavedisabled = 0;
+i32 memcard_deleteneeded;
+i32 memcard_deletestarted;
+i32 memcard_deletefailed;
+i32 memcard_formatme;
+i32 memcard_formatting;
+i32 memcard_formatfailed;
+i32 memcard_justformatted;
+i32 memcard_createme;
+i32 memcard_creating;
+i32 memcard_createfailed;
+f32 memcard_loadmessage_delay;
+f32 memcard_savemessage_delay;
+f32 memcard_formatmessage_delay;
+f32 memcard_createmessage_delay;
 
 extern "C" {
-    u8 MENUFLASH1G;
-    u8 MENUFLASH0R;
-    u8 MENUWARNG;
-    u8 MENUWARNB;
-    u8 MENUENTRYR;
-    f32 sfx_wait;
-    u8 MENUNORMALB;
-    u8 dme_r;
-    u8 dme_g;
-    u8 dme_b;
-    i32 dme_align;
-    i32 dme_rgb;
-    f32 menu_pulse;
-    f32 menu_pulse_speed;
-    i32 menu_pulse_angle;
-    f32 menu_pulsate;
-    f32 menu_pulsate_speed;
-    i32 menu_pulsate_angle;
     void (*headerdrawfn)(void) = DrawMenuHeader;
-    void (*predrawfn)(MENU *) = NULL;
+}
+
+f32 memcard_deletemessage_delay;
+
+extern "C" {
 
     static u8 MenuColourLerp(u8 first, u8 second, f32 amount) {
         return static_cast<u8>(
@@ -359,14 +363,14 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
-i32 MenuStopDraw;
-MENU GameMenu[10];
+f32 memcard_loadresult_delay;
+f32 memcard_saveresult_delay;
 
-i32 MenuValidated;
-i32 MenuResult;
-i32 CurrentMenuId;
-f32 MenuAlpha;
-i32 MenuA;
+f32 memcard_formatresult_delay;
+f32 memcard_createresult_delay;
+f32 memcard_deleteresult_delay;
+f32 memcard_message_delay;
+f32 memcard_result_delay;
 
 MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
     {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
@@ -396,16 +400,16 @@ MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
     {1024, NULL, NULL, NULL, NULL, -1, -1, 0},
 };
 
-char MenuHeader[64];
+i32 memcard_autosaveenabled = 0;
 
-i32 MenuDisableHeaders;
+i32 memcard_cardchanged;
 
-u8 MENUHEADERR = 0;
+void *memcard_savedata = NULL;
 
-i32 MenuFadeEnabled;
-NUMTL *MenuFadeMtl;
+void *memcard_savedatabuffer = NULL;
+i32 memcard_extra_savedatasize = 0;
 
-i32 MenuDrawDropShadows;
+void *memcard_extra_savedata = NULL;
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;
@@ -414,22 +418,22 @@ extern "C" {
 typedef i32 (*hashfn_t)(void);
 
 
-void *memcard_savedata = NULL;
-i32 memcard_savedatasize = 0;
-void *memcard_savedatabuffer = NULL;
-
-void *memcard_extra_savedata = NULL;
-i32 memcard_extra_savedatasize = 0;
 void *memcard_extra_savedatabuffer = NULL;
+i32 memcard_savedatasize = 0;
+i32 memcard_autosave = 0;
 
 hashfn_t memcard_hashfn = NULL;
 void (*memcard_drawasiconfn)(void) = NULL;
-i32 memcard_autosave = 0;
-i32 memcard_autosaveneeded = 0;
-i32 memcard_autosavestarted = 0;
-i32 memcard_autosaveinprogress = 0;
-f32 memcard_autosavepredelay = 0.0f;
-f32 memcard_autosavepostdelay = 0.0f;
+void *memcard_headerdata;
+
+void *memcard_headerdatabuffer;
+i32 memcard_headerdatasize;
+i32 memcard_slotsused;
+void (*savesuccessfn)(void);
+vufnt_s *QFont2D = nullptr;
+vufnt_s *QFont2DLower = nullptr;
+vufnt_s *QFont2DZ = nullptr;
+vufnt_s *QFont3D = nullptr;
 
 void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSize, i32 saveCount,
                           void (*drawSaveIcon)(void), void *extradata, i32 extradataSize);
@@ -437,39 +441,37 @@ void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSiz
 extern i32 memcard_deleteneeded, memcard_deletestarted, memcard_deletefailed;
 extern i32 memcard_formatme, memcard_formatting, memcard_formatfailed;
 
-f32 memcard_createmessage_delay;
-f32 memcard_createresult_delay;
-f32 memcard_message_delay;
-f32 memcard_result_delay;
-i32 memcard_justformatted;
+vufnt_s *QFont3DZ = nullptr;
+vufnt_s *SmartTextFont = nullptr;
+vufnt_s *QFont2DButtons = nullptr;
+i32 create_qfont2dlower = 0;
+i32 create_qfont2dz = 0;
+i32 create_qfont3d = 0;
+i32 create_qfont3dz = 0;
+f32 QFont3DTime = 0.0f;
+f32 text3d_width;
 
 extern "C" {
-    void (*savesuccessfn)(void);
-    void *memcard_headerdata;
-    i32 memcard_headerdatasize;
-    void *memcard_headerdatabuffer;
 } // extern "C"
 
 extern char *apitxt_AUTOSAVE_WARNING, *apitxt_LOADING, *apitxt_SAVING;
 
 f32 text3d_height;
-f32 text3d_width;
+i32 smarttext_fwn;
 void (*buttonmapfn)(char *, char *);
 f32 (*pulsetimerfn)(f32);
-extern "C" {
-    i32 smarttextex_drawmessagebox = 0;
-}
 
+i32 ButtonScaleMode;
 static f32 QFONTSCALEX = 1.0f;
 static f32 QFONTSCALEY = 1.0f;
 static f32 STCOORDSCALE = 1.0f;
-f32 smarttextex_longestwidth;
-i32 smarttext_fwn;
+i32 MessageMtlInit;
+NUMTL *MessageMtl;
 static i32 followon_line;
 static u32 current_rgba = 0x80808080;
 
-NUMTL *MessageMtl;
-i32 MessageMtlInit;
+f32 smarttextex_longestwidth;
+i32 smarttextex_drawmessagebox = 0;
 
 extern "C" {
 void TextRegisterButtonMapFn(void (*fn)(char *, char *));

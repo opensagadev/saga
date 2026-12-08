@@ -15,6 +15,7 @@
 #include "nu2api/nufile/nufpar.h"
 #include <stdio.h>
 
+CREDIT_s *CreditList;
 f32 CreditsAlpha;
 f32 CreditsTime;
 f32 CreditsFinishedTime;
@@ -36,7 +37,6 @@ static CREDIT_TYPE_s CreditType[5] = {
     {"title", 0.35f, 0.935f, {255, 255, 255, 128}, {}, {}, 0}, {"name", 0.4f, 0.935f, {255, 255, 255, 128}, {}, {}, 0},
     {"credit", 0.4f, 1.9f, {255, 255, 255, 128}, {}, {}, 0},
 };
-CREDIT_s *CreditList;
 static f32 CreditsSize;
 static i32 CreditCount;
 

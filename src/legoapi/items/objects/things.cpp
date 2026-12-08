@@ -120,6 +120,8 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 struct GameObject_s;
 
+void *theGameThings = NULL;
+
 extern i32 LevFlag[4];
 
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----

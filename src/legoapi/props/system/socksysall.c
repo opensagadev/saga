@@ -41,14 +41,6 @@ DECOMP_ASSERT(sizeof(SOCKCAMERARESULT) == 0x64, "Socket camera result ABI");
 
 extern "C" void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position);
 
-extern "C" {
-    NUGSCN *sockpar_scene;
-    SOCK *sockpar_sock;
-}
-
-static VARIPTR *sockpar_buffer_ptr;
-static VARIPTR *sockpar_buffer_end;
-
 i32 GetSockEdgeEnum(char *name);
 
 static void SockParCircuit(nufpar_s *, void *);
@@ -196,6 +188,14 @@ i32 complexsockposition_forcesock = -1;
 
 static NUVEC temp_sockmidpos;
 static NUVEC temp_sockcampos;
+
+extern "C" {
+    NUGSCN *sockpar_scene;
+    SOCK *sockpar_sock;
+}
+
+static VARIPTR *sockpar_buffer_ptr;
+static VARIPTR *sockpar_buffer_end;
 
 static i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
     if ((x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f)

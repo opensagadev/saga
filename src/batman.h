@@ -305,7 +305,7 @@ extern "C" {
     extern GAMEPAD_s GamePad[];
     extern MENUFNINFO MenuInfo[];
     extern OPTIONSSAVE TempOptions;
-    extern "C++" volatile i32 abort_load;
+    extern "C++" i32 abort_load;
     extern f32 AddCoinDelay[];
     extern i32 adaptivedifficulty[];
     extern i32 back_rgba[];

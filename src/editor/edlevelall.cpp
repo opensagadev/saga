@@ -146,59 +146,39 @@ static inline i32 get_class_object_attribute(ClassObject &object, i32 attribute,
     return 0;
 }
 
-ClassEditor theClassEditor;
-CursorTool theCursorTool;
-static i32 xClassId;
-
-i32 BaseEditor::blockDepth;
 i32 BaseEditor::blockStart[8];
+i32 BaseEditor::blockDepth;
+ClassEditor theClassEditor;
+EdInputContext *EdControl::Input;
+EdSfxNameControl *sfxNameControl;
+CursorTool theCursorTool;
+NUMTL *EdDrawMtl[2];
+NUMTL *edLevel2dMtl;
+NUMTL *edLevel3dMtl;
+NUMTL *edLevelTexMtl;
+i32 EdLevelFnt;
 eduimenu_s *edLevelActiveMenu;
+eduimenu_s *edLevelPinnedMenu;
+eduimenu_s *edLevelNextMenu;
 i32 edLevelDestroyActiveMenu;
 eduimenu_s *edLevelDestroyThisMenu;
 eduimenu_s *edLevelDestroyThisMenu2;
-i32 edlevel_mouseandkeyboard;
+i32 pad_disabled;
 LevelEditor theLevelEditor;
-
+i32 edlevel_mouseandkeyboard;
 EdManipulator theDefaultManipulator;
 EdManMove theMoveManipulator;
 EdManRotate theRotateManipulator;
 EdManScale theScaleManipulator;
-PlaceableHelper thePlaceableHelper;
-PropertyTool thePropertyTool;
-EdRegistry theRegistry;
-i32 EdType_Vec3;
-i32 EdType_Vec4;
-i32 EdType_Mtx;
-SceneObjectHelper theSceneObjectHelper;
-SplineHelper theSplineHelper;
-KnotHelper theKnotHelper;
-SplineTool theSplineTool;
-EdSystem theEdSystem;
-i32 EdLevelFntScale = 24;
-eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
-i32 EdLevelFnt;
-NUMTL *edLevel2dMtl;
-NUMTL *edLevel3dMtl;
-NUMTL *edLevelTexMtl;
-
-template <typename T> T *CreateObject(MemoryBuffer *buffer) {
-    void *storage = buffer->Allocate(sizeof(T));
-    if (storage == NULL)
-        return NULL;
-    T *object = new (storage) T();
-    return object;
-}
-
-eduimenu_s *edLevelNextMenu;
-
-
 i32 EdManipulator::Coords;
-
 extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
 VuVec SpherePos1;
 VuVec SpherePos2;
-extern EdInputContext * Input;
+PlaceableHelper thePlaceableHelper;
+i16 Placeable::CurrentLedFile;
+PropertyTool thePropertyTool;
+EdRegistry theRegistry;
 i32 EdType_Char;
 i32 EdType_Short;
 i32 EdType_Int;
@@ -211,12 +191,32 @@ i32 EdType_Colour3;
 i32 EdType_NuHSpecial;
 i32 EdType_NuVec;
 i32 EdType_NuMtx;
+i32 EdType_Vec3;
+i32 EdType_Vec4;
+i32 EdType_Mtx;
+SceneObjectHelper theSceneObjectHelper;
+SplineHelper theSplineHelper;
+KnotHelper theKnotHelper;
+SplineTool theSplineTool;
+EdSystem theEdSystem;
+
+static i32 xClassId;
+
+i32 EdLevelFntScale = 24;
+eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+
+template <typename T> T *CreateObject(MemoryBuffer *buffer) {
+    void *storage = buffer->Allocate(sizeof(T));
+    if (storage == NULL)
+        return NULL;
+    T *object = new (storage) T();
+    return object;
+}
+
+extern EdInputContext * Input;
 
 f32 EdManipulator::Scale = 2.0f;
-i32 pad_disabled;
-eduimenu_s *edLevelPinnedMenu;
 
-NUMTL *EdDrawMtl[2];
 static i32 NewPrim;
 static i32 NewMtl;
 static const VuMtx *NewMtx;
@@ -380,7 +380,6 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-EdSfxNameControl *sfxNameControl;
 
 static EdSpecialObjectControl *edSpecialObjectControl;
 
@@ -475,7 +474,6 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 struct nuhspecial_s;
 struct VuVec;
 
-i16 Placeable::CurrentLedFile;
 static EdStringControl *edObjectNameControl;
 
 template <typename Ref>

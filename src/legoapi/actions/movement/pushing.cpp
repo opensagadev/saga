@@ -119,7 +119,7 @@
 #include "legoapi/gizmos/door/gizspinner.h"
 #include "legoapi/actions/movement/pushblocks.h"
 
-extern u32 (*CanPushObstaclesFn)(GameObject_s *);
+u32 (*CanPushObstaclesFn)(GameObject_s *) = NULL;
 
 extern i32 LevFlag[4];
 

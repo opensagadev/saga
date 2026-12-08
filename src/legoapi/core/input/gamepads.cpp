@@ -83,10 +83,10 @@ u32 GAMEPAD_MENUCANCEL = 16;
 // Two frames of direction history for each local player.  MovePlayer shifts
 // these before accepting the new input; GamePad_Rotate then reports a stable
 // angular velocity only when both consecutive turns agree.
-f32 PadOldSpeed2[2] = {};
-f32 PadOldSpeed[2] = {};
-u16 PadOldAngle2[2] = {};
 u16 PadOldAngle[2] = {};
+u16 PadOldAngle2[2] = {};
+f32 PadOldSpeed[2] = {};
+f32 PadOldSpeed2[2] = {};
 
 i32 (*GamePads_IgnoreInputFn)(void) = NULL;
 

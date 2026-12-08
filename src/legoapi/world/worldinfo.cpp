@@ -83,7 +83,7 @@ volatile i32 waiting_for_level;
 i32 waiting_for_new_level = 0;
 f32 g_BgLoadDelayHackTimer;
 f32 WaitingForLevelTime = 0;
-volatile i32 abort_load = 0;
+i32 abort_load = 0;
 i32 no_more_loads = 0;
 i32 Grass_Available;
 

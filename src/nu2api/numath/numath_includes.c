@@ -74,7 +74,7 @@ NUVEC4 nuvec4_zero = {0};
 NUMTX numtx_zero = {0};
 
 // clang-format off
-NUMTX numtx_identity = {
+NUMTX numtx_identity QUADWORD_ALIGNED = {
     1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f,

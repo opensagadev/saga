@@ -501,9 +501,6 @@ DECOMP_ASSERT(sizeof(api_aiactiondefs) == 0x294, "API action registry size");
 
 DECOMP_ASSERT(sizeof(api_aiconditiondefs) == 0x258, "API condition registry size");
 
-i32 AiEvalExpressionFailed;
-AIANTINODE dynamic_antinodes[64] = {};
-
 static void *load_pakfile;
 static char *load_path;
 static VARIPTR *load_buff;
@@ -517,20 +514,10 @@ static AICONSTPARAMS aiscript_const[8];
 static i32 aiscript_const_curr;
 static i32 condition_has_no_goto;
 
-AIACTIONDEF *game_aiactiondefs;
 static AICONDITIONDEF *game_aiconditiondefs;
-
-NULISTHDR global_aiscripts;
 
 static i32 ExpressionRequiredNameLookup;
 static i32 ExpressionNameLookupFailed;
-
-i32 AiParseExpressionFailed;
-
-i32 active_goody_count;
-i32 active_baddy_count = 0;
-
-GAMEPARAMTOFLOAT *GameParamToFloatFn;
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, usize size) {
     void *ret;
@@ -675,8 +662,6 @@ extern "C" {
     i32 aisys_maxnumcreaturesets = 32;
     f32 aieditor_y_tolerance = 0.1f;
 }
-
-i32 ai_onlyusepackfile;
 
 static AISCRIPT *AIScriptLoadPakFile(void *pak, char *script_file, char *path, VARIPTR *buf, VARIPTR *buf_end) {
     AISCRIPT *script;
@@ -884,8 +869,6 @@ extern "C" {
     char *AiLevelPathName = "";
     void (*checkantinodefns[3])(APIOBJECT *, AIANTINODE *, NUVEC *, f32) = {
         AISysCheckAntinode_Circle, AISysCheckAntinode_Ellipse, AISysCheckAntinode_Rectangle};
-    AISCRIPTPROCESS *pSetStateDebugee;
-    SCRIPTPROCESSFIRSTTIMEACTION *ScriptProcessFirstTimeActionFn;
     extern void (*checkantinodefns[3])(APIOBJECT_s *, AIANTINODE_s *, NUVEC *, f32);
 }
 
@@ -1461,18 +1444,8 @@ static AICONDITION *AIScriptProcessStateConditions(AISYS *system, NULISTHDR *con
                                                    i32 stack_index);
 
 extern "C" {
-    f32 AiRndrCullDistance;
-
-    AIEDITOR_RENDER_STATE *aieditor;
-
     typedef void AIEDITORCALLBACK(void);
     typedef void AIEDITORREBUILDCALLBACK(AISYS *, VARIPTR *, VARIPTR *);
-
-    AIEDITORCALLBACK *AIPathDeletedFn;
-    AIEDITORPATHNODECALLBACK *AIPathNodeDeletedFn;
-    AIEDITORPATHNODECALLBACK *AIPathNodeMovedFn;
-    AIEDITORREBUILDCALLBACK *GameAISYSRebuildFromEditorDataFn;
-    AIEDITORCALLBACK *GameAISaveFn;
 
 void InitFn_AIPathDeleted(AIEDITORCALLBACK *function);
 
@@ -1673,8 +1646,6 @@ extern "C" {
     void creatureEditor_PathDeleted(EDAIPATH_s *);
     void creatureEditor_PathNodeDeleted(EDAIPATHNODE_s *);
     void creatureEditor_RenderAllCreatures(void);
-    NUVEC edpath_addoffset;
-    char *(*EdGetCnxFlagNames)(u32 flags);
 }
 static AIPATHCNXTYPE_s aipathcnxtypes[32];
 static i32 naipathcnxtypes;
@@ -1816,8 +1787,6 @@ void creatureEditor_Enter();
 eduimenu_s *creatureEditor_Process(nupad_s *);
 void antinodeEditor_Enter();
 
-i32 DodgyCaspianFix;
-aieditor_settings_s aieditorsettings;
 static i16 disable_cylinder_check;
 extern "C" {
     extern void *ed_fnt;
@@ -1859,7 +1828,6 @@ static void aieditor_cbCancelSaveMenu(eduimenu_s *, eduiitem_s *, unsigned int);
 
 extern "C" {
     typedef void AIEDITORMOVEPLAYERS(NUVEC *position);
-    AIEDITORMOVEPLAYERS *AIEditorMovePlayersFn;
 
     void aieditor_SetCurrentScript(char *, const EDCREATURE_s *);
 
@@ -2055,13 +2023,6 @@ extern "C" {
     void aieditor_SetCurrentScript(char *, const EDCREATURE_s *);
 }
 
-extern "C" {
-    u8 default_min_n_respawns;
-    u8 default_max_n_respawns;
-    f32 default_min_t_respawn;
-    f32 default_max_t_respawn;
-    f32 default_stagger_start;
-}
 
 static void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *, eduimenu_s *);
 static void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
@@ -2248,31 +2209,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
     static_assert(sizeof(lego_aiconditiondefs) / sizeof(lego_aiconditiondefs[0]) == 178,
                   "complete game AI condition registry");
 
-    CHARACTERNAMEFN *LevelCharacterNameFn;
-    CHARACTERNAMEFN *SpecialRouteCharacterNameFn;
-    CHARACTERGLOBALIDFN *LevelCharacterGlobalIDFn;
-    GLOBALCHARACTERNAMEFN *GlobalCharacterNameFn;
-    CHARACTERHGOBJFN *GlobalCharacterHGobjFn;
-    CHARACTERRENDERFN *GlobalCharacterRenderFn;
-    CHARACTERGOALSPEEDFN *GetCharacterGoalSpeedFn;
-    CHARACTERTYPEIDFN *LevelCharacterTypeIDFn;
-
-    AICHARACTERTYPEID *GlobalCharacterTypeIDFn;
-    AISPECIALROUTECHARACTERTYPEID *SpecialRouteCharacterTypeIDFn;
-    AICHARACTERDISTANCE *GetViewRangeFn;
-    AICHARACTERDISTANCE *GetHearDistanceFn;
-    AICHARACTERDISTANCE *GetMaxViewHeightFn;
-    AICHARACTERDISTANCE *GetMinViewHeightFn;
-    GAMEAILOAD *GameAILoadFn;
-    AIACTIONPARSESPEED *AIActionParseSpeedFn;
-    AIBIGJUMPTODESTINATION *AIBigJumpToDestinationFn;
-    AIRESPAWNONPATH *AIRespawnOnPathFn;
-    AICLEARCREATURES *ClearAICreaturesFn;
-    APIOBJECTFROMOBJID *APIOBJECTFromObjIDFn;
-    AIFINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
-    AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
-    AIGETCREATUREORIGIN *GetAICreatureOriginFn;
-    i32 lset_test;
 }
 
 static SCRIPT_ERROR_LEVEL ScriptErrorLevel;
@@ -2524,9 +2460,6 @@ extern "C" {
 #include "decomp.h"
 #include "gameapi/ai/aisys/aisys.h"
 
-PREPARINGSPECIALMOVEFN PreparingForSpecialMoveFn = NULL;
-MIDSPECIALMOVEFN MidSpecialMoveFn = NULL;
-
 #include "decomp.h"
 #include "globals.h"
 #include "editor/aieditor_state.h"
@@ -2596,6 +2529,74 @@ i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
 #include <math.h>
 #include <stddef.h>
 
+extern "C" {
+    f32 AiRndrCullDistance;
+}
+NULISTHDR global_aiscripts;
+AIACTIONDEF *game_aiactiondefs;
+i32 AiParseExpressionFailed;
+i32 AiEvalExpressionFailed;
+AIANTINODE dynamic_antinodes[64] = {};
+extern "C" {
+    u8 default_min_n_respawns;
+    u8 default_max_n_respawns;
+    f32 default_min_t_respawn;
+    f32 default_max_t_respawn;
+    f32 default_stagger_start;
+}
+i32 ai_onlyusepackfile;
+extern "C" {
+    AISCRIPTPROCESS *pSetStateDebugee;
+}
+i32 active_goody_count;
+i32 active_baddy_count = 0;
+extern "C" {
+    CHARACTERTYPEIDFN *LevelCharacterTypeIDFn;
+    AISPECIALROUTECHARACTERTYPEID *SpecialRouteCharacterTypeIDFn;
+    CHARACTERNAMEFN *LevelCharacterNameFn;
+    CHARACTERNAMEFN *SpecialRouteCharacterNameFn;
+    CHARACTERGLOBALIDFN *LevelCharacterGlobalIDFn;
+    AICHARACTERTYPEID *GlobalCharacterTypeIDFn;
+    GLOBALCHARACTERNAMEFN *GlobalCharacterNameFn;
+    CHARACTERRENDERFN *GlobalCharacterRenderFn;
+    CHARACTERHGOBJFN *GlobalCharacterHGobjFn;
+    AICLEARCREATURES *ClearAICreaturesFn;
+    SCRIPTPROCESSFIRSTTIMEACTION *ScriptProcessFirstTimeActionFn;
+    AIACTIONPARSESPEED *AIActionParseSpeedFn;
+    AIRESPAWNONPATH *AIRespawnOnPathFn;
+    AIBIGJUMPTODESTINATION *AIBigJumpToDestinationFn;
+    GAMEAILOAD *GameAILoadFn;
+}
+GAMEPARAMTOFLOAT *GameParamToFloatFn;
+extern "C" {
+    CHARACTERGOALSPEEDFN *GetCharacterGoalSpeedFn;
+    AICHARACTERDISTANCE *GetViewRangeFn;
+    AICHARACTERDISTANCE *GetHearDistanceFn;
+    AICHARACTERDISTANCE *GetMaxViewHeightFn;
+    AICHARACTERDISTANCE *GetMinViewHeightFn;
+    AIFINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
+    APIOBJECTFROMOBJID *APIOBJECTFromObjIDFn;
+}
+i32 DodgyCaspianFix;
+aieditor_settings_s aieditorsettings;
+extern "C" {
+    AIEDITOR_RENDER_STATE *aieditor;
+    AIEDITORREBUILDCALLBACK *GameAISYSRebuildFromEditorDataFn;
+    AIEDITORCALLBACK *GameAISaveFn;
+    AIEDITORPATHNODECALLBACK *AIPathNodeDeletedFn;
+    AIEDITORPATHNODECALLBACK *AIPathNodeMovedFn;
+    AIEDITORCALLBACK *AIPathDeletedFn;
+}
+PREPARINGSPECIALMOVEFN PreparingForSpecialMoveFn = NULL;
+MIDSPECIALMOVEFN MidSpecialMoveFn = NULL;
+extern "C" {
+    AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
+    AIGETCREATUREORIGIN *GetAICreatureOriginFn;
+    i32 lset_test;
+    char *(*EdGetCnxFlagNames)(u32 flags);
+    NUVEC edpath_addoffset;
+    AIEDITORMOVEPLAYERS *AIEditorMovePlayersFn;
+}
 i32 geom;
 
 extern "C" {

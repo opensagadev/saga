@@ -573,9 +573,9 @@ static NUFPCOMJMP ConfigChar_Keywords[] = {
 
 i32 CHARPAK = 0;
 
-CHARCONFIG_s charconfig;
 i32 SecondCharConfigure;
 i32 configureallcharacters_perm;
+CHARCONFIG_s charconfig;
 f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
 i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
 

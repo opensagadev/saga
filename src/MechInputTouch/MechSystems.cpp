@@ -134,8 +134,8 @@
 extern void (*preRenderFlashingHack)(void);
 extern void (*postRenderFlashingHack)(void);
 
-u8 MechSystems::SkipTextScroll = 0;
 MechSystems *MechSystems::s_instance = NULL;
+u8 MechSystems::SkipTextScroll = 0;
 
 // vtable for MechSystems @0x66b320 slot 0x08: returns the static name string
 // @0x573c42 (from MechSystems::GetName @0x45def0).
@@ -143,12 +143,12 @@ inline char const *MechSystems::GetName() {
     return "MechSystems";
 }
 
-u32 animSetVisibilityHack[6];
 i32 specVisibilityFlashHack;
+u32 animSetVisibilityHack[6];
 
-extern f32 hackFlashTimer;
-extern GAMEANIMSET_s *hackFlashingGameAnimSet;
-extern nuhspecial_s *hackFlashingSpecial;
+GAMEANIMSET_s *hackFlashingGameAnimSet;
+nuhspecial_s *hackFlashingSpecial;
+f32 hackFlashTimer;
 
 struct TouchHolder;
 struct nuhspecial_s;

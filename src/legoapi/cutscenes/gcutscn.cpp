@@ -81,18 +81,27 @@ struct NUGCUTCHAR_s;
 struct NUGCUTRIGID_s;
 struct instNUGCUTRIGID_s;
 
-u8 CutSceneCameraCTRL = 0;
+extern "C" {
+    i32 CurStreamIds[8];
+    NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
+    NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
+    NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
+    NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
+    i32 MaxCutSceneStreamingBufferSize;
+    i32 NuGCutDebFixUp_SearchAllPages = 0;
+} // extern "C"
 
-NUMTX cutscenecammtx = {};
-i32 cutscenecamchange = 0;
-f32 cutscenecam_fstop = 0.0f;
-u8 cutscenecam_usefocusloc = 0;
-NUVEC cutscenecam_focusloc = {};
-f32 cutscenecam_focusDistance = 0.0f;
-f32 cutscenecam_focalLength = 0.0f;
-i32 CameraDOFHack = 0;
 i32 gcutscene_display_info;
 u8 set_cutscenecammtx = 0;
+u8 CutSceneCameraCTRL = 0;
+i32 CameraDOFHack = 0;
+f32 cutscenecam_focalLength = 0.0f;
+f32 cutscenecam_focusDistance = 0.0f;
+NUVEC cutscenecam_focusloc = {};
+u8 cutscenecam_usefocusloc = 0;
+f32 cutscenecam_fstop = 0.0f;
+i32 cutscenecamchange = 0;
+NUMTX cutscenecammtx QUADWORD_ALIGNED = {};
 
 static instNUGCUTSCENE_s *background_cutscene_instances;
 static instNUGCUTSCENE_s *active_cutscene_instances;
@@ -100,11 +109,13 @@ static i32 cutscene_synchro_counter;
 // Exported (default visibility) in the original library.
 i32 cutscene_quit_prompt;
 i32 cutscene_has_quit;
+extern "C" {
+    instNUGCUTSCENE_s *cutscene_load_instance;
+}
 i32 cutscene_lock_player;
 i32 termcutstream_hack;
 
 extern "C" {
-    instNUGCUTSCENE_s *cutscene_load_instance;
     i32 NumCommonStreamingBuffers = 2;
 
 }
@@ -240,17 +251,6 @@ static void NuGCutSceneFixPtrs(NUGCUTSCENE_s *cutscene, isize anim_delta, isize 
 }
 
 
-extern "C" {
-    i32 MaxCutSceneStreamingBufferSize;
-    i32 NuGCutDebFixUp_SearchAllPages = 0;
-    NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
-    NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
-    NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
-    NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
-    i32 CurStreamIds[8];
-    NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
-} // extern "C"
-
 struct instNUGCUTSCENE_s;
 struct NUGCUTLOCATORSYS_s;
 struct instNUGCUTLOCATOR_s;
@@ -270,20 +270,41 @@ static inline NUGCUTSCENE_s *instNuGCutSceneCurrentStreamBuffer(instNUGCUTSCENE_
 
 static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame);
 
+// Callback storage is declared in reverse linked-BSS order because the
+// original GCC 4.7 -O3 object emits these definitions in reverse source order.
 extern "C" {
+    NUGCUTSCENEGETHGOBJFN NuCutSceneGetHGObj = NULL;
+    NUGCUTSCENECHARACTERPROCESSFN NuCutSceneCharacterProcess = NULL;
+    NUGCUTSCENECHARACTERRENDERFN NuCutSceneCharacterRender = NULL;
+    NUGCUTSCENECHARACTERRELEASEFN NuCutSceneCharacterRelease = NULL;
+    NUGCUTSCENECHARACTEREVALFN NuCutSceneCharacterEval = NULL;
+    NUGCUTSCENEFINDCHARACTERSFN NuCutSceneFindCharacters = NULL;
+    void (*NuCutSceneDestroyCharacters)(NUGCUTSCENE_s *) = NULL;
+    NUGCUTSCENERESETCHARACTERSFN NuCutSceneResetCharactersFn = NULL;
+    NUGCUTSCENECHARACTERCREATEDATAFN NuCutSceneCharacterCreateData = NULL;
+    NUGCUTSCENECHARACTERDESTROYDATAFN NuCutSceneCharacterDestroyData = NULL;
+    NUGCUTSCENERIGIDCOLLISIONCHECKFN NuCutSceneRigidCollisionCheck = NULL;
+    NUGCUTSCENERIGIDPOSTRENDERFN NuCutSceneRigidPostRender = NULL;
+    NUGCUTSCENESFXFIXUPFN NuCutSceneSFXFixUp = NULL;
+    NUGCUTSCENESFXUPDATEFN NuCutSceneSFXUpdate = NULL;
+    NUGCUTSCENEREQUESTSFXFN NuCutSceneRequestSFX = NULL;
+} // extern "C"
+
+extern "C" {
+    NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
+    i32 locator_vfx_fns;
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
+    i32 DefragCutSceneListSize;
     CutSceneCleanUpEntry *DefragCutSceneList;
     CutSceneCleanUpEntry *DefragCutSceneListBase;
     void *DefragCutSceneBaseMem;
     void *DefragCutSceneEndMem;
     void *DefragInstBaseMem;
     void *DefragInstEndMem;
-    instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
-    i32 locator_vfx_fns;
-    f32 glyntestha = 0.0f;
-    i32 processdeb = 0;
-    i32 DefragCutSceneListSize;
+    instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
 
 }
 
@@ -322,25 +343,6 @@ char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
 f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
 f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
-// Callback storage is declared in reverse linked-BSS order because the
-// original GCC 4.7 -O3 object emits these definitions in reverse source order.
-extern "C" {
-    NUGCUTSCENEGETHGOBJFN NuCutSceneGetHGObj = NULL;
-    NUGCUTSCENECHARACTERPROCESSFN NuCutSceneCharacterProcess = NULL;
-    NUGCUTSCENECHARACTERRENDERFN NuCutSceneCharacterRender = NULL;
-    NUGCUTSCENECHARACTERRELEASEFN NuCutSceneCharacterRelease = NULL;
-    NUGCUTSCENECHARACTEREVALFN NuCutSceneCharacterEval = NULL;
-    NUGCUTSCENEFINDCHARACTERSFN NuCutSceneFindCharacters = NULL;
-    void (*NuCutSceneDestroyCharacters)(NUGCUTSCENE_s *) = NULL;
-    NUGCUTSCENERESETCHARACTERSFN NuCutSceneResetCharactersFn = NULL;
-    NUGCUTSCENECHARACTERCREATEDATAFN NuCutSceneCharacterCreateData = NULL;
-    NUGCUTSCENECHARACTERDESTROYDATAFN NuCutSceneCharacterDestroyData = NULL;
-    NUGCUTSCENERIGIDCOLLISIONCHECKFN NuCutSceneRigidCollisionCheck = NULL;
-    NUGCUTSCENERIGIDPOSTRENDERFN NuCutSceneRigidPostRender = NULL;
-    NUGCUTSCENESFXFIXUPFN NuCutSceneSFXFixUp = NULL;
-    NUGCUTSCENESFXUPDATEFN NuCutSceneSFXUpdate = NULL;
-    NUGCUTSCENEREQUESTSFXFN NuCutSceneRequestSFX = NULL;
-} // extern "C"
 
 static void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance);
 

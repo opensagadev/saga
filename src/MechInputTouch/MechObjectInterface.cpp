@@ -37,14 +37,9 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numusic/sfx.h"
 
-extern "C" {
-    extern f32 hackFlashTimer;
-    extern GAMEANIMSET_s *hackFlashingGameAnimSet;
-    nuhspecial_s *hackFlashingSpecial;
-}
-
-f32 hackFlashTimer;
-GAMEANIMSET_s *hackFlashingGameAnimSet;
+extern f32 hackFlashTimer;
+extern GAMEANIMSET_s *hackFlashingGameAnimSet;
+extern nuhspecial_s *hackFlashingSpecial;
 
 struct nuvec_s;
 

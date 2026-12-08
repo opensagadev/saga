@@ -4,8 +4,6 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
-volatile i32 nuvideo_global_vbcnt = 0;
-
 void NuVideoSetBrightnessPS() {
 }
 

@@ -87,6 +87,9 @@ f32 COINMAGNETSCALE = 3.0f;
 char LSW1PickupRemap[6] = {'s', 'g', 'b', 0, 'h', 'm'};
 char LSW2PickupRemap[10] = {'s', 'g', 'b', 'h', 'm', 'r', 'p', 0, 0, 'c'};
 i32 OLDPICKUPHACK = 1;
+f32 AddCoinDelay[2] = {0};
+f32 AreaPickupScale;
+f32 AreaPickupGravity = 0.0f;
 i32 CNSFILEEXISTS = 0;
 i32 CONVERTOLDPICKUPS = 0;
 f32 (*GizmoPickups_Collide2DFn)(GameObject_s *) = NULL;
@@ -146,12 +149,6 @@ namespace {
 
 } // namespace
 
-
-f32 AddCoinDelay[2] = {0};
-
-f32 AreaPickupScale;
-
-f32 AreaPickupGravity = 0.0f;
 
 
 static void GizmoPickups_Update(void *world_ptr, void *, float);

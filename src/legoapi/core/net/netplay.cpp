@@ -124,8 +124,8 @@ i32 autohost;
 i32 autoclient;
 u8 Net_CLoaded[340];
 APICHARACTERMODELLIST_s NetFreePlayModelList[49];
-i8 net_FreePlayModelCount;
 u8 net_recievedFreePlayList;
+i8 net_FreePlayModelCount;
 
 void *LevelHackData = NULL;
 void *OldLevelHackData = NULL;

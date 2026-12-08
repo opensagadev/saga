@@ -123,6 +123,8 @@
 GameObject_s *Obj = NULL;
 u32 BackUpPlayers[0x872];
 i32 HIGHGAMEOBJECT = 0;
+void (*GameObjectDimensionsExtraFn)(GameObject_s *) = NULL;
+i32 (*LastSafePosExtraFn)(GameObject_s *) = NULL;
 
 
 
@@ -168,11 +170,6 @@ void BaseThing::Display(ThingRenderData *) {
 
 void BaseThing::Effects(ThingRenderData *) {
 }
-
-GameObject_s *player_tag_to;
-GameObject_s *player_tag_from;
-f32 player_tag_timer;
-i32 do_player_tag;
 
 extern f32 AIFireIntervalMul;
 extern f32 lightning_sizew[2];

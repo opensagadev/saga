@@ -155,7 +155,6 @@ char *txtpath_SPANISH = const_cast<char *>("spanish");
 char *txtpath_DANISH = const_cast<char *>("danish");
 char *txtpath_JAPANESE = const_cast<char *>("japanese");
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
-void (*Text_GameSetLanguageFn)(i32);
 static VUFNT *app_fnt;
 static TEXTCRAWL_s *TextCrawl;
 static NUMTX textcrawl_mtx;
@@ -171,6 +170,7 @@ char *LEGOASCII_DOWN = NULL;
 char *LEGOASCII_LEFT = NULL;
 char *LEGOASCII_RIGHT = NULL;
 char *LEGOASCII_BIGARROW = NULL;
+void (*Text_GameSetLanguageFn)(i32);
 
 extern i32 Arcade_TextCrawlID;
 extern i32 Arcade_TextCrawlParagraphs;

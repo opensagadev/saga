@@ -26,7 +26,6 @@ extern i16 id_WATTO;
 extern MechWeakPtr<MechObjectInterface, 4> NextThermalTarget;
 
 f32 s_mechTouchMoveToWalkDist = 0.4f;
-f32 s_mechTouchMoveToWalkAlwaysDist = 0.0f;
 f32 s_mechTouchMoveToWalkSpeed = 0.75f;
 f32 s_mechTouchMoveToStuckTime = 0.55f;
 f32 s_mechTouchMoveToStuckVel = 0.2f;
@@ -48,6 +47,8 @@ HashedKey MechTouchTaskHatMachine::HashId("Hat Machine");
 HashedKey MechTouchTaskUseZipUp::HashId("Zip Up");
 HashedKey MechTouchTaskPanel::HashId("Panel");
 HashedKey MechTouchTaskPlannedDoubleClickGoTo::HashId("DblClickGoTo");
+
+f32 s_mechTouchMoveToWalkAlwaysDist = 0.0f;
 
 MechTouchTask::MechTouchTask(MechInputTouchGestureBasedController &owner)
     : controller(&owner), touch_holder(NULL), flags(0) {

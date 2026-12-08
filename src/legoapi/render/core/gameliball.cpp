@@ -190,11 +190,343 @@ extern "C" {
     };
 }
 
+extern "C" {
+    u16 SfxBits[100];
+    u16 GlobalSfxBits[100];
+}
+nusound_filename_info_s *SfxInfo = NULL;
+NUSOUNDINFO *g_soundInfo;
+NUSOUNDINFO *g_revertSoundInfo;
+i16 *g_soundMap;
+i16 g_groupBuffer[512];
+i32 g_lenGroupBuffer;
+SoundGroup g_groups[128];
+i32 g_numGroups;
 NUSOUND_FILENAME_INFO *g_music = NULL;
 i32 SFX_MUSIC_COUNT = 0;
 i32 NOSOUND = 0;
-
+i32 NOMUSIC = 0;
+i32 *g_crc_table = NULL;
+extern "C" {
+    i32 fake_seeking;
+    i32 debris_suspended = 0;
+    i32 debris_suspenddelay;
+    f32 globaltime = 0.0f;
+    f32 panelglobaltime = 0.0f;
+    f32 renderglobaltime = 0.0f;
+    f32 renderpanelglobaltime = 0.0f;
+    i32 globalframes = 0;
+    void *debris_trash_space = NULL;
+    usize debris_trash_size = 0;
+    i32 debris_setup_called = 0;
+    NUMTX xzfacingmtx QUADWORD_ALIGNED;
+    i32 Debris_Init;
+    NUMTL *DebMat[10] = {};
+    NUVEC *CutoffCameraVec = NULL;
+    debris_chunk_control_s *debris_chunk_controls = NULL;
+    debris_chunk_control_s *debris_chunk_control_stack[2] = {};
+    dma_particle_chunk_s **freedebchunks = NULL;
+    dma_particle_chunk_s **freedebchunksglass = NULL;
+    i32 freedebchkptr = 0;
+    i32 freedebchkptrg = 0;
+    i16 *freedebkeys = NULL;
+    i32 freedebkeyptr = 0;
+    debris_chunk_control_s **freechunkcontrols = NULL;
+    i32 freechunkcontrolsptr = 0;
+    i32 curdeba;
+    i32 curdebb;
+    PartHeader **DmaDebTypes = NULL;
+    i32 freeDmaDebType = 0;
+    i32 maxdebkeys = 0;
+    i32 EDPP_MAX_TYPES = 0;
+    debinftype **debtab = NULL;
+    debinftype *effecttypes = NULL;
+    debkeydatatype_s *debkeydata = NULL;
+    debkeydatatype_s *debris_keystack = NULL;
+    debscale_s *debscale = NULL;
+    u32 *spherecolldata = NULL;
+    u32 *toruscolldata = NULL;
+    i32 numspherecolldata;
+    i32 numtoruscolldata;
+    particlechunkrendertype_s *ParticleChunkToRender = NULL;
+    particlechunkrendertype_s *ParticleChunkRenderStack[5] = {};
+    i32 debris_render_group;
+    NUVEC debris_collide_pt;
+}
 i32 forced_debris_thinning;
+extern "C" {
+    i32 flamehandel[8];
+    i32 g_renderingDebris;
+    edanim_param_s AnimParams[64];
+    eduimenu_s *edanim_active_menu;
+    eduimenu_s *edanim_options_menu;
+    eduimenu_s *edanim_particle_menu;
+    eduimenu_s *edanim_particletype_menu;
+    eduimenu_s *edanim_localparticletype_menu;
+    eduimenu_s *edanim_localparticle_menu;
+    eduimenu_s *edanim_switch_menu;
+    eduimenu_s *edanim_switchtype_menu;
+    eduimenu_s *edanim_sound_menu;
+    eduimenu_s *edanim_soundtype_menu;
+    eduimenu_s *edanim_localsoundtype_menu;
+    eduimenu_s *edanim_localsound_menu;
+    eduimenu_s *edanim_bouncy_menu;
+    eduimenu_s *edanim_mctb_menu;
+    NUGSCN *edanim_page_scene[8];
+    i32 edanim_page_used[8];
+    i32 edanim_page_on[8];
+    NUMTL *edanim_mtl;
+    NUMTL *edanim_mtl_zoff;
+    NUVEC edanim_cam_pos;
+    f32 edanim_cam_dist;
+    i32 edanim_cam_ax;
+    i32 edanim_cam_ay;
+    i32 edanim_nearest;
+    i32 edanim_nearest_param_id;
+    i32 edanim_nearest_particle;
+    i32 edanim_nearest_sound;
+    i32 edanim_next_param;
+    i32 edanim_particle_mode;
+    i32 edanim_particle_type;
+    i32 edanim_sound_mode;
+    i32 edanim_sound_type;
+    i32 edanim_params_used;
+}
+i32 edanim_emitrotz;
+i32 edanim_emitroty;
+u8 object_switches[0x80];
+extern "C" {
+    u8 edbits_what_game;
+    char edbits_level_filename[256];
+    char edbits_general_save_directory[256];
+    char edbits_general_save_name[256];
+    char edbits_general_save_extension[256];
+    char edbits_level_save_directory[256];
+    char edbits_level_save_name[256];
+    char edbits_level_save_extension[256];
+    char edbits_datapath[256];
+    i32 edSfxAllCount;
+    NUGSCN *edbits_base_scene;
+    NUGSCN *edbits_things_scene;
+    void *edbits_base_terrain;
+    i32 edbits_particle_general_page;
+    i32 edbits_anim_page;
+    i32 edbits_editmode;
+    i32 edbits_part_general_page;
+    NUCAMERA *cubemapcam;
+    i32 edbits_types_error;
+    i32 edbits_duplicates_error;
+    EDBITS_GAME_SOUND edbitsGameSound[320];
+    i32 edbits_numsounds;
+    typedef void (*EDBITSPLAYSOUNDCALLBACK)(NUVEC *, i32);
+    typedef i32 (*EDBITSREQUESTSOUNDCALLBACK)(char *);
+    EDBITSPLAYSOUNDCALLBACK edbitsPlaySound;
+    EDBITSREQUESTSOUNDCALLBACK edbitsRequestSound;
+    i32 edbits_override_backups;
+    eduimenu_s *edbri_active_menu;
+    eduimenu_s *edbri_options_menu;
+    eduimenu_s *edbri_dpadmode_menu;
+    eduimenu_s *edbri_plankinstance_menu;
+    eduimenu_s *edbri_postinstance_menu;
+    eduimenu_s *edbri_plankcount_menu;
+    eduimenu_s *edbri_bridgeproperties_menu;
+    eduimenu_s *edbri_ropecolour_menu;
+    NUMTL *edbri_mtl;
+    NUMTL *edbri_mtl_zoff;
+    NUVEC edbri_cam_pos;
+    f32 edbri_cam_dist;
+    i32 edbri_cam_ax;
+    i32 edbri_cam_ay;
+    i32 edbri_nearest;
+    i32 edbri_plank_instance_type;
+    i32 edbri_post_instance_type;
+    i32 edbri_bridges_used;
+    i32 edbri_page_used[8];
+    i32 edbri_page_on[8];
+    i32 edbri_pageid;
+    i32 edbri_rotz;
+    i32 edbri_roty;
+    i32 edbri_mode;
+    NUGSCN *edbri_page_scene[8];
+    edbridge_s edBridges[64];
+    eduimenu_s *edgra_active_menu;
+    eduimenu_s *edgra_options_menu;
+    eduimenu_s *edgra_instance_menu;
+    eduimenu_s *edgra_changeinstance_menu;
+    eduimenu_s *edgra_clumpproperties_menu;
+    eduimenu_s *edgra_clumpsizes_menu;
+    eduimenu_s *edgra_clumparea_menu;
+    eduimenu_s *edgra_clumpdist_menu;
+    eduimenu_s *edgra_clumpfade_menu;
+    eduimenu_s *edgra_clumpterrain_menu;
+    eduimenu_s *edgra_clumpmode_menu;
+    eduimenu_s *edgra_dpadmode_menu;
+    eduimenu_s *edgra_sscale_menu;
+    eduimenu_s *edgra_globals_menu;
+    i32 edgra_filter;
+    struct numtl_s *edgra_mtl;
+    NUMTL *edgra_mtl_zoff;
+    NUVEC edgra_cam_pos;
+    f32 edgra_cam_dist;
+    i32 edgra_cam_ax;
+    i32 edgra_cam_ay;
+    f32 edgra_size;
+    i32 edgra_nearest;
+    i32 edgra_nearest_instance;
+    i32 edgra_instance_type;
+    i32 edgra_units_used;
+    i32 edgra_fadeunits_used;
+    i32 edgra_clumps_used;
+    i32 edgra_fadeclumps_used;
+    i32 edgra_clump_size;
+    i32 edgra_page_used[8];
+    i32 edgra_page_on[8];
+    i32 edgra_pageid;
+    i32 edgra_rotz;
+    i32 edgra_roty;
+    i32 edgra_dpadmode;
+    i32 edgra_editormode;
+    void *edgra_free_vecbuffer;
+    NUMTX *edgra_mtxbuffer;
+    NUVEC *edgra_vecbuffer;
+    NUGSCN *edgra_page_scene[8];
+    void *edgra_page_terrain[8];
+    NUMTX *edgra_page_matrix_stack[8];
+    i32 edgra_page_vectors_valid[8];
+    i32 edgra_page_calculate_done[8];
+    i32 EDGRA_MAX_CLUMPS;
+    i32 EDGRA_MAX_INDIVIDUAL_CLUMPS;
+    i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+    edgra_clump_s *GrassClumps;
+    edgra_individual_s *IndGrassClumps;
+    i32 *IndGrassClumpsUsed;
+    i32 edgra_ind_clumps_used;
+    i32 edpp_page_used[8];
+    i32 edpp_page_on[8];
+    usize edpp_page_scene[8];
+    i32 edpp_types_used;
+    i32 edpp_copy_source[8];
+    i32 edpp_usememcard;
+    edpp_particle_s edpp_ptls[512];
+    NUVEC edpp_cam_pos;
+    f32 edpp_cam_dist;
+    i32 edpp_cam_ax;
+    i32 edpp_cam_ay;
+    i32 edpp_first_time_this_level;
+    i32 edpp_numparticles;
+    NUMTL *edpp_mtl;
+    NUMTL *edpp_boxmtl;
+    i32 edpp_nearest;
+    i32 edpp_curr;
+    i32 edpp_snap_enabled;
+    u8 edpp_effect_list;
+    i32 edpp_instances_used;
+    i32 edpp_copy_mode;
+    i32 edpp_copy_enclosed;
+    i32 edpp_copy_source_count;
+    NUVEC edpp_copy_source_vec;
+    i32 edpp_num_orphans;
+    i32 edpp_showAllPlaced;
+    i32 edpp_dpad_mode;
+    i32 edpp_readout;
+    eduimenu_s *edpp_active_menu;
+    eduimenu_s *ptltypemenu;
+    eduimenu_s *ptloptmenu;
+    eduimenu_s *ptlgsortmenu;
+    eduimenu_s *ptlgcodemenu;
+    eduimenu_s *ptlemitmenu;
+    eduimenu_s *ptlsizemenu;
+    eduimenu_s *ptlrotmenu;
+    eduimenu_s *ptljibmenu;
+    eduimenu_s *ptlcolmenu;
+    eduimenu_s *ptlemitvelmenu;
+    eduimenu_s *ptlgravmenu;
+    eduimenu_s *ptlvaremitmenu;
+    eduimenu_s *ptlvarstartmenu;
+    eduimenu_s *ptlstartvelmenu;
+    eduimenu_s *ptlcutoffmenu;
+    eduimenu_s *ptldatamenu;
+    eduimenu_s *ptlreadoutmenu;
+    eduimenu_s *memcardmenu;
+    eduimenu_s *messagemenu;
+    eduimenu_s *loadeffectsmenu;
+    eduimenu_s *mergeeffectsmenu;
+    eduimenu_s *deleteeffectsmenu;
+    eduimenu_s *filenamemenu;
+    eduimenu_s *namemenu;
+    eduimenu_s *confirmmenu;
+    eduimenu_s *changegenratemenu;
+    eduimenu_s *totalptlsmenu;
+    eduimenu_s *etimemenu;
+    eduimenu_s *emittimemenu;
+    eduimenu_s *sscalemenu;
+    eduimenu_s *texturemenu;
+    eduimenu_s *textureselectmenu;
+    eduimenu_s *collmenu;
+    eduimenu_s *effectlistmenu;
+    eduimenu_s *ptlclipmenu;
+    eduimenu_s *dpadmodemenu;
+    eduimenu_s *edptl_switch_menu;
+    eduimenu_s *edptl_switchtype_menu;
+    eduimenu_s *edptl_sounds_menu;
+    eduimenu_s *edptl_soundx_menu;
+    eduimenu_s *edptl_soundid_menu;
+    eduimenu_s *edptl_soundcontrol_menu;
+    eduimenu_s *edptl_bounce_menu;
+    eduimenu_s *edptl_group_menu;
+    eduimenu_s *edptl_ghost_menu;
+    eduimenu_s *edptl_star_menu;
+    eduimenu_s *edptl_page_menu;
+    eduimenu_s *edptl_drawflag_menu;
+    eduimenu_s *edptl_scaleeffect_menu;
+    eduimenu_s *edptl_orphanlist_menu;
+    eduimenu_s *edptl_instancesettings_menu;
+    eduimenu_s *edptl_torus_menu;
+    eduimenu_s *edptl_damage_menu;
+    eduimenu_s *edptl_damageflag_menu;
+    eduimenu_s *edptl_repeatbox_menu;
+    eduimenu_s *edptl_quickdel_menu;
+    eduimenu_s *edptl_detail_menu;
+    eduimenu_s *edptl_testdetail_menu;
+    i32 edpp_emitrotz;
+    i32 edpp_emitroty;
+    i32 edpp_emitrotx;
+    i32 edpp_rotz;
+    i32 edpp_roty;
+    f32 edpp_offset;
+    i32 edpp_refrotz;
+    i32 edpp_refroty;
+    i32 edpp_copyrotz;
+    i32 edpp_copyroty;
+    i32 edpp_facrotx;
+    i32 edpp_facroty;
+}
+i32 IgnoreWallSplines;
+i32 WallSplinesOnly;
+TERRSET *CurTerr;
+i32 terrhitflags;
+NUVEC ShadNorm;
+NUVEC EShadNorm;
+f32 EShadY = 0.0f;
+NUVEC ShadRoofNorm;
+f32 ShadRoofY;
+NUVEC EShadRoofNorm;
+f32 EShadRoofY;
+NUVEC TerrWallNorm;
+TerrainLastImpact_s TerrLastImpact;
+i16 TerrImpact;
+NUVEC TerrImpactPos;
+NUVEC TerrImpactNormal;
+i16 debug_index;
+i32 cntrots;
+i32 DrawOnlyThisPlatPol;
+i32 DrawPlatPolOnly;
+
+
+extern "C" {
+    // Shared suspend flag consulted by all timed debris emitters.
+}
+
 
 extern "C" {
     extern f32 globaltime;
@@ -216,20 +548,6 @@ extern "C" {
     // These are the original registry globals.  `effecttypes` is the
     // contiguous record arena and `debtab` is the separately allocated table
     // of pointers into it.  Slot zero is reserved by the loader.
-    debinftype *effecttypes = NULL;
-    debinftype **debtab = NULL;
-    i32 EDPP_MAX_TYPES = 0;
-    debkeydatatype_s *debkeydata = NULL;
-    i16 *freedebkeys = NULL;
-    i32 freedebkeyptr = 0;
-    i32 maxdebkeys = 0;
-    debkeydatatype_s *debris_keystack = NULL;
-    i32 debris_suspenddelay;
-    f32 globaltime = 0.0f;
-    f32 panelglobaltime = 0.0f;
-    f32 renderglobaltime = 0.0f;
-    f32 renderpanelglobaltime = 0.0f;
-    i32 globalframes = 0;
     DEBRISGENERATOR gensorttab[13] = {
         GenDebIndex,           GenDebDummy,        GenDebDummy,         GenDebDummy,
         GenDebDummy,           GenDebDummy,        GenDebIndexRadial,   GenDebIndexRadialRotor,
@@ -245,32 +563,6 @@ extern "C" {
         GenDebMomAdjFromPosRevTree,
         GenDebMomAdjFromPosAll,
     };
-    i32 curdeba;
-    i32 curdebb;
-    PartHeader **DmaDebTypes = NULL;
-    i32 freeDmaDebType = 0;
-    i32 debris_setup_called = 0;
-    void *debris_trash_space = NULL;
-    usize debris_trash_size = 0;
-    u32 *spherecolldata = NULL;
-    u32 *toruscolldata = NULL;
-    NUVEC debris_collide_pt;
-    debscale_s *debscale = NULL;
-    i32 freedebchkptr = 0;
-    i32 freedebchkptrg = 0;
-    debris_chunk_control_s *debris_chunk_controls = NULL;
-    debris_chunk_control_s **freechunkcontrols = NULL;
-    i32 freechunkcontrolsptr = 0;
-    dma_particle_chunk_s **freedebchunks = NULL;
-    dma_particle_chunk_s **freedebchunksglass = NULL;
-    particlechunkrendertype_s *ParticleChunkToRender = NULL;
-    particlechunkrendertype_s *ParticleChunkRenderStack[5] = {};
-    debris_chunk_control_s *debris_chunk_control_stack[2] = {};
-    NUMTL *DebMat[10] = {};
-    i32 Debris_Init;
-    i32 numspherecolldata;
-    i32 numtoruscolldata;
-    NUMTX xzfacingmtx;
     debinftype nulleffecttype = {
         "null",                                      // name
         0,                                           // category
@@ -392,8 +684,6 @@ extern "C" {
     static f32 debrisu1;
     static f32 debrisv1;
     static i32 DebrisCutSceneMode;
-    i32 flamehandel[8];
-    i32 g_renderingDebris;
 
 }
 
@@ -831,8 +1121,6 @@ static i32 edanimProc(f32 delta_time, nupad_s *pad);
 static void edanimRender();
 
 extern "C" {
-    typedef void (*EDBITSPLAYSOUNDCALLBACK)(NUVEC *, i32);
-    typedef i32 (*EDBITSREQUESTSOUNDCALLBACK)(char *);
 
     // GCC 4.7 emits these file-scope objects in reverse declaration order, so
     // each group below mirrors the original linked order in reverse.
@@ -840,153 +1128,11 @@ extern "C" {
     ed_module_s edanimdesc = {NULL, NULL, "Anim Editor", edanimInit, edanimClose, edanimEnter,  NULL,
                               NULL, NULL, NULL,          0x6d696e61, edanimProc,  edanimRender, 0};
 
-    eduimenu_s *edgra_active_menu;
-    eduimenu_s *edgra_options_menu;
-    eduimenu_s *edgra_instance_menu;
-    eduimenu_s *edgra_changeinstance_menu;
-    eduimenu_s *edgra_clumpproperties_menu;
-    eduimenu_s *edgra_clumpsizes_menu;
-    eduimenu_s *edgra_clumparea_menu;
-    eduimenu_s *edgra_clumpdist_menu;
-    eduimenu_s *edgra_clumpfade_menu;
-    eduimenu_s *edgra_clumpterrain_menu;
-    eduimenu_s *edgra_clumpmode_menu;
-    eduimenu_s *edgra_dpadmode_menu;
-    eduimenu_s *edgra_sscale_menu;
-    eduimenu_s *edgra_globals_menu;
-    i32 edgra_filter;
-    struct numtl_s *edgra_mtl;
-    NUMTL *edgra_mtl_zoff;
-    NUVEC edgra_cam_pos;
-    f32 edgra_cam_dist;
-    i32 edgra_cam_ax;
-    i32 edgra_cam_ay;
-    f32 edgra_size;
-    i32 edgra_nearest;
-    i32 edgra_nearest_instance;
-    i32 edgra_instance_type;
-    i32 edgra_fadeunits_used;
-    i32 edgra_clumps_used;
-    i32 edgra_fadeclumps_used;
-    i32 edgra_clump_size;
-    i32 edgra_pageid;
-    i32 edgra_rotz;
-    i32 edgra_roty;
-    i32 edgra_dpadmode;
-    i32 edgra_editormode;
-    void *edgra_free_vecbuffer;
-    NUMTX *edgra_mtxbuffer;
-    NUVEC *edgra_vecbuffer;
-    NUGSCN *edgra_page_scene[8];
-    void *edgra_page_terrain[8];
-    NUMTX *edgra_page_matrix_stack[8];
-    i32 EDGRA_MAX_CLUMPS;
-    i32 EDGRA_MAX_INDIVIDUAL_CLUMPS;
-    i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
-    edgra_clump_s *GrassClumps;
-    edgra_individual_s *IndGrassClumps;
-    i32 *IndGrassClumpsUsed;
-    i32 edgra_ind_clumps_used;
+}
 
-    i32 edpp_page_used[8];
-    i32 edpp_page_on[8];
-    usize edpp_page_scene[8];
-    i32 edpp_types_used;
-    i32 edpp_copy_source[8];
-    i32 edpp_usememcard;
-    edpp_particle_s edpp_ptls[512];
-    NUVEC edpp_cam_pos;
-    f32 edpp_cam_dist;
-    i32 edpp_cam_ax;
-    i32 edpp_cam_ay;
-    i32 edpp_first_time_this_level;
-    i32 edpp_numparticles;
-    NUMTL *edpp_mtl;
-    NUMTL *edpp_boxmtl;
-    i32 edpp_nearest;
-    i32 edpp_curr;
-    i32 edpp_snap_enabled;
-    u8 edpp_effect_list;
-    i32 edpp_instances_used;
-    i32 edpp_copy_mode;
-    i32 edpp_copy_enclosed;
-    i32 edpp_copy_source_count;
-    NUVEC edpp_copy_source_vec;
-    i32 edpp_num_orphans;
-    i32 edpp_showAllPlaced;
-    i32 edpp_dpad_mode;
-    i32 edpp_readout;
-    eduimenu_s *edpp_active_menu;
-    eduimenu_s *ptltypemenu;
-    eduimenu_s *ptloptmenu;
-    eduimenu_s *ptlgsortmenu;
-    eduimenu_s *ptlgcodemenu;
-    eduimenu_s *ptlemitmenu;
-    eduimenu_s *ptlsizemenu;
-    eduimenu_s *ptlrotmenu;
-    eduimenu_s *ptljibmenu;
-    eduimenu_s *ptlcolmenu;
-    eduimenu_s *ptlemitvelmenu;
-    eduimenu_s *ptlgravmenu;
-    eduimenu_s *ptlvaremitmenu;
-    eduimenu_s *ptlvarstartmenu;
-    eduimenu_s *ptlstartvelmenu;
-    eduimenu_s *ptlcutoffmenu;
-    eduimenu_s *ptldatamenu;
-    eduimenu_s *ptlreadoutmenu;
-    eduimenu_s *memcardmenu;
-    eduimenu_s *messagemenu;
-    eduimenu_s *loadeffectsmenu;
-    eduimenu_s *mergeeffectsmenu;
-    eduimenu_s *deleteeffectsmenu;
-    eduimenu_s *filenamemenu;
-    eduimenu_s *namemenu;
-    eduimenu_s *confirmmenu;
-    eduimenu_s *changegenratemenu;
-    eduimenu_s *totalptlsmenu;
-    eduimenu_s *etimemenu;
-    eduimenu_s *emittimemenu;
-    eduimenu_s *sscalemenu;
-    eduimenu_s *texturemenu;
-    eduimenu_s *textureselectmenu;
-    eduimenu_s *collmenu;
-    eduimenu_s *effectlistmenu;
-    eduimenu_s *ptlclipmenu;
-    eduimenu_s *dpadmodemenu;
-    eduimenu_s *edptl_switch_menu;
-    eduimenu_s *edptl_switchtype_menu;
-    eduimenu_s *edptl_sounds_menu;
-    eduimenu_s *edptl_soundx_menu;
-    eduimenu_s *edptl_soundid_menu;
-    eduimenu_s *edptl_soundcontrol_menu;
-    eduimenu_s *edptl_bounce_menu;
-    eduimenu_s *edptl_group_menu;
-    eduimenu_s *edptl_ghost_menu;
-    eduimenu_s *edptl_star_menu;
-    eduimenu_s *edptl_page_menu;
-    eduimenu_s *edptl_drawflag_menu;
-    eduimenu_s *edptl_scaleeffect_menu;
-    eduimenu_s *edptl_orphanlist_menu;
-    eduimenu_s *edptl_instancesettings_menu;
-    eduimenu_s *edptl_torus_menu;
-    eduimenu_s *edptl_damage_menu;
-    eduimenu_s *edptl_damageflag_menu;
-    eduimenu_s *edptl_repeatbox_menu;
-    eduimenu_s *edptl_quickdel_menu;
-    eduimenu_s *edptl_detail_menu;
-    eduimenu_s *edptl_testdetail_menu;
-    i32 edpp_emitrotz;
-    i32 edpp_emitroty;
-    i32 edpp_emitrotx;
-    i32 edpp_rotz;
-    i32 edpp_roty;
-    f32 edpp_offset;
-    i32 edpp_refrotz;
-    i32 edpp_refroty;
-    i32 edpp_copyrotz;
-    i32 edpp_copyroty;
-    i32 edpp_facrotx;
-    i32 edpp_facroty;
+
+extern "C" {
+
 
 }
 
@@ -996,99 +1142,11 @@ extern "C" {
     extern i32 edbri_nearest, edbri_plank_instance_type, edbri_post_instance_type;
 }
 
+
 extern "C" {
-    edanim_param_s AnimParams[64];
-    eduimenu_s *edanim_active_menu;
-    eduimenu_s *edanim_options_menu;
-    eduimenu_s *edanim_particle_menu;
-    eduimenu_s *edanim_particletype_menu;
-    eduimenu_s *edanim_localparticletype_menu;
-    eduimenu_s *edanim_localparticle_menu;
-    eduimenu_s *edanim_switch_menu;
-    eduimenu_s *edanim_switchtype_menu;
-    eduimenu_s *edanim_sound_menu;
-    eduimenu_s *edanim_soundtype_menu;
-    eduimenu_s *edanim_localsoundtype_menu;
-    eduimenu_s *edanim_localsound_menu;
-    eduimenu_s *edanim_bouncy_menu;
-    eduimenu_s *edanim_mctb_menu;
-    NUGSCN *edanim_page_scene[8];
-    i32 edanim_page_used[8];
-    i32 edanim_page_on[8];
-    NUMTL *edanim_mtl;
-    NUMTL *edanim_mtl_zoff;
-    NUVEC edanim_cam_pos;
-    f32 edanim_cam_dist;
-    i32 edanim_cam_ax;
-    i32 edanim_cam_ay;
-    i32 edanim_nearest;
-    i32 edanim_nearest_param_id;
-    i32 edanim_nearest_particle;
-    i32 edanim_nearest_sound;
-    i32 edanim_next_param;
-    i32 edanim_particle_mode;
-    i32 edanim_particle_type;
-    i32 edanim_sound_mode;
-    i32 edanim_sound_type;
-    i32 edanim_params_used;
 }
 
-i32 edanim_emitrotz;
-i32 edanim_emitroty;
-u8 object_switches[0x80];
-
 extern "C" {
-    u8 edbits_what_game;
-    char edbits_level_filename[256];
-    char edbits_general_save_directory[256];
-    char edbits_general_save_name[256];
-    char edbits_general_save_extension[256];
-    char edbits_level_save_directory[256];
-    char edbits_level_save_name[256];
-    char edbits_level_save_extension[256];
-    char edbits_datapath[256];
-    i32 edSfxAllCount;
-    NUGSCN *edbits_base_scene;
-    NUGSCN *edbits_things_scene;
-    void *edbits_base_terrain;
-    i32 edbits_particle_general_page;
-    i32 edbits_anim_page;
-    i32 edbits_editmode;
-    i32 edbits_part_general_page;
-    NUCAMERA *cubemapcam;
-    i32 edbits_types_error;
-    i32 edbits_duplicates_error;
-    EDBITS_GAME_SOUND edbitsGameSound[320];
-    i32 edbits_numsounds;
-    EDBITSPLAYSOUNDCALLBACK edbitsPlaySound;
-    EDBITSREQUESTSOUNDCALLBACK edbitsRequestSound;
-    i32 edbits_override_backups;
-    eduimenu_s *edbri_active_menu;
-    eduimenu_s *edbri_options_menu;
-    eduimenu_s *edbri_dpadmode_menu;
-    eduimenu_s *edbri_plankinstance_menu;
-    eduimenu_s *edbri_postinstance_menu;
-    eduimenu_s *edbri_plankcount_menu;
-    eduimenu_s *edbri_bridgeproperties_menu;
-    eduimenu_s *edbri_ropecolour_menu;
-    NUMTL *edbri_mtl;
-    NUMTL *edbri_mtl_zoff;
-    NUVEC edbri_cam_pos;
-    f32 edbri_cam_dist;
-    i32 edbri_cam_ax;
-    i32 edbri_cam_ay;
-    i32 edbri_nearest;
-    i32 edbri_plank_instance_type;
-    i32 edbri_post_instance_type;
-    i32 edbri_bridges_used;
-    i32 edbri_page_used[8];
-    i32 edbri_page_on[8];
-    i32 edbri_pageid;
-    i32 edbri_rotz;
-    i32 edbri_roty;
-    i32 edbri_mode;
-    NUGSCN *edbri_page_scene[8];
-    edbridge_s edBridges[64];
     f32 edbri_length = 1.0f;
     f32 edbri_width = 0.5f;
     i32 edbri_planks = 11;
@@ -1349,17 +1407,6 @@ static void edgracbCancelChangeInstanceMenu(eduimenu_s *, eduimenu_s *);
 static float g_audioVersion;
 static u32 seed = 0x20558057;
 
-i32 g_numGroups;
-SoundGroup g_groups[128];
-i32 g_lenGroupBuffer;
-i16 g_groupBuffer[512];
-
-NUSOUNDINFO *g_soundInfo;
-NUSOUNDINFO *g_revertSoundInfo;
-
-i16 *g_soundMap;
-nusound_filename_info_s *SfxInfo = NULL;
-
 static i32 NumSfx = 0;
 static i32 NumSfxInst = 0;
 static u32 NumSfxNames = 0;
@@ -1381,8 +1428,6 @@ static NUFPCOMJMP audioCom[] = {
 };
 
 static i32 g_crc_initialised = 0;
-i32 NOMUSIC = 0;
-i32 *g_crc_table = NULL;
 
 #define CRC32_POLY 0x04C11DB7
 
@@ -1396,11 +1441,6 @@ static inline char CRC_ToUpper(char c) {
 static f32 MusicVolume = 1.0f;
 static f32 CutVolume = 0.8f;
 
-extern "C" {
-    u16 GlobalSfxBits[100];
-    u16 SfxBits[100];
-}
-
 static inline bool UpdateSecondaryMusicStream() {
     if (NuSound3GetStereoStreamStatus(Music.secondary_stream) == NUSOUND_STEREO_STREAM_FINISHED)
         return false;
@@ -1412,11 +1452,6 @@ static inline bool UpdateSecondaryMusicStream() {
 }
 
 typedef void (*SoundBitCallback)(i32 sound_id);
-
-extern "C" {
-    i32 fake_seeking;
-
-}
 
 extern NUFPCOMJMPCTX top_jmp_tab[11];
 extern NUFPCOMJMPCTX track_jmp_tab[15];
@@ -1464,9 +1499,6 @@ extern "C" {
     extern f32 globaltime;
 }
 
-i32 IgnoreWallSplines;
-i32 WallSplinesOnly;
-TERRSET *CurTerr;
 static PLATSKININFO *PlatSkinInfo;
 static PLATSKINMEMINFO *SkinMemInfo;
 static i32 PlatSkinMaxStore;
@@ -1484,14 +1516,7 @@ static i32 debris_update_this_stack;
 // Runtime-selected groups appended after the fixed terrain allocation.
 f32 TerrPlatScanDist = 10.0f;
 
-i32 terrhitflags;
-NUVEC ShadNorm;
-NUVEC EShadNorm;
-f32 EShadY = 0.0f;
 
-i32 cntrots;
-i32 DrawOnlyThisPlatPol;
-i32 DrawPlatPolOnly;
 static i32 PlatCodeCallback;
 static TERRAIN_PLATFORM_CALLBACK PlatCallback[8];
 
@@ -1527,9 +1552,7 @@ static const char *errstr[] = {"ERR_UNKNOWN", "ERR_NOTERR",      "ERR_MAXTERLIST
                                "ERR_INOUT",   "ERR_PLATSKINMAX", "ERR_NOINSTANCE"};
 
 extern "C" {
-    NUVEC *CutoffCameraVec = NULL;
 
-    i32 debris_render_group;
 
 extern "C++" TERRAIN_TRACK_SLOT *AllocTerrId();
 } // extern "C"
@@ -1565,9 +1588,6 @@ extern "C" {
 } // extern "C"
 
 extern "C" {
-    // Shared suspend flag consulted by all timed debris emitters.
-    i32 debris_suspended = 0;
-
     extern DEBRISGENERATOR gensorttab[13];
     extern DEBRISMOMENTUMADJUSTER gencodetab[7];
     extern f32 globaltime;
@@ -1661,11 +1681,6 @@ static TERRAIN_SHAPE *ShadPoly;
 static TERRAIN_SHAPE *TerrPoly;
 static u8 TerrWallInfo;
 static u8 TerrWallTab[4];
-NUVEC ShadRoofNorm;
-f32 ShadRoofY;
-NUVEC EShadRoofNorm;
-f32 EShadRoofY;
-NUVEC TerrWallNorm;
 static i32 PlatImpactId;
 static TERRAIN_SHAPE PlatImpactTer;
 static NUVEC PlatImpactNorm;
@@ -1856,11 +1871,6 @@ namespace {
 
 } // namespace
 
-TerrainLastImpact_s TerrLastImpact;
-i16 TerrImpact;
-NUVEC TerrImpactPos;
-NUVEC TerrImpactNormal;
-i16 debug_index;
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)
 
@@ -1917,7 +1927,7 @@ static inline void ResolveRayCastSurface(NUVEC *movement) {
     }
 }
 
-static NUMTX tertempmat;
+static NUMTX tertempmat QUADWORD_ALIGNED;
 static NUVEC4 tertempvec4;
 static f32 TerrWallDeflectYScale;
 static f32 TerConTol = 0.1f;
@@ -2064,11 +2074,6 @@ namespace {
 } // namespace
 
 extern "C" {
-    i32 edgra_units_used;
-    i32 edgra_page_used[8];
-    i32 edgra_page_on[8];
-    i32 edgra_page_calculate_done[8];
-    i32 edgra_page_vectors_valid[8];
 
 }
 

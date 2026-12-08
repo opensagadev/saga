@@ -72,8 +72,10 @@ static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.869999885559082f, -17.600
 extern i16 id_BUGGY, id_GYROCOPTER, id_BOMARRMONK;
 extern i16 id_LANDSPEEDER;
 extern i16 id_HEAVYREPEATINGCANNON, id_TROOPERCANNON;
-extern GameObject_s *player_tag_to;
-extern GameObject_s *player_tag_from;
+GameObject_s *player_tag_to;
+GameObject_s *player_tag_from;
+f32 player_tag_timer;
+i32 do_player_tag;
 static i32 Tag_Mode = 2;
 void (*Tag_DrawIconFn)(GameObject_s *);
 

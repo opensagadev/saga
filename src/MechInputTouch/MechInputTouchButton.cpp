@@ -13,7 +13,7 @@ u32 colourPurple = 0xffff00ff;
 u32 colourWhite = 0xffffffff;
 u32 colourBlue = 0xffff0000;
 u32 colourGreen = 0xff00ff00;
-struct numtl_s *g_nuMtlHandleNull;
+extern struct numtl_s *g_nuMtlHandleNull;
 
 void MechInputTouchButton::ClearTouchLocked(bool force) {
     if (!force) {

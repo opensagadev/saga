@@ -154,15 +154,14 @@ FadeStillWipe fadeStillWipe;
 FadeStill fadeStill;
 
 // Material handles used by the original 2-D fade paths.
-NUMTL *ScreenFadeMtl;
-NUMTL *FadeMtl2;
 NUMTL *FadeMtl;
+NUMTL *FadeMtl2;
+NUMTL *ScreenFadeMtl;
 
 static u8 ScreenGrabNeeded;
 static i32 pause_rt;
 static NUMTL *pause_rndr_mtl;
 static i32 old_pause_state;
-i32 (*PauseRenderOffFn)(void);
 
 nugscn_s *FadeLoop_ObjScene;
 nuhspecial_s FadeLoop_ObjHSpecial;
@@ -197,12 +196,10 @@ i32 back_rgba[2] = {0};
 
 i32 backdrop_black = 0;
 
-void (*BackDrop_AlphaFn)(float *) = nullptr;
-
 // Written by ThingManager's ctor (original global @0x124f2e0, .bss).
 
-GAMEFOG_STATE GameFog = {};
 f32 dof_fstop;
+GAMEFOG_STATE GameFog = {};
 
 f32 MainRenderTime = 0.0f;
 f32 MainRenderTargetTime = 0.0f;
@@ -212,11 +209,13 @@ i32 GrabScreenWhenFading = 0;
 i32 finishloop_backdroponly = 0;
 i32 BreakFinishLoopNetwork;
 i32 NET_DISCONNECT_MSG_TIMER;
+void (*BackDrop_AlphaFn)(float *) = nullptr;
 f32 CutBorderScale = 0.0f;
 i32 NextFadeUp_Wipe;
 i32 pause_fade_mtl;
 i32 grab_screen_image = 0;
 f32 pause_fade = 0.0f;
+i32 (*PauseRenderOffFn)(void);
 
 static i32 GameFogSnap;
 static rtlfog_s *GameFogSet;
@@ -674,8 +673,8 @@ void DrawParallax(nuhspecial_s *special) {
 
 void GameFog_Reset() {
     GameFogSnap = 1;
-    GameFogDuration = 0.0f;
     GameFogSet = 0;
+    GameFogDuration = 0.0f;
     GameFogTime = 0.0f;
 }
 

@@ -122,6 +122,8 @@
 #include <ctype.h>
 #include <limits.h>
 
+numtl_s *g_nuMtlHandleNull;
+
 extern "C" {
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE
