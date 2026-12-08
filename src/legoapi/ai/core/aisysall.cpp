@@ -15756,7 +15756,8 @@ static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
         }
         for (i32 i = 0; i < match_count; ++i) {
             EDAIPATHNODE_s *node = matches[i];
-            if (node->shared_node == aieditor->current_path->current_node->shared_node) {
+            if (node->shared_node == aieditor->current_path->current_node->shared_node &&
+                node->shared_node != nullptr) {
                 --node->shared_node->reference_count;
                 if (node->shared_node->reference_count <= 1) {
                     pathEditor_DestroySharedNode(node->shared_node);
@@ -15783,7 +15784,7 @@ static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
     }
     for (i32 i = 0; i < match_count; ++i) {
         EDAIPATHNODE_s *node = matches[i];
-        if (node->shared_node != shared) {
+        if (node->shared_node == nullptr || node->shared_node != shared) {
             if (node->shared_node != nullptr) {
                 --node->shared_node->reference_count;
                 if (node->shared_node->reference_count <= 1) {
