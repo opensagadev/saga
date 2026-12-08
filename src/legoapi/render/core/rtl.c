@@ -3644,7 +3644,7 @@ static i32 edrtlProc(float delta_time, nupad_s *pad) {
 }
 
 static void edrtlDrawCursor() {
-    nuvtx_tc1_s line[2];
+    nuvtx_tc1_s line[3];
     line[0].position.x = pcpos.x - cursor_size;
     line[0].position.y = pcpos.y;
     line[0].position.z = pcpos.z;
