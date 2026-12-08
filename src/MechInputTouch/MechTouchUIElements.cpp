@@ -378,7 +378,7 @@ void MechTouchUICharIcon::Render() {
     f32 scale = icon_scale;
     if ((hovered != 0 || selected != 0) && disabled == 0)
         scale *= 1.15f;
-    const f32 alpha = icon_alpha;
+    const f32 alpha = fade.value;
     const i32 frame = hovered != 0 || selected != 0 ? 0xa6 : 0xa7;
     DrawCharIcon(character_id, position.x, position.y, position.z, scale, frame, alpha, alpha, 1, NULL);
     if (hovered != 0 || selected != 0) {
@@ -641,17 +641,14 @@ void MechTouchUIPlayerButton::SetupTargetIds() {
 }
 
 MechTouchUICharIcon::MechTouchUICharIcon(MechTouchUIPartySelector &party, VuVec const &pos, i32 id, float scale)
-    : MechTouchUIElement(pos, scale), character_id(id), icon_scale(scale), alpha_target(&icon_alpha),
-      alpha_duration(-1.0f), selector(&party) {
-    alpha_elapsed = 0.0f;
+    : MechTouchUIElement(pos, scale), character_id(id), icon_scale(scale), selector(&party) {
     field_0x45 = 0;
-    alpha_delay = 0.0f;
     selected = 0;
-    icon_alpha = 0.0f;
+    fade.value = 0.0f;
     rectangular = 1;
-    alpha_end = 0.0f;
+    fade.to = 0.0f;
     field_0x46 = 0;
-    alpha_start = 0.0f;
+    fade.from = 0.0f;
 }
 
 void MechTouchUICharIcon::SetupDisabled() {
@@ -685,17 +682,7 @@ void MechTouchUICharIcon::Process(float) {
     }
     field_0x46 = is_hovered;
 
-    const f32 dt = FRAMETIME;
-    if (!(alpha_duration < 0.0f) && !(alpha_elapsed >= alpha_duration + alpha_delay)) {
-        f32 elapsed = alpha_elapsed + dt;
-        if (elapsed > alpha_duration + alpha_delay) {
-            elapsed = alpha_duration + alpha_delay;
-        }
-        alpha_elapsed = elapsed;
-        if (elapsed >= alpha_delay) {
-            *alpha_target = ((elapsed - alpha_delay) / alpha_duration) * (alpha_end - alpha_start) + alpha_start;
-        }
-    }
+    fade.Process(FRAMETIME);
 
     visible = 0;
     if (player == NULL) {
@@ -710,16 +697,16 @@ void MechTouchUICharIcon::Process(float) {
     const u8 was_disabled = disabled;
     SetupDisabled();
     if (field_0x45 == 0 && was_disabled != disabled) {
-        if (alpha_duration < 0.0f || alpha_elapsed >= alpha_duration + alpha_delay) {
+        if (!fade.IsActive()) {
             const f32 destination = disabled != 0 ? 0.3f : 1.0f;
-            const f32 start = *alpha_target;
-            alpha_elapsed = 0.0f;
-            alpha_duration = 0.4f;
-            alpha_delay = 0.0f;
-            alpha_start = start;
-            alpha_end = destination;
+            const f32 start = *fade.target;
+            fade.elapsed = 0.0f;
+            fade.duration = 0.4f;
+            fade.delay = 0.0f;
+            fade.from = start;
+            fade.to = destination;
         } else {
-            alpha_end = disabled == 0 ? 1.0f : 0.3f;
+            fade.to = disabled == 0 ? 1.0f : 0.3f;
         }
     }
 }
@@ -773,12 +760,12 @@ MechTouchUIPartySelector::MechTouchUIPartySelector(MechTouchUIPlayerButton &butt
         icon->position = VuVec(x, y, button_position.z, button_position.w);
         icon->SetupDisabled();
         icon = icons[icon_index];
-        icon->alpha_end = icon->disabled != 0 ? 0.3f : 1.0f;
-        icon->alpha_delay = delay;
-        icon->alpha_start = 0.0f;
-        icon->alpha_elapsed = 0.0f;
-        icon->alpha_duration = 0.3f;
-        *icon->alpha_target = 0.0f;
+        icon->fade.to = icon->disabled != 0 ? 0.3f : 1.0f;
+        icon->fade.delay = delay;
+        icon->fade.from = 0.0f;
+        icon->fade.elapsed = 0.0f;
+        icon->fade.duration = 0.3f;
+        *icon->fade.target = 0.0f;
         ++column;
         MechSystems::Get()->TouchUI().AddUIElement(*icon);
         ++icon_index;
@@ -836,11 +823,11 @@ void MechTouchUIPartySelector::BlendOut() {
             bool selected = icon->hovered != 0 && icon->disabled == 0;
             f32 delay = selected ? 0.4f : 0.0f;
             icon->selected = selected;
-            icon->alpha_start = *icon->alpha_target;
-            icon->alpha_end = 0.0f;
-            icon->alpha_elapsed = 0.0f;
-            icon->alpha_duration = 0.3f;
-            icon->alpha_delay = delay;
+            icon->fade.from = *icon->fade.target;
+            icon->fade.to = 0.0f;
+            icon->fade.elapsed = 0.0f;
+            icon->fade.duration = 0.3f;
+            icon->fade.delay = delay;
         }
     }
 }
@@ -849,7 +836,7 @@ bool MechTouchUIPartySelector::BlendedOut() {
     if (field_0x88 == 0)
         return false;
     for (i32 i = 0; i < 32; ++i) {
-        if (icons[i] != NULL && icons[i]->icon_alpha > 0.001f)
+        if (icons[i] != NULL && icons[i]->fade.value > 0.001f)
             return false;
     }
     return true;

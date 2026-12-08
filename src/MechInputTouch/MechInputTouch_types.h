@@ -1412,13 +1412,7 @@ struct MechTouchUICharIcon : MechTouchUIElement {
     u8 field_0x45;
     u8 field_0x46;
     u8 field_0x47;
-    f32 *alpha_target;
-    f32 alpha_start;
-    f32 alpha_end;
-    f32 alpha_elapsed;
-    f32 alpha_duration;
-    f32 alpha_delay;
-    f32 icon_alpha;
+    MechTouchUIAnimation fade;
     MechTouchUIPartySelector *selector;
 };
 struct MechTouchUIPartySelector {
