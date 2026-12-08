@@ -1304,10 +1304,10 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
     }
 
     const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
     const i32 first_value = first_word & 0xff;
-    const i32 next_value = next_word & 0xff;
     const u32 tangents = first_word >> 8;
+    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+    const i32 next_value = next_word & 0xff;
     const f32 tangent_scale = 0.01587302f;
     const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
 
@@ -1354,10 +1354,10 @@ DecodeAni4Quat3PairInline(const ani3_animheader_s *anim, i32 key_stride, const u
     }
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1395,10 +1395,10 @@ static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_s
     }
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1422,10 +1422,10 @@ DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u
                           u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1457,10 +1457,10 @@ static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, c
         first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
     } else {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = (tangent0 * (next - start) + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -7332,10 +7332,10 @@ static void DecodeAni4BlendQuat3Rotation(const ani3_animheader_s *anim, i32 key_
         const u16 type = curve_types[component];
         if (type == 6) {
             const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-            const f32 start = static_cast<f32>(first_word & 0xff);
-            const f32 next = static_cast<f32>(next_word & 0xff);
             const u32 tangents = first_word >> 8;
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 next = static_cast<f32>(next_word & 0xff);
+            const f32 start = static_cast<f32>(first_word & 0xff);
             const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
             first_values[component] = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
             if (quarter == 3) {
@@ -7888,8 +7888,8 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 if (key >= last_key) {
                     i32 whole_key = static_cast<i32>(last_key);
                     fraction = last_key - static_cast<float>(whole_key);
-                    stride = anim->key_stride;
                     quarter = static_cast<u32>(whole_key) & 3;
+                    stride = anim->key_stride;
                     key_offset = (whole_key / 4) * stride;
                 } else {
                     i32 whole_key = static_cast<i32>(key);
@@ -11020,9 +11020,12 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
             nuanimcurve2_s *curves_b = NULL;
             u8 *types_b = NULL;
             for (i32 render = 0; render < render_count; ++render) {
-                i32 node = render_indices == NULL ? 0 : render_indices[render];
-                if (node < 0) {
-                    continue;
+                i32 node = 0;
+                if (render_indices != NULL) {
+                    node = render_indices[render];
+                    if (node < 0) {
+                        continue;
+                    }
                 }
 
                 i32 count_a;
@@ -19995,42 +19998,41 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
             portal_filter = portals_enabled != 0;
         void *shadow_pass = currentScene.unknown_3c;
 
-        if ((scene->instance_visibility_enabled & NUDL_SCENE_INSTANCE_VISIBILITY_ENABLED) != 0 ||
-            noscenespecials != 0) {
-            return;
-        }
+        if ((scene->instance_visibility_enabled & NUDL_SCENE_INSTANCE_VISIBILITY_ENABLED) == 0 &&
+            noscenespecials == 0) {
+            NUGSCN temporary_scene;
+            NUGSCN *gscene = scene->gscene;
+            if (gscene == NULL) {
+                temporary_scene.display_list = scene;
+                gscene = &temporary_scene;
+            }
 
-        NUGSCN temporary_scene;
-        NUGSCN *gscene = scene->gscene;
-        if (gscene == NULL) {
-            temporary_scene.display_list = scene;
-            gscene = &temporary_scene;
-        }
-
-        nuhspecial_s special_handle;
-        special_handle.scene = gscene;
-        for (i32 index = 0; index < scene->nspecials; ++index) {
-            NUDISPLAYSPECIAL *special = &static_cast<NUDISPLAYSPECIAL *>(scene->specials)[index];
-            if ((special->flags & NUDISPLAYSPECIAL_FLAG_VISIBLE) == 0) {
-                continue;
-            }
-            special_handle.display_special = special;
-            if (shadow_pass && (scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) == 0) {
-                continue;
-            }
-            if (portal_filter &&
-                ((scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST) == 0) &&
-                (visibility->portal_bits[special->instance_ix >> 3] & (1U << (special->instance_ix & 7))) == 0) {
-                continue;
-            }
-            NUMTX *draw_mtx = special->draw_mtx_ptr;
-            if (draw_mtx == reinterpret_cast<NUMTX *>(-1)) {
-                draw_mtx = NULL;
-            }
-            if (draw_mtx != NULL) {
-                NuDisplayListRndrSpecial(&special_handle, draw_mtx, 0, NULL, NULL);
-            } else {
-                NuDisplayListRndrSpecial(&special_handle, &special->draw_mtx, 0, NULL, NULL);
+            nuhspecial_s special_handle;
+            special_handle.scene = gscene;
+            for (i32 index = 0; index < scene->nspecials; ++index) {
+                NUDISPLAYSPECIAL *special = &static_cast<NUDISPLAYSPECIAL *>(scene->specials)[index];
+                if ((special->flags & NUDISPLAYSPECIAL_FLAG_VISIBLE) == 0) {
+                    continue;
+                }
+                special_handle.display_special = special;
+                if (shadow_pass &&
+                    (scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) == 0) {
+                    continue;
+                }
+                if (portal_filter &&
+                    ((scene->visibility_flags[special->instance_ix] & NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST) == 0) &&
+                    (visibility->portal_bits[special->instance_ix >> 3] & (1U << (special->instance_ix & 7))) == 0) {
+                    continue;
+                }
+                NUMTX *draw_mtx = special->draw_mtx_ptr;
+                if (draw_mtx == reinterpret_cast<NUMTX *>(-1)) {
+                    draw_mtx = NULL;
+                }
+                if (draw_mtx != NULL) {
+                    NuDisplayListRndrSpecial(&special_handle, draw_mtx, 0, NULL, NULL);
+                } else {
+                    NuDisplayListRndrSpecial(&special_handle, &special->draw_mtx, 0, NULL, NULL);
+                }
             }
         }
     }
@@ -20076,18 +20078,20 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             f32 oz = box.first.z - set.capsule_center.z;
             f32 dot = sx * ox + sy * oy + sz * oz;
             f32 projection = (1.0f / length) * dot;
-            f32 positive = (0.0f >= projection ? 0.0f : 1.0f) * projection;
+            f32 positive = (0.0f < projection ? 1.0f : 0.0f) * projection;
             f32 t = (positive <= 1.0f ? 1.0f : 0.0f) * positive + (1.0f < positive ? 1.0f : 0.0f);
             f32 distance = (ox * ox + oy * oy + oz * oz) + (length * t) * t - (dot + dot) * t;
             if (distance > radius * radius)
                 continue;
             VuVec minimum, maximum;
-            minimum.x = box.first.x - box.second.x;
-            minimum.z = box.first.z - box.second.z;
-            minimum.y = box.first.y - box.second.y;
-            maximum.x = box.first.x + box.second.x;
-            maximum.y = box.first.y + box.second.y;
-            maximum.z = box.first.z + box.second.z;
+            const f32 *center = &box.first.x;
+            const f32 *extent = &box.second.x;
+            f32 *box_min = &minimum.x;
+            f32 *box_max = &maximum.x;
+            for (i32 axis = 0; axis < 3; ++axis) {
+                box_min[axis] = center[axis] - extent[axis];
+                box_max[axis] = center[axis] + extent[axis];
+            }
             if (!testShadowExtrusion(minimum, maximum, i)) {
                 continue;
             }

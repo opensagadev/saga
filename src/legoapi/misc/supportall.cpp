@@ -139,32 +139,34 @@ void ThingManager::RemoveTemporaryThings() {
     this->count = this->permanent_count;
 }
 
+// True when the slot holds a thing that has not opted out of the pass named by skip_flag.
+static inline bool ThingTakesPart(const BaseThing *thing, u32 skip_flag) {
+    return thing != NULL && (thing->flags & skip_flag) == 0;
+}
+
 i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
     i32 removed = 1;
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] == NULL || (this->things[i]->flags & THING_FLAG_SKIP_REMOVE_DEPENDANCIES) != 0) {
-            continue;
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_REMOVE_DEPENDANCIES)) {
+            removed &= this->things[i]->RemoveDependancies(data);
         }
-        removed &= this->things[i]->RemoveDependancies(data);
     }
     return removed;
 }
 
 void ThingManager::EnterLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] == NULL || (this->things[i]->flags & THING_FLAG_SKIP_ENTER_LEVEL) != 0) {
-            continue;
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_ENTER_LEVEL)) {
+            this->things[i]->EnterLevel(data);
         }
-        this->things[i]->EnterLevel(data);
     }
 }
 
 void ThingManager::ExitLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] == NULL || (this->things[i]->flags & THING_FLAG_SKIP_EXIT_LEVEL) != 0) {
-            continue;
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_EXIT_LEVEL)) {
+            this->things[i]->ExitLevel(data);
         }
-        this->things[i]->ExitLevel(data);
     }
 }
 
@@ -256,15 +258,14 @@ void ThingManager::cbEdTimingSelect(eduimenu_s *menu, eduiitem_s *item, u32) {
 void ThingManager::EffectsThings(ThingRenderData *data) {
     const char *name = "Fx";
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] == NULL || (this->things[i]->flags & THING_FLAG_SKIP_EFFECTS) != 0) {
-            continue;
-        }
-        if (this->things[i]->profiling_0xc != 0) {
-            _NuTimeBarSlotBegin(this->timebar, 5, name);
-        }
-        this->things[i]->Effects(data);
-        if (this->things[i]->profiling_0xc != 0) {
-            _NuTimeBarSlotEnd(this->timebar, 5);
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_EFFECTS)) {
+            if (this->things[i]->profiling_0xc != 0) {
+                _NuTimeBarSlotBegin(this->timebar, 5, name);
+            }
+            this->things[i]->Effects(data);
+            if (this->things[i]->profiling_0xc != 0) {
+                _NuTimeBarSlotEnd(this->timebar, 5);
+            }
         }
     }
 }
@@ -277,7 +278,7 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
 
     for (i32 i = 0; i < this->count; ++i) {
         BaseThing *thing = this->things[i];
-        if (thing != NULL && (thing->flags & THING_FLAG_SKIP_DISPLAY) == 0) {
+        if (ThingTakesPart(thing, THING_FLAG_SKIP_DISPLAY)) {
             if (thing->profiling_0xc != 0) {
                 _NuTimeBarSlotBegin(this->timebar, 3, name);
                 thing = this->things[i];
@@ -298,7 +299,7 @@ void ThingManager::RenderThings(ThingRenderData *data) {
 
     for (i32 i = 0; i < this->count; ++i) {
         BaseThing *thing = this->things[i];
-        if (thing != NULL && (thing->flags & THING_FLAG_SKIP_RENDER) == 0) {
+        if (ThingTakesPart(thing, THING_FLAG_SKIP_RENDER)) {
             if (thing->profiling_0xc != 0) {
                 _NuTimeBarSlotBegin(this->timebar, 1, name);
                 thing = this->things[i];
@@ -320,7 +321,7 @@ void ThingManager::RenderThings(ThingRenderData *data) {
 void ThingManager::ProcessThings(ThingProcessData *data) {
     const char *name = "PROC";
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_EVEN_WHEN_PAUSED) == 0) {
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_PROCESS_EVEN_WHEN_PAUSED)) {
             if (this->things[i]->profiling_0xc != 0) {
                 _NuTimeBarSlotBegin(this->timebar, 0, name);
             }
@@ -332,7 +333,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     }
     if (data->paused != 0) {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED) == 0) {
+            if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED)) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
@@ -344,7 +345,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         }
     } else {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS) == 0) {
+            if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_PROCESS)) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
@@ -361,7 +362,7 @@ void ThingManager::ResetThings(ThingResetData *data) {
     const char *name = "Res";
 
     for (i32 i = 0; i < this->count; ++i) {
-        if (this->things[i] != NULL && (this->things[i]->flags & 8) == 0) {
+        if (ThingTakesPart(this->things[i], THING_FLAG_SKIP_RESET)) {
             if (this->things[i]->profiling_0xc != 0) {
                 _NuTimeBarSlotBegin(this->timebar, 4, name);
             }
