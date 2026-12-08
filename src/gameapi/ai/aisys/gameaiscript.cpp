@@ -6688,7 +6688,7 @@ static i32 Action_AddScriptProcessor(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         i32 override_count = 0;
         char override_names[4][32];
         f32 override_values[4];
-        for (i32 index = 0; index < param_count; ++index) {
+        for (u32 index = 0; index < param_count; ++index) {
             char *value;
             if ((value = NuStrIStr(params[index], "script=")) != NULL) {
                 value += 7;
@@ -7957,9 +7957,10 @@ static i32 Action_SetTechnoComplete(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet
                                     i32 first_time, f32) {
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (first_time) {
+        i32 index;
         TECHNO *techno = NULL;
         i32 complete = 1;
-        for (i32 index = 0; index < param_count; ++index) {
+        for (index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "techno");
             if (value != NULL) {
                 char *name = value + NuStrLen("techno") + 1;
