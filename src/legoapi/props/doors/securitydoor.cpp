@@ -163,14 +163,15 @@ static void SecurityDoors_Update(void *world_data, void *, float) {
             left_angle = -right_angle;
         }
 
-        NUVEC translation = {0.2667f, 0.0f, 0.0f};
+        NUVEC translation = {0.0f, 0.0f, 0.0f};
         NuMtxSetRotationY(&door->leaf_matrix[0], left_angle);
+        translation.x = 0.2667f;
         NuMtxTranslate(&door->leaf_matrix[0], &translation);
         NuMtxRotateY(&door->leaf_matrix[0], door->yaw);
         NuMtxTranslate(&door->leaf_matrix[0], &door->position);
 
-        translation.x = -0.2667f;
         NuMtxSetRotationY(&door->leaf_matrix[1], right_angle);
+        translation.x = -0.2667f;
         NuMtxTranslate(&door->leaf_matrix[1], &translation);
         NuMtxRotateY(&door->leaf_matrix[1], door->yaw);
         NuMtxTranslate(&door->leaf_matrix[1], &door->position);

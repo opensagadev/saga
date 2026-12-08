@@ -131,9 +131,10 @@ void NuIOS_AllocateSystemFramebuffers(void) {
     memset(g_lastBound2DTexIds, 0, sizeof(g_lastBound2DTexIds));
     memset(g_lastBoundCubeTexIds, 0, sizeof(g_lastBoundCubeTexIds));
 
+    const i32 use_msaa = NuIOS_ShouldUseMSAA();
     g_earlyColorFramebuffer = 0;
 
-    if (NuIOS_ShouldUseMSAA()) {
+    if (use_msaa) {
         glGenFramebuffers(1, &g_earlyColorMSAAFramebuffer);
     }
 

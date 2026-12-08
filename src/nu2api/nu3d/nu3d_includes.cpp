@@ -9909,55 +9909,55 @@ extern "C" {
     }
 
 NUQFNT *NuQFntReadBuffer(VARIPTR *font, VARIPTR *buf, VARIPTR buf_end) {
-    VARIPTR base;
-    VARIPTR texture;
+    struct Relocation {
+        i32 pointer;
+        i32 target;
+    };
+    VARIPTR start;
+    VARIPTR table;
     VARIPTR relocation_table;
-    VARIPTR relocation_entry;
-    VARIPTR pointer;
-    VARIPTR target;
-    i32 texture_size;
-    i32 relocation_table_end;
+    VARIPTR ptr;
+    VARIPTR texture;
+    Relocation *relocations;
     u32 relocation_count;
-    u32 i;
+    i32 i;
     i32 width;
     i32 height;
     u32 gl_texture;
     VUFNT *result;
     NUNATIVETEX *native_texture;
 
-    base = *font;
-    if (base.void_ptr == NULL)
+    if (font->void_ptr == NULL)
         return NULL;
 
-    relocation_table.addr = base.addr + *(i32 *)base.void_ptr;
-    relocation_count = *(i32 *)relocation_table.void_ptr;
-    relocation_entry.addr = relocation_table.addr + 4;
+    start.void_ptr = table.void_ptr = font->void_ptr;
+    start.addr += 4;
 
-    struct Relocation {
-        i32 pointer;
-        i32 target;
-    };
-    Relocation *relocations = NULL;
+    table.addr = *table.u32_ptr + table.addr;
+    relocation_table = table;
+    relocation_count = *table.u32_ptr++;
+
+    relocations = NULL;
     if (relocation_count != 0) {
         relocations = (Relocation *)__builtin_alloca(relocation_count * sizeof(Relocation));
-        for (i = 0; i < relocation_count; i++, relocation_entry.addr += 4) {
-            pointer.addr = relocation_entry.addr + *(i32 *)relocation_entry.void_ptr;
-            relocations[i].pointer = pointer.addr - font->addr;
-            if (*(i32 *)pointer.void_ptr == 0) {
-                relocations[i].target = 0;
+        for (i = 0; i < relocation_count; i++) {
+            ptr.addr = *table.u32_ptr + table.addr;
+            relocations[i].pointer = ptr.addr - (usize)font->void_ptr;
+            if (*ptr.u32_ptr != 0) {
+                usize target = *ptr.u32_ptr + ptr.addr;
+                relocations[i].target = target - (usize)font->void_ptr;
+                *ptr.u32_ptr = target;
             } else {
-                target.addr = pointer.addr + *(i32 *)pointer.void_ptr;
-                relocations[i].target = target.addr - font->addr;
-                *(usize *)pointer.void_ptr = target.addr;
+                relocations[i].target = 0;
             }
+            table.addr += 4;
         }
     }
 
-    texture.addr = ((usize *)base.void_ptr)[2];
-    texture_size = relocation_table.addr - texture.addr;
-    relocation_table_end = relocation_entry.addr - base.addr;
-    const i32 texture_offset = texture.addr - base.addr;
-    const i32 relocation_offset = relocation_table.addr - base.addr;
+    texture.addr = start.u32_ptr[1];
+    const i32 texture_size = relocation_table.addr - texture.addr;
+    const i32 relocation_table_end = table.addr - font->addr;
+    const i32 texture_offset = texture.addr - font->addr;
     gl_texture = NuIOS_CreateGLTexFromPlatformInMemory(texture.void_ptr, &width, &height, false);
     if (g_buttonsFont != 0) {
         width /= 2;
@@ -9965,24 +9965,20 @@ NUQFNT *NuQFntReadBuffer(VARIPTR *font, VARIPTR *buf, VARIPTR buf_end) {
     }
 
     g_buttonsFont = 0;
-    base = *font;
-    texture.addr = base.addr + texture_offset;
-    relocation_table.addr = base.addr + relocation_offset;
-    memmove(texture.void_ptr, relocation_table.void_ptr, relocation_table_end - relocation_offset);
-    base = *font;
-    *(i32 *)base.void_ptr = texture_offset;
-    texture.addr = base.addr + texture_offset;
+    memmove((void *)(font->addr + texture_offset), (void *)(font->addr + texture_offset + texture_size),
+            relocation_table_end - (texture_offset + texture_size));
+    *font->u32_ptr = texture_offset;
 
     if (relocation_count != 0) {
-        relocation_table.addr = texture.addr;
-        *(i32 *)relocation_table.void_ptr = relocation_count;
-        relocation_entry.addr = relocation_table.addr + 4;
-        for (i = 0; i < relocation_count; i++, relocation_entry.addr += 4) {
+        table.addr = font->addr + texture_offset;
+        *table.u32_ptr = relocation_count;
+        for (i = 0; i < relocation_count; i++) {
+            ptr.addr = (usize)&table.u32_ptr[i + 1];
             if (relocations[i].pointer != 0) {
-                *(i32 *)relocation_entry.void_ptr = relocations[i].pointer - (relocation_entry.addr - base.addr);
-                *(i32 *)(base.addr + relocations[i].pointer) = relocations[i].target - relocations[i].pointer;
+                *ptr.u32_ptr = relocations[i].pointer - (ptr.addr - font->addr);
+                *(i32 *)(font->addr + relocations[i].pointer) = relocations[i].target - relocations[i].pointer;
             } else {
-                *(i32 *)relocation_entry.void_ptr = 0;
+                *ptr.u32_ptr = 0;
             }
         }
     }
@@ -10321,13 +10317,12 @@ extern "C" void NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
                 nufpar_s *parser = NuFParOpen(file);
                 if (parser != NULL) {
                     *--list.char_ptr = '\0';
-                    auto parser_word_buf = parser->word_buf;
                     while (NuFParGetLine(parser)) {
                         NuFParGetWord(parser);
-                        name = NuStrRChr(parser_word_buf, '/');
+                        name = NuStrRChr(parser->word_buf, '/');
                         if (name == NULL)
-                            name = NuStrRChr(parser_word_buf, '\\');
-                        name = name != NULL ? name + 1 : parser_word_buf;
+                            name = NuStrRChr(parser->word_buf, '\\');
+                        name = name != NULL ? name + 1 : parser->word_buf;
                         list.char_ptr -= NuStrLen(name) + 1;
                         NuStrCpy(list.char_ptr, name);
                     }
@@ -14017,8 +14012,8 @@ extern "C" {
         }
 
         NUROOM &first = scene->rooms[candidates[0]];
-        NUROOM &second = scene->rooms[candidates[1]];
-        for (i32 first_portal = 0; first_portal < first.portal_count; ++first_portal) {
+        for (i16 first_portal = 0; first_portal < first.portal_count; ++first_portal) {
+            NUROOM &second = scene->rooms[candidates[1]];
             const i16 portal_index = first.portal_indices[first_portal];
             for (i32 second_portal = 0; second_portal < second.portal_count; ++second_portal) {
                 if (second.portal_indices[second_portal] == portal_index) {

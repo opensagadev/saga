@@ -375,7 +375,7 @@ void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
 
     const i32 slide_angle = static_cast<i32>(alpha * 16384.0f);
     const f32 wave_x = (icon_x + 1.1f) * NU_SIN_LUT(slide_angle) - 1.1f;
-    if (hintIconPos.duration < 0.0f || hintIconPos.elapsed >= hintIconPos.duration + hintIconPos.delay)
+    if (hintIconPos.IsFinished())
         hintIconPos.value.x = wave_x;
 
     if ((hint->flags & HINT_DIRECT_DISPLAY) != 0) {

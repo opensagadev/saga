@@ -1359,11 +1359,11 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, float distan
 
 void GetNearestSplinePos(NUVEC *origin, SPLINEPOS_s *result, NUGSPLINE *spline, i32 looping, i16 first_point,
                          i16 last_point) {
-    NUVEC offset;
     if (result == NULL)
         return;
     memset(result, 0, sizeof(*result));
     if (!(spline == NULL || origin == NULL || spline->length <= 1)) {
+        NUVEC offset;
         result->spline = spline;
         result->looping = (i8)looping;
         i16 point_count = spline->length;
@@ -1373,9 +1373,11 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS_s *result, NUGSPLINE *spline, 
             index = 0;
         else if (index >= logical_count)
             return;
-        i32 end = point_count;
-        if (last_point >= 0 && last_point < end)
-            end = last_point;
+        i16 end = point_count;
+        if (last_point >= 0) {
+            if (last_point < point_count)
+                end = last_point;
+        }
         NUVEC *point = (NUVEC *)((u8 *)spline->pts + index * (i16)spline->pt_size);
         f32 nearest = 1000000000.0f;
 

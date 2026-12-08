@@ -854,8 +854,11 @@ struct MechTouchColourAnimation {
     VuVec value;
     MechTouchColourAnimation() : target(&value), elapsed(0.0f), duration(-1.0f), delay(0.0f) {
     }
+    bool IsFinished() const {
+        return duration < 0.0f || elapsed >= duration + delay;
+    }
     bool IsActive() const {
-        return !(duration < 0.0f) && !(elapsed >= duration + delay);
+        return !IsFinished();
     }
     void Process(f32 frame_time) {
         if (IsActive()) {

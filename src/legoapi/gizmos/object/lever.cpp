@@ -227,9 +227,9 @@ static void Levers_Update(void *world_ptr, void *, float) {
                 lever.returning = 1;
                 lever.interaction_finished = 0;
                 lever.pulled_down = 1;
-                lever.animation_frame = 0;
                 lever.auto_reset_timer = 0.0f;
                 lever.pull_progress = 0.6f;
+                lever.animation_frame = 0;
                 continue;
             }
         } else if ((lever.flags & (LEVER_FLAG_RETURNING | LEVER_FLAG_PULLED_DOWN)) != 0) {
@@ -247,8 +247,6 @@ static void Levers_Update(void *world_ptr, void *, float) {
                 lever.returning = 0;
                 lever.pulled_down = 0;
                 lever.idle_animation_timer = 0.0f;
-                lever.animation_frame = 0;
-                continue;
             }
         } else {
             if (lever.pull_progress < 1.0f) {
