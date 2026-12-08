@@ -187,21 +187,17 @@ static void GizPanel_CreateTerrain(GIZPANEL *panel) {
 
     switch (panel->model_variant) {
         case 0:
-            panel->platform_id = NewPlatPickupInst(panel, 4);
-            PlatInstRotate(panel->platform_id, 1);
-            return;
+            panel->platform_id = NewPlatPickupInst(&panel->matrix, 4);
+            break;
         case 1:
-            panel->platform_id = NewPlatPickupInst(panel, 7);
-            PlatInstRotate(panel->platform_id, 1);
-            return;
+            panel->platform_id = NewPlatPickupInst(&panel->matrix, 7);
+            break;
         case 2:
-            panel->platform_id = NewPlatPickupInst(panel, 5);
-            PlatInstRotate(panel->platform_id, 1);
-            return;
+            panel->platform_id = NewPlatPickupInst(&panel->matrix, 5);
+            break;
         case 3:
-            panel->platform_id = NewPlatPickupInst(panel, 6);
-            PlatInstRotate(panel->platform_id, 1);
-            return;
+            panel->platform_id = NewPlatPickupInst(&panel->matrix, 6);
+            break;
     }
     PlatInstRotate(panel->platform_id, 1);
 }
