@@ -19314,7 +19314,7 @@ i32 NuQFntReadPS(VUFNT *font, i32 tex_id, i32 flags, i32 render_plane, VARIPTR *
     memset(&shader_desc, 0, sizeof(NUSHADERMTLDESC));
 
     shader_desc.diffuse_map_tex_id[0] = tex_id;
-    shader_desc.byte4 = 0x10;
+    shader_desc.mtl_flags.unknown_1_16 = 1;
     shader_desc.flags = 0x1000;
     shader_desc.diffuse_color[0] = RGBA_TO_NUCOLOUR32(0xff, 0xff, 0xff, 0xff);
 
@@ -19418,7 +19418,7 @@ void NuMtlInitEx(VARIPTR *buf, i32 mtl_count) {
 
     NUSHADERMTLDESC desc2d;
     memset(&desc2d, 0, sizeof(desc2d));
-    desc2d.byte4 |= 0x10;
+    desc2d.mtl_flags.unknown_1_16 = 1;
     desc2d.flags = 0x1000;
     desc2d.diffuse_color[0] = 0xffffffff;
     desc2d.unknown_24 = 1.0f;
@@ -19427,7 +19427,7 @@ void NuMtlInitEx(VARIPTR *buf, i32 mtl_count) {
     desc2d.vtx_desc.has_no_transform = 1;
     NUSHADERMTLDESC desc3d;
     memset(&desc3d, 0, sizeof(desc3d));
-    desc3d.byte4 |= 0x10;
+    desc3d.mtl_flags.unknown_1_16 = 1;
     desc3d.flags = 0x1000;
     desc3d.diffuse_color[0] = 0xffffffff;
     desc3d.unknown_24 = 1.0f;
@@ -20321,7 +20321,7 @@ void NuShaderMtlDescInit(NUSHADERMTLDESC *desc) {
     memset(desc, 0, sizeof(NUSHADERMTLDESC));
 
     desc->unknown_24 = 1.0f;
-    desc->byte4 |= 0x10;
+    desc->mtl_flags.unknown_1_16 = 1;
 
     desc->flags = 0x1000;
 

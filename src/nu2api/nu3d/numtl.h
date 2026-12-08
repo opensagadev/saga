@@ -98,13 +98,61 @@ typedef struct nuvertexdescriptor_s {
             u32 unknown_2_64 : 1;
             u32 unknown_2_128 : 1;
 
-            u32 unknown_3_1_2_3 : 3;
+            u32 unknown_3_1 : 1;
+            u32 unknown_3_2 : 1;
+            u32 unknown_3_4 : 1;
             u32 has_half_uvs : 1;
         };
 
         u32 flags;
     };
 } NUVERTEXDESCRIPTOR;
+
+// Shader feature bits of a material descriptor. The shader object key copies
+// both words, so the layout is part of the shader key.
+typedef struct nushadermtlflags_s {
+    u32 lightmap : 1;
+    u32 lightmap_alt : 1;
+    u32 unknown_0_4 : 1;
+    u32 unknown_0_8 : 1;
+    u32 unknown_0_16 : 1;
+    u32 unknown_0_32 : 1;
+    u32 layer1 : 1;
+    u32 layer2 : 1;
+
+    u32 layer3 : 1;
+    u32 unknown_1_2 : 1;
+    u32 unknown_1_4 : 1;
+    u32 unknown_1_8 : 1;
+    u32 unknown_1_16 : 1;
+    u32 extra_map : 1;
+    u32 extra_map_alt : 1;
+    u32 unknown_1_128 : 1;
+
+    u32 extra_layer : 1;
+    u32 unknown_2_2 : 1;
+    u32 unknown_2_4 : 1;
+    u32 unknown_2_8 : 1;
+    u32 lightmap_select : 1;
+    u32 unknown_2_32 : 1;
+    u32 unknown_2_64 : 1;
+    u32 unknown_2_128 : 1;
+
+    u32 unknown_3_1 : 1;
+    u32 unknown_3_2 : 1;
+    u32 unknown_3_4 : 1;
+    u32 unknown_3_8 : 1;
+    u32 unknown_3_16 : 1;
+    u32 unknown_3_32 : 1;
+    u32 unknown_3_64 : 1;
+    u32 vertex_unknown_3_4 : 1;
+
+    u32 unknown_4_1 : 1;
+    u32 unknown_4_2 : 1;
+    u32 high_end_device : 1;
+    u32 unknown_4_8 : 1;
+    u32 : 28;
+} NUSHADERMTLFLAGS;
 
 // Exact layout from the original binary (Ghidra struct nushadermtldesc_s,
 // 520 bytes, embedded at numtl_s+0xB4 .. +0x2BC).
@@ -156,12 +204,7 @@ typedef struct nushadermtldesc_s {
     u8 unknown_1b4;       // 0x1B4
     u8 filler_1b5[3];     // 0x1B5..0x1B7
 
-    u8 flagsbits_1b8; // 0x1B8 (bitfield dword, accessed per-byte)
-    u8 byte4;         // 0x1B9 (legacy name: alpha-test select bits)
-    u8 flagsbits_1ba; // 0x1BA
-    u8 flagsbits_1bb; // 0x1BB
-
-    u32 field_1bc;        // 0x1BC
+    NUSHADERMTLFLAGS mtl_flags; // 0x1B8
     u8 unknown_1c0[0x24]; // 0x1C0..0x1E3
     i32 field_1e4;        // 0x1E4
     i32 field_1e8;        // 0x1E8
@@ -274,4 +317,4 @@ static_assert(sizeof(NUSHADERMTLDESC) == 0x208, "nushadermtldesc_s size");
 static_assert(sizeof(NUTEXANIMDATA) == 0x14, "nutexanimdata_s size");
 static_assert(offsetof(NUSHADERMTLDESC, lightmap_tex_id) == 0x34, "nushadermtldesc_s lightmap texture offset");
 static_assert(offsetof(NUSHADERMTLDESC, vtx_desc) == 0x13c, "nushadermtldesc_s vtx_desc offset");
-static_assert(offsetof(NUSHADERMTLDESC, byte4) == 0x1b9, "nushadermtldesc_s byte4 offset");
+static_assert(offsetof(NUSHADERMTLDESC, mtl_flags) == 0x1b8, "nushadermtldesc_s mtl_flags offset");

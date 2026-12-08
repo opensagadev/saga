@@ -40,82 +40,77 @@ extern u32 g_textureSemanticMask[4];
 i32 g_shaderBufferCriticalSection = -1;
 
 void ShaderManagerOpenGL::adaptShaderMaterialForShaderVersion(NUSHADERMTLDESC *desc) {
-    u8 *vtx_desc = reinterpret_cast<u8 *>(&desc->vtx_desc);
-    const u8 original_vtx_flags3 = vtx_desc[3];
-    u8 mobile_flags3 = desc->flagsbits_1bb;
-
-    if ((original_vtx_flags3 & 4) != 0) {
-        mobile_flags3 |= 0x80;
-        desc->flagsbits_1bb = mobile_flags3;
+    if (desc->vtx_desc.unknown_3_4) {
+        desc->mtl_flags.vertex_unknown_3_4 = 1;
         desc->flags |= 0x200000;
     }
 
-    const u8 original_flags1 = desc->byte4;
-    const u8 original_flags2 = desc->flagsbits_1ba;
-    u8 mobile_flags1 = original_flags1 & 0xf7;
-    desc->byte4 = mobile_flags1;
-    desc->flagsbits_1ba = original_flags2 & 0x7f;
+    desc->mtl_flags.unknown_1_8 = 0;
+    desc->mtl_flags.unknown_2_128 = 0;
 
-    const u8 mobile_flags2 = original_flags2 & 0x48;
-    const u32 packed_mobile_flags = *reinterpret_cast<u32 *>(&desc->flagsbits_1b8);
-    u8 mobile_flags0 = desc->flagsbits_1b8;
-    if ((packed_mobile_flags & 0x04001011) == 0x04001001 && desc->unknown_a8 > 2) {
-        const u8 original_flags0 = mobile_flags0;
-        mobile_flags0 &= 0x3f;
-        desc->flagsbits_1b8 = mobile_flags0;
-        desc->byte4 = original_flags1 & 0xf6;
-        if ((original_flags0 & 8) == 0) {
-            mobile_flags0 |= 0x10;
-            desc->flagsbits_1b8 = mobile_flags0;
+    if (desc->mtl_flags.lightmap && !desc->mtl_flags.unknown_0_16 && desc->mtl_flags.unknown_1_16 &&
+        desc->mtl_flags.unknown_3_4 && desc->unknown_a8 > 2) {
+        desc->mtl_flags.layer1 = 0;
+        desc->mtl_flags.layer2 = 0;
+        desc->mtl_flags.layer3 = 0;
+        if (!desc->mtl_flags.unknown_0_8) {
+            desc->mtl_flags.unknown_0_16 = 1;
         }
-        mobile_flags1 = desc->byte4;
         desc->normal_map_tid = 0;
     }
 
-    const u32 original_shader_flags = desc->flags;
-    mobile_flags0 &= 0xfc;
-    desc->flagsbits_1b8 = mobile_flags0;
-    desc->flags = original_shader_flags & 0xffff9ffc;
-    desc->byte4 = mobile_flags1 & 0x9f;
+    desc->mtl_flags.lightmap = 0;
+    desc->mtl_flags.lightmap_alt = 0;
+    desc->flags &= ~0x3;
+    desc->flags &= ~0x6000;
+    desc->mtl_flags.extra_map = 0;
+    desc->mtl_flags.extra_map_alt = 0;
 
-    if ((original_shader_flags & 0x10000) == 0) {
-        if ((original_shader_flags & 0x20) != 0) {
-            mobile_flags0 &= 0xf4;
-            desc->flags = original_shader_flags & 0xffff9ff4;
-            desc->flagsbits_1b8 = mobile_flags0;
+    if ((desc->flags & 0x10000) == 0) {
+        if ((desc->flags & 0x20) != 0) {
+            desc->flags &= ~0x8;
+            desc->mtl_flags.unknown_0_8 = 0;
         }
     } else {
-        mobile_flags0 &= 0xdc;
-        desc->flags = original_shader_flags & 0xffff9fdc;
-        desc->flagsbits_1b8 = mobile_flags0;
+        desc->flags &= ~0x20;
+        desc->mtl_flags.unknown_0_32 = 0;
     }
 
     if ((desc->flags & 0x40200) == 0) {
-        desc->flags &= 0xfffffbff;
+        desc->flags &= ~0x400;
     }
-    desc->byte4 = mobile_flags1 & 0x9b;
 
-    desc->flagsbits_1b8 = mobile_flags0 & 0xfb;
-    desc->flagsbits_1ba = mobile_flags2;
-    desc->flagsbits_1bb = mobile_flags3 & 0x27;
-    desc->flags = desc->flags & 0xf916fffb;
+    desc->mtl_flags.unknown_1_4 = 0;
+    desc->mtl_flags.unknown_0_4 = 0;
+    desc->mtl_flags.extra_layer = 0;
+    desc->mtl_flags.unknown_2_2 = 0;
+    desc->mtl_flags.unknown_2_4 = 0;
+    desc->mtl_flags.lightmap_select = 0;
+    desc->mtl_flags.unknown_2_32 = 0;
+    desc->flags &= 0xf916fffb;
+    desc->mtl_flags.unknown_3_8 = 0;
+    desc->mtl_flags.unknown_3_16 = 0;
+    desc->mtl_flags.unknown_3_64 = 0;
+    desc->mtl_flags.vertex_unknown_3_4 = 0;
 
     if (::RemoveNormalMaps != 0 && ::RemoveDirectionalMaps != 0) {
-        vtx_desc[3] = original_vtx_flags3 & 0xfc;
+        desc->vtx_desc.has_tangent = 0;
+        desc->vtx_desc.has_packed_tangent = 0;
+        desc->vtx_desc.unknown_3_1 = 0;
+        desc->vtx_desc.unknown_3_2 = 0;
         desc->normal_map_tid = 0;
-        vtx_desc[0] &= 0x0f;
-        *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(desc) + 0x38) = 0;
-        desc->flags = desc->flags & 0xf916fffa;
-        if ((mobile_flags3 & 4) != 0) {
-            reinterpret_cast<u8 *>(&desc->field_1bc)[0] |= 8;
-            desc->flagsbits_1ba = mobile_flags2 | 4;
-            desc->flagsbits_1bb = (mobile_flags3 & 0x27) | 4;
+        desc->vtx_desc.has_binormal = 0;
+        desc->vtx_desc.has_packed_binormal = 0;
+        desc->lightmap_tex_id[1] = 0;
+        desc->flags &= ~0x1;
+        if (desc->mtl_flags.unknown_3_4) {
+            desc->mtl_flags.unknown_4_8 = 1;
+            desc->mtl_flags.unknown_2_4 = 1;
+            desc->mtl_flags.unknown_3_4 = 1;
         }
     }
 
-    u8 &mobile_capabilities = reinterpret_cast<u8 *>(&desc->field_1bc)[0];
-    const u32 high_end = NuIOS_IsLowEndDevice() == 0;
-    mobile_capabilities = (mobile_capabilities & 0xfb) | (high_end << 2);
+    desc->mtl_flags.high_end_device = NuIOS_IsLowEndDevice() == 0;
 }
 
 bool ShaderManagerOpenGL::createShader(ShaderMtlDescFilter &filter, bool pixelStage, NuShaderObject *object, i32 id) {
