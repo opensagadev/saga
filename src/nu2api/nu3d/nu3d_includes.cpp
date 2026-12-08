@@ -6014,9 +6014,7 @@ extern "C" {
     // to a decompressed ANI4/ANI5 pose before hierarchy evaluation.
     void NuAnimBuffProceduralAnimation(nuanimbuff_s *buffer, nuhgobj_s *object, i32 override_count,
                                        NUJOINTANIM_s *overrides) {
-        if (buffer == NULL) {
-            buffer = static_cast<nuanimbuff_s *>(globalbuffer);
-        }
+        nuanimbuff_s *anim_buffer = buffer != NULL ? buffer : static_cast<nuanimbuff_s *>(globalbuffer);
 
         constexpr f32 kRadiansToNuAngle = 10430.378f;
         constexpr f32 kNuAngleToRadians = 0.0000958738f;
@@ -6032,7 +6030,7 @@ extern "C" {
                 continue;
             }
 
-            nuanimbuffjoint_s &joint = buffer->joints[joint_index];
+            nuanimbuffjoint_s &joint = anim_buffer->joints[joint_index];
             const u8 flags = joint_override.flags;
             if ((flags & NUJOINTANIM_ROTATION) != 0) {
                 joint.rotation.x += joint_override.rotation.x;
@@ -6051,11 +6049,9 @@ extern "C" {
                 };
                 for (i32 axis = 0; axis < 3; ++axis) {
                     if ((flags & limit_flags[axis]) != 0) {
-                        const u32 wrapped = static_cast<u32>(angles[axis]) & 0xffff;
-                        if (wrapped >= 0x8000) {
-                            angles[axis] = static_cast<i32>(wrapped) - 0x10000;
-                        } else {
-                            angles[axis] = static_cast<i32>(wrapped);
+                        angles[axis] &= 0xffff;
+                        if (angles[axis] >= 0x8000) {
+                            angles[axis] -= 0x10000;
                         }
                         if (angles[axis] > joint_override.rotation_limit_start[axis]) {
                             angles[axis] = joint_override.rotation_limit_start[axis];
@@ -6457,7 +6453,7 @@ void NuAnimBuffEvaluate_3_QuatB(numtx_s *base, nuanimbuff_s *buffer, nugscn_s *s
         i32 parent = hjoint->parent_index;
         u8 flags = *joint_flags++;
         if (flags & 1)
-            *rotation = *reinterpret_cast<NUQUAT *>(&joint->rotation);
+            *rotation = joint->quaternion;
         else
             *rotation = NUQUAT{0, 0, 0, 1};
         NUVEC *parent_scale = &scales[parent];
