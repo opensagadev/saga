@@ -874,19 +874,20 @@ struct UsedSemanticFinder {
     }
 };
 
-extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct numtl_s *mtl) {
+extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECTGLSL *glsl, struct numtl_s *mtl) {
+    NUSHADEROBJECT *shader = (NUSHADEROBJECT *)glsl;
 
     // Target 0x30cba0 walks the active texture semantics and binds each map to
     // the unit encoded by ProbeSemantics.  Keeping this driven by the usage
     // mask is important for multi-sampler character materials.
     static numtl_s *lastMtl;
-    static NUSHADEROBJECT *lastObject;
+    static NUSHADEROBJECTGLSL *lastObject;
     static i32 lastFrame;
     NUSHADERUSAGEMASK dirty;
     NuShaderGetDirtyMask(&dirty, shader);
     const NUSHADERUSAGEMASK *usage = &dirty;
     {
-        if (lastMtl != mtl || lastObject != shader || lastFrame != 0) {
+        if (lastMtl != mtl || lastObject != glsl || lastFrame != 0) {
             u32 textures = TextureSemantics(usage) << 11;
             for (;;) {
                 const u32 leading = ShaderCountLeadingZeros(textures);
@@ -999,9 +1000,9 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
                 textures &= ~(1u << (31 - leading));
             }
 
-            NuShaderObjectGLSLSetCustomSetterParameters(&shader->glsl, dirty, mtl);
+            NuShaderObjectGLSLSetCustomSetterParameters(glsl, dirty, mtl);
             lastMtl = mtl;
-            lastObject = shader;
+            lastObject = glsl;
             lastFrame = 0;
         }
 
@@ -1042,7 +1043,8 @@ static void SetTextureAddressMode(u32 wrap_s, u32 wrap_t) {
 }
 
 // Original 0x30bd60: apply sampler state to every active material texture.
-extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, numtl_s *mtl) {
+extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECTGLSL *glsl, numtl_s *mtl) {
+    NUSHADEROBJECT *shader = (NUSHADEROBJECT *)glsl;
     const char *const source = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
     NuCheckGLErrorsFL(source, 0x479);
     u32 active = TextureSemantics(shader->usage_mask);

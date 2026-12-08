@@ -303,7 +303,7 @@ void NuIOSDLGeom2DCallback(void *arg) {
         return;
     }
     NuIOSBindVAO(0);
-    NuShaderObjectGLSLSetupMaterial(shader, g_LastMtl);
+    NuShaderObjectGLSLSetupMaterial(&shader->glsl, g_LastMtl);
     switch (geom->prim_type) {
         case 4:
             NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, vertices, g_nuPrimVertexFormat);
@@ -458,7 +458,7 @@ void NuIOSDLPreWarmGeomCallback(void *arg) {
     if (g_LastMtl != NULL && g_LastMtl->shader_desc.blend_op2 != 0xff) {
         shader = NuShaderManagerGetShaderById(g_LastMtl->shader_desc.shader_id);
         if (shader != NULL && shader->glsl.program != 0) {
-            NuShaderObjectGLSLSetupTextureStates(shader, g_LastMtl);
+            NuShaderObjectGLSLSetupTextureStates(&shader->glsl, g_LastMtl);
             NuIOSBindVAO(0);
             switch (geom->primitive_type) {
                 case 6:
@@ -494,7 +494,7 @@ void NuIOSDLGeomCallback(void *arg) {
     shader = NuShaderManagerGetCurrentShader();
     if (shader != NULL && shader->glsl.program != 0) {
 
-        NuShaderObjectGLSLSetupMaterial(shader, g_LastMtl);
+        NuShaderObjectGLSLSetupMaterial(&shader->glsl, g_LastMtl);
         switch (geom->primitive_type) {
             case 6:
                 vertex_count = primitive_count + 2;
