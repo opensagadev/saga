@@ -375,7 +375,6 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
 MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object, VuVec const &touch, i32 flags,
                                                             MechObjectInterface *required_target,
                                                             MechTempPosInterface *temporary) {
-    VuVec normal;
     MechObjectInterface *best = NULL;
     f32 best_distance = 25.0f;
     if (VehicleArea)
@@ -666,6 +665,8 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
     }
     if ((flags & 0x80) && temporary != NULL && best == NULL) {
         VuVec position = start;
+        VuVec delta;
+        VuVec normal;
         if (best_distance > 0.0f) {
             f32 remaining = best_distance;
             do {
@@ -673,7 +674,6 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                 if (step >= 7)
                     step = 7;
                 remaining -= static_cast<f32>(step);
-                VuVec delta;
                 delta.y = direction.y * static_cast<f32>(step);
                 delta.x = direction.x * static_cast<f32>(step);
                 delta.z = direction.z * static_cast<f32>(step);
