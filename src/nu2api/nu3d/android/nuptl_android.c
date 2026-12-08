@@ -423,8 +423,8 @@ void BuildDebrisVerts(PartHeader *header, uv1debdata *chunk_data, NUMTL *materia
 }
 void AddParticleGroupToDisplayList(nunativedebrisdata_s *group) {
     NUDISPLAYLIST *list = group->material->display_list;
-    list->dlist->clip_materials = 1;
-    list->dlist->mtl_used[list->dlist->current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
+    list->dlist->flags.clip_materials = 1;
+    list->dlist->mtl_used[list->dlist->flags.current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
 
     DisplayListUpdateRenderState(list, &render_state);
     NuDisplayListLinkItems(list, 1);

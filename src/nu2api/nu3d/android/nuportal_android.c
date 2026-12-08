@@ -36,7 +36,7 @@ extern "C" void clipRoomAgainstFrustrum(NUGSCN *scene, NUROOM *room, NUFRUSTRUM 
 
     // Retain the null display-list guard: unseen sphere instances require
     // the display list's visibility and override tables below.
-    if (scene->display_list != NULL && scene->display_list->center_extent_bounds) {
+    if (scene->display_list != NULL && scene->display_list->flags.center_extent_bounds) {
         for (i = 0; i < static_cast<u32>(static_cast<i32>(room->instance_count)); ++i) {
             instance_index = room->instance_indices[i];
             instance_record = scene->instances + instance_index * 0x50;

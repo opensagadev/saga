@@ -411,7 +411,7 @@ void IconScenes_Load(APICHARACTERMODELLIST_s *list, i32, variptr_u *buf, variptr
         NuStrCat(path, ".gsc");
         IconScene[character_id] = NuGScnRead(buf, *buf_end, path);
         if (IconScene[character_id] != NULL && IconScene[character_id]->display_list != NULL) {
-            IconScene[character_id]->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+            IconScene[character_id]->display_list->flags.needs_build = 1;
         }
     }
 }

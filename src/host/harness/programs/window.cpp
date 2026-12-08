@@ -1658,7 +1658,7 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
                          special != nullptr ? special->max.x : 0.0f, special != nullptr ? special->max.y : 0.0f,
                          special != nullptr ? special->max.z : 0.0f, scene, scene != nullptr ? scene->nitems : -1,
                          scene != nullptr ? scene->nclip_objects : -1, scene != nullptr ? scene->nmtls : 0,
-                         scene != nullptr ? scene->nspecials : -1, scene != nullptr ? scene->flags : 0,
+                         scene != nullptr ? scene->nspecials : -1, scene != nullptr ? (scene->flags.clip_materials << 1 | scene->flags.clipping << 2) : 0,
                          clip_object != nullptr ? clip_object->nmaterials : -1,
                          clip_object != nullptr ? clip_object->material_ids : nullptr,
                          clip_object != nullptr ? clip_object->indices : nullptr);

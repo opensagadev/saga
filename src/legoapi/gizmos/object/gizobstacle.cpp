@@ -579,11 +579,15 @@ static i32 GizObstacle_PosWithinBox(GIZOBSTACLE_s *obstacle, NUVEC *position) {
     NUVEC local_position;
     NuVecSub(&local_position, position, &obstacle->secondary_position);
     NuVecRotateY(&local_position, &local_position, -static_cast<u16>(obstacle->trigger_box_yaw));
-    return local_position.x <= obstacle->trigger_box_half_extents.x &&
-           local_position.x >= -obstacle->trigger_box_half_extents.x &&
-           local_position.y <= obstacle->trigger_box_half_extents.y && !(local_position.y < 0.0f) &&
-           local_position.z <= obstacle->trigger_box_half_extents.z &&
-           local_position.z >= -obstacle->trigger_box_half_extents.z;
+    i32 inside = 1;
+    if (local_position.x > obstacle->trigger_box_half_extents.x ||
+        local_position.x < -obstacle->trigger_box_half_extents.x ||
+        local_position.y > obstacle->trigger_box_half_extents.y || local_position.y < 0.0f ||
+        local_position.z > obstacle->trigger_box_half_extents.z ||
+        local_position.z < -obstacle->trigger_box_half_extents.z) {
+        inside = 0;
+    }
+    return inside;
 }
 
 static void GizObstacles_StoreProgress(void *, void *data, void *progress_ptr) {

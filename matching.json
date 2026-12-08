@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.51457,
+    "fuzzy_match_percent": 88.51902,
     "total_code": "4722419",
-    "matched_code": "1185749",
-    "matched_code_percent": 25.108932,
+    "matched_code": "1186081",
+    "matched_code_percent": 25.115963,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9184,
-    "matched_functions_percent": 68.23687,
+    "matched_functions": 9185,
+    "matched_functions_percent": 68.24429,
     "total_units": 1
   },
   "text": {
@@ -43495,7 +43495,7 @@
           "address": 4588784,
           "offset": 3698816,
           "size": 332,
-          "match_percent": 86.10465
+          "match_percent": 100.0
         },
         {
           "name": "_Z15IconScenes_Dumpv",
@@ -54401,7 +54401,7 @@
           "address": 4894976,
           "offset": 4005008,
           "size": 187,
-          "match_percent": 87.70909
+          "match_percent": 90.07273
         },
         {
           "name": "_ZL26GizObstacles_StoreProgressPvS_S_",
@@ -91970,7 +91970,7 @@
           "address": 2837520,
           "offset": 1947552,
           "size": 8465,
-          "match_percent": 91.72561
+          "match_percent": 91.60366
         },
         {
           "name": "_ZN14NuDynamicLight22refreshShadowTransformERNS_9RenderSetE",
@@ -96378,7 +96378,7 @@
           "address": 3055152,
           "offset": 2165184,
           "size": 416,
-          "match_percent": 89.660866
+          "match_percent": 89.695656
         },
         {
           "name": "NuDisplaySceneDestroy",
@@ -96402,7 +96402,7 @@
           "address": 3056512,
           "offset": 2166544,
           "size": 1536,
-          "match_percent": 89.54054
+          "match_percent": 89.375
         },
         {
           "name": "NuDisplayListUpdateSpecial",
@@ -96442,7 +96442,7 @@
           "address": 3059440,
           "offset": 2169472,
           "size": 1746,
-          "match_percent": 80.95605
+          "match_percent": 81.92308
         },
         {
           "name": "NuDisplayListSwapBuffersBeginFrame",
@@ -96490,7 +96490,7 @@
           "address": 3063792,
           "offset": 2173824,
           "size": 1261,
-          "match_percent": 82.58929
+          "match_percent": 86.2619
         },
         {
           "name": "NuSpecialBurstDrawAt",
@@ -96946,7 +96946,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 83.60677
+          "match_percent": 86.936195
         },
         {
           "name": "NuDisplaySceneRndr",
