@@ -594,6 +594,18 @@ void NuMemoryManager::ValidateAllocAlignment(u32 alignment) {
 void NuMemoryManager::ValidateAllocSize(u32 size) {
 }
 
+inline void NuMemoryManager::SortDirtyLargeBins() {
+    if (this->large_bin_dirty_map == 0) {
+        return;
+    }
+    for (u32 bin = 0; bin < 22; bin++) {
+        if ((this->large_bin_dirty_map & (1 << bin)) != 0) {
+            SortLargeBin(bin);
+        }
+    }
+    this->large_bin_dirty_map = 0;
+}
+
 void *NuMemoryManager::_TryBlockAlloc(u32 size, u32 alignment, u32 flags, const char *name, u16 category) {
     ValidateAllocAlignment(alignment);
     ValidateAllocSize(size);
@@ -643,14 +655,7 @@ void *NuMemoryManager::_TryBlockAlloc(u32 size, u32 alignment, u32 flags, const 
     }
 
     if (block == NULL) {
-        if (this->large_bin_dirty_map != 0) {
-            for (u32 bin = 0; bin < 22; bin++) {
-                if ((this->large_bin_dirty_map & (1 << bin)) != 0) {
-                    SortLargeBin(bin);
-                }
-            }
-            this->large_bin_dirty_map = 0;
-        }
+        SortDirtyLargeBins();
 
         u32 bin = 0;
         if (split_size >= 0x400) {
