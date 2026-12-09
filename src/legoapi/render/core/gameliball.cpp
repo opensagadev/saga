@@ -4709,28 +4709,27 @@ static void cbPtlCollMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 
     const debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
     collmenu = eduiMenuCreate(70, 70, 180, 300, ed_fnt, cbPtlCancelCollMenu, "Collision Spheres");
-    if (collmenu == NULL)
-        return;
-
-    eduiMenuAddItem(collmenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplyCollEnv, "Collision Envelope"));
-    coll_env_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        const debris_float_key_s &key = effect->collision_keys[i];
-        f32 value;
-        if (effect->min_size == effect->max_size)
-            value = 1.0f;
-        else
-            value = (key.value - effect->min_size / 10000.0f) / ((effect->max_size - effect->min_size) / 10000.0f);
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(coll_env_item), key.time, value, value, value);
-        if (key.time == 1.0f)
-            break;
+    if (collmenu != NULL) {
+        eduiMenuAddItem(collmenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplyCollEnv, "Collision Envelope"));
+        coll_env_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            const debris_float_key_s &key = effect->collision_keys[i];
+            f32 value;
+            if (effect->min_size == effect->max_size)
+                value = 1.0f;
+            else
+                value = (key.value - effect->min_size / 10000.0f) / ((effect->max_size - effect->min_size) / 10000.0f);
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(coll_env_item), key.time, value, value, value);
+            if (key.time == 1.0f)
+                break;
+        }
+        eduiMenuAddItem(collmenu, eduiItemSliderCreateInt(0, colours, 0, cbChangeNumCollSpheres, 0, 8,
+                                                          static_cast<i8>(effect->process_spheres), "Num Spheres"));
+        eduiMenuAddItem(collmenu, eduiItemSelCreate(1, colours, 0, 0, cbPtlDefaultCollEnv, "Default Envelope"));
+        eduiMenuAttach(parent, collmenu);
+        collmenu->x = parent->x + 10;
+        collmenu->y = parent->y + 40;
     }
-    eduiMenuAddItem(collmenu, eduiItemSliderCreateInt(0, colours, 0, cbChangeNumCollSpheres, 0, 8,
-                                                      static_cast<i8>(effect->process_spheres), "Num Spheres"));
-    eduiMenuAddItem(collmenu, eduiItemSelCreate(1, colours, 0, 0, cbPtlDefaultCollEnv, "Default Envelope"));
-    eduiMenuAttach(parent, collmenu);
-    collmenu->x = parent->x + 10;
-    collmenu->y = parent->y + 40;
 }
 
 static void cbPtlApplyTorusEnv3(eduimenu_s *, eduiitem_s *, u32) {
