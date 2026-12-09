@@ -618,13 +618,13 @@ static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         object = static_cast<GameObject_s *>(instance->character_model);
     }
     i32 visible;
-    NUMTXVU0 matrix;
-    NuGCutCharAnimProcess(character, frame, &matrix.mtx, &visible, NULL, NULL, NULL, NULL, NULL);
+    NUMTX matrix OCTAWORD_ALIGNED;
+    NuGCutCharAnimProcess(character, frame, &matrix, &visible, NULL, NULL, NULL, NULL, NULL);
     if (static_cast<i8>(cutscene_instance->flags_88) < 0) {
-        NuMtxMul(&matrix.mtx, &matrix.mtx, &cutscene_instance->matrix);
+        NuMtxMul(&matrix, &matrix, &cutscene_instance->matrix);
     }
     if (object != NULL) {
-        object->apiobj.field_0xb8 = matrix.mtx;
+        object->apiobj.field_0xb8 = matrix;
         object->apiobj.position = *NUMTX_GET_ROW_VEC(&object->apiobj.field_0xb8, 3);
     }
 }
