@@ -7278,41 +7278,8 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
                 }
             } else {
                 for (i32 component = 0; component < 3; ++component) {
-                    const u16 type = group_types[component];
-                    if (type != 6) {
-                        const u32 constant = constants[type];
-                        group_values[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                    } else {
-                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const i32 first_value = first_word & 0xff;
-                        const u32 tangents = first_word >> 8;
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                        const i32 next_value = next_word & 0xff;
-                        const f32 tangent_scale = 0.01587302f;
-                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                        f32 value;
-                        if (quarter == 3) {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 interpolated = (next - start) * tangent0 + start;
-                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                            const i32 after_value = keys[key_stride * 2];
-                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
-                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                            value = packed_value * scale_min->scale + scale_min->minimum;
-                        } else {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 tangent1 =
-                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-                            const f32 packed_value =
-                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
-                            value = packed_value * scale_min->scale + scale_min->minimum;
-                        }
-                        group_values[component] = value;
-                        keys += 4;
-                        ++scale_min;
-                    }
+                    group_values[component] = DecodeAni4Quat3Scalar(anim, key_stride, constants, group_types[component],
+                                                                    quarter, fraction, keys, scale_min);
                 }
             }
 
