@@ -299,9 +299,9 @@ void GameAntiNodeData_Read(GAMEANTINODEDATA_s *data) {
 }
 
 i32 LoadEditorSplines(char *path, VARIPTR *buf, VARIPTR *buf_end) {
-    NUGSPLINE *store = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
-    splineStore = store;
+    splineStore = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
     buf->addr = (buf->addr + 3) & ~static_cast<usize>(3);
+    NUGSPLINE *store = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
 
     EdFileSetMedia(1);
     if (EdFileOpen(path, NUFILE_READ) == 0) {
