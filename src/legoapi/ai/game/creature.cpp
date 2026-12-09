@@ -4073,7 +4073,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
     NUMTXVU0 special_matrix;
     NUMTXVU0 scaled_matrix;
     NUMTXVU0 scaled_reflection;
-    NUMTXVU0 output_matrices[256];
+    NUMTX output_matrices[256] OCTAWORD_ALIGNED;
     i32 drag_bomb = 0;
     if (object != NULL && object->id == id_DRAGBOMB && Cheat_IsOn(5) && WORLD->lev_objs[0x135].active) {
         ResetShadowMapRendering();
@@ -4116,7 +4116,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                                        secondary_matrix, reflection_matrix, NULL, auxiliary_matrix, object, flags,
                                        object != NULL && JointRotation_On ? object->joint_modifiers : NULL,
                                        object != NULL && JointRotation_On ? object->field_0x1089 : 0, Paused, FRAMETIME,
-                                       &output_matrices[0].mtx, NULL, WORLD->debris_sys);
+                                       &output_matrices[0], NULL, WORLD->debris_sys);
     if (TimingBarSet == 5)
         TBCLOSEFN("chrs", 5);
 

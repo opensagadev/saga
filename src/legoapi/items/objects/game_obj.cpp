@@ -2083,8 +2083,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
     else if (excluded_layer != -1)
         layers &= ~(1u << excluded_layer);
 
-    // Retail realigns this frame with `and esp, -32` for the joint matrices.
-    NUMTX joint_matrices[256];
+    NUMTX joint_matrices[256] OCTAWORD_ALIGNED;
     i16 render_indices[32];
     CHARACTERMODEL_s *model = object->apiobj.character_model;
     EvalModelAnim(model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, joint_matrices, NULL, NULL, NULL,

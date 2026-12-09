@@ -804,7 +804,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         dwa_animation_a = static_cast<nuanimdata2_s *>(model->model_data_c[animation_a_index - 1]);
     }
 
-    NUMTX joint_matrices[256];
+    NUMTX joint_matrices[256] OCTAWORD_ALIGNED;
     void **dwa = NULL;
     if (!blending) {
         if (animation_a == NULL) {

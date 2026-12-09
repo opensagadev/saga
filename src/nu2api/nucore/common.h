@@ -66,6 +66,11 @@ static_assert(sizeof(f64) == 8, "f64 is not 8 bytes");
 // original binary use it.
 #define QUADWORD_ALIGNED __attribute__((aligned(16)))
 
+// Matrix buffers that the original engine aligned to a 32-byte octaword (two
+// VU0 quadwords). Only the few stack locals that are 32-byte aligned in the
+// original binary use it.
+#define OCTAWORD_ALIGNED __attribute__((aligned(32)))
+
 #define SIZEOF_BITS(type) ((i32)(sizeof(type) * 8))
 
 // In the original engine, `variptr_u` is a union of a wide variety of pointer

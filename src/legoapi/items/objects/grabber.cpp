@@ -783,7 +783,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
             g->character_model->hierarchy->suppress_shadow_surface_points = 1;
             ResetShadowMapRendering();
         }
-        NUMTX joints[256];
+        NUMTX joints[256] OCTAWORD_ALIGNED;
         if (APIDrawCharacterModel(g->character_model, &CDataList[g->character_model->model_id], &g->animation, &matrix,
                                   NULL, ((u8)Reflections_On && g->floor_height != 2000000.0f) ? &reflection.mtx : NULL,
                                   NULL, &g->grab_matrix, NULL, 0xffff, NULL, 0, Paused, FRAMETIME, joints, 0,

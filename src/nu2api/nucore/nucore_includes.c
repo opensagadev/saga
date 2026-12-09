@@ -6652,9 +6652,10 @@ i32 NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
 i32 NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     i32 i;
     i32 max_strings;
-    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     NUSTRING *strings = NULL;
+    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     char *tmp_buf = NULL;
+    i32 parse_buf_size = 0x8000;
     void *mem_buf;
     i32 bytes_read;
     NUFILE mem_file;
@@ -7249,9 +7250,7 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
     NUPPADDR output_end;
     // The original reserves a scratch area, stores the unpacked size at word
     // 64, and places a zero restoration sentinel immediately before it.
-    // TODO: retail realigns this -O0 frame to 32 bytes (`and esp, -32`); no
-    // natural declaration found that reproduces it.
-    u16 saved_stack[66];
+    u16 saved_stack[66] OCTAWORD_ALIGNED;
     copy.value = 0x0;
     length.value = copy.value;
     upper.value = length.value;
