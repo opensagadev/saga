@@ -5396,44 +5396,43 @@ static void cbPtlColMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 
     const debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
     ptlcolmenu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, cbPtlCancelColMenu, "Particle Colour");
-    if (ptlcolmenu == NULL)
-        return;
+    if (ptlcolmenu != NULL) {
+        eduiMenuAddItem(ptlcolmenu, eduiItemGradPickCreate(0, colours, cbPtlApplyGrad, "Colour Grad"));
+        grad_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            const debris_colour_key_s &key = effect->colour_keys[i];
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_item), key.time,
+                                static_cast<u32>(key.red) / 255.0f, static_cast<u32>(key.green) / 255.0f,
+                                static_cast<u32>(key.blue) / 255.0f);
+            if (key.time == 1.0f)
+                break;
+        }
 
-    eduiMenuAddItem(ptlcolmenu, eduiItemGradPickCreate(0, colours, cbPtlApplyGrad, "Colour Grad"));
-    grad_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        const debris_colour_key_s &key = effect->colour_keys[i];
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_item), key.time,
-                            static_cast<u32>(key.red) / 255.0f, static_cast<u32>(key.green) / 255.0f,
-                            static_cast<u32>(key.blue) / 255.0f);
-        if (key.time == 1.0f)
-            break;
-    }
+        if (effect->particle_type == 7)
+            eduiMenuAddItem(ptlcolmenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad,
+                                                                   const_cast<char *>("Distortion Grad")));
+        else
+            eduiMenuAddItem(ptlcolmenu,
+                            eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, const_cast<char *>("Alpha Grad")));
+        grad_alpha_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            const f32 alpha = effect->alpha_keys[i].value / 255.0f;
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_alpha_item), effect->alpha_keys[i].time, alpha,
+                                alpha, alpha);
+            if (effect->alpha_keys[i].time == 1.0f)
+                break;
+        }
 
-    if (effect->particle_type == 7)
-        eduiMenuAddItem(ptlcolmenu,
-                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, const_cast<char *>("Distortion Grad")));
-    else
-        eduiMenuAddItem(ptlcolmenu,
-                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, const_cast<char *>("Alpha Grad")));
-    grad_alpha_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        const f32 alpha = effect->alpha_keys[i].value / 255.0f;
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_alpha_item), effect->alpha_keys[i].time, alpha,
-                            alpha, alpha);
-        if (effect->alpha_keys[i].time == 1.0f)
-            break;
+        if (effect->particle_type == 7) {
+            eduiMenuAddItem(ptlcolmenu, eduiItemSliderCreate(0, colours, 0, edptlcbChangeDistortX, 0.0f, 1.0f,
+                                                             effect->field_140, "X-axis Distortion"));
+            eduiMenuAddItem(ptlcolmenu, eduiItemSliderCreate(0, colours, 0, edptlcbChangeDistortY, 0.0f, 1.0f,
+                                                             effect->field_144, "Y-axis Distortion"));
+        }
+        eduiMenuAttach(parent, ptlcolmenu);
+        ptlcolmenu->x = parent->x + 10;
+        ptlcolmenu->y = parent->y + 40;
     }
-
-    if (effect->particle_type == 7) {
-        eduiMenuAddItem(ptlcolmenu, eduiItemSliderCreate(0, colours, 0, edptlcbChangeDistortX, 0.0f, 1.0f,
-                                                         effect->field_140, "X-axis Distortion"));
-        eduiMenuAddItem(ptlcolmenu, eduiItemSliderCreate(0, colours, 0, edptlcbChangeDistortY, 0.0f, 1.0f,
-                                                         effect->field_144, "Y-axis Distortion"));
-    }
-    eduiMenuAttach(parent, ptlcolmenu);
-    ptlcolmenu->x = parent->x + 10;
-    ptlcolmenu->y = parent->y + 40;
 }
 
 static void cbPtlSelGSort(eduimenu_s *menu, eduiitem_s *item, u32) {
