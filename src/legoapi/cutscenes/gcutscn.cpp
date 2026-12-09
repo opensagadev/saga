@@ -2742,7 +2742,7 @@ static void instNuGCutLookAtLocatorUpdate(NUGCUTLOCATORSYS_s *system, instNUGCUT
             if (visible == 0) {
                 return;
             }
-            NUMTX joints[256];
+            NUMTX joints[256] OCTAWORD_ALIGNED;
             NuHGobjEvalAnim2(reinterpret_cast<nuhgobj_s *>(scene),
                              reinterpret_cast<ani3_animheader_s *>(character->face_animation),
                              inst_character->animation_frame_a, 0, NULL, joints);
