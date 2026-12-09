@@ -5034,52 +5034,51 @@ static void cbPtlSizeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 
     const debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
     ptlsizemenu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, cbPtlCancelSizeMenu, "Particle Size");
-    if (ptlsizemenu == NULL)
-        return;
+    if (ptlsizemenu != NULL) {
+        eduiMenuAddItem(ptlsizemenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplySize, "Width Envelope"));
+        grad_size_w_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            const debris_float_key_s &key = effect->width_keys[i];
+            f32 value;
+            if (effect->min_size == effect->max_size)
+                value = 1.0f;
+            else
+                value = (key.value - effect->min_size) / (effect->max_size - effect->min_size);
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_size_w_item), key.time, value, value, value);
+            if (key.time == 1.0f)
+                break;
+        }
 
-    eduiMenuAddItem(ptlsizemenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplySize, "Width Envelope"));
-    grad_size_w_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        const debris_float_key_s &key = effect->width_keys[i];
-        f32 value;
-        if (effect->min_size == effect->max_size)
-            value = 1.0f;
-        else
-            value = (key.value - effect->min_size) / (effect->max_size - effect->min_size);
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_size_w_item), key.time, value, value, value);
-        if (key.time == 1.0f)
-            break;
+        eduiMenuAddItem(ptlsizemenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplySize, "Height Envelope"));
+        grad_size_h_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            const debris_float_key_s &key = effect->height_keys[i];
+            f32 value;
+            if (effect->min_size == effect->max_size)
+                value = 1.0f;
+            else
+                value = (key.value - effect->min_size) / (effect->max_size - effect->min_size);
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_size_h_item), key.time, value, value, value);
+            if (key.time == 1.0f)
+                break;
+        }
+
+        eduiMenuAddItem(ptlsizemenu, eduiItemSliderCreate(0, colours, 0, cbPtlApplySize, 0.0f,
+                                                          5000.0f * edptl_superscale, effect->min_size, "Min Size"));
+        grad_size_min_item = static_cast<edui_slider_s *>(edui_last_item);
+        eduiItemSliderSetFmt(grad_size_min_item, "(%1.01f)");
+        eduiItemSliderSetGranularity(static_cast<edui_slider_s *>(edui_last_item), 0.1f);
+        eduiMenuAddItem(ptlsizemenu, eduiItemSliderCreate(0, colours, 0, cbPtlApplySize, 0.0f,
+                                                          5000.0f * edptl_superscale, effect->max_size, "Max Size"));
+        grad_size_max_item = static_cast<edui_slider_s *>(edui_last_item);
+        eduiItemSliderSetFmt(grad_size_max_item, "(%1.01f)");
+        eduiItemSliderSetGranularity(static_cast<edui_slider_s *>(edui_last_item), 0.1f);
+        eduiMenuAddItem(ptlsizemenu, eduiItemSelCreate(1, colours, 0, 0, cbPtlCopySize, "Copy Width to Height"));
+        eduiMenuAddItem(ptlsizemenu, eduiItemSelCreate(2, colours, 0, 0, cbPtlCopySize, "Copy Height to Width"));
+        eduiMenuAttach(parent, ptlsizemenu);
+        ptlsizemenu->x = parent->x + 10;
+        ptlsizemenu->y = parent->y + 40;
     }
-
-    eduiMenuAddItem(ptlsizemenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplySize, "Height Envelope"));
-    grad_size_h_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        const debris_float_key_s &key = effect->height_keys[i];
-        f32 value;
-        if (effect->min_size == effect->max_size)
-            value = 1.0f;
-        else
-            value = (key.value - effect->min_size) / (effect->max_size - effect->min_size);
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(grad_size_h_item), key.time, value, value, value);
-        if (key.time == 1.0f)
-            break;
-    }
-
-    eduiMenuAddItem(ptlsizemenu, eduiItemSliderCreate(0, colours, 0, cbPtlApplySize, 0.0f, 5000.0f * edptl_superscale,
-                                                      effect->min_size, "Min Size"));
-    grad_size_min_item = static_cast<edui_slider_s *>(edui_last_item);
-    eduiItemSliderSetFmt(grad_size_min_item, "(%1.01f)");
-    eduiItemSliderSetGranularity(static_cast<edui_slider_s *>(edui_last_item), 0.1f);
-    eduiMenuAddItem(ptlsizemenu, eduiItemSliderCreate(0, colours, 0, cbPtlApplySize, 0.0f, 5000.0f * edptl_superscale,
-                                                      effect->max_size, "Max Size"));
-    grad_size_max_item = static_cast<edui_slider_s *>(edui_last_item);
-    eduiItemSliderSetFmt(grad_size_max_item, "(%1.01f)");
-    eduiItemSliderSetGranularity(static_cast<edui_slider_s *>(edui_last_item), 0.1f);
-    eduiMenuAddItem(ptlsizemenu, eduiItemSelCreate(1, colours, 0, 0, cbPtlCopySize, "Copy Width to Height"));
-    eduiMenuAddItem(ptlsizemenu, eduiItemSelCreate(2, colours, 0, 0, cbPtlCopySize, "Copy Height to Width"));
-    eduiMenuAttach(parent, ptlsizemenu);
-    ptlsizemenu->x = parent->x + 10;
-    ptlsizemenu->y = parent->y + 40;
 }
 
 static void cbPtlVarEmitMenu(eduimenu_s *parent, eduiitem_s *, u32) {
