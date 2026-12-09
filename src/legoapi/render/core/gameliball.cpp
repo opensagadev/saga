@@ -4655,51 +4655,53 @@ static void cbPtlTorusMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 
     const debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
     edptl_torus_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, cbPtlCancelTorusMenu, "Collision Torus");
-    if (edptl_torus_menu == NULL)
-        return;
+    if (edptl_torus_menu != NULL) {
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemSliderCreate(0, colours, 0, cbChangeTorusLife, 0.0f, 5.0f * edptl_superscale,
+                                             effect->torus_lifetime, "Torus Life"));
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemSliderCreate(0, colours, 0, cbChangeTorusRad1, 0.01f, 5.0f * edptl_superscale,
+                                             effect->torus_radius1, "Base Major Radius"));
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemSliderCreate(0, colours, 0, cbChangeTorusRad2, 0.01f, 5.0f * edptl_superscale,
+                                             effect->torus_radius2, "Base Minor Radius"));
 
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemSliderCreate(0, colours, 0, cbChangeTorusLife, 0.0f, 5.0f * edptl_superscale,
-                                         effect->torus_lifetime, "Torus Life"));
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemSliderCreate(0, colours, 0, cbChangeTorusRad1, 0.01f, 5.0f * edptl_superscale,
-                                         effect->torus_radius1, "Base Major Radius"));
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemSliderCreate(0, colours, 0, cbChangeTorusRad2, 0.01f, 5.0f * edptl_superscale,
-                                         effect->torus_radius2, "Base Minor Radius"));
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv1, "Major Radius Envelope"));
+        torus_env1_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env1_item), effect->torus_keys1[i].time,
+                                effect->torus_keys1[i].value, effect->torus_keys1[i].value,
+                                effect->torus_keys1[i].value);
+            if (effect->torus_keys1[i].time == 1.0f)
+                break;
+        }
 
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv1, "Major Radius Envelope"));
-    torus_env1_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env1_item), effect->torus_keys1[i].time,
-                            effect->torus_keys1[i].value, effect->torus_keys1[i].value, effect->torus_keys1[i].value);
-        if (effect->torus_keys1[i].time == 1.0f)
-            break;
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv2, "Minor Radius Envelope 1"));
+        torus_env2_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env2_item), effect->torus_keys2[i].time,
+                                effect->torus_keys2[i].value, effect->torus_keys2[i].value,
+                                effect->torus_keys2[i].value);
+            if (effect->torus_keys2[i].time == 1.0f)
+                break;
+        }
+
+        eduiMenuAddItem(edptl_torus_menu,
+                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv3, "Minor Radius Envelope 2"));
+        torus_env3_item = edui_last_item;
+        for (i32 i = 0; i < 8; ++i) {
+            eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env3_item), effect->torus_keys3[i].time,
+                                effect->torus_keys3[i].value, effect->torus_keys3[i].value,
+                                effect->torus_keys3[i].value);
+            if (effect->torus_keys3[i].time == 1.0f)
+                break;
+        }
+        eduiMenuAttach(parent, edptl_torus_menu);
+        edptl_torus_menu->x = parent->x + 10;
+        edptl_torus_menu->y = parent->y + 40;
     }
-
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv2, "Minor Radius Envelope 1"));
-    torus_env2_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env2_item), effect->torus_keys2[i].time,
-                            effect->torus_keys2[i].value, effect->torus_keys2[i].value, effect->torus_keys2[i].value);
-        if (effect->torus_keys2[i].time == 1.0f)
-            break;
-    }
-
-    eduiMenuAddItem(edptl_torus_menu,
-                    eduiItemGreyGradPickCreate(0, colours, cbPtlApplyTorusEnv3, "Minor Radius Envelope 2"));
-    torus_env3_item = edui_last_item;
-    for (i32 i = 0; i < 8; ++i) {
-        eduiGradStageAddRGB(static_cast<edui_gradient_pick_s *>(torus_env3_item), effect->torus_keys3[i].time,
-                            effect->torus_keys3[i].value, effect->torus_keys3[i].value, effect->torus_keys3[i].value);
-        if (effect->torus_keys3[i].time == 1.0f)
-            break;
-    }
-    eduiMenuAttach(parent, edptl_torus_menu);
-    edptl_torus_menu->x = parent->x + 10;
-    edptl_torus_menu->y = parent->y + 40;
 }
 
 static void cbPtlCollMenu(eduimenu_s *parent, eduiitem_s *, u32) {
