@@ -18150,38 +18150,47 @@ void TerrDrawPlatCol(tertype *terrain, i16 index, i32 colour) {
              ? (*static_cast<u8 *>(platform.scene_transform) & 2) != 0
              : (*static_cast<u8 *>(platform.scene_transform) & 1) != 0)) {
 
-        NUVEC4 points[4];
-        for (i32 i = 0; i < 3; ++i) {
-            points[i].x = terrain->vectors[i].x;
-            points[i].y = terrain->vectors[i].y;
-            points[i].z = terrain->vectors[i].z;
-            points[i].w = 0.0f;
-        }
+        NUVEC4 point0;
+        NUVEC4 point1;
+        NUVEC4 point2;
+        NUVEC4 point3;
         NUVEC4 normals[2];
+        point0.x = terrain->vectors[0].x;
+        point0.y = terrain->vectors[0].y;
+        point0.z = terrain->vectors[0].z;
+        point0.w = 0.0f;
+        point1.x = terrain->vectors[1].x;
+        point1.y = terrain->vectors[1].y;
+        point1.z = terrain->vectors[1].z;
+        point1.w = 0.0f;
+        point2.x = terrain->vectors[2].x;
+        point2.y = terrain->vectors[2].y;
+        point2.z = terrain->vectors[2].z;
+        point2.w = 0.0f;
         normals[0].x = terrain->normals[0].x * 0.4f;
         normals[0].y = terrain->normals[0].y * 0.4f;
         normals[0].z = terrain->normals[0].z * 0.4f;
         normals[0].w = 0.0f;
         if ((platform.flags & TERRAIN_PLATFORM_FLAG_ROTATING) != 0) {
-            NuVec4MtxTransformVU0(&points[0], &points[0], static_cast<NUMTX *>(platform.scene_object));
+            NuVec4MtxTransformVU0(&point0, &point0, static_cast<NUMTX *>(platform.scene_object));
             NuVec4MtxTransformVU0(
-                &points[1], &points[1],
+                &point1, &point1,
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
             NuVec4MtxTransformVU0(
-                &points[2], &points[2],
+                &point2, &point2,
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
             NuVec4MtxTransformVU0(
                 &normals[0], &normals[0],
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
         }
-        const bool quad = terrain->normals[1].y <= 65535.0f;
+        const bool quad = !(terrain->normals[1].y > 65535.0f);
         if (quad) {
-            points[3].x = terrain->vectors[3].x;
-            points[3].y = terrain->vectors[3].y;
-            points[3].z = terrain->vectors[3].z;
-            points[3].w = 0.0f;
+            point3.x = terrain->vectors[3].x;
+            point3.y = terrain->vectors[3].y;
+            point3.z = terrain->vectors[3].z;
+            point3.w = 0.0f;
             NuVec4MtxTransformVU0(
-                &points[3], &points[3],
+                &point3, &point3,
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
             normals[1].x = terrain->normals[1].x * 0.4f;
             normals[1].y = terrain->normals[1].y * 0.4f;
@@ -18197,49 +18206,47 @@ void TerrDrawPlatCol(tertype *terrain, i16 index, i32 colour) {
             for (i32 i = 0; i < 2; ++i) {
                 const f32 t = static_cast<f32>(i);
                 const NUVEC &origin = CurTerr->groups[index].origin;
-                NuRndrLine3dDbg(origin.x + points[0].x, origin.y + points[0].y, origin.z + points[0].z,
-                                origin.x + points[1].x + (points[2].x - points[1].x) * t,
-                                origin.y + points[1].y + (points[2].y - points[1].y) * t,
-                                origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
+                NuRndrLine3dDbg(origin.x + point0.x, origin.y + point0.y, origin.z + point0.z,
+                                origin.x + point1.x + (point2.x - point1.x) * t,
+                                origin.y + point1.y + (point2.y - point1.y) * t,
+                                origin.z + point1.z + (point2.z - point1.z) * t, colour);
             }
             for (i32 i = 0; i < 2; ++i) {
                 const f32 t = static_cast<f32>(i);
                 const NUVEC &origin = CurTerr->groups[index].origin;
-                NuRndrLine3dDbg(origin.x + points[1].x, origin.y + points[1].y, origin.z + points[1].z,
-                                origin.x + points[0].x + (points[2].x - points[0].x) * t,
-                                origin.y + points[0].y + (points[2].y - points[0].y) * t,
-                                origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
+                NuRndrLine3dDbg(origin.x + point1.x, origin.y + point1.y, origin.z + point1.z,
+                                origin.x + point0.x + (point2.x - point0.x) * t,
+                                origin.y + point0.y + (point2.y - point0.y) * t,
+                                origin.z + point0.z + (point2.z - point0.z) * t, colour);
             }
         } else {
             for (i32 i = 0; i < 2; ++i) {
                 const f32 t = static_cast<f32>(i);
                 const NUVEC &origin = CurTerr->groups[index].origin;
-                NuRndrLine3dDbg(origin.x + points[0].x + (points[1].x - points[0].x) * t,
-                                origin.y + points[0].y + (points[1].y - points[0].y) * t,
-                                origin.z + points[0].z + (points[1].z - points[0].z) * t,
-                                origin.x + points[2].x + (points[3].x - points[2].x) * t,
-                                origin.y + points[2].y + (points[3].y - points[2].y) * t,
-                                origin.z + points[2].z + (points[3].z - points[2].z) * t, colour);
+                NuRndrLine3dDbg(
+                    origin.x + point0.x + (point1.x - point0.x) * t, origin.y + point0.y + (point1.y - point0.y) * t,
+                    origin.z + point0.z + (point1.z - point0.z) * t, origin.x + point2.x + (point3.x - point2.x) * t,
+                    origin.y + point2.y + (point3.y - point2.y) * t, origin.z + point2.z + (point3.z - point2.z) * t,
+                    colour);
             }
             for (i32 i = 0; i < 2; ++i) {
                 const f32 t = static_cast<f32>(i);
                 const NUVEC &origin = CurTerr->groups[index].origin;
-                NuRndrLine3dDbg(origin.x + points[0].x + (points[2].x - points[0].x) * t,
-                                origin.y + points[0].y + (points[2].y - points[0].y) * t,
-                                origin.z + points[0].z + (points[2].z - points[0].z) * t,
-                                origin.x + points[1].x + (points[3].x - points[1].x) * t,
-                                origin.y + points[1].y + (points[3].y - points[1].y) * t,
-                                origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
+                NuRndrLine3dDbg(
+                    origin.x + point0.x + (point2.x - point0.x) * t, origin.y + point0.y + (point2.y - point0.y) * t,
+                    origin.z + point0.z + (point2.z - point0.z) * t, origin.x + point1.x + (point3.x - point1.x) * t,
+                    origin.y + point1.y + (point3.y - point1.y) * t, origin.z + point1.z + (point3.z - point1.z) * t,
+                    colour);
             }
             const NUVEC &origin = CurTerr->groups[index].origin;
-            NuRndrLine3dDbg(origin.x + points[3].x, origin.y + points[3].y, origin.z + points[3].z,
-                            origin.x + points[3].x + normals[1].x, origin.y + points[3].y + normals[1].y,
-                            origin.z + points[3].z + normals[1].z, 0xff);
+            NuRndrLine3dDbg(origin.x + point3.x, origin.y + point3.y, origin.z + point3.z,
+                            origin.x + point3.x + normals[1].x, origin.y + point3.y + normals[1].y,
+                            origin.z + point3.z + normals[1].z, 0xff);
         }
         const NUVEC &origin = CurTerr->groups[index].origin;
-        NuRndrLine3dDbg(origin.x + points[0].x, origin.y + points[0].y, origin.z + points[0].z,
-                        origin.x + points[0].x + normals[0].x, origin.y + points[0].y + normals[0].y,
-                        origin.z + points[0].z + normals[0].z, 0xff);
+        NuRndrLine3dDbg(origin.x + point0.x, origin.y + point0.y, origin.z + point0.z,
+                        origin.x + point0.x + normals[0].x, origin.y + point0.y + normals[0].y,
+                        origin.z + point0.z + normals[0].z, 0xff);
     }
 }
 
