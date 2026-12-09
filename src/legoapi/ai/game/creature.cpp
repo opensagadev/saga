@@ -2152,12 +2152,10 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->ai.reset_mode = AI_CREATURE_RESET_ACTIVE;
 
     if (object->ai.group != NULL) {
-        object->ai.group->member_is_alive |= static_cast<u32>(object->ai.group_member_index < 32)
-                                             << object->ai.group_member_index;
+        object->ai.group->member_is_alive |= 1ULL << object->ai.group_member_index;
 
         AIROW &group_row = object->ai.group->rows[object->ai.group_row];
-        const u8 member_column = object->ai.group_member_index - creature.count_across * object->ai.group_row;
-        group_row.is_alive |= static_cast<u8>(static_cast<u32>(member_column < 8) << member_column);
+        group_row.is_alive |= 1ULL << (object->ai.group_member_index - creature.count_across * object->ai.group_row);
         if (object->ai.group_column == 0) {
             group_row.pos = object->apiobj.position;
             group_row.path_info = object->ai.path_info;
@@ -2196,10 +2194,8 @@ void ResetAICreatures(AISYS_s *system) {
 
         object.apiobj.flags_high &= static_cast<u8>(~APIOBJECT_HIGH_FLAG_CHARACTER);
         LEVEL_PROGRESS_s *progress = WORLD->level_progress;
-        if (progress != NULL && ((((static_cast<u64>(progress->disabled_ai_object_mask[1]) << 32) |
-                                    progress->disabled_ai_object_mask[0]) >>
-                                   object_index) &
-                                  1) != 0) {
+        if (progress != NULL &&
+            ((*reinterpret_cast<u64 *>(progress->disabled_ai_object_mask) >> object_index) & 1) != 0) {
             object.ai.reset_mode = AI_CREATURE_RESET_DISABLED;
             object.apiobj.field_0x287 = 1;
             continue;

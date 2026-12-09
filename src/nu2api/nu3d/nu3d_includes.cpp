@@ -1184,6 +1184,10 @@ extern "C" {
         return pointer == NULL ? NULL : reinterpret_cast<void *>(reinterpret_cast<usize>(pointer) + delta);
     }
 
+    static inline void NuLegacyFixPointer(void **pointer, isize delta) {
+        *pointer = *pointer == NULL ? NULL : static_cast<char *>(*pointer) + delta;
+    }
+
 }
 
 extern "C" {
@@ -5365,18 +5369,16 @@ extern "C" {
 
         if (isBitCountTable == 0)
             buildBitCountTable();
-        if (animation != NULL)
-            animation = reinterpret_cast<void *>(reinterpret_cast<usize>(animation) + delta);
+        NuLegacyFixPointer(&animation, delta);
         nuanimdata_s *data = static_cast<nuanimdata_s *>(animation);
-        data->node_name = static_cast<char *>(NuLegacyRelocatePointer(data->node_name, delta));
-        data->chunks = static_cast<nuanimdatachunk_s **>(NuLegacyRelocatePointer(data->chunks, delta));
+        NuLegacyFixPointer(reinterpret_cast<void **>(&data->node_name), delta);
+        NuLegacyFixPointer(reinterpret_cast<void **>(&data->chunks), delta);
         if (data->chunks != NULL) {
             for (i32 i = 0; i < data->chunk_count; ++i) {
                 data->chunks[i] = static_cast<nuanimdatachunk_s *>(NuLegacyRelocatePointer(data->chunks[i], delta));
                 nuanimdatachunk_s *chunk = data->chunks[i];
                 if (chunk != NULL) {
-                    chunk->curve_sets =
-                        static_cast<nuanimcurveset_s **>(NuLegacyRelocatePointer(chunk->curve_sets, delta));
+                    NuLegacyFixPointer(reinterpret_cast<void **>(&chunk->curve_sets), delta);
                     if (chunk->curve_sets != NULL) {
                         for (i32 j = 0; j < chunk->node_count; ++j) {
                             chunk->curve_sets[j] =
@@ -5384,8 +5386,7 @@ extern "C" {
                             nuanimcurveset_s *set = chunk->curve_sets[j];
                             if (set != NULL) {
                                 set->constants = static_cast<f32 *>(NuLegacyRelocatePointer(set->constants, delta));
-                                set->curves =
-                                    static_cast<nuanimcurve_s **>(NuLegacyRelocatePointer(set->curves, delta));
+                                NuLegacyFixPointer(reinterpret_cast<void **>(&set->curves), delta);
                                 if (set->curves != NULL) {
                                     for (i32 k = 0; k < set->curve_count; ++k) {
                                         void *relocated = NuLegacyRelocatePointer(set->curves[k], delta);
@@ -7278,41 +7279,8 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
                 }
             } else {
                 for (i32 component = 0; component < 3; ++component) {
-                    const u16 type = group_types[component];
-                    if (type != 6) {
-                        const u32 constant = constants[type];
-                        group_values[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                    } else {
-                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const i32 first_value = first_word & 0xff;
-                        const u32 tangents = first_word >> 8;
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                        const i32 next_value = next_word & 0xff;
-                        const f32 tangent_scale = 0.01587302f;
-                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                        f32 value;
-                        if (quarter == 3) {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 interpolated = (next - start) * tangent0 + start;
-                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                            const i32 after_value = keys[key_stride * 2];
-                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
-                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                            value = packed_value * scale_min->scale + scale_min->minimum;
-                        } else {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 tangent1 =
-                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-                            const f32 packed_value =
-                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
-                            value = packed_value * scale_min->scale + scale_min->minimum;
-                        }
-                        group_values[component] = value;
-                        keys += 4;
-                        ++scale_min;
-                    }
+                    group_values[component] = DecodeAni4Quat3Scalar(anim, key_stride, constants, group_types[component],
+                                                                    quarter, fraction, keys, scale_min);
                 }
             }
 
