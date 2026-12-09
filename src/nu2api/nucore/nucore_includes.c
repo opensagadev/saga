@@ -6652,9 +6652,10 @@ i32 NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
 i32 NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     i32 i;
     i32 max_strings;
-    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     NUSTRING *strings = NULL;
+    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     char *tmp_buf = NULL;
+    i32 parse_buf_size = 0x8000;
     void *mem_buf;
     i32 bytes_read;
     NUFILE mem_file;
