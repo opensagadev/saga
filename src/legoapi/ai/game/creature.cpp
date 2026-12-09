@@ -2194,10 +2194,8 @@ void ResetAICreatures(AISYS_s *system) {
 
         object.apiobj.flags_high &= static_cast<u8>(~APIOBJECT_HIGH_FLAG_CHARACTER);
         LEVEL_PROGRESS_s *progress = WORLD->level_progress;
-        if (progress != NULL && ((((static_cast<u64>(progress->disabled_ai_object_mask[1]) << 32) |
-                                    progress->disabled_ai_object_mask[0]) >>
-                                   object_index) &
-                                  1) != 0) {
+        if (progress != NULL &&
+            ((*reinterpret_cast<u64 *>(progress->disabled_ai_object_mask) >> object_index) & 1) != 0) {
             object.ai.reset_mode = AI_CREATURE_RESET_DISABLED;
             object.apiobj.field_0x287 = 1;
             continue;
