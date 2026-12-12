@@ -3155,8 +3155,8 @@ void NuMotionFilterGen::render() {
     nuframebuffer_s *output = static_cast<nuframebuffer_s *>(portOutFramebuffer.get());
     NuProxyBuffer *color = static_cast<NuProxyBuffer *>(portColorBuffer.get());
     NuProxyBuffer *velocity = static_cast<NuProxyBuffer *>(portVelocityBuffer.get());
-    NuPostResolve(color);
-    NuPostResolve(velocity);
+    NU_POST_RESOLVE(color);
+    NU_POST_RESOLVE(velocity);
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     PostBindProgram(programs[0]);
     f32 ratio = maximum / scale;
@@ -3182,7 +3182,7 @@ void NuMotionFilterGen::render() {
 void NuMotionAccumFilterGen::render() {
     nuframebuffer_s *output = static_cast<nuframebuffer_s *>(portOutFramebuffer.get());
     NuProxyBuffer *color = static_cast<NuProxyBuffer *>(portColorBuffer.get());
-    NuPostResolve(color);
+    NU_POST_RESOLVE(color);
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     f32 weights[256], sum = 0.0f;
     for (i32 i = 0; i < frames; ++i) {
@@ -3948,10 +3948,10 @@ void NuMainFilterGen::render() {
     NuProxyBuffer *color = static_cast<NuProxyBuffer *>(portColorBuffer.get());
     NuProxyBuffer *normal = static_cast<NuProxyBuffer *>(portNormalBuffer.get());
     NuProxyBuffer *depth = static_cast<NuProxyBuffer *>(portDepthBuffer.get());
-    NuPostResolve(color);
+    NU_POST_RESOLVE(color);
     nueffecttex_s *normal_texture = normal->texture;
     if (normal_texture != NULL)
-        NuPostResolve(normal);
+        NU_POST_RESOLVE(normal);
     nueffecttex_s *color_texture = color->texture;
     nueffecttex_s *depth_texture = depth->texture;
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
@@ -4172,8 +4172,8 @@ void NuSpeedBlurFilterGen::render() {
     nuframebuffer_s *output = static_cast<nuframebuffer_s *>(portOutFramebuffer.get());
     NuProxyBuffer *color = static_cast<NuProxyBuffer *>(portColorBuffer.get());
     NuProxyBuffer *depth = static_cast<NuProxyBuffer *>(portDepthBuffer.get());
-    NuPostResolve(color);
-    NuPostResolve(depth);
+    NU_POST_RESOLVE(color);
+    NU_POST_RESOLVE(depth);
     struct {
         f32 depth[4];
         VuVec motion;
@@ -18302,10 +18302,10 @@ void NuDeferredFilterGen::render() {
     NuProxyBuffer *normal = static_cast<NuProxyBuffer *>(portNormalBuffer.get());
     NuProxyBuffer *depth_rt = static_cast<NuProxyBuffer *>(portDepthRTBuffer.get());
     NuProxyBuffer *depth = static_cast<NuProxyBuffer *>(portDepthBuffer.get());
-    NuPostResolve(color);
-    NuPostResolve(normal);
-    NuPostResolve(depth_rt);
-    NuPostResolve(depth);
+    NU_POST_RESOLVE(color);
+    NU_POST_RESOLVE(normal);
+    NU_POST_RESOLVE(depth_rt);
+    NU_POST_RESOLVE(depth);
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     f32 last_sample = static_cast<f32>(sample_count) - 1.0f;
     bool first = true;

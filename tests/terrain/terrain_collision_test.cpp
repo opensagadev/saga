@@ -8,7 +8,6 @@
 #include TERRAIN_SOURCE
 #include "nu2api/numath/nufloat_android.c"
 
-i32 terrhitflags;
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
 static unsigned failures, checks, cases;
 static void check(bool value, const char *label, int type) {

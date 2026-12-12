@@ -9,7 +9,6 @@ struct TERRAIN_TRACK_SLOT;
 TERRAIN_TRACK_SLOT *AllocTerrId() __attribute__((weak));
 #include TERRAIN_SOURCE
 #include "nu2api/numath/nufloat_android.c"
-i32 terrhitflags;
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
 static TERRAIN_TRACK_SLOT allocated;
 static TerrainQuery_s swapped;

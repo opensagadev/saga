@@ -63,7 +63,7 @@ i32 NuFramebuffer360GetTileCount(nuframebuffer_s *);
 
 // A macro rather than an inline function: the original filters inline the
 // resolve at each call site, where the guarded call is predicted cold.
-#define NuPostResolve(proxy)                                       \
+#define NU_POST_RESOLVE(proxy)                                     \
     do {                                                           \
         if (!(proxy)->resolved) {                                  \
             NuFramebufferResolve((proxy)->kind, (proxy)->enabled); \

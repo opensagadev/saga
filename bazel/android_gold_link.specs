@@ -1,6 +1,8 @@
 # Link spec for libTTapp.so. The original library was linked by gold without
 # the NDK driver's --eh-frame-hdr, -z relro and -z now (it has no
 # PT_GNU_EH_FRAME, no PT_GNU_RELRO and no BIND_NOW), so this replaces the
-# driver's *link spec with the remaining flags.
+# driver's *link spec with the remaining flags. The driver's -rdynamic clause
+# is kept (it only applies to non-shared links) so that -rdynamic, which the
+# Windows-host toolchain passes to every link, is still recognised.
 *link:
--m %(link_emulation) %{shared:-shared} %{shared:-Bsymbolic} -z noexecstack
+-m %(link_emulation) %{shared:-shared} %{!shared:%{!static:%{rdynamic:-export-dynamic}}} %{shared:-Bsymbolic} -z noexecstack

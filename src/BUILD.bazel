@@ -206,9 +206,20 @@ cc_library(
     deps = _TARGET_COMPONENTS,
 )
 
+# libsquish and libvorbis are third-party code compiled among the original's
+# objects; lint only the project's own components.
+_THIRD_PARTY_TARGET_COMPONENTS = [
+    ":saga_target_squish",
+    ":saga_target_vorbis",
+]
+
 clang_tidy_android_check(
     name = "clang_tidy_target",
-    srcs = _TARGET_COMPONENTS,
+    srcs = [
+        component
+        for component in _TARGET_COMPONENTS
+        if component not in _THIRD_PARTY_TARGET_COMPONENTS
+    ],
     tags = ["manual"],
     target_compatible_with = ["@platforms//os:android"],
 )
