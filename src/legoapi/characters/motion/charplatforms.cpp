@@ -8,6 +8,50 @@
 #include "nu2api/nufile/nufpar.h"
 #include <string.h>
 
+void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
+    world->char_platform_sys = NULL;
+    if (world->current_gscn == NULL) {
+        return;
+    }
+
+    NUFPAR *parser = NuFParCreateMem(const_cast<char *>("CharPlatforms"), config, 0xffff);
+    if (parser == NULL) {
+        return;
+    }
+
+    world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
+    CHARPLATFORMSYS_s *system = reinterpret_cast<CHARPLATFORMSYS_s *>(world->giz_buffer.void_ptr);
+    world->char_platform_sys = system;
+    system->field_0x00 = static_cast<i32>(reinterpret_cast<usize>(world->current_gscn));
+    system->platform_count = 0;
+
+    while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("char_platform")) != 0 || NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        CHARPLATFORM_s *platform = &world->char_platform_sys->platforms[world->char_platform_sys->platform_count];
+        platform->object_id = CharIDFromName(parser->word_buf);
+        if (platform->object_id == -1 || NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        if (NuSpecialFind(world->current_gscn, &platform->special, parser->word_buf, 1) != 0) {
+            platform->platform_id = -1;
+            platform->object = NULL;
+            ++world->char_platform_sys->platform_count;
+        }
+    }
+
+    NuFParDestroy(parser);
+    system = world->char_platform_sys;
+    if (system->platform_count > 0) {
+        world->giz_buffer.addr = ALIGN(world->giz_buffer.addr + sizeof(CHARPLATFORMSYS_s) +
+                                           (system->platform_count - 1) * sizeof(CHARPLATFORM_s),
+                                       4);
+    } else {
+        world->char_platform_sys = NULL;
+    }
+}
+
 void CharPlatforms_Reset(CHARPLATFORMSYS_s *system) {
     if (system == NULL) {
         return;
@@ -59,50 +103,6 @@ void CharPlatforms_Update(CHARPLATFORMSYS_s *system) {
             }
         }
         NuSpecialSetVisibility(&system->platforms[i].special, visible);
-    }
-}
-
-void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
-    world->char_platform_sys = NULL;
-    if (world->current_gscn == NULL) {
-        return;
-    }
-
-    NUFPAR *parser = NuFParCreateMem(const_cast<char *>("CharPlatforms"), config, 0xffff);
-    if (parser == NULL) {
-        return;
-    }
-
-    world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
-    CHARPLATFORMSYS_s *system = reinterpret_cast<CHARPLATFORMSYS_s *>(world->giz_buffer.void_ptr);
-    world->char_platform_sys = system;
-    system->field_0x00 = static_cast<i32>(reinterpret_cast<usize>(world->current_gscn));
-    system->platform_count = 0;
-
-    while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
-        if (NuStrICmp(parser->word_buf, const_cast<char *>("char_platform")) != 0 || NuFParGetWord(parser) == 0) {
-            continue;
-        }
-        CHARPLATFORM_s *platform = &world->char_platform_sys->platforms[world->char_platform_sys->platform_count];
-        platform->object_id = CharIDFromName(parser->word_buf);
-        if (platform->object_id == -1 || NuFParGetWord(parser) == 0) {
-            continue;
-        }
-        if (NuSpecialFind(world->current_gscn, &platform->special, parser->word_buf, 1) != 0) {
-            platform->platform_id = -1;
-            platform->object = NULL;
-            ++world->char_platform_sys->platform_count;
-        }
-    }
-
-    NuFParDestroy(parser);
-    system = world->char_platform_sys;
-    if (system->platform_count > 0) {
-        world->giz_buffer.addr = ALIGN(world->giz_buffer.addr + sizeof(CHARPLATFORMSYS_s) +
-                                           (system->platform_count - 1) * sizeof(CHARPLATFORM_s),
-                                       4);
-    } else {
-        world->char_platform_sys = NULL;
     }
 }
 

@@ -1,32 +1,23 @@
 #pragma once
 
 #include "decomp.h"
+#include "nu2api/nucore/nuvuvectype.hpp"
 #include "nu2api/numath/numtx.h"
 
 struct GameObject_s;
-
-struct _vuv_s {
-    float x, y, z, w;
-};
 
 // FlightSpline_Init uses this 0x52c-byte stride. The evaluator and pod
 // creation agree on the point array, count, total distance, and spline ID.
 struct flightspline_s {
     _vuv_s points[64];
     i32 point_count; // 0x400
-    union {
-        u8 unknown_404[4];
-        f32 spawn_time;
-    };
-    f32 field_0x408;
-    f32 field_0x40c;
+    f32 spawn_time;
+    f32 initial_spawn_time;
+    f32 repeat_interval;
     f32 length;                   // 0x410
     f32 cumulative_distances[64]; // 0x414
-    i32 field_0x514;
-    union {
-        u8 unknown_518[4];
-        i32 repeat_count;
-    };
+    i32 initial_repeat_count;
+    i32 repeat_count;
     i32 field_0x51c;
     i32 field_0x520;
     i32 id; // 0x524
@@ -34,12 +25,12 @@ struct flightspline_s {
 };
 DECOMP_ASSERT(sizeof(flightspline_s) == 0x52c, "flight spline size");
 DECOMP_ASSERT(offsetof(flightspline_s, point_count) == 0x400, "flight spline point count offset");
-DECOMP_ASSERT(offsetof(flightspline_s, field_0x408) == 0x408, "flight spline first file parameter offset");
-DECOMP_ASSERT(offsetof(flightspline_s, field_0x40c) == 0x40c, "flight spline version two parameter offset");
+DECOMP_ASSERT(offsetof(flightspline_s, initial_spawn_time) == 0x408, "flight spline first file parameter offset");
+DECOMP_ASSERT(offsetof(flightspline_s, repeat_interval) == 0x40c, "flight spline version two parameter offset");
 DECOMP_ASSERT(offsetof(flightspline_s, length) == 0x410, "flight spline length offset");
 DECOMP_ASSERT(offsetof(flightspline_s, cumulative_distances) == 0x414, "flight spline distance table offset");
 DECOMP_ASSERT(offsetof(flightspline_s, id) == 0x524, "flight spline ID offset");
-DECOMP_ASSERT(offsetof(flightspline_s, field_0x514) == 0x514, "flight spline version two integer offset");
+DECOMP_ASSERT(offsetof(flightspline_s, initial_repeat_count) == 0x514, "flight spline version two integer offset");
 DECOMP_ASSERT(offsetof(flightspline_s, field_0x51c) == 0x51c, "flight spline version three parameter offset");
 DECOMP_ASSERT(offsetof(flightspline_s, field_0x520) == 0x520, "flight spline version three index offset");
 
@@ -54,10 +45,7 @@ struct racepod_s {
     i32 yaw;
     i32 pad_0x78;
     float speed;
-    union {
-        u32 *data;
-        flightspline_s *spline;
-    };
+    flightspline_s *spline;
     float start;
     i16 model_id;
     i16 pad_0x8a;

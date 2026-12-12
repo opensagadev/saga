@@ -1,5 +1,6 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/numath/vuvec_internal.h"
+#include "nu2api/numath/nuvu0.h"
 
 void NuHGobjRead(VARIPTR *buffer, char *path) {
     VARIPTR buffer_end;
@@ -21,9 +22,9 @@ extern "C" void NuHGobjPOIMtxFromIX(nuhgobj_s *, u8) {
 }
 
 extern "C" i32 NuHGobjRndr(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices) {
-    NUMTX_ALIGNED16 joint_matrices[256];
-    NuHGobjEval(object, 0, NULL, joint_matrices);
-    return NuHGobjRndrMtxDwa(object, world_matrix, render_count, render_indices, joint_matrices, NULL, 0);
+    NUMTXVU0 joint_matrices[256];
+    NuHGobjEval(object, 0, NULL, &joint_matrices[0].mtx);
+    return NuHGobjRndrMtxDwa(object, world_matrix, render_count, render_indices, &joint_matrices[0].mtx, NULL, 0);
 }
 
 extern "C" nuhgobjpoi_s *NuHGobjGetPOI(nuhgobj_s *object, u8 index) {

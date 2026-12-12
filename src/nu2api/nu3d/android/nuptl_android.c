@@ -24,6 +24,9 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nutrig.h"
 
+u8 g_forceSysMemVbs = 0;
+i32 g_dumpParticleDrawCalls;
+
 static NUMTX NuRndr_DebrisMtx;
 static NUVEC4 NuRndr_DebrisPlane;
 static NUMTX *NuRndr_DebrisRotMtxPtr;
@@ -48,22 +51,6 @@ static void NuIOSBindVAO(u32 vao) {
     if (vao != g_lastBoundVAO) {
         g_lastBoundVAO = vao;
     }
-}
-
-static void NuDisplayListSetNext(NUDISPLAYLISTITEM *item, void *next) {
-    item->next = next;
-}
-
-static void NuDisplayListSetID_CALL(NUDISPLAYLISTITEM *item) {
-    item->id = 3;
-}
-
-static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *list, u8 type, void *next) {
-    list->items->type = type;
-    NuDisplayListSetID_CALL(list->items);
-    NuDisplayListSetNext(list->items, next);
-    list->items = reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) + 0x10);
-    return reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) - 0x10);
 }
 
 // The original particle renderer contains its own file-local copies of these
@@ -436,8 +423,8 @@ void BuildDebrisVerts(PartHeader *header, uv1debdata *chunk_data, NUMTL *materia
 }
 void AddParticleGroupToDisplayList(nunativedebrisdata_s *group) {
     NUDISPLAYLIST *list = group->material->display_list;
-    list->dlist->clip_materials = 1;
-    list->dlist->mtl_used[list->dlist->current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
+    list->dlist->flags.clip_materials = 1;
+    list->dlist->mtl_used[list->dlist->flags.current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
 
     DisplayListUpdateRenderState(list, &render_state);
     NuDisplayListLinkItems(list, 1);
@@ -504,14 +491,20 @@ extern "C" {
     }
 
     PartHeader *CreateDmaPartEffectList(void *memory, i32 *size) {
-        u8 *cursor = reinterpret_cast<u8 *>(ALIGN(reinterpret_cast<usize>(memory), 0x10));
-        u8 *start = cursor;
-        PartHeader *header = reinterpret_cast<PartHeader *>(cursor);
-        debris_particle_frame_s *frame = header->frames;
+        VARIPTR cursor;
+        VARIPTR start;
+        PartHeader *header;
+        debris_particle_frame_s *frame;
+
+        cursor.void_ptr = memory;
+        cursor.addr = ALIGN(cursor.addr, 0x10);
+        start = cursor;
+        header = reinterpret_cast<PartHeader *>(cursor.void_ptr);
+        frame = header->frames;
         frame += 64;
-        cursor = reinterpret_cast<u8 *>(frame);
-        *size = cursor - start;
-        return reinterpret_cast<PartHeader *>(start);
+        cursor.void_ptr = frame;
+        *size = cursor.u8_ptr - start.u8_ptr;
+        return reinterpret_cast<PartHeader *>(start.void_ptr);
     }
 
     void LinkDmaParticalSets(dma_particle_chunk_s **chunks, i32 count) {
@@ -614,6 +607,7 @@ void NuRndrParticleDraw(variptr_u *, PartHeader *header, uv1debdata *data, float
 }
 
 extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *effect) {
+    i32 frame_index;
     if (effect->native_data == NULL) {
         if (freeDmaDebType >= EDPP_MAX_DMADEBTYPES) {
             return;
@@ -652,7 +646,7 @@ extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *effect) {
     f32 time, duration, elapsed, wave_x, wave_y;
     f32 position_x, position_y, texture_x, texture_y, edge_x, edge_y;
     i32 i;
-    for (i32 frame_index = 0; frame_index < 64; ++frame_index) {
+    for (frame_index = 0; frame_index < 64; ++frame_index) {
         width = height = rotation = 0.0f;
         red = green = blue = alpha = 0.0f;
         time = static_cast<f32>(frame_index) / 64.0f;

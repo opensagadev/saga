@@ -8,4 +8,5 @@ class NuVirtualTouchDevice;
 extern NuInputManager *inputManager;
 extern NuVirtualTouchDevice *inputTouchDevice;
 extern bool used_touch_IDs[10];
+extern i32 white;
 extern i32 grey;

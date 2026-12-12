@@ -11,6 +11,7 @@ struct NuSoundAndroid : public NuSoundSystem {
     u32 reverb_properties[7];
 
     NuSoundAndroid();
+    void ShutdownAudioDevice() override;
     ~NuSoundAndroid() override;
     bool InitAudioDevice() override;
 
@@ -22,7 +23,6 @@ struct NuSoundAndroid : public NuSoundSystem {
     static bool IsValidBitRate(u32 bits);
     static bool IsValidSampleRate(u32 rate_millis);
     static u32 ReportErrorCode(u32 error, const char *message);
-    void ShutdownAudioDevice() override;
     void UpdateAudioDevice() override;
 };
 

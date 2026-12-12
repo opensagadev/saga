@@ -99,6 +99,7 @@
 #include "nu2api/nucore/common.h"
 #include "editor/aieditor_state.h"
 #include "nu2api/numath/nuplane.h"
+#include "nu2api/numath/nuvu0.h"
 #include "editor/aieditor_settings.h"
 #include "nu2api/nu3d/numtl.h"
 #include "editor/edpath_types.h"
@@ -134,157 +135,85 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
+NUVEC v000 = {0};
+OPTIONSSAVE *Game_OptionsSave = NULL;
+void *perm_debrissys = NULL;
+char MiniBuffer[0x4000];
+char ConfigBuffer[0x10000];
 i32 i_temp_xrot;
 
-char *IToX(char *output, i32 value) {
-    char hex[] = "0123456789abcdef";
-    i8 byte = static_cast<i8>(value >> 24);
-    output[0] = hex[(byte >> 4) & 15];
-    output[1] = hex[byte & 15];
-    byte = static_cast<i8>(value >> 16);
-    output[2] = hex[(byte >> 4) & 15];
-    output[3] = hex[byte & 15];
-    byte = static_cast<i8>(value >> 8);
-    output[4] = hex[(byte >> 4) & 15];
-    output[5] = hex[byte & 15];
-    byte = static_cast<i8>(value);
-    output[6] = hex[(byte >> 4) & 15];
-    output[7] = hex[byte & 15];
-    return output + 8;
+i16 temp_xrot = 0;
+u16 temp_yrot = 0;
+i16 temp_zrot = 0;
+i32 (*MatrixReflection_CanOverrideFn)(f32) = NULL;
+i32 TERRAINCALLS = 0;
+i32 SHADOWCALLS = 0;
+i32 RAYCASTCALLS = 0;
+i32 texanimbits = 0;
+
+static i32 HexDigitValue(const char *digit) {
+    i32 decimal = *digit - '0';
+    i32 letter = *digit - 'W';
+    return *digit >= ':' ? letter : decimal;
 }
 
 i32 XToI(char *input) {
-    char digit = input[0];
-    i32 decimal = digit - '0';
-    i32 letter = digit - 'W';
-    i32 result = digit >= ':' ? letter : decimal;
-    digit = input[1];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[2];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[3];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[4];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[5];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[6];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[7];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
+    i32 result = 0;
+    result |= HexDigitValue(&input[0]);
+    result <<= 4;
+    result |= HexDigitValue(&input[1]);
+    result <<= 4;
+    result |= HexDigitValue(&input[2]);
+    result <<= 4;
+    result |= HexDigitValue(&input[3]);
+    result <<= 4;
+    result |= HexDigitValue(&input[4]);
+    result <<= 4;
+    result |= HexDigitValue(&input[5]);
+    result <<= 4;
+    result |= HexDigitValue(&input[6]);
+    result <<= 4;
+    result |= HexDigitValue(&input[7]);
     return result;
-}
-
-i32 IsTok(char const *text, char const *token) {
-    return text[0] == token[0] && text[1] == token[1] && text[2] == token[2] && text[3] == token[3];
-}
-
-char *I64ToX(char *output, i64 value) {
-    i32 high;
-    __builtin_memcpy(&high, reinterpret_cast<const char *>(&value) + 4, sizeof(high));
-    char hex[] = "0123456789abcdef";
-    i8 byte = static_cast<i8>(high >> 24);
-    output[0] = hex[(byte >> 4) & 15];
-    output[1] = hex[byte & 15];
-    byte = static_cast<i8>(high >> 16);
-    output[2] = hex[(byte >> 4) & 15];
-    output[3] = hex[byte & 15];
-    byte = static_cast<i8>(high >> 8);
-    output[4] = hex[(byte >> 4) & 15];
-    output[5] = hex[byte & 15];
-    byte = static_cast<i8>(high);
-    output[6] = hex[(byte >> 4) & 15];
-    output[7] = hex[byte & 15];
-    i32 low;
-    __builtin_memcpy(&low, &value, sizeof(low));
-    byte = static_cast<i8>(low >> 24);
-    output[8] = hex[(byte >> 4) & 15];
-    output[9] = hex[byte & 15];
-    byte = static_cast<i8>(low >> 16);
-    output[10] = hex[(byte >> 4) & 15];
-    output[11] = hex[byte & 15];
-    byte = static_cast<i8>(low >> 8);
-    output[12] = hex[(byte >> 4) & 15];
-    output[13] = hex[byte & 15];
-    byte = static_cast<i8>(low);
-    output[14] = hex[(byte >> 4) & 15];
-    output[15] = hex[byte & 15];
-    return output + 16;
-}
-
-static i32 HexDigitValue(char digit) {
-    i32 decimal = digit - '0';
-    i32 letter = digit - 'W';
-    return digit >= ':' ? letter : decimal;
 }
 
 i64 XToI64(char *input) {
     i64 result = 0;
-    result |= HexDigitValue(input[0]);
+    result |= HexDigitValue(&input[0]);
     result <<= 4;
-    result |= HexDigitValue(input[1]);
+    result |= HexDigitValue(&input[1]);
     result <<= 4;
-    result |= HexDigitValue(input[2]);
+    result |= HexDigitValue(&input[2]);
     result <<= 4;
-    result |= HexDigitValue(input[3]);
+    result |= HexDigitValue(&input[3]);
     result <<= 4;
-    result |= HexDigitValue(input[4]);
+    result |= HexDigitValue(&input[4]);
     result <<= 4;
-    result |= HexDigitValue(input[5]);
+    result |= HexDigitValue(&input[5]);
     result <<= 4;
-    result |= HexDigitValue(input[6]);
+    result |= HexDigitValue(&input[6]);
     result <<= 4;
-    result |= HexDigitValue(input[7]);
+    result |= HexDigitValue(&input[7]);
     result <<= 4;
-    result |= HexDigitValue(input[8]);
+    result |= HexDigitValue(&input[8]);
     result <<= 4;
-    result |= HexDigitValue(input[9]);
+    result |= HexDigitValue(&input[9]);
     result <<= 4;
-    result |= HexDigitValue(input[10]);
+    result |= HexDigitValue(&input[10]);
     result <<= 4;
-    result |= HexDigitValue(input[11]);
+    result |= HexDigitValue(&input[11]);
     result <<= 4;
-    result |= HexDigitValue(input[12]);
+    result |= HexDigitValue(&input[12]);
     result <<= 4;
-    result |= HexDigitValue(input[13]);
+    result |= HexDigitValue(&input[13]);
     result <<= 4;
-    result |= HexDigitValue(input[14]);
+    result |= HexDigitValue(&input[14]);
     result <<= 4;
-    result |= HexDigitValue(input[15]);
+    result |= HexDigitValue(&input[15]);
     return result;
 }
-
-typedef f32 RawClipVec4 __attribute__((vector_size(16), aligned(4)));
-
-#if defined(__i386__)
-#define SPLINE_POINT_ANGLES_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define SPLINE_POINT_ANGLES_ATTR __attribute__((noinline, noclone))
-#endif
-static SPLINE_POINT_ANGLES_ATTR void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 index,
-                                                           i32 looping, u16 *pitch, u16 *angle)
-    __asm__("_ZL17SplinePointAnglesP11nugspline_siiPtS1_.isra.1.part.2");
-
-static inline void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
-    SplinePointAnglesBody(&spline->length, &spline->pts, index, looping, pitch, angle);
-}
-
-i32 qseed = 0x3039;
 
 extern i32 LevFlag[4];
 
@@ -360,9 +289,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -390,7 +316,7 @@ struct WORLDINFO_s;
 struct numtx_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -424,14 +350,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -448,27 +368,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -482,24 +386,6 @@ extern "C" {
 } // extern "C"
 
 union variptr_u;
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -553,15 +439,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 inline SplineObject::SplineObject()
-    : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
-}
-
-inline SplineObject::~SplineObject() {
+    : knots{}, points{}, led_file(Placeable::CurrentLedFile) {
 }
 
 inline void SplineKnot::operator delete(void *memory) {
@@ -580,35 +460,43 @@ static char **TexAnimList;
 
 extern WORLDINFO WorldInfo[2];
 
-// Camera zoom state
-f32 CameraZoom = 1.0f;
+NUVEC v100 = {1.0f, 0.0f, 0.0f};
+NUVEC v010 = {0.0f, 1.0f, 0.0f};
+NUVEC v001 = {0.0f, 0.0f, 1.0f};
+NUVEC v111 = {1.0f, 1.0f, 1.0f};
+u64 _0xffffffffffffffff = ~static_cast<u64>(0);
+u32 LAYER_HOVERIGNORE = 0xffffffff;
 
-i32 dco_locatorposonly;
+f32 EDGIZMOGRIDSIZE = 0.00762f;
+f32 editor_qfont_size = 0.9f;
+i32 GAMERAND = 0x1f3ad27f;
+i32 qseed = 0x3039;
+u8 Reflections_On = 1;
+
 i32 dco_id = -1;
-i32 dco_reflectaxis;
-i32 dco_wearinghat;
-u16 dco_prerotatez;
 f32 dco_reflectcoord = 2000000.0f;
+
 GAMECHARACTERDATA_s *dco_gcdata;
 CHARACTERMODEL_s *dco_cmodel;
+i32 dco_wearinghat;
+i32 dco_reflectaxis;
+u16 dco_prerotatez;
+i32 dco_locatorposonly;
 void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
 NUMTL *SolidMtl;
 NUMTL *SolidMtl3D;
 
-extern "C" {
-extern u32 LAYER_HOVERIGNORE;
-}
-
-static void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 index, i32 looping, u16 *pitch,
-                                  u16 *angle) {
-    NUVEC *current = &(*pts)[index];
+static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
+    if (pitch == NULL && angle == NULL)
+        return;
+    NUVEC *current = &spline->pts[index];
     i32 previous_index = index - 1;
     NUVEC *previous = NULL;
     if (previous_index < 0 && looping)
-        previous = &(*pts)[*length - 1];
+        previous = &spline->pts[spline->length - 1];
     else if (previous_index >= 0)
-        previous = &(*pts)[previous_index];
+        previous = &spline->pts[previous_index];
     NUVEC direction = {0.0f, 0.0f, 0.0f};
     if (previous != NULL) {
         direction.x += current->x - previous->x;
@@ -616,10 +504,10 @@ static void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 inde
         direction.z += current->z - previous->z;
     }
     NUVEC *next = NULL;
-    if (index + 1 < *length)
-        next = &(*pts)[index + 1];
+    if (index + 1 < spline->length)
+        next = &spline->pts[index + 1];
     else if (looping)
-        next = *pts;
+        next = spline->pts;
     if (next != NULL) {
         direction.x += next->x - current->x;
         direction.y += next->y - current->y;
@@ -667,7 +555,9 @@ float SeekLinearF(float current, float target, float step) {
 }
 
 f32 SeekValF(f32 current, f32 target, f32 rate) {
-    const f32 blend = MIN(1.0f, rate * FRAMETIME);
+    f32 blend = rate * FRAMETIME;
+    if (blend > 1.0f)
+        blend = 1.0f;
     return current + (target - current) * blend;
 }
 
@@ -705,7 +595,9 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float y_radiu
         dy *= (radius_b + radius_a) / (y_radius_b + y_radius_a);
     }
     f32 radius = radius_b + radius_a;
-    return dx * dx + dy * dy + dz * dz <= radius * radius;
+    if (dx * dx + dy * dy + dz * dz <= radius * radius)
+        return 1;
+    return 0;
 }
 
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal, nuvec_s *corrected_point,
@@ -1010,7 +902,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 te
         }
 
         if (LAYER_HOVERIGNORE != 0xffffffff &&
-            static_cast<GAMECHARACTERDATA_s *>(object->apiobj.character_data->field11_0x24)->field_0x28 == 0.0f) {
+            object->apiobj.character_data->game_character->field_0x28 == 0.0f) {
             terrain_mask &= ~LAYER_HOVERIGNORE;
         }
     }
@@ -1046,23 +938,20 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
 }
 
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
-    if (alpha <= 0.0f) {
+    if (alpha <= 0.0f)
         return 0.0f;
-    }
-
     NUVEC camera_delta;
     NuVecSub(&camera_delta, position, NUMTX_GET_ROW_VEC(&pNuCam->mtx, 3));
     const f32 distance_squared =
         camera_delta.x * camera_delta.x + camera_delta.y * camera_delta.y + camera_delta.z * camera_delta.z;
-
-    if (distance_squared < fade_end * fade_end) {
-        if (distance_squared > fade_start * fade_start) {
-            const f32 distance = NuFsqrt(distance_squared);
-            return (1.0f - (distance - fade_start) / (fade_end - fade_start)) * alpha;
-        }
-        return alpha;
+    if (!(distance_squared < fade_end * fade_end))
+        return 0.0f;
+    f32 result = alpha;
+    if (distance_squared > fade_start * fade_start) {
+        const f32 distance = NuFsqrt(distance_squared);
+        result = (1.0f - (distance - fade_start) / (fade_end - fade_start)) * alpha;
     }
-    return 0.0f;
+    return result;
 }
 
 void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle, u16 *pitch, i32 looping) {
@@ -1081,8 +970,7 @@ void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle,
     i32 index = fixed >> 16;
     NUVEC *current = &spline->pts[index];
     *position = *current;
-    if ((angle != NULL) || pitch != NULL)
-        SplinePointAngles(spline, index, looping, pitch, angle);
+    SplinePointAngles(spline, index, looping, pitch, angle);
     index++;
     if (index >= spline->length) {
         if (!looping)
@@ -1148,9 +1036,9 @@ i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx, f32 dz
 f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
     f32 dx = end->x - start->x;
     f32 dz = end->z - start->z;
-    i32 angle = -NuAtan2D(dx, dz);
-    f32 sine = NuTrigTable[static_cast<u16>(static_cast<u16>(angle) / 2)];
-    f32 cosine = NuTrigTable[((static_cast<u16>(angle) + 0x4000) >> 1) & 0x7fff];
+    u16 angle = -NuAtan2D(dx, dz);
+    f32 sine = NuTrigTable[angle / 2];
+    f32 cosine = NU_COS_LUT(angle);
     f32 px = point->x - start->x;
     f32 pz = point->z - start->z;
     f32 along = pz * cosine - px * sine;
@@ -1197,10 +1085,10 @@ i32 LineIntersectXY(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, nuvec_s *fir
 }
 
 i32 XZLinesIntersect(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, float *first, float *second) {
-    NUVEC ac __attribute__((aligned(16)));
-    NUVEC bc __attribute__((aligned(16)));
-    NUVEC ca __attribute__((aligned(16)));
-    NUVEC da __attribute__((aligned(16)));
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
     NUVEC direction;
     NuVecSub(&direction, b, a);
     i32 angle = NuAtan2D(direction.x, direction.z);
@@ -1228,10 +1116,10 @@ i32 XZLinesIntersect(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, float *firs
 }
 
 f32 XZLinesClosest(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, f32 *first, f32 *second) {
-    NUVEC ac __attribute__((aligned(16)));
-    NUVEC bc __attribute__((aligned(16)));
-    NUVEC ca __attribute__((aligned(16)));
-    NUVEC da __attribute__((aligned(16)));
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
     NUVEC direction;
     NuVecSub(&direction, b, a);
     i32 angle = NuAtan2D(direction.x, direction.z);
@@ -1387,11 +1275,11 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
                 position->segment++;
                 if (position->segment >= points - 1) {
                     if (!position->looping) {
-                        position->reached_end = 1;
+                        position->finished = 1;
                         position->position = *(NUVEC *)((u8 *)position->spline->pts +
                                                         position->segment * (i16)position->spline->pt_size);
                         position->segment--;
-                        position->along = 1.0f;
+                        position->normalized_position = 1.0f;
                         position->segment_distance = position->segment_length;
                         return;
                     }
@@ -1423,10 +1311,10 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
             position->segment--;
             if (position->segment < 0) {
                 if (!position->looping) {
-                    position->reached_end = 1;
+                    position->finished = 1;
                     position->position = *position->spline->pts;
                     position->segment++;
-                    position->along = 0.0f;
+                    position->normalized_position = 0.0f;
                     position->segment_distance = 0.0f;
                     return;
                 }
@@ -1442,7 +1330,7 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
         } while (distance < 0.0f);
     }
     fraction = position->segment_distance / position->segment_length;
-    position->along = (fraction + position->segment) / (points - 1);
+    position->normalized_position = (fraction + position->segment) / (points - 1);
 }
 
 void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, float distance, i32 looping) {
@@ -1452,30 +1340,30 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, float distan
 
     SPLINEPOS_s *runtime = position;
     memset(runtime, 0, sizeof(*runtime));
-    if (spline == NULL || spline->length < 2) {
-        return;
-    }
-
-    runtime->spline = spline;
-    runtime->looping = static_cast<u8>(looping);
-    const NUVEC *first = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts));
-    const NUVEC *second = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts) + spline->pt_size);
-    runtime->segment_length = NuVecDist(const_cast<NUVEC *>(second), const_cast<NUVEC *>(first), NULL);
-    if (distance > 0.0f) {
-        MoveSplinePosition(position, distance);
-    } else {
+    if (spline != NULL && spline->length >= 2) {
+        NUVEC delta;
+        runtime->spline = spline;
+        runtime->looping = static_cast<u8>(looping);
+        const NUVEC *first = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts));
+        const NUVEC *second =
+            reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts) + (i16)spline->pt_size);
+        runtime->segment_length = NuVecDist(const_cast<NUVEC *>(second), const_cast<NUVEC *>(first), &delta);
+        if (distance > 0.0f) {
+            MoveSplinePosition(position, distance);
+            return;
+        }
         runtime->position = *first;
-        runtime->along = 0.0f;
+        runtime->normalized_position = 0.0f;
     }
 }
 
 void GetNearestSplinePos(NUVEC *origin, SPLINEPOS_s *result, NUGSPLINE *spline, i32 looping, i16 first_point,
                          i16 last_point) {
-    NUVEC offset;
     if (result == NULL)
         return;
     memset(result, 0, sizeof(*result));
     if (!(spline == NULL || origin == NULL || spline->length <= 1)) {
+        NUVEC offset;
         result->spline = spline;
         result->looping = (i8)looping;
         i16 point_count = spline->length;
@@ -1485,9 +1373,11 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS_s *result, NUGSPLINE *spline, 
             index = 0;
         else if (index >= logical_count)
             return;
-        i32 end = point_count;
-        if (last_point >= 0 && last_point < end)
-            end = last_point;
+        i16 end = point_count;
+        if (last_point >= 0) {
+            if (last_point < point_count)
+                end = last_point;
+        }
         NUVEC *point = (NUVEC *)((u8 *)spline->pts + index * (i16)spline->pt_size);
         f32 nearest = 1000000000.0f;
 
@@ -1507,7 +1397,8 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS_s *result, NUGSPLINE *spline, 
         result->segment_distance = 0.0f;
         result->segment_length = NuVecDist(next, current, &offset);
         result->position = *current;
-        result->along = (result->segment_distance / result->segment_length + result->segment) / (logical_count - 1);
+        result->normalized_position =
+            (result->segment_distance / result->segment_length + result->segment) / (logical_count - 1);
     }
 }
 
@@ -1560,6 +1451,7 @@ void EvaluateSplineXZIntersection(nugspline_s *first, i32 first_looping, SPLINEP
 }
 
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end, nuvec_s *edge_start, i32 inside) {
+    i32 i;
     if (spline == NULL || position == NULL)
         return 0;
     NUVEC ray_end = {position->x, 100000.0f, position->y};
@@ -1585,7 +1477,7 @@ i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
     i32 closest_index = 0;
     NUVEC closest = spline->pts[0];
     f32 best = 1000000000.0f;
-    for (i32 i = 0; i < spline->length - 1; ++i) {
+    for (i = 0; i < spline->length - 1; ++i) {
         NUVEC point = spline->pts[i];
         f32 dx = point.x - position->x;
         f32 dz = point.z - position->z;
@@ -1732,8 +1624,8 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
 
 void SetAnimFrame(nuhspecial_s *special, float frame) {
     if (NuSpecialExistsFn(special) != 0) {
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetIdentity(&matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
         nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
         if (instance_animation == NULL)
             return;
@@ -1747,8 +1639,8 @@ void SetAnimFrame(nuhspecial_s *special, float frame) {
             frame = end_frame;
         if (!(frame >= 1.0f) || frame > end_frame)
             return;
-        NuAnimData2CalcMatrix(animation, 0, frame, &matrix);
-        instance_animation->mtx = matrix;
+        NuAnimData2CalcMatrix(animation, 0, frame, &matrix.mtx);
+        instance_animation->mtx = matrix.mtx;
         NUMTX *instance_matrix = NuSpecialGetInstanceMtx(special);
         instance_animation->mtx.m30 = instance_matrix->m30;
         instance_animation->mtx.m31 = instance_matrix->m31;
@@ -1771,25 +1663,16 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
 }
 
 void SaveSceneObjectAnimTFactors(NUGSCN *gscn) {
-    i32 count;
-    char *p;
-    void *obj;
-
-    if (gscn == NULL) {
+    if (gscn == NULL || gscn->display_list != NULL)
         return;
-    }
-    if (*(void **)((char *)gscn + 0x110) != NULL) {
-        return;
-    }
-    count = *(i32 *)((char *)gscn + 0x1c);
-    p = *(char **)((char *)gscn + 0x20) + count * 0x50;
+    i32 count = gscn->num_instances;
+    NuLegacyInstanceLayout *instance = reinterpret_cast<NuLegacyInstanceLayout *>(gscn->instances) + count;
     while (count != 0) {
-        p -= 0x50;
-        obj = *(void **)(p + 0x48);
-        if (obj != NULL) {
-            *(f32 *)((char *)obj + 0x54) = *(f32 *)((char *)obj + 0x40);
-        }
         count--;
+        instance--;
+        u8 *animation = reinterpret_cast<u8 *>(instance->animation);
+        if (animation != NULL)
+            *reinterpret_cast<f32 *>(animation + 0x54) = *reinterpret_cast<f32 *>(animation + 0x40);
     }
 }
 
@@ -1815,11 +1698,11 @@ void InitTexAnimScripts(char **names) {
     TexAnimList = names;
     if (names == NULL)
         return;
-    while (*names != NULL) {
+    for (char **name = names; *name != NULL; ++name) {
         permbuffer_ptr.addr = ALIGN(permbuffer_ptr.addr, 4);
-        char path[72];
+        char path[64];
         NuStrCpy(path, "stuff\\ats\\");
-        NuStrCat(path, *names++);
+        NuStrCat(path, *name);
         NuStrCat(path, ".ats");
         NuTexAnimProgReadScript(path, &permbuffer_ptr, permbuffer_end, static_cast<i32>(DEFAULTFPS));
     }
@@ -1843,11 +1726,11 @@ i32 Draw3DObjectAlpha(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u
     }
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x, scale_y, scale_z};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
-        NuMtxTranslate(&matrix, position);
-        return NuSpecialDrawAtAlpha(&world->lev_objs[object_index].special, &matrix, alpha);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, x_rotation, y_rotation, z_rotation);
+        NuMtxTranslate(&matrix.mtx, position);
+        return NuSpecialDrawAtAlpha(&world->lev_objs[object_index].special, &matrix.mtx, alpha);
     }
     return 0;
 }
@@ -1865,11 +1748,11 @@ i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u16 x_
     }
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x, scale_y, scale_z};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
-        NuMtxTranslate(&matrix, position);
-        return NuSpecialDrawAt(&world->lev_objs[object_index].special, &matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, x_rotation, y_rotation, z_rotation);
+        NuMtxTranslate(&matrix.mtx, position);
+        return NuSpecialDrawAt(&world->lev_objs[object_index].special, &matrix.mtx);
     }
     return 0;
 }
@@ -1896,14 +1779,14 @@ i32 DrawPanel3DObject(float x, float y, float z, float scale_x, float scale_y, f
     if (alpha > 0.0f && special != NULL && NuSpecialExistsFn(special) != 0 &&
         (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
-        matrix.m30 = x * PANEL3DMULX;
-        matrix.m31 = y * PANEL3DMULY;
-        matrix.m32 = z;
-        NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
-        NuSpecialDrawAtAlpha(special, &matrix, alpha);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.mtx.m30 = x * PANEL3DMULX;
+        matrix.mtx.m31 = y * PANEL3DMULY;
+        matrix.mtx.m32 = z;
+        NuMtxMulVU0(&matrix.mtx, &matrix.mtx, NuCameraGetMtx());
+        NuSpecialDrawAtAlpha(special, &matrix.mtx, alpha);
     }
     return 0;
 }
@@ -1912,19 +1795,20 @@ i32 DrawPanel3DObjectNoAlpha(float x, float y, float z, float scale_x, float sca
                              u16 rotate_y, u16 rotate_z, nuhspecial_s *special, i32 rotate_order) {
     if (special != NULL && NuSpecialExistsFn(special) != 0 && (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
-        matrix.m30 = x * PANEL3DMULX;
-        matrix.m31 = y * PANEL3DMULY;
-        matrix.m32 = z;
-        NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
-        NuSpecialDrawAt(special, &matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.mtx.m30 = x * PANEL3DMULX;
+        matrix.mtx.m31 = y * PANEL3DMULY;
+        matrix.mtx.m32 = z;
+        NuMtxMulVU0(&matrix.mtx, &matrix.mtx, NuCameraGetMtx());
+        NuSpecialDrawAt(special, &matrix.mtx);
     }
     return 0;
 }
 
-void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
+// Retail always returns 0, even after drawing.
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (!(alpha <= 0.0f)) {
         NUVEC scale = {1.0f / CameraZoom, 1.0f / CameraZoom, 1.0f / CameraZoom};
         NuMtxPreScale(matrix, &scale);
@@ -1933,6 +1817,7 @@ void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
             NuSpecialDrawAtAlpha(special, matrix, alpha);
         }
     }
+    return 0;
 }
 
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
@@ -1971,8 +1856,8 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *object, i32 object_
     dco_cmodel = NULL;
     dco_id = -1;
     dco_reflectaxis = 0;
-    dco_reflectcoord = 2000000.0f;
     dco_wearinghat = 0;
+    dco_reflectcoord = 2000000.0f;
     if (world == NULL)
         world = WorldInfo_CurrentlyActive();
     if (object_id != -1) {

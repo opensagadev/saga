@@ -8,9 +8,9 @@ struct GIZOBSTACLESYS_s;
 struct GizObstacleObjectInterface : MechObjectInterface {
     GIZOBSTACLE_s &obstacle;
     GizObstacleObjectInterface(GIZOBSTACLE_s &);
+    const char *GetTargetName() const override;
     void GetPos(VuVec &, i32) const override;
     f32 GetRadius() const override;
-    const char *GetTargetName() const override;
     bool IsDead() override;
     i32 GetObjectType() const override {
         return 3;

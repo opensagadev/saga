@@ -95,6 +95,7 @@
 #include "gameapi/edtools/edgra.h"
 #include "nu2api/nucore/numemory.h"
 #include "nu2api/numath/nuvec4.h"
+#include "nu2api/numath/nuvu0.h"
 #include <limits.h>
 #include "legoapi/gizmo/base/gizactions.h"
 #include "nu2api/numusic/sfx.h"
@@ -125,13 +126,28 @@
 
 extern i32 LevFlag[4];
 #define LEV_FLAG_U8 (reinterpret_cast<u8 *>(LevFlag))
-GIZPANEL_s *LevGizPanel;
+
+extern GIZPANEL_s *LevGizPanel;
 AILOCATOR_s *locator;
 GameObject_s *gameobj;
 static GameObject_s *Vader_obj;
 static GIZAIMESSAGE_s *Vader_ai_message;
 static u8 turretAliveCount;
+
+TROOPERCANNON_s troopercannons[4];
+u8 troopercannons_beenReset = 0;
+ASTEROID_s asteroids[128];
+FINALASTEROID_s finalAsteroid;
+i32 nasteroids;
+GIZMOBLOWUP_s *classicBlowups[8];
+ASTEROIDCNETPACKET_s *asteroidc_netpacket;
+GIZTURRET_s *StarDestroyerTurrets[16];
+nuhspecial_s escape[8];
 nuhspecial_s specialIcon;
+
+i32 dagobah_training = 0;
+u8 minikitCounter_A = 0;
+u8 minikitCounter_C = 0;
 
 extern "C" {
     GIZBOMBGEN *HothBattleC_BombGenerator = NULL;
@@ -166,14 +182,7 @@ static inline void HothBattle_AssignSpawnLocator(GameObject_s *object, AILOCATOR
     }
 }
 
-i32 nasteroids;
-ASTEROID_s asteroids[128];
-FINALASTEROID_s finalAsteroid;
-ASTEROIDCNETPACKET_s *asteroidc_netpacket;
 static NUMTX *mtxOrig;
-GIZMOBLOWUP_s *classicBlowups[8];
-nuhspecial_s escape[8];
-GIZTURRET_s *StarDestroyerTurrets[16];
 static i32 lastPlaying;
 static i8 melee_wavePhase = -1;
 static f32 melee_waveDelay;
@@ -183,7 +192,7 @@ static f32 spotLightA_zrot[2];
 static f32 spotLightB_yrot[2] = {0.5f, 0.5f};
 static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
-static __used__ void Asteroids_Update();
+static void Asteroids_Update();
 
 static inline void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
     GIZTURRET_s *turret = StarDestroyerTurrets[index];
@@ -193,16 +202,14 @@ static inline void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
     }
 }
 
-TROOPERCANNON_s troopercannons[4];
-
-static __used__ void KilledTrooperCannon(GameObject_s *object);
+static void KilledTrooperCannon(GameObject_s *object);
 
 struct AISYS_s;
 
 extern i16 tALLMINIKITSBUILT;
 
 static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average, i32 gizmo_index, u8 *counter,
-                                              f32 camera_distance, u16 camera_pitch, u16 camera_yaw) {
+                                              f32 camera_distance, NUANG camera_pitch, NUANG camera_yaw) {
     GIZMO *gizmo = LevGizmo[gizmo_index];
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -214,14 +221,14 @@ static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average
     }
     ++*counter;
     if (*counter == 10) {
+        // ORIG_BUG: the completion message is placed at a position that is never set.
+        NUVEC message_pos;
         NUVEC camera = {0.0f, 0.0f, camera_distance};
         NuVecRotateX(&camera, &camera, camera_pitch);
         NuVecRotateY(&camera, &camera, camera_yaw);
         NuVecAdd(&camera, &camera, &pickup->position);
         GameCameraMakeMiniCut2(&camera, &pickup->position, 0, 0.0f, 4.0f, 0.0f, 0.0f, 0, 0, 0);
         GizmoActivate(world->gizmo_sys, LevGizmo[gizmo_index], 1, 1);
-        // ORIG_BUG: the completion message is placed at a position that is never set.
-        NUVEC message_pos;
         AddGameMsgCount(&message_pos, *counter, 10, 200, 100, 30, 0.75f);
         return;
     }
@@ -314,28 +321,29 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
             continue;
         }
 
-        NUANGVEC rotation = {qrand(), qrand(), qrand()};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotateXYZVU0(&matrix, &rotation);
-        NuMtxTranslate(&matrix, &blowup->position);
-
         NUVEC velocity;
-        velocity.x = 0.0f;
-        velocity.y = 0.0f;
+        NUVEC centre;
+        NUANGVEC rotation;
+        rotation.z = qrand();
+        rotation.y = qrand();
+        rotation.x = qrand();
+        NUMTXVU0 matrix;
+        NuMtxSetRotateXYZVU0(&matrix.mtx, &rotation);
+        NuMtxTranslate(&matrix.mtx, &blowup->position);
+
+        velocity.x = velocity.y = 0.0f;
         velocity.z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 3.0f + 2.0f;
         NuVecRotateY(&velocity, &velocity, qrand());
 
-        ADDPART_ALIGNED16 params = Default_ADDPART;
-        params.matrix = &matrix;
+        ADDPART_s params = Default_ADDPART;
+        params.matrix = &matrix.mtx;
         params.velocity = &velocity;
-        NUVEC centre;
         NuSpecialGetRadius(special, &centre, &params.field_14);
         params.field_18 = params.field_14;
         params.gravity = 0.0f;
         params.special = special;
-        if (index != 0) {
-            params.flags = 0x8000193;
-        } else {
+        params.flags = 0x8000193;
+        if (index == 0) {
             params.flags = 0x800019b;
         }
         params.time_step = FRAMETIME;
@@ -351,7 +359,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
     }
 }
 
-static __used__ void Asteroids_Update() {
+static void Asteroids_Update() {
     ASTEROID_s *asteroid = asteroids;
     for (i32 index = 0; index < nasteroids; ++index, ++asteroid) {
         if (asteroid->blowup == NULL) {
@@ -366,7 +374,7 @@ static __used__ void Asteroids_Update() {
                 }
             }
         } else {
-            if ((static_cast<u16>(asteroid->blowup->status_flags) & 0x4001) == 0x4000) {
+            if (!asteroid->blowup->output_blown_up && asteroid->blowup->visible) {
                 asteroid->activated = 0;
                 asteroid->blowup->field_0xf0 +=
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_x) * FRAMETIME);
@@ -374,7 +382,7 @@ static __used__ void Asteroids_Update() {
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_y) * FRAMETIME);
                 asteroid->blowup->field_0xf4 +=
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_z) * FRAMETIME);
-                asteroid->blowup->state_flags |= 1;
+                asteroid->blowup->state_active = 1;
                 GizmoBlowupUpdateMatrix(asteroid->blowup);
                 continue;
             }
@@ -426,9 +434,12 @@ static void Asteroids_Reset(WORLDINFO_s *world) {
         }
     }
 
+    if (world->gizmo_blowup_count <= 0)
+        return;
+
     for (i32 blowup_index = 0; blowup_index < world->gizmo_blowup_count; ++blowup_index) {
-        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
         ASTEROID_s *asteroid = &asteroids[nasteroids];
+        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
         char *name = blowup->name;
         i32 asteroid_type = 0;
         if (name != NULL) {
@@ -454,10 +465,10 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (static_cast<u8>(object->apiobj.field_0x27c) > 1 || object->id != id_MILLENNIUMFALCON ||
         WORLD->lev_objs[0x127].active == 0)
         return;
-    NUMTX matrix __attribute__((aligned(16)));
+    NUMTXVU0 matrix;
     if (object->apiobj.character_model->points_of_interest[4] != NULL) {
-        matrix = object->joint_matrices[4];
-        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
+        matrix.mtx = object->joint_matrices[4];
+        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix.mtx);
     }
     spotLightA_yrot[object->apiobj.field_0x27c] += FRAMETIME / 5.0f;
     if (spotLightA_yrot[object->apiobj.field_0x27c] > 1.0f)
@@ -466,8 +477,8 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (spotLightA_zrot[object->apiobj.field_0x27c] > 1.0f)
         spotLightA_zrot[object->apiobj.field_0x27c] -= 1.0f;
     if (object->apiobj.character_model->points_of_interest[5] != NULL) {
-        matrix = object->joint_matrices[5];
-        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
+        matrix.mtx = object->joint_matrices[5];
+        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix.mtx);
     }
     spotLightB_yrot[object->apiobj.field_0x27c] += FRAMETIME / 5.0f;
     if (spotLightB_yrot[object->apiobj.field_0x27c] > 1.0f)
@@ -500,7 +511,7 @@ void Asteroid_PartKill(PART_s *part, i32 reason) {
     }
 }
 
-static __used__ void KilledTrooperCannon(GameObject_s *object) {
+static void KilledTrooperCannon(GameObject_s *object) {
     if (netclient != 0)
         return;
 
@@ -559,7 +570,7 @@ void ResetTrooperCannons(WORLDINFO_s *world, i32 trooper_id) {
                 }
                 GizBuildIt_Finish(troopercannons[cannon_index].buildit);
                 GizBuildit_SetVisibility(troopercannons[cannon_index].buildit, 0);
-                troopercannons[cannon_index].rebuilding = 0;
+                troopercannons[number - 1].rebuilding = 0;
                 ActivateCharacter(name, NULL, 0);
                 AddGameDebris(world->debris_sys, 0x5c, &troopercannons[cannon_index].object->apiobj.collision_position);
                 GameObject_s *trooper =
@@ -570,7 +581,7 @@ void ResetTrooperCannons(WORLDINFO_s *world, i32 trooper_id) {
                     TakeOverGameObject(trooper, troopercannons[cannon_index].object, 0, 1);
             } else {
                 GizBuildIt_SetToStart(troopercannons[cannon_index].buildit, 0, 0);
-                troopercannons[cannon_index].rebuilding = 1;
+                troopercannons[number - 1].rebuilding = 1;
             }
         }
         ++cannon_index;
@@ -751,13 +762,13 @@ void AsteroidChaseB_Init(WORLDINFO_s *world) {
     }
     LEV_FLAG_U8[0] = 0;
     LevArea[0] = AISysFindArea(WORLD->ai_sys, "In_Cave");
-    drawLights = 0;
     LevTime[0] = 0.0f;
     LevTime[1] = 0.0f;
     spotLightA_yrot[1] = 0.0f;
     spotLightA_yrot[0] = 0.0f;
     spotLightA_zrot[1] = 0.0f;
     spotLightA_zrot[0] = 0.0f;
+    drawLights = 0;
     spotLightB_yrot[1] = 0.5f;
     spotLightB_yrot[0] = 0.5f;
     spotLightB_zrot[1] = 0.5f;
@@ -869,16 +880,17 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
 
     mtxOrig = NuSpecialGetMtx(&finalAsteroid.special);
     if (mtxOrig != NULL) {
-        NUMTX_ALIGNED16 matrix = *mtxOrig;
+        NUMTXVU0 matrix;
+        matrix.mtx = *mtxOrig;
         NUVEC position;
-        NuMtxGetTranslation(&matrix, &position);
-        NuMtxRotateY(&matrix, finalAsteroid.rotation_y);
-        NuMtxPreRotateX(&matrix, finalAsteroid.rotation_x);
-        NuMtxPreRotateY(&matrix, finalAsteroid.rotation_z);
-        matrix.m30 = position.x;
-        matrix.m31 = position.y;
-        matrix.m32 = position.z;
-        NuSpecialSetDrawMtx(&finalAsteroid.special, &matrix);
+        NuMtxGetTranslation(&matrix.mtx, &position);
+        NuMtxRotateY(&matrix.mtx, finalAsteroid.rotation_y);
+        NuMtxPreRotateX(&matrix.mtx, finalAsteroid.rotation_x);
+        NuMtxPreRotateY(&matrix.mtx, finalAsteroid.rotation_z);
+        matrix.mtx.m30 = position.x;
+        matrix.mtx.m31 = position.y;
+        matrix.mtx.m32 = position.z;
+        NuSpecialSetDrawMtx(&finalAsteroid.special, &matrix.mtx);
         NuSpecialUpdate(&finalAsteroid.special);
     }
 
@@ -888,7 +900,7 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
             blowup->field_0xf0 = finalAsteroid.rotation_x;
             blowup->field_0xf2 = finalAsteroid.rotation_y;
             blowup->field_0xf4 = finalAsteroid.rotation_z;
-            blowup->state_flags |= 1;
+            blowup->state_active = 1;
             GizmoBlowupUpdateMatrix(blowup);
         }
     }
@@ -993,7 +1005,7 @@ void CloudCityTrapA_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force3");
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "blowup_exit1");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void CloudCityTrapA_Reset(WORLDINFO_s *) {
@@ -1141,9 +1153,11 @@ void CloudCityEscapeA_Reset(WORLDINFO_s *world) {
 }
 
 void CloudCityEscapeA_Update(WORLDINFO_s *) {
-    if (LEV_FLAG_U8[0] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
-        PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
-        LEV_FLAG_U8[0] = 1;
+    if (LEV_FLAG_U8[0] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+            PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
+            LEV_FLAG_U8[0] = 1;
+        }
     }
     TerSurface[14].flags = 0x2002;
     if (LevGizPanel == NULL || !LevGizPanel->state) {
@@ -1194,7 +1208,7 @@ void CloudCityEscapeC_Update(WORLDINFO_s *) {
 }
 
 i32 TakeOverYodaSeekDistanceHack(GameObject_s *object, GameObject_s *luke, nuvec_s *offset) {
-    if ((object->field_0xf00 & 2) == 0 || dagobah_training == 0 || object->field_0xcc0 != NULL || luke == NULL ||
+    if (!object->can_be_carried || dagobah_training == 0 || object->field_0xcc0 != NULL || luke == NULL ||
         (luke->apiobj.flags_low & 0x80) == 0)
         return 0;
     if (!(NuVecDistSqr(&object->apiobj.position, &luke->apiobj.position, offset) < 0.7f * 0.7f))
@@ -1429,9 +1443,9 @@ void IncrementMinikitCounter(GameObject_s *) {
     NUVEC average;
     Players_AveragePos(&average, NULL);
     if (world->current_level == HOTHBATTLEA_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, 0xf1c8, 0xe000);
+        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, -0xe38, -0x2000);
     } else if (world->current_level == HOTHBATTLEC_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, 0xeaab, 0x78e4);
+        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, -0x1555, -0x871c);
     }
 }
 
@@ -1551,10 +1565,10 @@ void HothBattleC_Draw(WORLDINFO_s *world) {
 void HothBattle_Melee_init(HOTHBATTLE_MELEE_s *melee) {
     if (melee != NULL) {
         melee->wave_delay = 0.0f;
-        melee->field_0x0 = 0;
-        melee->field_0x1 = 0;
-        melee->field_0x2 = 1;
-        melee->field_0x4 = -1;
+        melee->current_wave = 0;
+        melee->next_wave = 0;
+        melee->initialize_wave = 1;
+        melee->transition_phase = -1;
     }
 }
 
@@ -1666,19 +1680,19 @@ AILOCATOR_s *getSpawnLocator(float clip_radius, char *name) {
 }
 
 i32 SpawnMeleeCreatureType(i32 type) {
-    u8 active_count = melee.waves[type].reserved_1a;
     f32 radius = apicharsys->char_data[melee.waves[type].character_id].collision_radius;
+    u8 active_count = melee.waves[type].active_count;
 
     for (i32 index = 0; index < active_count; ++index) {
         if (melee.waves[type].character_id != id_ATAT && melee.waves[type].creatures[index] != NULL &&
             melee.waves[type].creatures[index]->field_0xf1c > 5.0f) {
             KillGameObject(melee.waves[type].creatures[index], 4, 0);
             melee.waves[type].creatures[index] = NULL;
-            active_count = --melee.waves[type].reserved_1a;
+            active_count = --melee.waves[type].active_count;
         }
     }
 
-    while (melee.waves[type].field_0x18 > active_count) {
+    while (melee.waves[type].remaining_count > active_count) {
         if (active_count > 3)
             break;
 
@@ -1696,7 +1710,7 @@ i32 SpawnMeleeCreatureType(i32 type) {
             GameObject_s *named = GetNamedGameObject(WORLD->ai_sys, "ATAT_EDIT");
             melee.waves[type].creatures[slot] = named;
             if (named != NULL && named->apiobj.field_0x287 == 0 && (named->apiobj.field_0x1f8 & 0x1000) != 0) {
-                active_count = ++melee.waves[type].reserved_1a;
+                active_count = ++melee.waves[type].active_count;
                 continue;
             }
             melee.waves[type].creatures[slot] = NULL;
@@ -1707,24 +1721,23 @@ i32 SpawnMeleeCreatureType(i32 type) {
         do {
             --attempts;
             locator = getSpawnLocator(5.0f, "spawn");
-            if (locator != NULL) {
-                if ((OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 0.5f, NULL) ==
-                     0) ||
-                    OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 0.5f, NULL) ==
-                        0) {
-                    if (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 2.5f,
-                                        NULL) != 0 ||
-                        OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 2.5f,
-                                        NULL) != 0)
-                        break;
-                }
+            if (locator != NULL && ((OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal,
+                                                     NULL, 0.5f, NULL) != 0 &&
+                                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal,
+                                                     NULL, 0.5f, NULL) != 0) ||
+                                    (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal,
+                                                     NULL, 2.5f, NULL) == 0 &&
+                                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal,
+                                                     NULL, 2.5f, NULL) == 0)))
                 locator = NULL;
-            }
-        } while (attempts > 0);
+        } while (locator == NULL && attempts > 0);
         if (locator == NULL)
             return 0;
 
-        NUVEC offset = {(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) + 1.0f) * radius * 8.0f, 0.0f, 0.0f};
+        NUVEC offset;
+        offset.z = 0.0f;
+        offset.y = 0.0f;
+        offset.x = (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) + 1.0f) * radius * 8.0f;
         NuVecRotateY(&offset, &offset, qrand());
         NuVecAdd(&offset, &offset, &locator->position);
 
@@ -1740,67 +1753,67 @@ i32 SpawnMeleeCreatureType(i32 type) {
             return 0;
         melee.waves[type].creatures[slot] = object;
         object->ai.locator = locator;
-        active_count = ++melee.waves[type].reserved_1a;
+        active_count = ++melee.waves[type].active_count;
     }
     return 1;
 }
 
 i32 HothBattle_StartNewWave() {
-    if (melee.field_0x2 != 0) {
-        switch (melee.field_0x1) {
+    if (melee.initialize_wave != 0) {
+        switch (melee.next_wave) {
             case 1:
-                melee.waves[0].field_0x18 = 9;
-                melee.waves[0].field_0x19 = 9;
+                melee.waves[0].remaining_count = 9;
+                melee.waves[0].initial_count = 9;
                 melee.waves[0].character_id = id_PROBEDROID;
                 NuStrCpy(melee.waves[0].name, "Probe");
                 melee.creature_count = 1;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 5;
-                    melee.waves[0].field_0x19 = 5;
+                    melee.waves[0].remaining_count = 5;
+                    melee.waves[0].initial_count = 5;
                 }
                 break;
             case 2:
-                melee.waves[0].field_0x18 = 9;
-                melee.waves[0].field_0x19 = 9;
+                melee.waves[0].remaining_count = 9;
+                melee.waves[0].initial_count = 9;
                 melee.waves[0].character_id = id_ATST_LOWRES;
                 NuStrCpy(melee.waves[0].name, "rider");
                 melee.creature_count = 1;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 5;
-                    melee.waves[0].field_0x19 = 5;
+                    melee.waves[0].remaining_count = 5;
+                    melee.waves[0].initial_count = 5;
                 }
                 break;
             case 3:
-                melee.waves[0].field_0x18 = 2;
-                melee.waves[0].field_0x19 = 2;
+                melee.waves[0].remaining_count = 2;
+                melee.waves[0].initial_count = 2;
                 melee.waves[0].character_id = id_ATAT;
                 NuStrCpy(melee.waves[0].name, "ATAT");
                 melee.creature_count = 1;
                 break;
             case 4:
-                melee.waves[0].field_0x18 = 3;
-                melee.waves[0].field_0x19 = 3;
+                melee.waves[0].remaining_count = 3;
+                melee.waves[0].initial_count = 3;
                 melee.waves[0].character_id = id_PROBEDROID;
                 NuStrCpy(melee.waves[0].name, "Probe");
-                melee.waves[1].field_0x18 = 5;
-                melee.waves[1].field_0x19 = 5;
+                melee.waves[1].remaining_count = 5;
+                melee.waves[1].initial_count = 5;
                 melee.waves[1].character_id = id_ATST_LOWRES;
                 NuStrCpy(melee.waves[1].name, "rider");
-                melee.waves[2].field_0x18 = 1;
-                melee.waves[2].field_0x19 = 1;
+                melee.waves[2].remaining_count = 1;
+                melee.waves[2].initial_count = 1;
                 melee.waves[2].character_id = id_ATAT;
                 NuStrCpy(melee.waves[2].name, "ATAT");
                 melee.creature_count = 3;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 2;
-                    melee.waves[0].field_0x19 = 2;
-                    melee.waves[1].field_0x18 = 2;
-                    melee.waves[1].field_0x19 = 2;
+                    melee.waves[0].remaining_count = 2;
+                    melee.waves[0].initial_count = 2;
+                    melee.waves[1].remaining_count = 2;
+                    melee.waves[1].initial_count = 2;
                 }
                 break;
         }
     }
-    melee.field_0x2 = 0;
+    melee.initialize_wave = 0;
     if (MiniCutCam != 0)
         return 0;
     for (i32 type = 0; type < melee.creature_count; ++type)
@@ -1899,10 +1912,10 @@ void HothBattleE_UpdateWave() {
             melee.wave_delay = 0.0f;
             HothBattle_ClearBackgroundObjects();
             char state[16];
-            if (g_lowEndLevelBehaviour != 0) {
-                sprintf(state, "CamCutLow_%d", melee.next_wave);
-            } else {
+            if (g_lowEndLevelBehaviour == 0) {
                 sprintf(state, "CamCut_%d", melee.next_wave);
+            } else {
+                sprintf(state, "CamCutLow_%d", melee.next_wave);
             }
             if (AIScriptSetBaseScriptStateByName(&WORLD->processors[0].processor, state) != 0) {
                 AIScriptProcess(WORLD->ai_sys, NULL, NULL, &WORLD->processors[0].processor, FRAMETIME);

@@ -45,7 +45,7 @@ u32 NuSoundLoaderWAV::ReadRIFFHeaderChunk(i32 file, NuSoundStreamDesc *desc, con
                                           NuSoundLoaderWAV *loader) {
     (void)info;
     (void)loader;
-    NuFileRead(file, reinterpret_cast<u8 *>(desc) + 4, sizeof(FileHeaderWAV));
+    NuFileRead(file, reinterpret_cast<u8 *>(desc) + 4, FILEHEADERWAV_DISK_SIZE);
     return 1;
 }
 
@@ -60,7 +60,10 @@ u32 NuSoundLoaderWAV::ReadDataChunk(i32 file, NuSoundStreamDesc *desc, const Chu
 }
 
 u32 NuSoundLoaderWAV::FindChunks(i32 file, NuSoundStreamDesc *desc, ChunkReadRequest *requests, u32 count) {
-    if (file == 0 || NuFileSeek(file, 0xc, NUFILE_SEEK_START) == 0) {
+    if (file == 0) {
+        return 0;
+    }
+    if (NuFileSeek(file, 0xc, NUFILE_SEEK_START) == 0) {
         return 0;
     }
 
@@ -142,19 +145,16 @@ i32 NuSoundLoaderWAV::ReadHeader(NuSoundStreamDesc *desc) {
     u32 riff_size = 0;
     NuFileRead(this->file, &riff_size, 4);
 
-    read_id = 0;
-    NuFileRead(this->file, &read_id, 4);
-    if (read_id != waveId) {
+    u32 wave_id = 0;
+    NuFileRead(this->file, &wave_id, 4);
+    if (wave_id != waveId) {
         return 3;
     }
 
-    ChunkReadRequest requests[2] = {};
-    requests[0].chunk_id = formatId;
-    requests[0].state = 3;
-    requests[0].reader = &NuSoundLoaderWAV::ReadRIFFHeaderChunk;
-    requests[1].chunk_id = dataId;
-    requests[1].state = 4;
-    requests[1].reader = &NuSoundLoaderWAV::ReadDataChunk;
+    ChunkReadRequest requests[2] = {
+        {formatId, &NuSoundLoaderWAV::ReadRIFFHeaderChunk, 3},
+        {dataId, &NuSoundLoaderWAV::ReadDataChunk, 4},
+    };
     this->FindChunks(this->file, desc, requests, 2);
 
     return requests[0].state == 1 ? requests[1].state : requests[0].state;

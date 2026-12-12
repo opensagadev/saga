@@ -9,6 +9,9 @@
 #include "nushader.h"
 #include "nushader_internal.h"
 
+// Uber shader digest of the Caspian build; unreferenced, kept in .data.
+u8 uberShader2_md5_caspian[16] = {0x13, 0xa8, 0x53, 0xf4, 0xd2, 0x2a, 0xe2, 0x97, 0x85, 0x4b, 0xf6, 0x81, 0x07, 0xae, 0x63, 0x09};
+
 // Shader object key generation (retail ShaderObjectKey.cpp): the 104-byte
 // material block hashed with the forward/inverse CRC-16 pair.
 
@@ -26,53 +29,33 @@ namespace nu2api {
         const NUSHADERMTLDESC *desc = filter->desc;
         const u8 *descBytes = reinterpret_cast<const u8 *>(desc);
 
-        union KeyFlags {
-            struct {
-                u8 lightmap_a : 1;
-                u8 lightmap_b : 1;
-                u8 low : 4;
-                u8 cleared_lo : 2;
-                u8 cleared_hi : 1;
-                u8 mid : 3;
-                u8 forced : 1;
-                u8 extra_map_a : 1;
-                u8 extra_map_b : 1;
-                u8 bit15 : 1;
-                u8 bits16 : 4;
-                u8 lightmap_select : 1;
-                u8 bits21 : 3;
-                u8 byte3;
-                u32 nibble : 4;
-                u32 rest : 28;
-            } bits;
-            i32 words[2];
-        };
-
         // Fixed 104-byte hash input; zero-initialised then sparsely populated.
-        struct {
-            KeyFlags flags;
-            u8 block[0x68];
-        } keyData;
-        u8 *const block = keyData.block;
-        __builtin_memset(block, 0, 0x68);
+        u8 block[0x68];
+        __builtin_memset(block, 0, sizeof(block));
         block[0x14] = 1;
 
         for (i32 i = 0; i < 8; ++i)
             block[0x0c + i] = pixelStage ? 0 : uberShader2_md5[i];
 
-        KeyFlags &flags = keyData.flags;
+        NUSHADERMTLFLAGS mtl_flags;
         if (filter->variant == 0) {
-            flags = *reinterpret_cast<const KeyFlags *>(descBytes + 0x1b8);
-            flags.bits.cleared_lo = 0;
-            flags.bits.cleared_hi = 0;
+            mtl_flags = desc->mtl_flags;
+            mtl_flags.layer1 = 0;
+            mtl_flags.layer2 = 0;
+            mtl_flags.layer3 = 0;
         } else {
-            flags.words[0] = 0;
-            flags.words[1] = 0;
-            flags.bits.forced = 1;
+            __builtin_memset(&mtl_flags, 0, sizeof(mtl_flags));
+            mtl_flags.unknown_1_16 = 1;
         }
 
+        union {
+            NUSHADERMTLFLAGS bits;
+            i32 words[2];
+        } key_flags;
+        key_flags.bits = mtl_flags;
+
         // Filtered flag word (bytes 0x04..0x07, nibble at 0x08, copy at 0x09..0x0b).
-        const i32 word = flags.words[0];
+        const i32 word = key_flags.words[0];
         i32 byte0 = word;
         i32 byte1 = (word << 16) >> 24;
         i32 byte2 = (word << 8) >> 24;
@@ -81,7 +64,7 @@ namespace nu2api {
         block[0x05] = static_cast<u8>(byte1);
         block[0x06] = static_cast<u8>(byte2);
         block[0x07] = static_cast<u8>(byte3);
-        block[0x08] = static_cast<u8>(flags.bits.nibble);
+        block[0x08] = static_cast<u8>(key_flags.words[1] & 0xf);
         block[0x09] = static_cast<u8>(byte0);
         block[0x0a] = static_cast<u8>(byte1);
         block[0x0b] = static_cast<u8>(byte2);
@@ -95,25 +78,22 @@ namespace nu2api {
 
         // Filter-derived booleans
         block[0x21] = filter->field_0x10 != 0;
-        block[0x22] = filter->field_0x14 != 0;
         block[0x23] = filter->field_0x18 != 0;
+        block[0x22] = filter->field_0x14 != 0;
 
         // Auxiliary texture ids: selected only when the base flag / threshold says
         // the texture is actually bound.
         u8 specularId;
-        if (filter->variant == 0) {
-            const KeyFlags *descFlags = reinterpret_cast<const KeyFlags *>(&filter->desc->flagsbits_1b8);
-            if (descFlags->bits.lightmap_a) {
-                block[0x15] = descBytes[0xa9];
-            } else if (descFlags->bits.lightmap_b) {
+        if (filter->variant != 0) {
+            block[0x15] = 0;
+            specularId = 0;
+        } else {
+            if (filter->desc->mtl_flags.lightmap || filter->desc->mtl_flags.lightmap_alt) {
                 block[0x15] = descBytes[0xa9];
             } else {
                 block[0x15] = 0;
             }
             specularId = filter->desc->specular_map_tid > filter->texture_id_threshold ? descBytes[0xaa] : 0;
-        } else {
-            block[0x15] = 0;
-            specularId = 0;
         }
         block[0x16] = specularId;
 
@@ -126,10 +106,9 @@ namespace nu2api {
         // Optional extra map id (0xae)
         u8 extraMap = 0;
         if (filter->variant == 0) {
-            const KeyFlags *descFlags = reinterpret_cast<const KeyFlags *>(&filter->desc->flagsbits_1b8);
-            if (descFlags->bits.extra_map_a) {
+            if (filter->desc->mtl_flags.extra_map) {
                 extraMap = descBytes[0xae];
-            } else if (descFlags->bits.extra_map_b) {
+            } else if (filter->desc->mtl_flags.extra_map_alt) {
                 extraMap = descBytes[0xae];
             }
         }
@@ -145,51 +124,41 @@ namespace nu2api {
         block[0x20] = 1;
 
         // Shadow / animation variant selectors
-        if (filter->variant == 0) {
+        if (filter->variant != 0) {
+            block[0x24] = 0;
+            block[0x25] = 0;
+        } else {
             const NUSHADERMTLDESC *d = filter->desc;
-            const KeyFlags *descFlags = reinterpret_cast<const KeyFlags *>(&d->flagsbits_1b8);
             u8 v24;
-            if (descFlags->bits.lightmap_a && d->lightmap_tex_id[1] > filter->texture_id_threshold) {
+            if (d->mtl_flags.lightmap && d->lightmap_tex_id[1] > filter->texture_id_threshold) {
                 v24 = 2;
-            } else if (descFlags->bits.lightmap_b) {
+            } else if (d->mtl_flags.lightmap_alt) {
                 v24 = d->lightmap_tex_id[1] > filter->texture_id_threshold;
             } else {
                 v24 = 0;
             }
             block[0x24] = v24;
 
-            block[0x25] = descFlags->bits.lightmap_select
+            block[0x25] = d->mtl_flags.lightmap_select
                               ? static_cast<u8>((d->lightmap_tex_id[0] > filter->texture_id_threshold) + 1)
                               : 0;
-        } else {
-            block[0x24] = 0;
-            block[0x25] = 0;
         }
 
         block[0x26] = filter->desc->field_1e4 > 0;
         block[0x27] = filter->desc->field_1e8 > 0;
 
-        // Texcoord type heuristic over the material attribute bytes at mtl+0x40..0x42.
-        struct MtlAttribBytes {
-            u8 alpha_mode : 4;
-            u8 bits4 : 4;
-            u8 bits8 : 6;
-            u8 z_mode : 2;
-            u8 bits16 : 4;
-            u8 alpha_test : 3;
-            u8 bit23 : 1;
-        };
-        const MtlAttribBytes *attr = reinterpret_cast<const MtlAttribBytes *>(&filter->mtl->attribs);
-        const i32 unitsLow = attr->alpha_test;
-        const u8 vtxType = attr->alpha_mode;
+        // Texcoord type heuristic over the material attributes.
+        const NUMTLATTRIB *attribs = &filter->mtl->attribs;
+        const i32 alpha_test = attribs->alpha_test;
+        const u8 alpha_mode = attribs->alpha_mode;
 
         bool texcoordIsLong;
-        if (unitsLow == 5 || unitsLow == 3) {
+        if (alpha_test == 5 || alpha_test == 3) {
             texcoordIsLong = true;
         } else {
-            texcoordIsLong = (vtxType == 10) | ((unitsLow & 3) == 2);
+            texcoordIsLong = (alpha_mode == 10) | ((alpha_test & 3) == 2);
         }
-        if ((attr->z_mode == 0) || attr->z_mode == 2 || vtxType == 0 || vtxType == 10) {
+        if (attribs->z_mode == 0 || attribs->z_mode == 2 || alpha_mode == 0 || alpha_mode == 10) {
             block[0x28] = texcoordIsLong;
         } else {
             block[0x28] = 0;
@@ -214,16 +183,11 @@ extern "C" void NuShaderObjectKeyGenerate2(u32 *key, const NUSHADERMTLDESC *desc
 
 extern "C" void NuShaderObjectKeyGenerate4(u32 *key, i32 flags, i32 selector) {
     // Serialized hash input, not a native pointer-bearing material structure.
-    u8 block[0x68] __attribute__((aligned(16))) = {};
+    u8 block[0x68];
+    memset(block, 0, sizeof(block));
     block[0x14] = 1;
-    block[0x0c] = uberShader2_md5[0];
-    block[0x0d] = uberShader2_md5[1];
-    block[0x0e] = uberShader2_md5[2];
-    block[0x0f] = uberShader2_md5[3];
-    block[0x10] = uberShader2_md5[4];
-    block[0x11] = uberShader2_md5[5];
-    block[0x12] = uberShader2_md5[6];
-    block[0x13] = uberShader2_md5[7];
+    for (i32 i = 0; i < 8; ++i)
+        block[0x0c + i] = uberShader2_md5[i];
     i32 byte0 = flags;
     i32 byte1 = (flags << 16) >> 24;
     i32 byte2 = (flags << 8) >> 24;

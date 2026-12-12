@@ -16,11 +16,13 @@
 #include "nu2api/numath/nutrig.h"
 
 #include <string.h>
-#include "legoapi/items/collect/detonator_types.h"
 #include "legoapi/actions/movement/climbing.h"
 #include "legoapi/items/collect/batarang.h"
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/props/objects/zipup.h"
+#include "nu2api/numath/nuvu0.h"
+
+DETONATOR_s Detonator[10] = {};
 
 void Detonators_Draw() {
     if (!WORLD->lev_objs[0xec].active) {
@@ -34,22 +36,22 @@ void Detonators_Draw() {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotationY(&matrix, detonator.rotation_y);
-        NuMtxRotateZ(&matrix, detonator.rotation_z);
-        NuMtxRotateX(&matrix, detonator.rotation_x);
-        NuMtxTranslate(&matrix, &detonator.position);
-        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, detonator.rotation_y);
+        NuMtxRotateZ(&matrix.mtx, detonator.rotation_z);
+        NuMtxRotateX(&matrix.mtx, detonator.rotation_x);
+        NuMtxTranslate(&matrix.mtx, &detonator.position);
+        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &matrix.mtx);
 
         const bool flicker_on = PickUpFlickerTest <= PickupFlickerFrame % PickUpFlickerFrames;
         if (!flicker_on &&
             (detonator.timer >= 10.0f || (detonator.object != NULL && detonator.object->apiobj.field_0x287 == 0 &&
                                           detonator.object->field_0xde0 >= 0.3f))) {
             if (WORLD->lev_objs[0xef].active)
-                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xef].special, &matrix);
+                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xef].special, &matrix.mtx);
         } else {
             if (WORLD->lev_objs[0xee].active != 0)
-                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xee].special, &matrix);
+                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xee].special, &matrix.mtx);
         }
     }
 }
@@ -62,13 +64,13 @@ static inline void Detonator_Update(DETONATOR_s *detonator) {
     NuCameraTransformScreenClip(&detonator->field_0x18, &detonator->field_0x0c, 1, NULL);
     if (detonator->timer >= 10.7f) {
         Detonator_Detonate(detonator);
-    } else if (detonator->field_0x34 != NULL) {
-        DetonatorHitData *hit_data = static_cast<DetonatorHitData *>(detonator->field_0x34);
+    } else if (detonator->antinode != NULL) {
+        GAMEANTINODE_s *antinode = detonator->antinode;
         if (!(detonator->timer >= 10.0f) && (detonator->object == NULL || detonator->object->apiobj.field_0x287 != 0 ||
                                              !(detonator->object->field_0xde0 >= 0.3f))) {
-            hit_data->field_0x0c = 0.08f;
+            antinode->radius = 0.08f;
         } else {
-            hit_data->field_0x0c = 0.75f;
+            antinode->radius = 0.75f;
         }
     }
 }
@@ -89,11 +91,11 @@ void Detonators_Update() {
 void Detonator_Detonate(DETONATOR_s *detonator) {
     Batarangs_CheckLostData(detonator);
     Detonate(reinterpret_cast<nuvec_s *>(&detonator->field_0x0c), 0);
-    DetonatorHitData *hit_data = static_cast<DetonatorHitData *>(detonator->field_0x34);
+    GAMEANTINODE_s *antinode = detonator->antinode;
     detonator->active = 0;
-    if (hit_data != NULL) {
-        hit_data->field_0x20 = 2.0f;
-        detonator->field_0x34 = NULL;
+    if (antinode != NULL) {
+        antinode->remaining_time = 2.0f;
+        detonator->antinode = NULL;
     }
 }
 
@@ -105,13 +107,13 @@ static inline void DetonatorConsiderOldest(DETONATOR_s *detonator, f32 &oldest_t
 }
 
 static inline void DetonatorConsiderPlacementSlot(i32 index, GameObject_s *object, i32 &count, i32 &available) {
-    if (!(Detonator[index].active != 0 && Detonator[index].object == object)) {
+    if (Detonator[index].active != 0 && Detonator[index].object == object) {
+        ++count;
+    } else {
         if (available == -1) {
             // Retail also permits replacing a detonator owned by another object.
             available = index;
         }
-    } else {
-        ++count;
     }
 }
 
@@ -172,15 +174,14 @@ void Detonator_MoveCode(GameObject_s *object) {
                 return;
             }
             object->field_0x7a3 = 1;
-            if (object->character_context == 0x49) {
+            if (object->character_context != 0x48) {
                 DETONATOR_s *detonator = static_cast<DETONATOR_s *>(object->field_0x788);
                 if (detonator != NULL) {
                     detonator->active = 0;
                     detonator = static_cast<DETONATOR_s *>(object->field_0x788);
-                    if (detonator->field_0x34 != NULL) {
-                        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys,
-                                                        static_cast<GAMEANTINODE_s *>(detonator->field_0x34));
-                        static_cast<DETONATOR_s *>(object->field_0x788)->field_0x34 = NULL;
+                    if (detonator->antinode != NULL) {
+                        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, detonator->antinode);
+                        static_cast<DETONATOR_s *>(object->field_0x788)->antinode = NULL;
                     }
                 }
                 return;
@@ -205,7 +206,7 @@ void Detonator_MoveCode(GameObject_s *object) {
         detonator->active = 1;
         detonator->object = object;
         detonator->rotation_x = object->context_x_rotation;
-        detonator->rotation_y = object->carried_object_angle + object->apiobj.field_0x276;
+        detonator->rotation_y = object->context_y_rotation + object->apiobj.field_0x276;
         detonator->rotation_z = object->context_z_rotation;
         detonator->field_0x0c.z = 0.0f;
         detonator->field_0x0c.x = 0.0f;
@@ -214,12 +215,12 @@ void Detonator_MoveCode(GameObject_s *object) {
         NuVecRotateX(&detonator->field_0x0c, &detonator->field_0x0c, detonator->rotation_x);
         NuVecAdd(&detonator->field_0x0c, &detonator->field_0x0c, &detonator->position);
         detonator->timer = 0.0f;
-        detonator->field_0x34 = GameAntinode_RegisterAntiNode(WORLD->game_antinode_sys, &detonator->field_0x0c, 1.0f,
+        detonator->antinode = GameAntinode_RegisterAntiNode(WORLD->game_antinode_sys, &detonator->field_0x0c, 1.0f,
                                                               1.0f, 1.0f, 0, 0, 0.0f);
         PlaySfx(const_cast<char *>("imp_thermalDet_attach"), &detonator->position);
         return;
     }
-    if (WORLD->lev_objs[0xec].active == 0 || static_cast<i8>(object->apiobj.flags_low) >= 0 ||
+    if (WORLD->lev_objs[0xec].active == 0 || !object->apiobj.is_player ||
         (object->apiobj.field_0x27d == 0 && object->field_0xe31 != 1) ||
         (ObjLandReady(object) == 0 && (CInfo[object->character_context].flags & 0x2000) == 0)) {
         object->field_0xde0 = 0.0f;
@@ -276,7 +277,7 @@ void Detonator_MoveCode(GameObject_s *object) {
             object->apiobj.movement_facing_angle = angle;
             object->context_destination.x = nearest->position.x - NU_SIN_LUT(angle) * 0.1684f;
             object->context_destination.z = nearest->position.z - NU_COS_LUT(angle) * 0.1684f;
-            object->carried_object_angle = RotDiff(angle, nearest->rotation_y);
+            object->context_y_rotation = RotDiff(angle, nearest->rotation_y);
         } else if (DetonatorPlacementSlot(object) != -1 && object->apiobj.field_0x218 != 2000000.0f &&
                    (object->apiobj.lower_position.y - object->apiobj.field_0x218 < 0.155f)) {
             object->context_destination.x = object->apiobj.lower_position.x;
@@ -288,7 +289,7 @@ void Detonator_MoveCode(GameObject_s *object) {
                 FastWeaponIn(object, 0);
                 object->context_animation = 0x8d;
                 object->context_x_rotation = object->field_0x1062;
-                object->carried_object_angle = qrand();
+                object->context_y_rotation = qrand();
                 object->context_z_rotation = object->field_0x1064;
             } else {
                 GameAudio_PlaySfx(0x32, NULL, 0, 0);

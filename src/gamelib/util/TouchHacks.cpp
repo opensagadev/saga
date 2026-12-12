@@ -58,6 +58,7 @@ bool TouchHacks::ShouldBlock(GameObject_s &object) {
     return true;
 }
 
+bool TouchHacks::DisableHints = true;
 NUCOLOUR3 flashCol = {2.0f, 2.0f, 2.0f};
 bool TouchHacks::TouchControlsActive;
 extern i32 BonusArea;
@@ -83,7 +84,7 @@ bool TouchHacks::CanUseVehicleSmartBomb(GameObject_s &object) {
 void TouchHacks::TriggerVehicleSmartBomb(GameObject_s &object) {
     AddExplosion(&object.apiobj.collision_position, 7.5f * AreaPickupScale, 1.0f, NULL, -1, 0x4021);
     NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
-    GameCam_Judder(GameCam, qrand() > 0x7fff ? 1.5f : -1.5f, 2, NULL);
+    GameCam_Judder(GameCam, qrand() < 0x8000 ? -1.5f : 1.5f, 2, NULL);
     GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
     PlaySfx("Explode1", NULL);
     Hint_SetComplete(0x5e1);
@@ -98,26 +99,24 @@ bool TouchHacks::CanThrowBountyBomb(GameObject_s &object) {
            ((object.apiobj.character_data->model_flags & 0x01000000) != 0 || object.field_0x108e == 6 ||
             SuperWeirdo(&object) != 0) &&
            (object.apiobj.field_0x27d != 0 || object.field_0xe31 == 1) &&
-           (object.character_context == 6 || object.character_context == -1 || object.character_context == 7 ||
+           (object.character_context == -1 || object.character_context == 6 || object.character_context == 7 ||
             (CInfo[object.character_context].flags & 4) != 0);
 }
 
-// The original advances the probe position with one packed vector store.
-typedef f32 LandingProbeVec4 __attribute__((vector_size(16)));
-
 bool TouchHacks::CheckJumpForLandingSpot(GameObject_s &object, float maximum_drop) {
-    VuVec position __attribute__((aligned(16)))(object.apiobj.position.x, object.apiobj.position.y,
-                                                object.apiobj.position.z, 1.0f);
-    const f32 step_x = object.apiobj.velocity.x * 0.2f;
+    VuVec position(object.apiobj.position.x, object.apiobj.position.y, object.apiobj.position.z, 1.0f);
     const f32 minimum_height = object.apiobj.position.y - maximum_drop;
-    const GAMECHARACTERDATA *character = object.apiobj.character_data->game_character;
+    f32 vertical_velocity = object.apiobj.character_data->game_character->jump_speed + object.apiobj.velocity.y;
+    const f32 step_x = object.apiobj.velocity.x * 0.2f;
     const f32 step_z = object.apiobj.velocity.z * 0.2f;
-    f32 vertical_velocity = character->jump_speed + object.apiobj.velocity.y;
 
     while (position.y >= minimum_height) {
-        const VuVec next(position.x + step_x, position.y + vertical_velocity * 0.2f, position.z + step_z, 1.0f);
-        VuVec displacement(next.x - position.x, next.y - position.y, next.z - position.z, 1.0f);
-        if (GameRayCast(&position.xyz, &displacement.xyz, 0.0f, 0) != 0) {
+        const VuVec next(position.x + step_x, position.y + vertical_velocity * 0.2f, position.z + step_z, 0.0f);
+        NUVEC displacement;
+        displacement.x = next.x - position.x;
+        displacement.y = next.y - position.y;
+        displacement.z = next.z - position.z;
+        if (GameRayCast(&position.xyz, &displacement, 0.0f, 0) != 0) {
             VuVec normal = VuVec_Zero;
             NewRayCastGetImpactNormal(&normal.xyz);
             if (normal.y > 0.8f) {
@@ -129,8 +128,8 @@ bool TouchHacks::CheckJumpForLandingSpot(GameObject_s &object, float maximum_dro
                 }
             }
         }
-        *reinterpret_cast<LandingProbeVec4 *>(&position) = (LandingProbeVec4){next.x, next.y, next.z, 0.0f};
-        vertical_velocity += character->gravity * 0.2f;
+        position = next;
+        vertical_velocity += object.apiobj.character_data->game_character->gravity * 0.2f;
     }
     return false;
 }
@@ -162,8 +161,11 @@ bool TouchHacks::CheckForAboutToRunIntoKillTerrain(GameObject_s &object, float t
 }
 
 bool TouchHacks::CheckForAboutToRunOffAnEdge(GameObject_s &object, float time) {
-    VuVec position(object.apiobj.position.x + object.apiobj.velocity.x * time, object.apiobj.position.y + 0.3f,
-                   object.apiobj.position.z + object.apiobj.velocity.z * time, 1.0f);
+    VuVec velocity(object.apiobj.velocity.x, object.apiobj.velocity.y, object.apiobj.velocity.z, 1.0f);
+    VuVec position(object.apiobj.position.x, object.apiobj.position.y, object.apiobj.position.z, 1.0f);
+    position.x += velocity.x * time;
+    position.y += 0.3f;
+    position.z += velocity.z * time;
     if (GameShadow(&object, &position.xyz, 5.0f, -1) < object.apiobj.position.y - 0.3f) {
         VuVec direction(object.apiobj.velocity.x, 0.0f, object.apiobj.velocity.z, 1.0f);
         NuVecNorm(&direction.xyz, &direction.xyz);
@@ -255,7 +257,7 @@ bool TouchHacks::CanJumpToPoint(GameObject_s &object, VuVec const &target) {
 
 bool TouchHacks::CanLunge(GameObject_s &object) {
     CHARACTERDATA *character = object.apiobj.character_data;
-    return (character->game_character->field275_0x116 != 0 || (character->model_flags & 8) != 0) &&
+    return (character->game_character->uses_weapon_action != 0 || (character->model_flags & 8) != 0) &&
            LEGOACT_LUNGE != -1 && object.apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL;
 }
 
@@ -286,13 +288,13 @@ bool TouchHacks::CanTagTo(GameObject_s &source, GameObject_s &target) {
     if (context == 0x17 || context == 0x3d || (CInfo[context].flags & 0x8000) != 0) {
         return false;
     }
-    if ((target.field_0xf00 & 2) != 0 && player->id != id_LUKESKYWALKERDAGOBAH) {
+    if (target.can_be_carried && player->id != id_LUKESKYWALKERDAGOBAH) {
         return false;
     }
     if (target.apiobj.model_draw_result == 0) {
         return false;
     }
-    if ((target.apiobj.field_0x1f4 & 5) != 0 && (HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
+    if ((target.apiobj.side_baddy || target.apiobj.side_neutral) && (HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
         return false;
     }
     if (static_cast<i32>(target.apiobj.field_0x1f4) < 0) {
@@ -316,7 +318,8 @@ bool TouchHacks::CanToggleTo(GameObject_s &object, i32 id) {
         return false;
     if ((CInfo[object.character_context].flags & 0x100) != 0)
         return false;
-    if (object.apiobj.field_0x27f <= 16 && (TerLayer[static_cast<i8>(object.apiobj.field_0x27f)].flags & 1) != 0 &&
+    if (object.apiobj.field_0x27f >= 0 && object.apiobj.field_0x27f <= 16 &&
+        (TerLayer[object.apiobj.field_0x27f].flags & 1) != 0 &&
         GCDataList[id].field_0x28 <= 0.0f)
         return false;
     if (object.apiobj.field_0x218 != 2000000.0f && object.apiobj.field_0x220 != 2000000.0f &&
@@ -372,7 +375,7 @@ bool TouchHacks::CanUseZipup(GameObject_s &object) {
     if ((object.apiobj.character_data->model_flags & 0x100000) != 0 || SuperWeirdo(&object))
         return true;
     if ((object.apiobj.character_data->model_flags & 8) != 0 &&
-        (object.apiobj.character_data->game_character->flags_094[1] & 0x80) == 0 && Cheat_IsOn(13) != 0)
+        !object.apiobj.character_data->game_character->flag094_1_7 && Cheat_IsOn(13) != 0)
         return true;
     return false;
 }
@@ -408,8 +411,7 @@ bool TouchHacks::CanUseGizForce(GameObject_s &object) {
 }
 
 bool TouchHacks::CanUseGizForce(GameObject_s &object, GIZFORCE_s &force) {
-    if (force.using_object != NULL || force.field_0x3c_bits != 0 ||
-        (force.state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0) {
+    if (force.using_object != NULL || force.field_0x3c_bits != 0 || force.state_destroyed_or_thrown) {
         return false;
     }
 
@@ -455,7 +457,7 @@ MechObjectInterface *TouchHacks::FindBombTarget(GameObject_s &object) {
     GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
     if (blowup != NULL) {
         for (i32 i = 0; i < WORLD->gizmo_blowup_count; ++i, ++blowup) {
-            if ((blowup->state_flags & 0x80) != 0 && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
+            if (blowup->state_activated && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
                 (blowup->type->type_flags & 0x02000000) != 0) {
                 VuVec direction(blowup->mid_position.x - object.apiobj.position.x,
                                 blowup->mid_position.y - object.apiobj.position.y,

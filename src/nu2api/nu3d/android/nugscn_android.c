@@ -22,8 +22,7 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/numath/numath.h"
 
-i32 g_vaoLifetimeMutex = -1;
-u32 g_lastBoundVAO;
+NUVIDEORESHEADER g_VideoResHeader;
 
 static void NuIOSBindVAO(u32 vao_handle) {
     if (vao_handle != g_lastBoundVAO) {
@@ -344,13 +343,14 @@ static void PreWarmGeomsAndBakeVAOs(nudisplayscene_s *scene, nunativegscene_s *)
 }
 
 extern "C" void NuGScnFixupPS(NUGSCN *scene) {
+    static const i32 MaxBlendShapes = 64;
     i32 i;
     i32 ndynamic;
     nunativegscene_s *native_scene;
     NUDISPLAYLISTGEOM *geometry;
     i32 index_index;
     i32 vertex_index;
-    i32 dynamic_indices[64];
+    i32 dynamic_indices[MaxBlendShapes];
 
     native_scene = scene->field437_0x1d0;
     ndynamic = 0;
@@ -511,8 +511,8 @@ void NuGScnDestroyPS(nugscn_s *scene) {
     }
 }
 
-extern "C" void NuGSceneSetCrossFade(void) {
-    STUBBED();
+// The cross-fade parameters are accepted and ignored on this platform.
+extern "C" void NuGSceneSetCrossFade(struct nugscn_s *scene, i16 fade_from, i16 fade_to) {
 }
 
 extern "C" void NuGSceneSetCrossFadeAlpha(void) {

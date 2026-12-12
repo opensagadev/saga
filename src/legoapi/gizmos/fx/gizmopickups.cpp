@@ -79,9 +79,19 @@
 #include "nu2api/nu3d/android/nutimebar_plain.h"
 #include <stddef.h>
 #include "legoapi/core/startup/text.h"
+#include "nu2api/numath/nuvu0.h"
 
-f32 COINMAGNETSCALE = 3.0f;
+i32 gizmopickup_typeid = -1;
 f32 COINMSGTIME = 1.0f;
+f32 COINMAGNETSCALE = 3.0f;
+char LSW1PickupRemap[6] = {'s', 'g', 'b', 0, 'h', 'm'};
+char LSW2PickupRemap[10] = {'s', 'g', 'b', 'h', 'm', 'r', 'p', 0, 0, 'c'};
+i32 OLDPICKUPHACK = 1;
+f32 AddCoinDelay[2] = {0};
+f32 AreaPickupScale;
+f32 AreaPickupGravity = 0.0f;
+i32 CNSFILEEXISTS = 0;
+i32 CONVERTOLDPICKUPS = 0;
 f32 (*GizmoPickups_Collide2DFn)(GameObject_s *) = NULL;
 static GIZMOPICKUPSYS_s *GizmoPickupSys = &GizmoPickupSys_Game;
 
@@ -139,21 +149,7 @@ namespace {
 
 } // namespace
 
-static __attribute__((noinline, noclone)) void GizmoPickups_UpdateListBody(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx)
-    __asm__("_ZL23GizmoPickups_UpdateListP11WORLDINFO_sP13GIZMOPICKUP_sii.part.9");
 
-static inline void GizmoPickups_UpdateList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
-    if (world == NULL || pickups == NULL) {
-        return;
-    }
-    GizmoPickups_UpdateListBody(world, pickups, count, play_nearby_sfx);
-}
-
-i32 gizmopickup_typeid = -1;
-f32 AreaPickupScale;
-i32 PickUpFlickerTest = 3;
-i32 PickUpFlickerFrames = 6;
-i32 PickupFlickerFrame;
 
 static void GizmoPickups_Update(void *world_ptr, void *, float);
 
@@ -161,13 +157,6 @@ extern WORLDINFO WorldInfo[2];
 
 struct GIZMOPICKUP_s;
 struct PART_s;
-
-// Retail only has the constant-propagated clone of
-// DrawHitPoints(GameObject_s *, float, float, float, float, i32, float, i32); every caller passes 0.0f and 0
-// for the two trailing (unused) arguments, so the clone drops them.
-static __attribute__((noinline, noclone)) void
-DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha,
-              i32 alignment) __asm__("_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39");
 
 // NuFileExists @nufile (nucore_plain.cpp).
 
@@ -331,11 +320,11 @@ static GIZMOPICKUP_s *GizmoPickups_CollideList(GameObject_s *object, GIZMOPICKUP
     for (i32 index = 0; index < count; ++index) {
         GIZMOPICKUP_s *pickup = &pickups[index];
         GIZMO_PICKUP_TYPE *type = &GizmoPickupSys->types[pickup->type_index];
-        if ((type->flags & GIZMOPICKUP_TYPE_COLLISION_FILTER) != 0 ||
-            (pickup->state_flags &
-             (GIZMOPICKUP_STATE_ACTIVE | GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_COLLECTED)) !=
-                (GIZMOPICKUP_STATE_ACTIVE | GIZMOPICKUP_STATE_ENABLED) ||
-            ((pickup->state_flags & GIZMOPICKUP_STATE_DRAWN) == 0 && (pickup->config_flags & 4) == 0)) {
+        if ((type->flags & GIZMOPICKUP_TYPE_COLLISION_FILTER) != 0 || !pickup->state_active) {
+            continue;
+        }
+        if (!pickup->state_enabled || pickup->state_collected ||
+            (!pickup->state_drawn && (pickup->config_flags & 4) == 0)) {
             continue;
         }
 
@@ -399,10 +388,12 @@ static void GizmoPickup_Activate(GIZMO *gizmo, i32 activate) {
     }
 
     GIZMOPICKUP_s *pickup = static_cast<GIZMOPICKUP_s *>(gizmo->object);
-    if (activate == 0) {
-        pickup->state_enabled = 0;
-    } else {
+    if (activate != 0) {
         pickup->state_enabled = 1;
+    } else {
+        pickup->state_enabled = 0;
+    }
+    if (activate != 0) {
         SuperCounter_ActivateGizmoPickup(gizmo, pickup);
         if (pickup->state_enabled != 0) {
             pickup->state_activated = 1;
@@ -560,33 +551,33 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
         shadow_distance_squared = shadow_distance * shadow_distance;
     }
     const f32 maximum_distance_squared = maximum_distance * maximum_distance;
-    auto world_current_level = world->current_level;
     for (i32 index = 0; index < count; ++index) {
         GIZMOPICKUP_s &pickup = pickups[index];
         if ((pickup.state_flags & GIZMOPICKUP_STATE_ACTIVE) == 0) {
             continue;
         }
-        pickup.state_flags &= static_cast<u8>(~GIZMOPICKUP_STATE_DRAWN);
+        pickup.state_drawn = 0;
         if ((pickup.state_flags & (GIZMOPICKUP_STATE_VISIBLE | GIZMOPICKUP_STATE_COLLECTED)) !=
-                GIZMOPICKUP_STATE_VISIBLE ||
-            (pickup.state_flags & GIZMOPICKUP_STATE_DRAW_VISIBLE) == 0) {
+            GIZMOPICKUP_STATE_VISIBLE) {
             continue;
         }
-        if (pickup.room_index >= 0 && world->rooms_visible_ptr != NULL &&
-            world->rooms_visible_ptr[pickup.room_index] == 0) {
+        if ((pickup.state_flags & GIZMOPICKUP_STATE_DRAW_VISIBLE) == 0) {
+            continue;
+        }
+        if (pickup.room_index >= 0 && world->rooms_visible_ptr[pickup.room_index] == 0) {
             continue;
         }
 
-        i32 type_index = pickup.type_index;
-        if ((pickup.state_flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type >= 0) {
-            type_index = GizmoPickupSys->alternate_type;
+        GIZMO_PICKUP_TYPE *type;
+        if ((pickup.state_flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) == 0 || GizmoPickupSys->alternate_type == -1) {
+            type = &GizmoPickupSys->types[pickup.type_index];
+        } else {
+            type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
         }
-        if (type_index < 0 || type_index >= GizmoPickupSys->type_count) {
-            type_index = 0;
-        }
-        GIZMO_PICKUP_TYPE *type = &GizmoPickupSys->types[type_index];
-        if (type->field_0x0f != 0 && pickups != WorldInfo_CurrentlyActive()->gizmo_pickup_sys->temporary_pickups) {
-            continue;
+        if (type->field_0x0f != 0) {
+            if (pickups != WorldInfo_CurrentlyActive()->gizmo_pickup_sys->temporary_pickups) {
+                continue;
+            }
         }
         const f32 camera_z = pickup.position.z - GameCam->pos.z;
         const f32 camera_x = pickup.position.x - GameCam->pos.x;
@@ -594,9 +585,8 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             continue;
         }
 
-        const i32 model_index = type->first_model_id + pickup.model_variant;
-        LEVEL_OBJECT_RUNTIME_s &model = world->lev_objs[model_index];
-        if (model.active != 0) {
+        const i32 model_index = static_cast<i16>(type->first_model_id) + pickup.model_variant;
+        if (world->lev_objs[model_index].active != 0) {
 
             if ((type->flags & GIZMOPICKUP_TYPE_DRAW_TUMBLING) != 0) {
                 const u16 y_rotation = pickup.draw_rotation;
@@ -642,11 +632,9 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             if ((pickup.config_flags & GIZMOPICKUP_CONFIG_DISABLE_SHADOW_MAP) != 0) {
                 ResetShadowMapRendering();
             }
-            const i32 drawn = NuSpecialDrawAt(&model.special, &matrix);
-            pickup.state_flags = static_cast<u8>((pickup.state_flags & ~GIZMOPICKUP_STATE_DRAWN) |
-                                                 (drawn != 0 ? GIZMOPICKUP_STATE_DRAWN : 0));
+            pickup.state_drawn = NuSpecialDrawAt(&world->lev_objs[model_index].special, &matrix) != 0;
 
-            if (drawn != 0 && type->overlay_model_id != -1) {
+            if (pickup.state_drawn && type->overlay_model_id != -1) {
                 if (world->lev_objs[type->overlay_model_id].active != 0) {
                     ResetShadowMapRendering();
                     NuSpecialDrawAt(&world->lev_objs[type->overlay_model_id].special, &matrix);
@@ -658,13 +646,11 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             }
         }
         const f32 distance_squared = camera_x * camera_x + camera_z * camera_z;
-        if (VehicleArea == 0 && pickup.floor_height != 2000000.0f && maximum_distance_squared > 0.0f &&
-            !(distance_squared >= shadow_distance_squared)) {
+        if (VehicleArea == 0 && pickup.floor_height != 2000000.0f && distance_squared < shadow_distance_squared) {
             const f32 distance_ratio = distance_squared / shadow_distance_squared;
-            NUVEC shadow_position = pickup.position;
-            shadow_position.y = pickup.floor_height + 0.005f;
-            const i32 opacity = static_cast<i32>(
-                (1.0f - distance_ratio) * static_cast<f32>(static_cast<u8>(world_current_level->blob_shadow_alpha)));
+            NUVEC shadow_position = {pickup.position.x, pickup.floor_height + 0.005f, pickup.position.z};
+            const i32 alpha = static_cast<u8>(world->current_level->blob_shadow_alpha);
+            const i32 opacity = static_cast<i32>((1.0f - distance_ratio) * alpha);
             NuRndrAddShadow(&shadow_position, type->shadow_radius_x, opacity, pickup.shadow_x_rotation, 0,
                             pickup.shadow_z_rotation);
         }
@@ -711,8 +697,7 @@ static void GizmoPickups_StoreProgress(void *world_ptr, void *, void *progress_p
         memset(progress->activated, 0, sizeof(progress->activated));
     }
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (progress == NULL || world == NULL || world->gizmo_pickup_sys == NULL ||
-        world->gizmo_pickup_sys->pickups == NULL) {
+    if (progress == NULL || world == NULL || world->gizmo_pickup_sys->pickups == NULL) {
         return;
     }
 
@@ -802,7 +787,7 @@ static i32 GizmoPickups_Load(void *world_ptr, void *) {
     GIZMOPICKUPRUNTIMESYS_s *pickup_sys = world->gizmo_pickup_sys;
     pickup_sys->pickup_scale = scale;
     if (version < 7) {
-        if (version < 6 && pickup_sys->draw_distance < 10.0f) {
+        if (version != 6 && pickup_sys->draw_distance < 10.0f) {
             pickup_sys->draw_distance = 10.0f;
         }
         if (world->level_sub_id >= 0 && (world->level_sub_id < AREACOUNT) &&
@@ -991,8 +976,8 @@ GIZMOPICKUP_s *GizmoPickups_Collide(WORLDINFO_s *world, GameObject_s *object, i3
 
     GIZMOPICKUP_s *pickup = GizmoPickups_CollideList(object, world->gizmo_pickup_sys->temporary_pickups, 64);
     if (pickup != NULL) {
-        pickup->state_flags =
-            static_cast<u8>((pickup->state_flags | GIZMOPICKUP_STATE_COLLECTED) & ~GIZMOPICKUP_STATE_ACTIVE);
+        pickup->state_collected = 1;
+        pickup->state_active = 0;
     } else {
         pickup =
             GizmoPickups_CollideList(object, world->gizmo_pickup_sys->pickups, world->gizmo_pickup_sys->pickup_count);
@@ -1024,12 +1009,15 @@ void MiniKitDetector(nuvec_s *position) {
     message.position = position;
     message.flags = 0x40083;
     message.scale = 0.6f;
-    message.field_0x44 = reinterpret_cast<void *>(GameMsg_Draw_MiniKitDetector);
+    message.draw_callback = GameMsg_Draw_MiniKitDetector;
     message.field_0x4f = 4;
     AddGameMsg(&message);
 }
 
-static void GizmoPickups_UpdateListBody(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
+static void GizmoPickups_UpdateList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
+    if (world == NULL || pickups == NULL) {
+        return;
+    }
 
     const bool detector_phase =
         play_nearby_sfx && FadeSys.fade == 0.0f && !(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) >= 0.1f);
@@ -1137,13 +1125,17 @@ static void GizmoPickups_Update(void *world_ptr, void *, float) {
     }
 
     // Retail does not test gizmo_pickup_sys for NULL here.
-    GIZMOPICKUPRUNTIMESYS_s *pickup_sys = world->gizmo_pickup_sys;
-    if (pickup_sys->pickups != NULL && Missions_PickupsOff(MissionSys) == 0) {
-        GizmoPickups_UpdateList(world, pickup_sys->pickups, pickup_sys->pickup_count, 1);
+    GIZMOPICKUP_s *pickups = world->gizmo_pickup_sys->pickups;
+    i32 pickup_count = world->gizmo_pickup_sys->pickup_count;
+    if (pickups != NULL) {
+        if (Missions_PickupsOff(MissionSys) == 0) {
+            GizmoPickups_UpdateList(world, pickups, pickup_count, 1);
+        }
     }
-    if (!(pickup_sys->temporary_pickups != NULL && Missions_PickupsOff(MissionSys) == 0))
+    GIZMOPICKUP_s *temporary_pickups = world->gizmo_pickup_sys->temporary_pickups;
+    if (temporary_pickups == NULL || Missions_PickupsOff(MissionSys) != 0)
         return;
-    GizmoPickups_UpdateList(world, pickup_sys->temporary_pickups, GIZMOPICKUP_TEMPORARY_CAPACITY, 0);
+    GizmoPickups_UpdateList(world, temporary_pickups, GIZMOPICKUP_TEMPORARY_CAPACITY, 0);
 }
 
 void ResetCoinPacket(COINPACKET_s *packet) {
@@ -1181,16 +1173,16 @@ void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
     }
 
     packet->scale = SeekLinearF(packet->scale, 1.0f, 3.0f * FRAMETIME);
-    if (((DoubleScore >> player_index) & 1) == 0) {
-        packet->double_score_timer = 0.0f;
-        packet->active = 1;
-    } else {
+    if (((DoubleScore >> player_index) & 1) != 0) {
         if (packet->double_score_timer > 0.0f) {
             packet->double_score_timer -= FRAMETIME;
             if (packet->double_score_timer <= 0.0f) {
                 packet->active = 1;
             }
         }
+    } else {
+        packet->double_score_timer = 0.0f;
+        packet->active = 1;
     }
 }
 
@@ -1224,7 +1216,7 @@ void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config) {
     world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
     SPECIALMINIKIT_s *items = static_cast<SPECIALMINIKIT_s *>(world->giz_buffer.void_ptr);
     SPECIALMINIKIT_s *next = items;
-    i32 count __attribute__((aligned(16))) = 0;
+    i32 count = 0;
 
     while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, const_cast<char *>("specialminikit")) != 0) {
@@ -1295,28 +1287,15 @@ void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config) {
 }
 
 void SpecialMiniKits_Reset(WORLDINFO_s *world) {
-    WORLDINFO_s *world_info = world;
-    SPECIALMINIKITSYS_s *system = world_info->special_minikits;
+    SPECIALMINIKITSYS_s *system = world->special_minikits;
     if (system == NULL || GizmoPickupSys->gizmo_type_id == -1) {
         return;
     }
-
-    i32 count = system->count;
     SPECIALMINIKIT_s *item = system->items;
-    if (count <= 0) {
-        return;
-    }
-
-    i32 index = 0;
-    for (;;) {
-        item->pickup_gizmo = GizmoFindByName(world_info->gizmo_sys, gizmopickup_typeid, item->pickup_name);
+    for (i32 i = 0; i < world->special_minikits->count; ++i, ++item) {
+        item->pickup_gizmo = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, item->pickup_name);
         if ((item->flags & 0x20) != 0) {
-            item->special_gizmo = GizmoFindByName(world_info->gizmo_sys, -1, item->special_name);
-        }
-        ++index;
-        ++item;
-        if (world_info->special_minikits->count <= index) {
-            break;
+            item->special_gizmo = GizmoFindByName(world->gizmo_sys, -1, item->special_name);
         }
     }
 }
@@ -1330,20 +1309,23 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
     }
 
     const u16 y_rotation = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f));
-    const u16 x_rotation = static_cast<u16>(static_cast<i32>(NuTrigTable[y_rotation & 0x7fff] * 1820.0f));
+    const u16 x_rotation = static_cast<u16>(NuTrigTable[y_rotation & 0x7fff] * 1820.0f);
 
     SPECIALMINIKIT_s *item = world->special_minikits->items;
     for (i32 index = 0; index < world->special_minikits->count; ++index, ++item) {
-        NUMTX_ALIGNED16 matrix;
+        NUMTXVU0 matrix;
         NUVEC *position;
 
         if ((item->flags & 0x20) != 0) {
-            if (item->special_gizmo == NULL || GizmoGetVisibility(world->gizmo_sys, item->special_gizmo) == 0 ||
+            if (item->special_gizmo == NULL) {
+                continue;
+            }
+            if (GizmoGetVisibility(world->gizmo_sys, item->special_gizmo) == 0 ||
                 (position = GizmoGetPos(world->gizmo_sys, item->special_gizmo)) == NULL) {
                 continue;
             }
-            NuMtxSetScale(&matrix, &scale);
-            NuMtxTranslate(&matrix, position);
+            NuMtxSetScale(&matrix.mtx, &scale);
+            NuMtxTranslate(&matrix.mtx, position);
         } else {
             if (NuSpecialGetVisibilityFn(&item->special) == 0) {
                 continue;
@@ -1361,11 +1343,11 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
             }
 
             position = NuSpecialGetDrawPos(&item->special);
-            matrix = *NuSpecialGetDrawMtx(&item->special);
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 0), NUMTX_GET_ROW_VEC(&matrix, 0));
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 1), NUMTX_GET_ROW_VEC(&matrix, 1));
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 2), NUMTX_GET_ROW_VEC(&matrix, 2));
-            NuMtxPreScale(&matrix, &scale);
+            matrix.mtx = *NuSpecialGetDrawMtx(&item->special);
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 0), NUMTX_GET_ROW_VEC(&matrix.mtx, 0));
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 1), NUMTX_GET_ROW_VEC(&matrix.mtx, 1));
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 2), NUMTX_GET_ROW_VEC(&matrix.mtx, 2));
+            NuMtxPreScale(&matrix.mtx, &scale);
         }
 
         if (item->pickup_gizmo != NULL) {
@@ -1382,12 +1364,12 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
             }
 
             if ((item->flags & 0x10) == 0) {
-                NuMtxSetScale(&matrix, &scale);
-                NuMtxRotateY(&matrix, y_rotation);
-                NuMtxRotateX(&matrix, x_rotation);
-                NuMtxTranslate(&matrix, position);
+                NuMtxSetScale(&matrix.mtx, &scale);
+                NuMtxRotateY(&matrix.mtx, y_rotation);
+                NuMtxRotateX(&matrix.mtx, x_rotation);
+                NuMtxTranslate(&matrix.mtx, position);
             }
-            NuSpecialDrawAt(&world->lev_objs[static_cast<i16>(type->first_model_id)].special, &matrix);
+            NuSpecialDrawAt(&world->lev_objs[static_cast<i16>(type->first_model_id)].special, &matrix.mtx);
         }
     }
 }

@@ -14,46 +14,20 @@ DECOMP_ASSERT(offsetof(NuPhoneOSQueue, read_count) == 0x54, "PhoneOS queue read 
 DECOMP_ASSERT(offsetof(NuPhoneOSQueue, records) == 0x58, "PhoneOS queue records");
 DECOMP_ASSERT(offsetof(NuPhoneOSQueue, waiting_token) == 0xe58, "PhoneOS queue token");
 
-i32 g_systemPauseReceived;
-i32 g_systemResumeReceived;
-i32 g_systemDidBecomeActiveReceived;
 
 void NuPhoneOSRegisterEventCallback(i32 type, PHONEEVENTCALLBACK *callback_fn) {
     s_phoneOSEventCallbacks[type] = callback_fn;
 }
 
 extern "C" void NuPhoneOSMessagePost(const NuPhoneOSMessage *message, i32 nonblocking, i32 wait_until_processed) {
+    bool posted;
     if (nonblocking == 0) {
-        s_phoneOSMessageQueue.free_slots.Wait();
-        NuPhoneOSQueue::Record record = {*message, NuPhoneOSQueue::NO_TOKEN};
-        s_phoneOSMessageQueue.records[__atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED) & 127] =
-            record;
-        if (__atomic_load_n(&s_phoneOSMessageQueue.read_count, __ATOMIC_RELAXED) ==
-            __atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED)) {
-            s_phoneOSMessageQueue.became_empty.TryWait();
-            s_phoneOSMessageQueue.became_nonempty.TryWait();
-            s_phoneOSMessageQueue.became_nonempty.Signal();
-        }
-        __atomic_store_n(&s_phoneOSMessageQueue.write_count,
-                         __atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED) + 1U, __ATOMIC_RELAXED);
-        s_phoneOSMessageQueue.queued_items.Signal();
+        s_phoneOSMessageQueue.Post(*message);
+        posted = true;
     } else {
-        if (!s_phoneOSMessageQueue.free_slots.TryWait())
-            return;
-        NuPhoneOSQueue::Record record = {*message, NuPhoneOSQueue::NO_TOKEN};
-        s_phoneOSMessageQueue.records[__atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED) & 127] =
-            record;
-        if (__atomic_load_n(&s_phoneOSMessageQueue.read_count, __ATOMIC_RELAXED) ==
-            __atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED)) {
-            s_phoneOSMessageQueue.became_empty.TryWait();
-            s_phoneOSMessageQueue.became_nonempty.TryWait();
-            s_phoneOSMessageQueue.became_nonempty.Signal();
-        }
-        __atomic_store_n(&s_phoneOSMessageQueue.write_count,
-                         __atomic_load_n(&s_phoneOSMessageQueue.write_count, __ATOMIC_RELAXED) + 1U, __ATOMIC_RELAXED);
-        s_phoneOSMessageQueue.queued_items.Signal();
+        posted = s_phoneOSMessageQueue.TryPost(*message);
     }
-    if (wait_until_processed != 0)
+    if (posted && wait_until_processed != 0)
         s_phoneOSMessageQueue.WaitUntilEmpty();
 }
 

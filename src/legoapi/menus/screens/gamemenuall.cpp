@@ -103,47 +103,125 @@
 #include "legoapi/lib/text.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
-MENUPACKET_s MenuPacket = {};
+i32 MenuDisableHeaders;
+i32 MenuStopDraw;
+// Original bss @0x124f9c0.
+MENU GameMenu[10];
+i32 MenuLoadOccurred = 0;
+i32 MenuLoadStarted;
+i32 MenuSaveOccurred = 0;
+i32 MenuResult;
+i32 Menu_Overwriteflag;
+i32 MenuCardWarningState;
+i32 MenuASCancelFinished;
+i32 MenuValidated;
+i32 Menu_InSaveFlow;
+i32 Menu_InLoadFlow;
+i32 Menu_InWarningFlow;
+i32 Menu_InHeaderSave;
+i32 Menu_LastFlow;
+f32 MenuAlpha;
+
 extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
 extern "C" f32 MENUBOTY;
 
-i32 memcard_cardchanged;
-i32 MenuASCancelFinished;
-i32 MenuCardWarningState;
-i32 ButtonScaleMode;
-i32 Menu_InLoadFlow;
-i32 Menu_InWarningFlow;
-i32 Menu_LastFlow;
-i32 MenuLoadStarted;
-i32 memcard_slot;
-i32 Menu_InSaveFlow;
+i32 MenuA;
+i32 MenuFadeEnabled;
+i32 menu_pulsate_angle;
+f32 menu_pulsate_speed;
+f32 menu_pulsate;
+i32 menu_pulse_angle;
+f32 menu_pulse_speed;
+f32 menu_pulse;
+char MenuHeader[64];
+void (*predrawfn)(MENU *) = NULL;
+i32 MenuDrawDropShadows;
 i32 Menu_DisableCancel;
-i32 Menu_InHeaderSave;
-i32 Menu_Overwriteflag;
-i32 memcard_slotsused;
-i32 memcard_saveneeded;
-i32 memcard_savestarted;
-i32 memcard_savefailed;
+NUMTL *MenuFadeMtl;
+i32 CurrentMenuId;
+f32 sfx_wait;
+u8 MENUNORMALB;
+u8 MENUENTRYR;
+u8 MENUHEADERR = 0;
+u8 MENUWARNG;
+u8 MENUWARNB;
+u8 MENUFLASH0R;
+u8 MENUFLASH1G;
+i32 dme_rgb;
+i32 dme_align;
+u8 dme_r;
+u8 dme_g;
+u8 dme_b;
+i32 menu_flash = 0;
+char *extrasavetext;
+u8 RAP_WARNING_G;
+i32 SaveSlotPointer;
+i32 SaveSlotSize;
+i32 memcard_slot;
+i32 memcard_in;
+i32 memcard_formatted;
 i32 memcard_loadneeded;
 i32 memcard_loadstarted;
 i32 memcard_loadfailed;
 i32 memcard_loadcorrupt;
-i32 memcard_deleteneeded;
-i32 memcard_deletestarted;
-i32 memcard_deletefailed;
-f32 memcard_deletemessage_delay;
-f32 memcard_deleteresult_delay;
-i32 memcard_formatting;
-i32 memcard_formatme;
-i32 memcard_formatfailed;
-f32 memcard_formatmessage_delay;
-f32 memcard_formatresult_delay;
-f32 memcard_savemessage_delay;
-f32 memcard_saveresult_delay;
-f32 memcard_loadmessage_delay;
-f32 memcard_loadresult_delay;
+i32 memcard_saveneeded;
+i32 memcard_savestarted;
+i32 memcard_savefailed;
+i32 MenuSFX = -1;
+i32 GameMenuLevel = -1;
+i32 g_introState = 1;
+i32 MenuLanguages = 1;
+i32 MenusUsed = RESERVED_MENUS_COUNT;
+i32 MENUSFX_MENUMOVE = -1;
+i32 MENUSFX_MENUSELECT = -1;
+i32 MENUSFX_MENUBACK = -1;
+i32 MENUSFX_MENUNOENTRY = -1;
+extern "C" {
+    f32 MENUTOPY = 0.8f;
+    f32 MENUBOTY = -0.75f;
+}
+f32 MENULEFTX = -0.8f;
+f32 MENURIGHTX = 0.8f;
+f32 AUTOSAVEICONSIZE = 0.075f;
+f32 AUTOSAVEICONX = 0.775f;
+f32 AUTOSAVEICONY = 0.745f;
+f32 MENUTEXTSCALE = 0.5f;
+extern "C" {
+    f32 MENUDY = -0.1066400036f;
+    u8 MENUNORMALR = 0xff;
+    u8 MENUNORMALG = 0x7f;
+    u8 MENUENTRYG = 0x7f;
+    u8 MENUENTRYB = 0xff;
+}
+u8 MENUHEADERG = 0x7f;
+u8 MENUHEADERB = 0xff;
+extern "C" {
+    u8 MENUWARNR = 0xff;
+    u8 MENUFLASH0G = 0xff;
+    u8 MENUFLASH0B = 0xff;
+    u8 MENUFLASH1R = 0x7f;
+    u8 MENUFLASH1B = 0xff;
+    f32 dme_sx = 1.0f;
+    f32 dme_sy = 1.0f;
+    f32 MENUENTRYEXWIDTH = 1.6f;
+}
+f32 extrasavealpha = 1.0f;
+u8 RAP_WARNING_R = 0xff;
+u8 RAP_WARNING_B = 0xff;
+i32 SAVESLOTS = 3;
+f32 memcard_autosavecanceldelay = 1.5f;
 i32 SAVESIZE = 50;
+i32 SAVESIZE_ADDITIONAL = 3;
+i32 SAVESIZE_DISPLAY = 55;
+f32 APITEXTSCALEX = 1.0f;
+f32 APITEXTSCALEY = 1.0f;
+u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
+u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
+u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
+i32 apitext_half_rgb = 1;
+f32 BUTTONSCALEUP = 1.0f;
+f32 g_buttonFontScalePulse = 1.0f;
 
 static i32 header_r;
 static i32 header_g;
@@ -153,150 +231,18 @@ static i32 fastup_lock;
 static i32 fastdown_lock;
 static i32 fastleft_lock;
 static i32 fastright_lock;
-void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
-void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
-static i32 lastslot;
-static i32 slideleft;
-static i32 slideright;
-
-char *extrasavetext;
-f32 extrasavealpha = 1.0f;
-u8 RAP_WARNING_B = 0xff;
-u8 RAP_WARNING_G;
-u8 RAP_WARNING_R = 0xff;
-
-static i32 g_enableButtonPrompts = 1;
-
-static inline i32 MenuSlotColourLerp(u32 first, u32 second, f32 amount) {
-    return static_cast<i32>(first * amount + second * (1.0f - amount));
-}
-
-void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
-                      void (*draw_save_slots_info_fn)(f32, f32, i32, i32), i32 is_fade_enabled, i32 is_shadow_enabled);
-
-void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
-                    void (*draw_save_slots_fn)(MENU *, f32), i32 is_fade_enabled, i32 is_shadow_enabled);
-
-extern "C" {
-    f32 MENUDY = -0.1066400036f;
-    f32 MENUBOTY = -0.75f;
-    f32 MENUTOPY = 0.8f;
-    f32 dme_sx = 1.0f;
-    f32 dme_sy = 1.0f;
-    f32 MENUENTRYEXWIDTH = 1.6f;
-    u8 MENUFLASH1R = 0x7f;
-    u8 MENUFLASH1G;
-    u8 MENUFLASH1B = 0xff;
-    u8 MENUFLASH0R;
-    u8 MENUFLASH0G = 0xff;
-    u8 MENUFLASH0B = 0xff;
-    u8 MENUWARNR = 0xff;
-    u8 MENUWARNG;
-    u8 MENUWARNB;
-    u8 MENUENTRYR;
-    u8 MENUENTRYG = 0x7f;
-    u8 MENUENTRYB = 0xff;
-    u8 MENUNORMALR = 0xff;
-    u8 MENUNORMALG = 0x7f;
-    u8 MENUNORMALB;
-    u8 dme_r;
-    u8 dme_g;
-    u8 dme_b;
-    i32 dme_align;
-    i32 dme_rgb;
-    f32 menu_pulse;
-    f32 menu_pulse_speed;
-    i32 menu_pulse_angle;
-    f32 menu_pulsate;
-    f32 menu_pulsate_speed;
-    i32 menu_pulsate_angle;
-    void (*headerdrawfn)(void) = DrawMenuHeader;
-    void (*predrawfn)(MENU *) = NULL;
-
-    static u8 MenuColourLerp(u8 first, u8 second, f32 amount) {
-        return static_cast<u8>(
-            static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount)));
-    }
-} // extern "C"
-
-struct MENU_s;
-
-extern char *apitxt_LOADING;
-extern char *apitxt_SAVING;
-extern f32 MENUBOTY;
-
-extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
-
-extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
-
-MENU GameMenu[10];
-
-i32 MenuSFX = -1;
-i32 MENUSFX_MENUMOVE = -1;
-i32 MENUSFX_MENUBACK = -1;
-i32 MENUSFX_MENUNOENTRY = -1;
-i32 MENUSFX_MENUSELECT = -1;
-i32 GameMenuLevel = -1;
-i32 MenuValidated;
-i32 MenuResult;
-i32 CurrentMenuId;
-i32 from_save_and_exit;
-i32 pausecut_skip_to_level = -1;
-u8 pausecut_skip_to_gameplay;
-i32 startnewgame;
-i32 startnewgame_initiated;
-f32 newgamecamtime;
-i32 newgamecam;
-f32 MenuAlpha;
-i32 MenuA;
-f32 MENUTEXTSCALE = 0.5f;
-
-MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
-    {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
-    {1001, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0},
-    {1002, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0},
-    {1004, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0},
-    {1003, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0},
-    {1005, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0},
-    {1006, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0},
-    {1007, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0},
-    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0},
-    {1009, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0},
-    {1010, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0},
-    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0},
-    {1012, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0},
-    {1013, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0},
-    {1014, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0},
-    {1015, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0},
-    {1016, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0},
-    {1017, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0},
-    {1018, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0},
-    {1019, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0},
-    {1020, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0},
-    {1021, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0},
-    {1022, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0},
-    {1023, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0},
-    {1024, NULL, NULL, NULL, NULL, -1, -1, 0},
-};
-
-i32 MenusUsed = RESERVED_MENUS_COUNT;
-i32 MenuLanguages = 1;
-char MenuHeader[64];
-
-i32 MenuDisableHeaders;
-
-u8 MENUHEADERR = 0;
-u8 MENUHEADERG = 0x7f;
-u8 MENUHEADERB = 0xff;
-
-i32 MenuFadeEnabled;
-NUMTL *MenuFadeMtl;
-
-i32 MenuDrawDropShadows;
-
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
+char *apitxt_ENGLISH = const_cast<char *>("English");
+char *apitxt_FRENCH = const_cast<char *>("Fran\xc3\xa7"
+                                         "ais");
+char *apitxt_GERMAN = const_cast<char *>("Deutsch");
+char *apitxt_ITALIAN = const_cast<char *>("Italiano");
+char *apitxt_SPANISH = const_cast<char *>("Espa\xc3\xb1"
+                                          "ol");
+char *apitxt_DANISH = const_cast<char *>("Dansk");
+char *apitxt_DUTCH = const_cast<char *>("Nederlands");
 
 char *apitxt_YES = "Yes";
 char *apitxt_NO = "No";
@@ -354,41 +300,140 @@ char *apitxt_AUTOSAVE_CANCEL3 = " ";
 char *apitxt_AUTOSAVE_WARNING = " ";
 char *apitxt_LOADING = " ";
 char *apitxt_SAVING = " ";
+void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
+void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
+static i32 lastslot;
+static i32 slideleft;
+static i32 slideright;
 
-f32 AUTOSAVEICONY = 0.745f;
-f32 AUTOSAVEICONX = 0.775f;
-f32 AUTOSAVEICONSIZE = 0.075f;
-f32 ICONX = 0.775f;
-f32 ICONSIZE = 0.16f;
-f32 DROPINALPHA = 0.75f;
-i32 shop_quit;
-i32 shop_save_done;
-GAMESAVE_s TempGame = {};
+i32 memcard_autosaveneeded = 0;
+i32 memcard_autosavestarted = 0;
+
+static i32 g_enableButtonPrompts = 1;
+
+static inline i32 MenuSlotColourLerp(u32 first, u32 second, f32 amount) {
+    return static_cast<i32>(first * amount + second * (1.0f - amount));
+}
+
+void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
+                      void (*draw_save_slots_info_fn)(f32, f32, i32, i32), i32 is_fade_enabled, i32 is_shadow_enabled);
+
+void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
+                    void (*draw_save_slots_fn)(MENU *, f32), i32 is_fade_enabled, i32 is_shadow_enabled);
+f32 memcard_autosavepredelay = 0.0f;
+f32 memcard_autosavepostdelay = 0.0f;
+i32 memcard_autosaveinprogress = 0;
+i32 memcard_autosavedisabled = 0;
+i32 memcard_deleteneeded;
+i32 memcard_deletestarted;
+i32 memcard_deletefailed;
+i32 memcard_formatme;
+i32 memcard_formatting;
+i32 memcard_formatfailed;
+i32 memcard_justformatted;
+i32 memcard_createme;
+i32 memcard_creating;
+i32 memcard_createfailed;
+f32 memcard_loadmessage_delay;
+f32 memcard_savemessage_delay;
+f32 memcard_formatmessage_delay;
+f32 memcard_createmessage_delay;
+
+extern "C" {
+    void (*headerdrawfn)(void) = DrawMenuHeader;
+}
+
+f32 memcard_deletemessage_delay;
+
+extern "C" {
+
+    static u8 MenuColourLerp(u8 first, u8 second, f32 amount) {
+        return static_cast<u8>(
+            static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount)));
+    }
+} // extern "C"
+
+struct MENU_s;
+
+extern char *apitxt_LOADING;
+extern char *apitxt_SAVING;
+extern f32 MENUBOTY;
+
+extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
+
+extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
+
+f32 memcard_loadresult_delay;
+f32 memcard_saveresult_delay;
+
+f32 memcard_formatresult_delay;
+f32 memcard_createresult_delay;
+f32 memcard_deleteresult_delay;
+f32 memcard_message_delay;
+f32 memcard_result_delay;
+
+MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
+    {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
+    {1001, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0},
+    {1002, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0},
+    {1004, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0},
+    {1003, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0},
+    {1005, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0},
+    {1006, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0},
+    {1007, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0},
+    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0},
+    {1009, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0},
+    {1010, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0},
+    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0},
+    {1012, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0},
+    {1013, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0},
+    {1014, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0},
+    {1015, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0},
+    {1016, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0},
+    {1017, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0},
+    {1018, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0},
+    {1019, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0},
+    {1020, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0},
+    {1021, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0},
+    {1022, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0},
+    {1023, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0},
+    {1024, NULL, NULL, NULL, NULL, -1, -1, 0},
+};
+
+i32 memcard_autosaveenabled = 0;
+
+i32 memcard_cardchanged;
+
+void *memcard_savedata = NULL;
+
+void *memcard_savedatabuffer = NULL;
+i32 memcard_extra_savedatasize = 0;
+
+void *memcard_extra_savedata = NULL;
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-typedef i16 (*hashfn_t)(void);
+typedef i32 (*hashfn_t)(void);
 
-i32 SAVESLOTS = 3;
 
-void *memcard_savedata = NULL;
-i32 memcard_savedatasize = 0;
-void *memcard_savedatabuffer = NULL;
-
-void *memcard_extra_savedata = NULL;
-i32 memcard_extra_savedatasize = 0;
 void *memcard_extra_savedatabuffer = NULL;
+i32 memcard_savedatasize = 0;
+i32 memcard_autosave = 0;
 
 hashfn_t memcard_hashfn = NULL;
 void (*memcard_drawasiconfn)(void) = NULL;
-i32 memcard_autosave = 0;
-i32 memcard_autosaveneeded = 0;
-i32 memcard_autosavestarted = 0;
-i32 memcard_autosaveinprogress = 0;
-f32 memcard_autosavepredelay = 0.0f;
-f32 memcard_autosavepostdelay = 0.0f;
+void *memcard_headerdata;
+
+void *memcard_headerdatabuffer;
+i32 memcard_headerdatasize;
+i32 memcard_slotsused;
+void (*savesuccessfn)(void);
+vufnt_s *QFont2D = nullptr;
+vufnt_s *QFont2DLower = nullptr;
+vufnt_s *QFont2DZ = nullptr;
+vufnt_s *QFont3D = nullptr;
 
 void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSize, i32 saveCount,
                           void (*drawSaveIcon)(void), void *extradata, i32 extradataSize);
@@ -396,46 +441,37 @@ void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSiz
 extern i32 memcard_deleteneeded, memcard_deletestarted, memcard_deletefailed;
 extern i32 memcard_formatme, memcard_formatting, memcard_formatfailed;
 
-f32 memcard_autosavecanceldelay = 1.5f;
-f32 memcard_createmessage_delay;
-f32 memcard_createresult_delay;
-f32 memcard_message_delay;
-f32 memcard_result_delay;
-i32 memcard_justformatted;
-i32 saveload_autosavedisabled;
+vufnt_s *QFont3DZ = nullptr;
+vufnt_s *SmartTextFont = nullptr;
+vufnt_s *QFont2DButtons = nullptr;
+i32 create_qfont2dlower = 0;
+i32 create_qfont2dz = 0;
+i32 create_qfont3d = 0;
+i32 create_qfont3dz = 0;
+f32 QFont3DTime = 0.0f;
+f32 text3d_width;
 
 extern "C" {
-    void (*savesuccessfn)(void);
-    void *memcard_headerdata;
-    i32 memcard_headerdatasize;
-    void *memcard_headerdatabuffer;
 } // extern "C"
 
 extern char *apitxt_AUTOSAVE_WARNING, *apitxt_LOADING, *apitxt_SAVING;
 
 f32 text3d_height;
-f32 text3d_width;
+i32 smarttext_fwn;
 void (*buttonmapfn)(char *, char *);
 f32 (*pulsetimerfn)(f32);
-extern "C" {
-    i32 smarttextex_drawmessagebox = 0;
-}
 
+i32 ButtonScaleMode;
 static f32 QFONTSCALEX = 1.0f;
 static f32 QFONTSCALEY = 1.0f;
 static f32 STCOORDSCALE = 1.0f;
-f32 g_buttonFontScalePulse = 1.0f;
-f32 smarttextex_longestwidth;
-i32 smarttext_fwn;
+i32 MessageMtlInit;
+NUMTL *MessageMtl;
 static i32 followon_line;
 static u32 current_rgba = 0x80808080;
-i32 apitext_half_rgb;
-u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
-u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
-u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
 
-NUMTL *MessageMtl;
-i32 MessageMtlInit;
+f32 smarttextex_longestwidth;
+i32 smarttextex_drawmessagebox = 0;
 
 extern "C" {
 void TextRegisterButtonMapFn(void (*fn)(char *, char *));
@@ -445,44 +481,31 @@ void TextRegisterPulseTimerFn(f32 (*fn)(f32));
 // Original translation unit reconstructed from the reference address map.
 // Functions are defined in original address order.
 
-static i32 IsTextBreak(unsigned char *text, i32 index) {
+static bool IsTrailingPunctuation(u8 ch);
+
+static bool IsTextBreak(unsigned char *text, i32 index) {
     const u8 ch = text[index];
     if (ch == ' ') {
-        const u8 next = text[index + 1];
-        if (next == '?')
-            return 0;
-        if (next == '!')
-            return 0;
-        if (next == ';')
-            return 0;
-        if (next == ':')
-            return 0;
-        return 1;
+        if (IsTrailingPunctuation(text[index + 1]))
+            return false;
+        return true;
     }
     if (ch == '.') {
-        if (text[index + 1] == '.') {
-            return 0;
-        }
-        return 1;
+        if (text[index + 1] == '.')
+            return false;
+        return true;
     }
-    if (ch == ',' || ch == '-') {
-        return 1;
-    }
-    return 0;
+    if (ch == ',' || ch == '-')
+        return true;
+    return false;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -521,14 +544,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -544,12 +561,9 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -569,22 +583,6 @@ extern f32 MENUENTRYEXWIDTH;
 } // extern "C"
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -611,22 +609,6 @@ extern "C" i16 id_LANDSPEEDER;
 extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, movegamecamera_forcesock;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -681,15 +663,10 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
         menu_ids_used = menu_id_count;
     }
 
-    // menu_id_count describes the valid ID range, not the number of records.
-    // The game table is sparse (ID 0x1c is absent), sorted, and ends with the
-    // record for menu_id_count - 1.
+    // ORIG_BUG: menu_id_count is the ID range, not the record count. The game
+    // table has no record for ID 0x1c, so this copies one record past its end.
     for (i32 i = 0; i < menu_ids_used; i++) {
         MenuInfo[RESERVED_MENUS_COUNT + i] = menu_info[i];
-        if (!(menu_info[i].id >= menu_ids_used - 1)) {
-            continue;
-        }
-        break;
     }
 
     MenusUsed = menu_ids_used + RESERVED_MENUS_COUNT;
@@ -1006,25 +983,23 @@ extern "C" {
 
 void MenuUpdateCardWarning(MENU_s *menu) {
     menu->previous_item = MenuCardWarningState;
-    if (MenuCardWarningState == 0) {
+    switch (MenuCardWarningState) {
+    case 0:
         if (saveload_status == 1) {
             MenuCardWarningState = 3;
             Menu_InWarningFlow = 1;
             Menu_LastFlow = 1;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 7) {
+        break;
+    case 7:
         if (menu->confirm_pressed != 0) {
             MenuCardWarningState = 3;
             MenuSFX = MENUSFX_MENUSELECT;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 3) {
+        break;
+    }
+    if (MenuCardWarningState == 3) {
         BackupMenu();
-        return;
-    } else {
         return;
     }
     if (menu->previous_item != MenuCardWarningState) {
@@ -1043,23 +1018,22 @@ void MenuUpdateAutoSaveCancel(MENU_s *menu) {
         BackupMenu();
     } else {
         switch (memcard_savefailed) {
-            default: {
+            default:
                 if (firstTimeIn) {
                     firstTimeIn = false;
                     memcard_autosavecanceldelay = 5.0f;
                     g_enableButtonPrompts = 0;
-                } else if (!(memcard_autosavecanceldelay > 0.0f)) {
-                    g_enableButtonPrompts = 1;
-                    NewMenu(1000, -1, -1);
-                    MenuASCancelFinished = 1;
-                    firstTimeIn = true;
-                    memcard_autosavecanceldelay = 5.0f;
-                    goto check_input;
+                    break;
                 }
-                break;
-            }
+                if (memcard_autosavecanceldelay > 0.0f)
+                    break;
+                g_enableButtonPrompts = 1;
+                NewMenu(1000, -1, -1);
+                MenuASCancelFinished = 1;
+                firstTimeIn = true;
+                memcard_autosavecanceldelay = 5.0f;
+                // fall through
             case 0:
-            check_input:
                 if (menu->confirm_pressed != 0 || menu->cancel_pressed != 0) {
                     MenuASCancelFinished = 1;
                     MenuSFX = MENUSFX_MENUSELECT;
@@ -1096,12 +1070,15 @@ void MenuUpdateFormatting(MENU_s *) {
         }
         return;
     }
-    if ((memcard_formatting != 0) || memcard_formatmessage_delay > 0.0f) {
+    if (memcard_formatting == 0) {
+        if (memcard_formatmessage_delay > 0.0f) {
+            memcard_formatresult_delay = 1.5f;
+        } else if (memcard_formatresult_delay <= 0.0f) {
+            BackupMenu();
+        }
+    } else {
         memcard_formatresult_delay = 1.5f;
-        return;
     }
-    if (memcard_formatresult_delay <= 0.0f)
-        BackupMenu();
 }
 
 void MenuUpdateDoNotRemoveCard(MENU_s *menu) {
@@ -1320,7 +1297,9 @@ void MenuUpdateFileCorrupt(MENU_s *menu) {
 void MenuUpdateFormatConfirm(MENU_s *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = MENUSFX_MENUSELECT;
-    } else if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
+        return;
+    }
+    if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
         MenuSFX = MENUSFX_MENUSELECT;
         BackupMenuNoFn();
         NewMenu(1018, 1, -1);
@@ -1709,26 +1688,18 @@ extern "C" {
         NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_ABSOLUTE);
         NuPrim2DBegin(4, 5, MenuFadeMtl);
 
-        struct MenuFadeVertex {
-            f32 x;
-            f32 y;
-            f32 z;
-            u32 colour;
-        };
-        VARIPTR **stream = &g_NuPrim_StreamBufferPtr;
-        char *overbright = &g_NuPrim_NeedsOverbrightening;
         u32 colour = static_cast<u32>(menufadelevel) << 24;
-        MenuFadeVertex *vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
 
         colour = static_cast<u32>(menufadelevel) << 24;
-        vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
 
         NuPrim2DEnd();
@@ -1811,14 +1782,14 @@ extern "C" {
             return 0;
 
         MENU *menu = &GameMenu[GameMenuLevel];
-        if (MenuFadeEnabled != 0) {
+        if (MenuFadeEnabled == 0) {
+            MenuAlpha = 1.0f;
+        } else {
             if (MenuAlpha < 1.0f) {
                 MenuAlpha += elapsed + elapsed;
                 if (MenuAlpha > 1.0f)
                     MenuAlpha = 1.0f;
             }
-        } else {
-            MenuAlpha = 1.0f;
         }
 
         const i32 alpha_angle = static_cast<i32>(MenuAlpha * 16384.0f);
@@ -2107,16 +2078,16 @@ void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSiz
 extern "C" {
     void SaveSystemInitialiseEx(i32 slots, void *makeSaveHash, void *save, i32 saveSize, void *header, i32 headerSize,
                                 i32 autosave, void (*drawSaveIcon)(void)) {
-        memcard_hashfn = reinterpret_cast<i16 (*)(void)>(makeSaveHash);
+        memcard_hashfn = reinterpret_cast<hashfn_t>(makeSaveHash);
         memcard_savedata = save;
         memcard_savedatasize = saveSize;
-        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "Main", 0);
+        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "", 0);
 
         memcard_autosave = autosave;
         memcard_drawasiconfn = drawSaveIcon;
         memcard_headerdata = header;
         memcard_headerdatasize = headerSize;
-        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "Main", 0);
+        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "", 0);
 
         i32 saveSlots;
         if (header == nullptr) {
@@ -2196,13 +2167,13 @@ extern "C" {
         if (memcard_loadneeded != 0) {
             if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
                 memcard_loadmessage_delay = 1.5f;
-                if (memcard_savedatabuffer == NULL || memcard_savedatasize <= 0) {
+                if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
                     memcard_loadneeded = 0;
                     memcard_loadstarted = 0;
                     memcard_loadfailed = 1;
                     return;
                 }
-                if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL)
+                if (memcard_extra_savedata != NULL)
                     saveloadASLoad(SAVESLOTS, memcard_extra_savedatabuffer, memcard_extra_savedatasize + 4);
                 saveloadASLoad(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4);
                 memcard_loadneeded = 0;
@@ -2217,28 +2188,25 @@ extern "C" {
             }
         } else if (memcard_loadstarted != 0 && saveload_status == 1) {
             memcard_loadstarted = 0;
-            if (saveload_error == 0 && memcard_savedatabuffer != NULL && memcard_savedatasize >= 0) {
-                i32 stored_checksum;
-                memcpy(&stored_checksum, static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize, 4);
-                if (ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize) != stored_checksum) {
-                    saveload_autosave = -1;
+            if (saveload_error == 0) {
+                const i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
+                const i32 stored_checksum =
+                    *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize);
+                if (checksum != stored_checksum) {
                     memcard_loadcorrupt = 1;
+                    saveload_autosave = -1;
                 }
-                if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                    memcard_extra_savedatasize >= 0) {
-                    i32 stored_extra_checksum;
-                    memcpy(&stored_extra_checksum,
-                           static_cast<u8 *>(memcard_extra_savedatabuffer) + memcard_extra_savedatasize, 4);
-                    if (ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize) !=
-                        stored_extra_checksum) {
+                if (memcard_extra_savedata != NULL) {
+                    // ORIG_BUG: the extra data checksum is computed, but the main checksum is compared again.
+                    ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
+                    if (checksum != stored_checksum) {
                         memcard_loadcorrupt = 1;
                         saveload_autosave = -1;
                     }
                 }
-                if (memcard_loadcorrupt == 0 && memcard_savedata != NULL) {
+                if (memcard_loadcorrupt == 0) {
                     memmove(memcard_savedata, memcard_savedatabuffer, memcard_savedatasize);
-                    if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                        memcard_extra_savedatasize >= 0)
+                    if (memcard_extra_savedata != NULL)
                         memmove(memcard_extra_savedata, memcard_extra_savedatabuffer, memcard_extra_savedatasize);
                     MenuLoadOccurred = 1;
                 }
@@ -2252,12 +2220,12 @@ extern "C" {
         }
 
         if (memcard_autosaveneeded != 0) {
-            memcard_autosaveneeded = 0;
             if (saveload_autosave != -1) {
                 memcard_autosavepredelay = 1.0f;
                 memcard_autosavestarted = 1;
                 memcard_autosaveinprogress = 1;
             }
+            memcard_autosaveneeded = 0;
         } else if (memcard_autosavestarted != 0 && memcard_saveneeded == 0 && memcard_savestarted == 0 &&
                    memcard_autosavepredelay <= 0.0f) {
             memcard_slot = saveload_autosave;
@@ -2278,10 +2246,10 @@ extern "C" {
                 } else {
                     memcard_savefailed = 1;
                     if (saveload_autosave != -1) {
-                        memcard_saveresult_delay = 1.5f;
                         saveload_autosave = -1;
-                        memcard_autosavedisabled = 1;
+                        memcard_saveresult_delay = 1.5f;
                         saveload_autosavedisabled = 1;
+                        memcard_autosavedisabled = 1;
                     }
                     memcard_autosavestarted = 0;
                     memcard_autosaveinprogress = 0;
@@ -2290,7 +2258,7 @@ extern "C" {
         } else {
             if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
                 memcard_savemessage_delay = 1.5f;
-                if (memcard_savedatasize <= 0 || memcard_savedatabuffer == NULL || memcard_savedata == NULL) {
+                if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
                     memcard_saveneeded = 0;
                     memcard_savestarted = 0;
                     memcard_savefailed = 1;
@@ -2298,17 +2266,17 @@ extern "C" {
                 }
                 i32 save_hash = memcard_hashfn != NULL ? memcard_hashfn() : -1;
                 if (memcard_slot != -1) {
-                    if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                        memcard_extra_savedatasize >= 0) {
+                    if (memcard_extra_savedata != NULL) {
                         memmove(memcard_extra_savedatabuffer, memcard_extra_savedata, memcard_extra_savedatasize);
-                        i32 checksum = ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
-                        memcpy(static_cast<u8 *>(memcard_extra_savedatabuffer) + memcard_extra_savedatasize, &checksum,
-                               4);
+                        const i32 checksum = ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
+                        *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_extra_savedatabuffer) +
+                                                 memcard_extra_savedatasize) = checksum;
                         saveloadASSave(SAVESLOTS, memcard_extra_savedatabuffer, memcard_extra_savedatasize + 4, -1);
                     }
                     memmove(memcard_savedatabuffer, memcard_savedata, memcard_savedatasize);
-                    i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
-                    memcpy(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize, &checksum, 4);
+                    const i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
+                    *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize) =
+                        checksum;
                     saveloadASSave(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4, save_hash);
                 }
                 memcard_saveneeded = 0;
@@ -2327,8 +2295,13 @@ extern "C" {
                 memcard_deletefailed = 0;
             }
         } else if (memcard_deletestarted != 0 && saveload_status == 1) {
-            memcard_deletefailed = saveload_error != 0;
-            memcard_deletestarted = 0;
+            if (saveload_error == 0) {
+                memcard_deletefailed = 0;
+                memcard_deletestarted = 0;
+            } else {
+                memcard_deletefailed = 1;
+                memcard_deletestarted = 0;
+            }
         }
         if (memcard_formatme != 0) {
             if (saveload_status == 1 && saveload_cardtype == 2) {
@@ -2354,18 +2327,11 @@ extern "C" {
 
         memcard_slotsused = 0;
         if (saveload_savepresent != 0) {
-            i32 slots = SAVESLOTS;
-            const i32 slot_capacity = sizeof(saveload_slotused) / sizeof(saveload_slotused[0]);
-            if (slots > slot_capacity) {
-                slots = slot_capacity;
-            }
-            i32 used = 0;
-            for (i32 slot = 0; slot < slots; ++slot) {
+            for (i32 slot = 0; slot < SAVESLOTS; ++slot) {
                 if (saveload_slotused[slot] != 0) {
-                    ++used;
+                    ++memcard_slotsused;
                 }
             }
-            memcard_slotsused = used;
         }
     }
 
@@ -2616,18 +2582,17 @@ extern "C" {
 
 f32 TextPrintSubstring(unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour,
                        i32 button_font) {
-    VUFNT *base_font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
     VUFNT *font;
     f32 relative_scale;
     f32 pulse;
-    if (QFont2DButtons == nullptr || button_font == 0) {
-        font = base_font;
-        pulse = 1.0f;
-        relative_scale = 1.0f;
-    } else {
+    if (button_font != 0 && QFont2DButtons != nullptr) {
         font = QFont2DButtons;
         pulse = g_buttonFontScalePulse;
-        relative_scale = base_font->height / QFont2DButtons->height;
+        relative_scale = (SmartTextFont != nullptr ? SmartTextFont : QFont2D)->height / QFont2DButtons->height;
+    } else {
+        font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
+        pulse = 1.0f;
+        relative_scale = 1.0f;
     }
 
     NuQFntSet(font);
@@ -2649,7 +2614,7 @@ extern "C" {
     }
 
     void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32, u32 alignment, u8 red, u8 green,
-                  u8 blue, i32 alpha) {
+                  u8 blue, u8 alpha) {
         text3d_width = 0.0f;
         text3d_height = 0.0f;
         if ((SmartTextFont == NULL && QFont2D == NULL) || text == NULL || text[0] == '\0' || MenuStopDraw != 0)
@@ -2715,10 +2680,14 @@ extern "C" {
                 normal_width = NuQFntPrintLenW(SmartTextFont != NULL ? SmartTextFont : QFont2D, normal_encoded);
             }
             if (normal_width == 0.0f) {
-                button_scale = draw_x_scale;
-                if (ButtonScaleMode == 2) {
+                switch (ButtonScaleMode) {
+                case 2:
                     width = draw_y_scale * width / draw_x_scale;
                     button_scale = draw_y_scale;
+                    break;
+                default:
+                    button_scale = draw_x_scale;
+                    break;
                 }
             } else {
                 draw_x_scale = (width - button_width) / normal_width * draw_x_scale;
@@ -2740,7 +2709,7 @@ extern "C" {
         }
         unsigned char fragment[1024];
         i32 count = 0;
-        bool button_font = false;
+        i32 button_font = 0;
         i32 i = 0;
         do {
             if (decoded[i] == 0)
@@ -2768,15 +2737,17 @@ extern "C" {
                 i += 2;
                 if (count != 0 && colour != current_rgba) {
                     fragment[count] = 0;
-                    x += TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                                            button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+                    if (button_font)
+                        x += TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
+                    else
+                        x += TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
                     count = 0;
                 }
                 current_rgba = colour;
                 continue;
             }
             if (decoded[i] == 0xd4 && decoded[i + 1] >= 0xb1 && decoded[i + 1] <= 0xbf) {
-                if (!button_font && count != 0) {
+                if (!button_font && count > 0) {
                     fragment[count] = 0;
                     x += TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
                     count = 0;
@@ -2784,7 +2755,7 @@ extern "C" {
                 fragment[count++] = decoded[i++];
                 while (static_cast<u8>(decoded[i] - 0x80) <= 0x3f)
                     fragment[count++] = decoded[i++];
-                button_font = true;
+                button_font = 1;
             } else {
                 if (button_font && count > 0) {
                     fragment[count] = 0;
@@ -2794,13 +2765,15 @@ extern "C" {
                 fragment[count++] = decoded[i++];
                 while (static_cast<u8>(decoded[i] - 0x80) <= 0x3f)
                     fragment[count++] = decoded[i++];
-                button_font = false;
+                button_font = 0;
             }
         } while (count < 509);
         if (count != 0) {
             fragment[count] = 0;
-            TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                               button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+            if (!button_font)
+                TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
+            else
+                TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
         }
         NuQFntPopPrintMode();
     }
@@ -2810,8 +2783,8 @@ extern "C" {
         Text3DEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, 128);
     }
 
-    void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u8 alignment, u8 red,
-                   u8 green, u8 blue, i32 alpha) {
+    void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                   u8 green, u8 blue, u8 alpha) {
         if (QFont2DLower == nullptr) {
             return;
         }
@@ -2942,32 +2915,31 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     }
 }
 
+// Punctuation that stays attached to the word before a space.
+static bool IsTrailingPunctuation(u8 ch) {
+    if (ch == '?')
+        return true;
+    if (ch == '!')
+        return true;
+    if (ch == ';')
+        return true;
+    if (ch == ':')
+        return true;
+    return false;
+}
+
 // The break index is a byte offset. Never return a UTF-8 continuation byte.
 i32 FindNextBreak(unsigned char *text, i32 index) {
     i32 length = NuStrLen(reinterpret_cast<char *>(text));
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    u8 ch = text[index];
-    if (ch == ' ') {
-        u8 next = text[index + 1];
-        if (next == '?')
-            goto begin_scan;
-        if (next == '!')
-            goto begin_scan;
-        if (next == ';')
-            goto begin_scan;
-        if (next == ':')
-            goto begin_scan;
+    if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
+        (text[index] == '.' && text[index + 1] != '.'))
         return index;
-    } else if (ch == '.') {
-        if (text[index + 1] != '.')
-            return index;
-    } else if (static_cast<u8>(ch - ',') <= 1) {
+    if (text[index] == ',' || text[index] == '-')
         return index;
-    }
 
-begin_scan:
     i32 count = 20;
     do {
         ++index;
@@ -2975,25 +2947,12 @@ begin_scan:
             return length;
         while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
             ++index;
-        ch = text[index];
-        if (ch == ' ') {
-            u8 next = text[index + 1];
-            if (next == '?')
-                goto continue_scan;
-            if (next == '!')
-                goto continue_scan;
-            if (next == ';')
-                goto continue_scan;
-            if (next == ':')
-                goto continue_scan;
+        if (text[index] == ' ' && !IsTrailingPunctuation(text[index + 1]))
             return index;
-        } else if (ch == '.') {
-            if (text[index + 1] != '.')
-                return index;
-        } else if (static_cast<u8>(ch - ',') <= 1) {
+        if (text[index] == '.' && text[index + 1] != '.')
             return index;
-        }
-    continue_scan:;
+        if (text[index] == ',' || text[index] == '-')
+            return index;
     } while (--count != 0);
 
     if (text[index] == '~') {
@@ -3009,32 +2968,31 @@ i32 FindNearestBreak(unsigned char *text, i32 index) {
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    if (IsTextBreak(text, index))
-        return index;
+    if (!IsTextBreak(text, index)) {
+        i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
+        i32 backward = index;
+        i32 forward = index;
+        i32 count = 20;
+        do {
+            forward += forward < length;
+            while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
+                ++forward;
+            backward -= backward > 0;
+            while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
+                --backward;
 
-    i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
-    i32 backward = index;
-    i32 forward = index;
-    i32 count = 20;
-    do {
-        forward += forward < length;
-        while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
-            ++forward;
-        backward -= backward > 0;
-        while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
-            --backward;
+            if (IsTextBreak(text, forward))
+                return forward;
+            if (IsTextBreak(text, backward))
+                return backward;
+        } while (--count != 0);
 
-        if (IsTextBreak(text, forward))
-            return forward;
-        if (IsTextBreak(text, backward))
-            return backward;
-    } while (--count != 0);
-
-    if (text[index] == '~') {
-        if (index > 0 && text[index - 1] == '~')
-            index -= 1;
-    } else if (index > 0 && text[index - 1] == '~' && index != 1) {
-        index -= text[index - 2] != '~';
+        if (text[index] == '~') {
+            if (index > 0 && text[index - 1] == '~')
+                index -= 1;
+        } else if (index > 0 && text[index - 1] == '~' && index != 1) {
+            index -= text[index - 2] != '~';
+        }
     }
     return index;
 }
@@ -3197,11 +3155,9 @@ extern "C" {
             bool constrained = false;
             if (max_lines > 8)
                 max_lines = 8;
-            if (max_lines > 0) {
-                if (max_lines <= last_line) {
-                    last_line = max_lines - 1;
-                    constrained = true;
-                }
+            if (max_lines > 0 && max_lines <= last_line) {
+                last_line = max_lines - 1;
+                constrained = true;
             }
             const i32 characters = NuStrLenU(decoded);
             const i32 bytes = NuStrLen(reinterpret_cast<char *>(decoded));
@@ -3251,7 +3207,7 @@ extern "C" {
                             while (decoded[end] == ' ')
                                 --end;
                         }
-                        while (decoded[begin] == '-' || decoded[begin] == ' ' || decoded[begin] == '.' ||
+                        while (decoded[begin] == ' ' || decoded[begin] == '-' || decoded[begin] == '.' ||
                                decoded[begin] == ',')
                             ++begin;
                         i32 length = end - begin + 1;
@@ -3322,11 +3278,11 @@ extern "C" {
             }
             if (last_line != 0)
                 last_line -= lines[last_line][0] == '\0';
-            if (available_width < width) {
+            if (available_width >= width) {
+                smarttextex_longestwidth = width;
+            } else {
                 smarttextex_longestwidth = available_width;
                 draw_x_scale = (available_width / width) * draw_x_scale;
-            } else {
-                smarttextex_longestwidth = width;
             }
             if (box != NULL) {
                 NuQFntSetScale(SmartTextFont != NULL ? SmartTextFont : QFont2D, draw_x_scale, y_scale);
@@ -3876,13 +3832,13 @@ extern "C" {
         }
     }
 
-    void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u32 red,
-                         u32 green, u32 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw,
+    void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                         u8 green, u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw,
                          u32 alpha) {
         SmartTextEx2(text, x - x_scale * 0.007f, y - y_scale * 0.01f, z, x_scale, y_scale, z_scale, alignment, 0, 0, 0,
                      max_width, max_lines, message_box, suppress_draw, alpha);
-        SmartTextEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red & 0xff, green & 0xff, blue & 0xff,
-                    max_width, max_lines, message_box, suppress_draw, alpha);
+        SmartTextEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, max_width, max_lines,
+                    message_box, suppress_draw, alpha);
     }
 
     void SmartTextSetFWNMode(i32 mode) {
@@ -3962,32 +3918,18 @@ extern "C" void SetQFont2D(void) {
 
 i32 SplitTextFindNextWS(unsigned char *text, i32 position) {
     unsigned char character = text[position];
-check_character:
-    if (character == ' ') {
-        const unsigned char next = text[position + 1];
-        if (next == '?')
-            goto next_character;
-        if (next == '!')
-            goto next_character;
-        if (next == ';')
-            goto next_character;
-        if (next == ':')
-            goto next_character;
-        return position;
+    for (;;) {
+        if (character == ' ') {
+            if (!IsTrailingPunctuation(text[position + 1]))
+                return position;
+        } else if (character == '\0' || (character == '\\' && text[position + 1] == 'n')) {
+            return position;
+        }
+        do {
+            ++position;
+            character = text[position];
+        } while (static_cast<u8>(character - 0x80) <= 0x3f);
     }
-    if (character == '\0') {
-        return position;
-    }
-    if (character == '\\' && text[position + 1] == 'n') {
-        return position;
-    }
-
-next_character:
-    do {
-        ++position;
-        character = text[position];
-    } while (static_cast<u8>(character - 0x80) <= 0x3f);
-    goto check_character;
 }
 
 extern "C" {
@@ -4151,7 +4093,7 @@ extern "C" {
             QFont2DButtons = static_cast<VUFNT *>(NuQFntLoadPtr(path, name, 4, render_plane, buf, buf_end));
             if (QFont2DButtons != nullptr) {
                 FixUpButtonsInFont(QFont2D, QFont2DButtons);
-                QFont2DButtons->baseline = QFont2DButtons->height / QFont2D->height * QFont2D->baseline;
+                QFont2DButtons->baseline = QFont2D->baseline * (QFont2DButtons->height / QFont2D->height);
             }
         }
         return QFont2DButtons;

@@ -14,6 +14,9 @@ namespace {
     constexpr i32 kMaxShadowJoints = 16;
 } // namespace
 
+f32 DEACTIVATEDTIME = 8.0f;
+i32 CHARSHADOWS_ON = 1;
+
 void CharShadows_Draw() {
     NUVEC position;
     if (CHARSHADOWS_ON == 0) {
@@ -38,7 +41,7 @@ void CharShadows_Draw() {
                 continue;
             }
 
-            PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+            GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
             i32 alpha = config->blob_shadow_alpha;
             if (alpha == 0xff) {
                 alpha = static_cast<u8>(WORLD->current_level->blob_shadow_alpha);
@@ -96,8 +99,8 @@ void CharShadows_Update() {
             continue;
         }
 
-        PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-        const u16 shadow_joint_mask = config->shadow_joint_mask;
+        GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+        const u16 shadow_joint_mask = config->shadow_locators;
         if (shadow_joint_mask == 0 || object->apiobj.model_draw_result == 0 ||
             (CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_DISABLE_BLOB_SHADOW) != 0 ||
             object->shadow_opacity <= 0.0f) {

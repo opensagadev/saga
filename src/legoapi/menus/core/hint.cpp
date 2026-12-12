@@ -288,27 +288,31 @@
 #include "legoapi/menus/core/hint.h"
 #include "legoapi/world/levels/episodeV.h"
 
-i32 only_process_this_hint_id = -1;
-f32 ICONXPOS_VIRTUALS = -0.61500001f;
-f32 ICONYPOS_VIRTUALS = 0.47f;
-f32 ICONYPOS_TOUCHYFEELY = -0.699999988f;
+i32 HINTS_ON = 1;
+
+i32 LEGOHINT_SHOOTCAMERAS = -1;
+i32 LEGOHINT_PUSHBLOCKS = -1;
+i32 LEGOHINT_BUILD = -1;
+i32 LEGOHINT_GRAPPLE = -1;
+i32 LEGOHINT_FREEPLAYTOGGLE = -1;
+
 f32 AlphaBlendTime = 1.0f;
+f32 ICONYPOS_TOUCHYFEELY = -0.699999988f;
+f32 ICONYPOS_VIRTUALS = 0.47f;
+f32 ICONXPOS_VIRTUALS = -0.61500001f;
+i32 only_process_this_hint_id = -1;
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
-HintVectorTransition hintIconPos;
-HintScalarTransition hintIconScale;
-HintScalarTransition hintYPop;
+HINTSYS_s hintsys = {};
+MechTouchColourAnimation hintIconPos;
+MechTouchUIAnimation hintIconScale;
+MechTouchUIAnimation hintYPop;
 f32 ICONXPOS_TOUCHYFEELY = -ICONX;
-i32 Tilt_UpdateHint(HINT_s *) {
-    return 0;
-}
-
 // Each control mode retains its own requested and interpolated hint row.
 
-HINTUIBUTTON_s *hintUIButton = NULL;
+MechHintUIButton *hintUIButton = NULL;
 f32 (*Hint_AlphaTargetFn)();
-i32 (*Hub_PanelBusyFn)();
 
 #include "legoapi/menus/core/gamehint_types.h"
 
@@ -334,12 +338,9 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -373,14 +374,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -397,27 +392,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 
 #ifndef ANDROID
@@ -435,24 +414,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -481,7 +442,6 @@ DECOMP_ASSERT(sizeof(api_aiactiondefs) == 0x294, "API action registry size");
 DECOMP_ASSERT(sizeof(api_aiconditiondefs) == 0x258, "API condition registry size");
 
 extern "C" {
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 struct eduimenu_s;
@@ -512,7 +472,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 void *GetHintFromUIButton() {
-    return hintUIButton != NULL ? hintUIButton->field_0x78 : NULL;
+    return hintUIButton != NULL ? hintUIButton->active_hint : NULL;
 }
 
 void Hint_ExpandButtons(char *input, char *output) {
@@ -531,7 +491,7 @@ void Hint_ExpandButtons(char *input, char *output) {
 
         token[0] = '[';
         i32 token_length = 1;
-        while (input[token_length] != ']' && input[token_length] != '\0') {
+        while (input[token_length] != '\0' && input[token_length] != ']') {
             token[token_length] = input[token_length];
             ++token_length;
         }
@@ -543,11 +503,9 @@ void Hint_ExpandButtons(char *input, char *output) {
             token_length = NuStrLen(token);
             if (token_length > 0) {
                 if (Text_ExpandButtonString(token, expanded) != 0) {
-                    char *character = expanded;
-                    while (*character != '\0') {
+                    for (char *character = expanded; *character != '\0'; ++character) {
                         *output = *character;
                         output[1] = '\0';
-                        ++character;
                         ++output;
                     }
                     NuStrCat(output, expanded);
@@ -628,15 +586,15 @@ void initHintSys() {
     hintsys.active_hint = NULL;
     MechHintUIButton *button = new MechHintUIButton();
     button->UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[3]);
-    button->alpha = 0.0f;
-    button->alpha_to = 0.0f;
+    button->alpha.value = 0.0f;
+    button->alpha.to = 0.0f;
     button->slide = -1.5f;
     button->visible = 0;
     button->slide_to = -1.5f;
     button->pulse_active = 0;
     button->slide_elapsed = button->slide_duration;
-    hintUIButton = reinterpret_cast<HINTUIBUTTON_s *>(button);
-    button->alpha_elapsed = button->alpha_duration;
+    hintUIButton = button;
+    button->alpha.elapsed = button->alpha.duration;
     MechSystems::Get()->TouchUI().AddUIElement(*button);
 }
 
@@ -648,6 +606,32 @@ void RegisterWithHintSys(void (*update_fn)(HINT_s *, i32), HINT_s *hints, u32 *s
     initHintSys();
 }
 
+// Retracts the hint button and queues the next hint (NULL hides it): the slide
+// and fade animations restart from their current values.
+static inline void HintButton_SwitchTo(MechHintUIButton *button, HINT_s *hint) {
+    if (button->active_hint != hint) {
+        const f32 blend_time = AlphaBlendTime;
+        button->pending_hint = hint;
+        const f32 position = *button->slide_target;
+        f32 *alpha = button->alpha.target;
+        button->slide_to = -1.5f;
+        button->slide_elapsed = 0.0f;
+        button->slide_delay = 0.0f;
+        button->slide_from = position;
+        if (hint == NULL) {
+            button->active_hint = NULL;
+        }
+        button->slide_duration = blend_time;
+        const f32 alpha_value = *alpha;
+        button->pulse_active = 0;
+        button->alpha.to = 0.0f;
+        button->alpha.elapsed = 0.0f;
+        button->alpha.delay = 0.0f;
+        button->alpha.from = alpha_value;
+        button->alpha.duration = blend_time;
+    }
+}
+
 void Hint_CancelCurrent() {
     HINT_s *hint = hintsys.active_hint;
     if (hint != NULL) {
@@ -655,26 +639,8 @@ void Hint_CancelCurrent() {
             hintsys.display_elapsed = hint->display_duration - 0.5f;
         hint->field_0x20 = 0.0f;
     }
-    HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL) {
-        const f32 blend_time = AlphaBlendTime;
-        button->field_0x7c = NULL;
-        const f32 position = *button->field_0x84;
-        f32 *alpha = button->field_0x40;
-        button->field_0x8c = -1.5f;
-        button->field_0x90 = 0.0f;
-        button->field_0x98 = 0.0f;
-        button->field_0x88 = position;
-        button->field_0x78 = NULL;
-        button->field_0x94 = blend_time;
-        const f32 alpha_value = *alpha;
-        button->field_0xa0 = 0;
-        button->field_0x48 = 0.0f;
-        button->field_0x4c = 0.0f;
-        button->field_0x54 = 0.0f;
-        button->field_0x44 = alpha_value;
-        button->field_0x50 = blend_time;
-    }
+    MechHintUIButton *button = hintUIButton;
+    HintButton_SwitchTo(button, NULL);
 }
 
 void Hint_Reset() {
@@ -691,48 +657,27 @@ void Hint_Reset() {
     hintsys.state = 2;
     hintsys.current_hint = 0;
 
-    HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL) {
-        f32 alpha_blend_time = AlphaBlendTime;
-        button->field_0x7c = 0;
-        f32 field_0x84 = *button->field_0x84;
-        f32 *field_0x40 = button->field_0x40;
-        button->field_0x8c = -1.5f;
-        button->field_0x90 = 0.0f;
-        button->field_0x98 = 0.0f;
-        button->field_0x88 = field_0x84;
-        button->field_0x78 = NULL;
-        button->field_0x94 = alpha_blend_time;
-        f32 field_0x40_value = *field_0x40;
-        button->field_0xa0 = 0;
-        button->field_0x48 = 0.0f;
-        button->field_0x4c = 0.0f;
-        button->field_0x54 = 0.0f;
-        button->field_0x44 = field_0x40_value;
-        button->field_0x50 = alpha_blend_time;
-    }
+    MechHintUIButton *button = hintUIButton;
+    HintButton_SwitchTo(button, NULL);
 
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
 }
 
 void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
     HINT_s *hint = hintsys.hints;
-    if (hint == NULL || hint->control_mode_ids[0] == -1) {
+    if (hint == NULL) {
         return;
     }
 
-    i32 control_mode = MechInputTouchSystem::s_baseControlMode;
-    while (hint->control_mode_ids[control_mode] != hint_id) {
-        hint++;
-        if (hint->control_mode_ids[0] == -1) {
+    for (; hint->control_mode_ids[0] != -1; hint++) {
+        if (hint->control_mode_ids[MechInputTouchSystem::s_baseControlMode] == hint_id) {
+            if (reset_completed == 1) {
+                hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 0;
+            }
+            hintsys.current_hint = 0;
             return;
         }
     }
-
-    if (reset_completed == 1) {
-        hint->completion_flags[control_mode] = 0;
-    }
-    hintsys.current_hint = 0;
 }
 
 void Hint_ClearHintsAndDoneFlags() {
@@ -759,33 +704,16 @@ void Hint_SaveBits(i32 hint_id, i32 complete) {
 
 void Hint_SaveGameState(HINT_s *hint) {
     HINT_s *candidate = hintsys.hints;
-    if (candidate == NULL) {
-        return;
-    }
-    if (hintsys.save_bits == NULL) {
-        return;
-    }
-    if (candidate->control_mode_ids[0] == -1) {
+    if (candidate == NULL || hintsys.save_bits == NULL) {
         return;
     }
 
-    const u16 hint_id = static_cast<u16>(hint->control_mode_ids[0]);
-    i32 index = 0;
-    u16 candidate_id = static_cast<u16>(candidate->control_mode_ids[0]);
-    if (candidate_id == hint_id) {
-        goto found;
-    }
-    do {
-        ++candidate;
-        ++index;
-        candidate_id = static_cast<u16>(candidate->control_mode_ids[0]);
-        if (candidate_id == 0xffff) {
+    for (i32 index = 0; candidate->control_mode_ids[0] != -1; ++candidate, ++index) {
+        if (candidate->control_mode_ids[0] == hint->control_mode_ids[0]) {
+            Hint_SaveBits(index, 1);
             return;
         }
-    } while (candidate_id != hint_id);
-
-found:
-    Hint_SaveBits(index, 1);
+    }
 }
 
 void Hint_SetComplete(HINT_s *hint) {
@@ -820,30 +748,12 @@ void Hint_SetComplete(i32 hint_id) {
 void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
     if (hintsys.active_hint != NULL && hintsys.active_hint == hint)
         return;
-    HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL && button->field_0x78 == hint)
+    MechHintUIButton *button = hintUIButton;
+    if (button->active_hint != NULL && button->active_hint == hint)
         return;
     if (hint == NULL) {
         hintsys.active_hint = NULL;
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x50 = blend_time;
-            button->field_0x44 = alpha_value;
-        }
+        HintButton_SwitchTo(button, NULL);
         return;
     }
     if (force == 0) {
@@ -853,50 +763,15 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
             return;
     }
     if ((hint->flags & 8) == 0) {
-        if (button->field_0x78 != hint) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = hint;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        HintButton_SwitchTo(button, hint);
     } else {
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        HintButton_SwitchTo(button, NULL);
         hintsys.active_hint = hint;
         if (hint->on_display != NULL)
             hint->on_display(hint);
     }
     hintsys.current_hint = 0;
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
     if (force == 0 && (hint->flags & 1) != 0) {
         hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 1;
         Hint_SaveGameState(hint);
@@ -907,7 +782,7 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
     } while (state == hintsys.state);
     hintsys.state = static_cast<u8>(state);
     hint->field_0x20 = hint->repeat_delay;
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
 }
 
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
@@ -915,26 +790,8 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
         hintsys.active_hint->control_mode_ids[MechInputTouchSystem::s_baseControlMode] == hint_id)
         return;
     if (hint_id < 0 || TTab[hint_id] == NULL) {
-        HINTUIBUTTON_s *button = hintUIButton;
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        MechHintUIButton *button = hintUIButton;
+        HintButton_SwitchTo(button, NULL);
         return;
     }
     HINT_s *hint = Hint_FindHint(hint_id);
@@ -944,43 +801,30 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
 
 void Hint_SaveAllGameState() {
     HINT_s *hint = hintsys.hints;
-    if (hint == NULL) {
-        return;
-    }
-    u32 *save_bits = hintsys.save_bits;
-    if (save_bits == NULL || hint->control_mode_ids[0] == -1) {
+    if (hint == NULL || hintsys.save_bits == NULL || hint->control_mode_ids[0] == -1) {
         return;
     }
 
-    i32 index = 0;
-    const i32 control_mode = MechInputTouchSystem::s_baseControlMode;
-    do {
-        if (hint->completion_flags[control_mode] != 0) {
+    for (i32 index = 0; hint->control_mode_ids[0] != -1; ++index, ++hint) {
+        if (hint->completion_flags[MechInputTouchSystem::s_baseControlMode] != 0) {
             Hint_SaveBits(index, 1);
         } else {
             Hint_SaveBits(index, 0);
         }
-        ++hint;
-        ++index;
-    } while (hint->control_mode_ids[0] != -1);
+    }
 }
 
 void Hint_LoadAllGameState() {
-    HINTSYS_s *system = &hintsys;
-    HINT_s *hint = system->hints;
-    if (hint == NULL || system->save_bits == NULL || hint->control_mode_ids[0] == -1) {
+    HINT_s *hint = hintsys.hints;
+    if (hint == NULL || hintsys.save_bits == NULL || hint->control_mode_ids[0] == -1) {
         return;
     }
 
-    for (i32 index = 0; (index >> 5) < system->save_bit_count; ++index) {
-        if (HINT_COMPLETE(index) == 0) {
-            hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 0;
-        } else {
+    for (i32 index = 0; (index >> 5) < hintsys.save_bit_count && hint->control_mode_ids[0] != -1; ++index, ++hint) {
+        if (HINT_COMPLETE(index)) {
             hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 1;
-        }
-        ++hint;
-        if (hint->control_mode_ids[0] == -1) {
-            return;
+        } else {
+            hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 0;
         }
     }
 }
@@ -989,9 +833,9 @@ void Hint_Process(float elapsed) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     const i32 only_hint = only_process_this_hint_id;
     only_process_this_hint_id = -1;
-    hintIconPos.Update(elapsed);
-    hintIconScale.Update(elapsed);
-    hintYPop.Update(elapsed);
+    hintIconPos.Process(elapsed);
+    hintIconScale.Process(elapsed);
+    hintYPop.Process(elapsed);
     if (hintsys.hints == NULL)
         return;
 
@@ -1004,7 +848,7 @@ void Hint_Process(float elapsed) {
         available = false;
     else if (Mission_Active(NULL) != NULL)
         available = false;
-    if (hintUIButton->field_0x78 != NULL || hintUIButton->field_0x7c != NULL)
+    if (hintUIButton->active_hint != NULL || hintUIButton->pending_hint != NULL)
         available = false;
 
     for (HINT_s *hint = hintsys.hints; hint->control_mode_ids[0] != -1; ++hint) {
@@ -1014,8 +858,8 @@ void Hint_Process(float elapsed) {
             continue;
         const i32 control_mode = MechInputTouchSystem::s_baseControlMode;
         const i32 id = hint->control_mode_ids[control_mode];
-        if (id == -1 || TTab[id] == NULL || !available || hintUIButton->field_0x78 != NULL ||
-            hintUIButton->field_0x7c != NULL || hintsys.active_hint != NULL ||
+        if (id == -1 || TTab[id] == NULL || !available || hintUIButton->active_hint != NULL ||
+            hintUIButton->pending_hint != NULL || hintsys.active_hint != NULL ||
             hint->completion_flags[control_mode] != 0 || hint->availability_fn == NULL)
             continue;
         if (hint->availability_fn(hint) == 0 || hint->field_0x20 > 0.0f ||
@@ -1039,16 +883,5 @@ void Hint_Process(float elapsed) {
 void Hint_Draw(i32 viewport) {
     if (hintsys.active_hint != NULL && hintsys.update_fn != NULL)
         hintsys.update_fn(hintsys.active_hint, viewport);
-}
-
-// GameThingManager D1 dtor @0x4e8a80 clears the global before destruction.
-GameThingManager::~GameThingManager() {
-    theGameThings = NULL;
-}
-
-// GameThingManager::GameThingManager @0x4e8b00: stores the object in
-// theGameThings (the vptr switch to the derived vtable is compiler-generated).
-GameThingManager::GameThingManager(i32 max_things) : ThingManager(max_things) {
-    theGameThings = this;
 }
 

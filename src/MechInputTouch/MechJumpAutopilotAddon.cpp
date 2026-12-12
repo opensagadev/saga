@@ -13,10 +13,7 @@ HashedKey MechJumpAutoPilotAddon::s_hashId("MechJumpAutopilotAddon", HashedKey::
 void MechJumpAutoPilotAddon::AnalyseJumpTrajectory() {
     float y = field_44.y;
     float limit = field_24.y - 2.0f;
-    if (y < limit || state == 2)
-        goto finish;
-
-    {
+    if (!(y < limit) && state != 2) {
         float vy = field_54.y;
         float z = field_44.z;
         float x = field_44.x;
@@ -25,9 +22,9 @@ void MechJumpAutoPilotAddon::AnalyseJumpTrajectory() {
                 break;
 
             VuVec next;
-            next.x = x + field_54.x * 0.1f;
-            next.z = z + field_54.z * 0.1f;
             next.y = y + vy * 0.1f;
+            next.z = z + field_54.z * 0.1f;
+            next.x = x + field_54.x * 0.1f;
             LookForBottomInt(next);
             LookForTerrInt(next);
 
@@ -45,7 +42,6 @@ void MechJumpAutoPilotAddon::AnalyseJumpTrajectory() {
                 break;
         }
     }
-finish:
     if (limit > y || state == 2)
         state = 2;
 }
@@ -65,9 +61,9 @@ void MechJumpAutoPilotAddon::CalculateModifiedJumpTrajectory() {
     const float vx = field_34.x * time;
     const float vz = field_34.z * time;
     speed_scale = ((dx * dx + dz * dz) * 0.5f) / (vx * vx + vz * vz);
-    if (!(speed_scale < 1.0f) && !(character->jump_input_flags & 0x10)) {
+    if (!(speed_scale < 1.0f) && !character->touch_jump) {
         speed_scale = 1.0f;
-        character->jump_input_flags |= 0x10;
+        character->touch_jump = 1;
         state = 6;
         return;
     }
@@ -100,21 +96,17 @@ void MechJumpAutoPilotAddon::LookForLandingPoint() {
         field_9d = false;
         if (LookForLandingSpotAroundPoint(field_74))
             state = 3;
-    } else if (field_9c != 0) {
+        return;
+    }
+    if (field_9c != 0) {
         field_9c = false;
-        if (!LookForLandingSpotAroundPoint(field_64)) {
-            state = 5;
+        if (LookForLandingSpotAroundPoint(field_64)) {
+            state = 3;
             return;
         }
-        state = 3;
-        return;
-    } else {
-        state = 5;
     }
+    state = 5;
 }
-
-// Retail stores each better landing spot as one unaligned four-float vector.
-typedef f32 LandingSpotVec4 __attribute__((vector_size(16), aligned(4)));
 
 bool MechJumpAutoPilotAddon::LookForLandingSpotAroundPoint(VuVec const &point) {
     // The centre is probed first, followed by eight directions at 45 degree
@@ -145,18 +137,21 @@ bool MechJumpAutoPilotAddon::LookForLandingSpotAroundPoint(VuVec const &point) {
         origin.z = point.z + offset.z;
         origin.y = field_24.y + ray_offset;
         if (GameRayCast(&origin.xyz, &ray.xyz, 0.0f, 0)) {
+            // ORIG_BUG: hit.w is never set, so the stored landing spot's w is uninitialised.
             VuVec hit;
             hit.x = origin.x + ray.x;
             hit.z = origin.z + ray.z;
             hit.y = origin.y + ray.y;
-            hit.w = 0.0f;
             const f32 dx = hit.x - field_24.x;
             const f32 dz = hit.z - field_24.z;
             const f32 dy = hit.y - field_24.y + 0.1f;
             const f32 score = dy * (dx * dx + dz * dz);
             if (score > best_score) {
                 best_score = score;
-                *reinterpret_cast<LandingSpotVec4 *>(&field_84) = (LandingSpotVec4){hit.x, hit.y, hit.z, hit.w};
+                field_84.x = hit.x;
+                field_84.y = hit.y;
+                field_84.z = hit.z;
+                field_84.w = hit.w;
             }
             found = true;
         }
@@ -186,9 +181,10 @@ void MechJumpAutoPilotAddon::LookForTerrInt(VuVec const &point) {
 }
 
 MechJumpAutoPilotAddon::MechJumpAutoPilotAddon(MechObjectInterface &object)
-    : MechAddon(object, s_hashId.value), character(object.GetCharacterObject()), state(0), elapsed_time(0.0f),
-      speed_scale(1.0f), started(false) {
-    character->jump_input_flags &= ~0x10;
+    : MechAddon(object, s_hashId), character(object.GetCharacterObject()), state(0), speed_scale(1.0f),
+      started(false) {
+    elapsed_time = 0.0f;
+    character->touch_jump = 0;
 }
 
 void MechJumpAutoPilotAddon::ModifyJump() {
@@ -273,5 +269,5 @@ void MechJumpAutoPilotAddon::Recalculate() {
 }
 
 MechJumpAutoPilotAddon::~MechJumpAutoPilotAddon() {
-    character->jump_input_flags &= ~0x10;
+    character->touch_jump = 0;
 }

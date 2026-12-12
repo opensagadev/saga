@@ -36,7 +36,7 @@
 static volatile i32 renderThreadCS;
 static i32 renderThreadIsLocked;
 pthread_t g_renderThread;
-thread_local i32 gt_currentThreadId = -1;
+extern thread_local i32 gt_currentThreadId;
 
 // Original file-static double buffers (bss 0x119db.. / 0x119fd..).
 static nurenderscene_s sceneParameters_safe[16];
@@ -50,8 +50,8 @@ static i32 nuspecial_vertex_noffsets_safe;
 
 f32 nuvec4_one[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
-i32 global_frame_count = 0;
-i32 global_frame_count_paused = 0;
+extern i32 global_frame_count;
+extern i32 global_frame_count_paused;
 
 void NuRenderThreadCreate(void) {
     NuIOS_InitRenderThread();
@@ -158,6 +158,7 @@ void NuIOS_CopyBackbufferToTexture(nunativetex_s *texture, bool) {
 // optional backbuffer copy-back into a texture. Finishes with Draw2D, the
 // post-effect end and the frame bookkeeping/tail state resets.
 i32 renderThread_processRenderScenes(void) {
+    i32 i;
     static f32 times[4];
     bool drew = false;
 
@@ -192,7 +193,7 @@ i32 renderThread_processRenderScenes(void) {
     glBindFramebuffer(GL_FRAMEBUFFER, g_currentFramebuffer);
     glViewport(0, 0, g_backingWidth, g_backingHeight);
 
-    for (i32 i = 0; i < sceneParametersCount_safe; i++) {
+    for (i = 0; i < sceneParametersCount_safe; i++) {
         nurenderscene_s &scn = sceneParameters_safe[i];
 
         if (scn.clear_flags != 0) {
@@ -226,7 +227,9 @@ i32 renderThread_processRenderScenes(void) {
     memcpy(g_renderContext_kTint, nuvec4_one, sizeof(g_renderContext_kTint));
     NuShaderManagerSetfv(0x44, nuvec4_one);
 
-    f32 cpu_max_ms = cpu_ms < 0.0f ? 0.0f : cpu_ms;
+    if (cpu_ms < 0.0f) {
+        cpu_ms = 0.0f;
+    }
     NuTimeBarSlotReset(-1, 1);
     NuTimeBarSlotSet(-1, 1, (i32)(g_renderContext_gpuTime * 1000000.0f));
     NuTimeBarSlotSetName(-1, 1, "GPU(TOTAL)");
@@ -237,7 +240,7 @@ i32 renderThread_processRenderScenes(void) {
     NuTimeBarSlotSet(-1, 2, (i32)(g_renderContext_3dTime * 1000000.0f));
     NuTimeBarSlotSetName(-1, 2, "GPU(3D)");
     NuTimeBarSlotReset(-1, 0);
-    NuTimeBarSlotSet(-1, 0, (i32)(cpu_max_ms * 1000000.0f));
+    NuTimeBarSlotSet(-1, 0, (i32)(cpu_ms * 1000000.0f));
     NuTimeBarSlotSetName(-1, 0, "CPUs(max)");
 
     renderThreadIsLocked--;

@@ -12,6 +12,7 @@ i32 StartFallLand(GameObject_s *object, i32 action);
 struct GameObject_s;
 struct nuvec_s;
 extern f32 SLAMJUMPSPEED;
+extern f32 SLAMGRAVITY;
 extern i32 DoubleJump_JediSlam;
 i32 Slam_Start(GameObject_s *object, f32 speed);
 i32 StartBackFlip(GameObject_s *object);

@@ -49,16 +49,16 @@ static void Plugs_Reset(void *world_ptr, void *, void *progress_ptr) {
     PLUG *plug_ptr = world->plug_sys->plugs;
     for (i32 index = 0; index < world->plug_sys->count; ++index, ++plug_ptr) {
         PLUG &plug = *plug_ptr;
-        plug.flags = static_cast<u8>((plug.flags | PLUG_FLAG_ACTIVE | PLUG_FLAG_VISIBLE) & ~PLUG_FLAG_PLUGGED);
+        plug.active = 1;
+        plug.visible = 1;
+        plug.plugged = 0;
         if (progress != NULL && !(index > 31)) {
 
             const u32 bit = 1u << index;
-            plug.flags = static_cast<u8>((plug.flags & ~(PLUG_FLAG_VISIBLE | PLUG_FLAG_PLUGGED)) |
-                                         ((progress->visible_mask[0] & bit) != 0 ? PLUG_FLAG_VISIBLE : 0));
-            plug.flags = static_cast<u8>((plug.flags & ~PLUG_FLAG_ACTIVE) |
-                                         ((progress->active_mask[0] & bit) != 0 ? PLUG_FLAG_ACTIVE : 0));
+            plug.visible = (progress->visible_mask[0] & bit) != 0;
+            plug.active = (progress->active_mask[0] & bit) != 0;
             if ((progress->plugged_mask[0] & bit) != 0) {
-                plug.flags |= PLUG_FLAG_PLUGGED;
+                plug.plugged = 1;
             }
         }
     }
@@ -84,8 +84,7 @@ static char *Plug_GetGizmoName(GIZMO *gizmo) {
 
 static i32 Plug_GetOutput(GIZMO *gizmo, i32, i32) {
     PLUG *plug = static_cast<PLUG *>(gizmo->object);
-    return (plug->flags & (PLUG_FLAG_ACTIVE | PLUG_FLAG_VISIBLE | PLUG_FLAG_PLUGGED)) ==
-           (PLUG_FLAG_ACTIVE | PLUG_FLAG_VISIBLE | PLUG_FLAG_PLUGGED);
+    return plug->active && plug->visible && plug->plugged;
 }
 
 static char *Plug_GetOutputName(GIZMO *, i32) {
@@ -102,18 +101,17 @@ static NUVEC *Plug_GetPos(GIZMO *gizmo) {
 
 static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    PLUGSYS plug_sys;
     world->plug_sys = NULL;
-    if (world->current_level->max_plugs == 0) {
-        return NULL;
+    if (world->current_level->max_plugs != 0) {
+        memset(&plug_sys, 0, sizeof(plug_sys));
+        world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
+        plug_sys.plugs = static_cast<PLUG *>(world->giz_buffer.void_ptr);
+        world->giz_buffer.addr += world->current_level->max_plugs * sizeof(PLUG);
+        world->plug_sys = static_cast<PLUGSYS *>(world->giz_buffer.void_ptr);
+        world->giz_buffer.addr += sizeof(PLUGSYS);
+        *world->plug_sys = plug_sys;
     }
-
-    world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
-    PLUG *plugs = static_cast<PLUG *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr += world->current_level->max_plugs * sizeof(PLUG);
-    world->plug_sys = static_cast<PLUGSYS *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr += sizeof(PLUGSYS);
-    world->plug_sys->plugs = plugs;
-    world->plug_sys->count = 0;
     return world->plug_sys;
 }
 
@@ -183,13 +181,13 @@ static void Plugs_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
     for (i32 index = 0; index < world->plug_sys->count && index != 32; ++index, ++plug) {
         const i32 word = index >> 5;
         const u32 bit = 1u << (index & 31);
-        if ((plug->flags & PLUG_FLAG_VISIBLE) == 0) {
+        if (!plug->visible) {
             progress->visible_mask[word] &= ~bit;
         }
-        if ((plug->flags & PLUG_FLAG_ACTIVE) == 0) {
+        if (!plug->active) {
             progress->active_mask[word] &= ~bit;
         }
-        if ((plug->flags & PLUG_FLAG_PLUGGED) != 0) {
+        if (plug->plugged) {
             // This is how the original encodes the state, despite having a
             // separately initialized plugged mask in the progress record.
             progress->active_mask[word] |= bit;
@@ -204,7 +202,7 @@ PLUG *Plug_FindNearest(PLUGSYS *system, NUVEC *position, f32 *distance_squared, 
     if (system != NULL) {
         PLUG *plug = system->plugs;
         for (i32 index = 0; index < system->count; ++index, ++plug) {
-            if (!(only_unplugged == 0 || (plug->flags & PLUG_FLAG_PLUGGED) == 0))
+            if (!(only_unplugged == 0 || !plug->plugged))
                 continue;
             const f32 distance = NuVecDistSqr(position, &plug->position, NULL);
             if (!(distance < nearest_distance))

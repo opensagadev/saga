@@ -51,7 +51,7 @@ typedef struct apicharactersys_s {
     APICHARACTERMODEL *models;               // 0x18
     i16 *playermodelids;                     // 0x1c
     CHARACTERDATA *char_data;                // 0x20
-    ANIMLIST_s *animations;                  // 0x24
+    LOADEDANIM_s *animations;                // 0x24
     i32 area_animation_count;                // 0x28
     i32 loaded_animation_count;              // 0x2c
     i32 animation_load_attempts;             // 0x30
@@ -69,7 +69,7 @@ typedef struct playerstart_s {
     i16 angle;                  // 0x0c
 } PLAYERSTARTENTRY;
 
-extern PLAYERSTARTENTRY PlayerStart[8];
+extern PLAYERSTARTENTRY PlayerStart[];
 
 // ---- Globals used by Players_Init ----
 
@@ -78,29 +78,29 @@ extern i32 PLAYERCOUNT;
 extern i32 netclient;
 extern i32 UsePlayerList;
 extern i32 makeplayerlist_freeplay;
-extern i16 PlayerList[8];
+extern i16 PlayerList[];
 extern i32 PlayerID[2];
 extern i32 GAMEDEMO;
 extern i16 Area_PlayerIDList[9];
-extern APICHARACTERMODELLIST_s Area_StoryModelList[52];
-extern PLAYERPROGRESS PlayerProgress[8];
+extern APICHARACTERMODELLIST_s Area_StoryModelList[];
+extern PLAYERPROGRESS PlayerProgress[];
 extern i32 Hub_UsePlayerList;
 extern i32 LevelChangesInArea;
 extern i32 bonusmodearcade;
 extern i32 VehicleArea;
-extern SOCKPOSITION OldPlrSPos[8];
+extern SOCKPOSITION OldPlrSPos[];
 struct BATARANG_s;
 extern BATARANG_s Batarang[];
-extern void *PlayerSuit[8];
-extern u8 PlayerTorpedoCount[8];
-extern COINPACKET CoinPacket[2];
+extern void *PlayerSuit[];
+extern u8 PlayerTorpedoCount[];
+extern COINPACKET CoinPacket[];
 extern u32 BackUpPlayers[];
-extern GizForceLOSState_s GizForceLOSInfo[2];
+extern GizForceLOSState_s GizForceLOSInfo[];
 extern i32 DEFAULT_PLAYERHITPOINTS;
 extern u32 LEGOOBJ_DEFAULTLASTCOIN;
 
 extern APICHARACTERSYS *apicharsys;
-using ANIMREDIRECTFN = i32 (*)(char *, void *, CHARACTERANIM_s *, char *);
+using ANIMREDIRECTFN = i32 (*)(char *, void *, ANIMLIST_s *, char *);
 extern "C" i32 apiloadcharactermodels_append;
 extern i32 apiloadcharactermodels_nopakfile;
 extern "C" void APIObjectRegisterAnimRedirect(ANIMREDIRECTFN fn, void *list, char *directory);
@@ -155,7 +155,7 @@ i32 MakePlayerList(i32 count);
 // ---- Player/gameobject helpers (defined in players.cpp) ----
 
 void DrawOffsetCode(GameObject_s *obj, i32 param);
-extern "C" bool rtlDynamicEnable(i32 id, i32 param);
+extern "C" i32 rtlDynamicEnable(i32 id, i32 param);
 float GetHoverPosY(GameObject_s *obj);
 i32 Player_HasPurpleForce(GameObject_s *obj);
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object);

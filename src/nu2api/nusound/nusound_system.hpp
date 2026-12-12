@@ -4,6 +4,7 @@
 #include "nu2api/nucore/common.h"
 #include "nu2api/nucore/nuelist.hpp"
 #include "nu2api/nucore/numap.hpp"
+#include "nu2api/nucore/nuvector.hpp"
 #include "nu2api/nucore/nuvuvec.hpp"
 #include "nu2api/nusound/nulist.hpp"
 #include "nu2api/nusound/nusound_memorymanager.hpp"
@@ -132,18 +133,34 @@ class NuSoundEffect {
     }
 
   public:
-    virtual bool Initialise();
-    virtual void Shutdown();
-    virtual void Enable();
-    virtual void Disable();
+    virtual bool Initialise() {
+        return true;
+    }
+    virtual void Shutdown() {
+    }
+    virtual void Enable() {
+        this->enabled = true;
+    }
+    virtual void Disable() {
+        this->enabled = false;
+    }
     virtual ~NuSoundEffect();
-    virtual bool AttachVoice(NuSoundVoice *voice);
-    virtual void DetachVoice(NuSoundVoice *voice);
-    virtual void ProcessVoice(NuSoundVoice *voice, f32 frametime);
-    virtual bool AttachBus(NuSoundBus *bus);
-    virtual void DetachBus(NuSoundBus *bus);
-    virtual void ProcessBus(NuSoundBus *bus, f32 frametime);
-    virtual void Process(f32 frametime);
+    virtual bool AttachVoice(NuSoundVoice *) {
+        return true;
+    }
+    virtual void DetachVoice(NuSoundVoice *) {
+    }
+    virtual void ProcessVoice(NuSoundVoice *, f32) {
+    }
+    virtual bool AttachBus(NuSoundBus *) {
+        return false;
+    }
+    virtual void DetachBus(NuSoundBus *) {
+    }
+    virtual void ProcessBus(NuSoundBus *, f32) {
+    }
+    virtual void Process(f32) {
+    }
 };
 
 DECOMP_ASSERT(sizeof(NuSoundEffect) == 0x44, "NuSoundEffect size");
@@ -254,8 +271,10 @@ class NuSoundEffectAttenuation : public NuSoundEffect {
     }
     ~NuSoundEffectAttenuation() override {
     }
-    bool AttachBus(NuSoundBus *bus) override;
-    void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
+    bool AttachBus(NuSoundBus *) override {
+        return true;
+    }
+    inline void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
 };
 
 class NuSoundEffectPitch : public NuSoundEffect {
@@ -296,7 +315,7 @@ class NuSoundEffectRepeat : public NuSoundEffect {
     }
     ~NuSoundEffectRepeat() override {
     }
-    void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
+    inline void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
 };
 
 class NuSoundEffectDoppler : public NuSoundEffect {
@@ -404,20 +423,10 @@ class NuSoundVoiceFactoryAndroid_PCM : public NuSoundVoiceFactory {
 
 class NuSoundVoiceFactoryList {
   public:
-    NuSoundVoiceFactory **factories;
-    u32 length;
-    u32 capacity;
+    NuVector<NuSoundVoiceFactory *> factories;
 
   public:
     NuSoundVoiceFactoryList();
-    ~NuSoundVoiceFactoryList() {
-        length = 0;
-        if (factories != NULL) {
-            NuMemoryGet()->GetThreadMem()->BlockFree(factories, 0);
-            capacity = 0;
-            factories = NULL;
-        }
-    }
     void RegisterFactory(NuSoundVoiceFactory *factory, NuSoundStreamDesc::DataFormat format);
     NuSoundVoiceFactory *GetFactory(NuSoundStreamDesc::DataFormat format);
 };
@@ -528,6 +537,8 @@ class NuSoundSystem {
 
   public:
     static NuSoundBus *sMasterBus;
+    static const i32 sDefragInterval;
+    static i32 sDefragIntervalTimer;
     static NuSoundRoutingTable *sDefaultRoutingTable;
     static i32 sNumAvailableOutputDevices;
     static i32 sOutputConfig;
@@ -552,9 +563,8 @@ class NuSoundSystem {
         return s_staticInstance;
     }
 
-    static NuSoundSystemCallbacks g_handler;
-
     static NuMemoryManager *sScratchMemMgr;
+    static i32 mMainThreadId;
 
     NuSoundSystem();
 
@@ -595,12 +605,20 @@ class NuSoundSystem {
     virtual NuSoundBus *CreateBus(const char *name, bool is_master);
     virtual NuSoundBus *GetBus(const char *name);
     virtual void ReleaseBus(NuSoundBus *);
-    virtual bool IsUserPlayingMusic();
-    virtual void PauseUserMusic();
-    virtual void ResumeUserMusic();
-    virtual bool TitleHasUserMusicControl();
-    virtual void OnEnterSystemMenu();
-    virtual void OnExitSystemMenu();
+    virtual bool IsUserPlayingMusic() {
+        return false;
+    }
+    virtual void PauseUserMusic() {
+    }
+    virtual void ResumeUserMusic() {
+    }
+    virtual bool TitleHasUserMusicControl() {
+        return true;
+    }
+    virtual void OnEnterSystemMenu() {
+    }
+    virtual void OnExitSystemMenu() {
+    }
     virtual bool InitAudioDevice() = 0;
     virtual void ShutdownAudioDevice() = 0;
     virtual void UpdateAudioDevice() = 0;
@@ -743,11 +761,9 @@ class NuSoundHandleCallback {
     virtual void OnHandleMoved(NuSoundHandle *handle, NuSoundHandle *from) = 0;
 };
 
-class NuSoundHandle {
+class NuSoundHandle : public NuEListEntry<NuSoundHandle> {
     friend class NuSoundVoice;
 
-    NuSoundHandle *intrusive_prev;
-    NuSoundHandle *intrusive_next;
     NuSoundVoice *voice;
     NuList<NuSoundHandleCallback *> callbacks;
 

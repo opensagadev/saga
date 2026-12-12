@@ -33,7 +33,7 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
     }
 
     i32 count = 0;
-    i32 in_episode = 0;
+    bool in_episode = false;
     EPISODEDATA *episode = (EPISODEDATA *)ALIGN((usize)bufferStart->void_ptr, 4);
     bufferStart->void_ptr = (void *)episode;
     EPISODEDATA *list = episode;
@@ -46,32 +46,34 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
 
         if (in_episode) {
             if (NuStrICmp(fp->word_buf, "episode_end") == 0) {
-                in_episode = 0;
+                in_episode = false;
                 if (episode->area_count != 0) {
                     count++;
                     episode++;
                 }
             } else if (NuStrICmp(fp->word_buf, "area") == 0) {
-                if (episode->area_count < 10 && NuFParGetWord(fp) != 0) {
-                    i32 area_index;
-                    AREADATA *area = Area_FindByName(fp->word_buf, &area_index);
-                    if (area_index != -1) {
-                        if (Episode_HasArea(episode, area_index)) {
-                            continue;
-                        }
-                        // An area may only belong to one episode.
-                        i32 j;
-                        for (j = 0; j < count; j++) {
-                            if (Episode_HasArea(&list[j], area_index)) {
-                                break;
+                if (episode->area_count < 10) {
+                    if (NuFParGetWord(fp) != 0) {
+                        i32 area_index;
+                        AREADATA *area = Area_FindByName(fp->word_buf, &area_index);
+                        if (area_index != -1) {
+                            if (Episode_HasArea(episode, area_index)) {
+                                continue;
                             }
-                        }
-                        if (j == count) {
-                            const i32 area_count = episode->area_count;
-                            episode->area_ids[area_count] = (i16)area_index;
-                            episode->area_count = (u8)(area_count + 1);
-                            if ((area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA)) == 0) {
-                                episode->regular_areas++;
+                            // An area may only belong to one episode.
+                            i32 j;
+                            for (j = 0; j < count; j++) {
+                                if (Episode_HasArea(&list[j], area_index)) {
+                                    break;
+                                }
+                            }
+                            if (j == count) {
+                                const i32 area_count = episode->area_count;
+                                episode->area_ids[area_count] = (i16)area_index;
+                                episode->area_count = (u8)(area_count + 1);
+                                if ((area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA)) == 0) {
+                                    episode->regular_areas++;
+                                }
                             }
                         }
                     }
@@ -86,7 +88,7 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
             episode->text_id = -1;
             episode->area_count = 0;
             episode->index = (u8)count;
-            in_episode = 1;
+            in_episode = true;
         }
     }
 
@@ -153,8 +155,9 @@ i32 Episode_IsComplete(EPISODEDATA *episode, i32 *completed_area_count) {
 }
 
 i32 Episodes_Completed() {
+    i32 i;
     i32 completed = 0;
-    for (i32 i = 0; i < EPISODECOUNT; ++i) {
+    for (i = 0; i < EPISODECOUNT; ++i) {
         if (Episode_IsComplete(&EDataList[i], NULL) != 0) {
             ++completed;
         }
@@ -173,14 +176,18 @@ i32 Episode_FindFromArea(i32 area_id) {
     }
     return -1;
 }
-i32 EpCompleteTotal, EpCompleteCount;
-i32 EpMiniKitTotal, EpMiniKitCount;
-i32 EpCharKitTotal, EpCharKitCount;
-i32 EpBuildUpTotal, EpBuildUpCount;
-i32 EpStoryBuildUpTotal, EpStoryBuildUpCount;
-i32 EpFreePlayBuildUpTotal, EpFreePlayBuildUpCount;
-i32 EpRedBrickTotal, EpRedBrickCount;
-i32 EpGoldBrickTotal, EpGoldBrickCount;
+
+i32 EPISODECOUNT = 0;
+EPISODESAVE_s *Game_EpisodeSave = NULL;
+
+i32 EpCompleteCount, EpCompleteTotal;
+i32 EpMiniKitCount, EpMiniKitTotal;
+i32 EpCharKitCount, EpCharKitTotal;
+i32 EpBuildUpCount, EpBuildUpTotal;
+i32 EpStoryBuildUpCount, EpStoryBuildUpTotal;
+i32 EpFreePlayBuildUpCount, EpFreePlayBuildUpTotal;
+i32 EpRedBrickCount, EpRedBrickTotal;
+i32 EpGoldBrickCount, EpGoldBrickTotal;
 
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index, AREASAVE_s *saves) {
     EpCompleteCount = EpCompleteTotal = 0;

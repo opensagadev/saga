@@ -29,14 +29,8 @@ struct EDAIPATH_s {
     char name[0x10];
     NULISTHDR nodes;
     EDAIPATHNODE_s *current_node;
-    union {
-        EDAIPATHNODE_s *other_node;
-        EDAIPATHNODE_s *nearest_node;
-    };
-    union {
-        EDAIPATHROUTE_s *current_route;
-        u32 unknown_28;
-    };
+    EDAIPATHNODE_s *nearest_node;
+    EDAIPATHROUTE_s *current_route;
     u8 flags;
     u8 unknown_02d;
     i16 runtime_start;
@@ -57,14 +51,8 @@ struct EDAIPATHNODE_s {
     char name[0x10];
     NUVEC position;
     f32 radius;
-    union {
-        f32 lower_height;
-        f32 height_min;
-    };
-    union {
-        f32 upper_height;
-        f32 height_max;
-    };
+    f32 lower_height;
+    f32 upper_height;
     union {
         u8 unknown_030[0x90 - 0x30];
         EDAIPATHCNX_s connections[8];
@@ -109,3 +97,16 @@ DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, flags) == 0x92, "editor path node flags o
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, special) == 0x98, "editor path node special offset");
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, special_position) == 0xa4, "editor path node special position offset");
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, shared_node) == 0xb0, "editor shared path node offset");
+
+struct EDAIPATHCHECK_s {
+    i32 on_path;
+    EDAIPATH_s *path;
+    EDAIPATHNODE_s *first;
+    EDAIPATHNODE_s *second;
+    f32 fraction;
+    f32 width;
+    i32 angle;
+};
+DECOMP_ASSERT(sizeof(EDAIPATHCHECK_s) == 0x1c, "editor path check size");
+DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, fraction) == 0x10, "editor path check fraction offset");
+DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, angle) == 0x18, "editor path check angle offset");

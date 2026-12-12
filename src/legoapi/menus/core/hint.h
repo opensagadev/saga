@@ -3,9 +3,9 @@
 #include "decomp.h"
 
 // Declared here for the other units that use them.
-struct HINTUIBUTTON_s;
+struct MechHintUIButton;
 struct HINT_s;
-extern HINTUIBUTTON_s * hintUIButton;
+extern MechHintUIButton *hintUIButton;
 extern f32 (*Hint_AlphaTargetFn)();
 extern f32 AlphaBlendTime;
 extern f32 ICONXPOS_TOUCHYFEELY;

@@ -7,7 +7,8 @@ NuSoundCriticalSection NuSoundBuffer::sCriticalSection;
 NuSoundBuffer::NuSoundBuffer() {
     this->context.read_size = 0;
     this->context.size2 = 0;
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
     this->context.field5_0x20 = 0;
     this->context.size3 = 0;
 
@@ -20,7 +21,8 @@ NuSoundBuffer::NuSoundBuffer() {
 }
 
 NuSoundBuffer::NuSoundBuffer(char *address, u64 size) {
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
     this->context.read_size = 0;
     this->context.size2 = 0;
     this->context.field5_0x20 = 0;
@@ -48,7 +50,8 @@ void NuSoundBuffer::Free() {
         NuSoundSystem::FreeMemory(this->memory_discipline, (usize)this->memory_buffer, this->size);
     }
 
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
 
     this->address = NULL;
     this->size = 0;
@@ -85,10 +88,9 @@ u32 NuSoundBuffer::GetSegmentSize(u32 segments, u32 alignment) const {
 }
 
 void *NuSoundBuffer::GetSegmentAddress(u32 index, u32 segments, u32 alignment) const {
-    void *address = this->address;
-    u64 segment_size = GetBufferSize() / segments;
-    usize segment = (usize)address + (u32)segment_size * index;
-    return (void *)((segment + alignment - 1) & -alignment);
+    u8 *address = (u8 *)this->address;
+    u8 *segment = address + (u32)(GetBufferSize() / segments) * index;
+    return (void *)ALIGN((usize)segment, alignment);
 }
 
 NuSoundBuffer::Context &NuSoundBuffer::GetCurrentContext() {

@@ -21,11 +21,9 @@ void AndroidOBBUtils::InitPackagePaths() {
 }
 
 i32 AndroidOBBUtils::LookupPackagePath(char *output, NuFileDeviceAndroidOBBType::T type) {
-    // Retail realigns this frame to 16 bytes for the two path buffers.
-    typedef char PathBuffer[512] __attribute__((aligned(16)));
     i32 size;
-    PathBuffer directory;
-    PathBuffer filename;
+    char directory[512];
+    char filename[512];
     if (output != NULL) {
         output[0] = '\0';
     }
@@ -59,7 +57,13 @@ i32 AndroidOBBUtils::LookupPackagePath(char *output, NuFileDeviceAndroidOBBType:
         FILE *file = fopen(filename, "rb");
         if (file != NULL) {
             fclose(file);
-            goto disk_found;
+            strcpy(ms_packageName[type], filename);
+            ms_initializedPackage[type] = true;
+            ms_initializedPackageIsAsset[type] = false;
+            if (output != NULL) {
+                strcpy(output, filename);
+            }
+            return 1;
         }
     }
     size = type == NuFileDeviceAndroidOBBType::MAIN ? g_obbMainSize : g_obbPatchSize;
@@ -75,19 +79,16 @@ i32 AndroidOBBUtils::LookupPackagePath(char *output, NuFileDeviceAndroidOBBType:
         FILE *file = fopen(filename, "rb");
         if (file != NULL) {
             fclose(file);
-            goto disk_found;
+            strcpy(ms_packageName[type], filename);
+            ms_initializedPackage[type] = true;
+            ms_initializedPackageIsAsset[type] = false;
+            if (output != NULL) {
+                strcpy(output, filename);
+            }
+            return 1;
         }
     }
     return 0;
-
-disk_found:
-    strcpy(ms_packageName[type], filename);
-    ms_initializedPackage[type] = true;
-    ms_initializedPackageIsAsset[type] = false;
-    if (output != NULL) {
-        strcpy(output, filename);
-    }
-    return 1;
 }
 
 i32 AndroidOBBUtils::OpenFile(char const *name) {

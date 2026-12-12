@@ -107,7 +107,7 @@ struct BOLTTYPE_s {
     i16 field_38;
     i16 field_3a;
     u8 field_3c;
-    u8 field_3d;
+    i8 field_3d;
     u16 field_3e;
     u32 field_40;
     void (*init_callback)(BOLT_s *);              // 0x44
@@ -380,10 +380,7 @@ typedef struct WORLDINFO_s {
                 struct {
                     u32 field_46f4;
                     RIPPLEEFFECT_s *ripple_effects;
-                    union {
-                        u32 field_46fc;
-                        i32 ripple_effect_count;
-                    };
+                    i32 ripple_effect_count;
                     union {
                         struct {
                             i32 water_ripple_effect;
@@ -477,31 +474,21 @@ typedef struct WORLDINFO_s {
         spacelevel_s *space_level;
     }; // 0x5120
 
-    union {
-        char filler14b[0x516c - 0x5124];
-        struct {
-            struct CUSTOMPIECERESOURCE *customiser_resources[9];
-            struct nugscn_s *customiser_shared_scenes[9];
-        };
-    };
+    struct CUSTOMPIECERESOURCE *customiser_resources[9];
+    struct nugscn_s *customiser_shared_scenes[9];
 
     TRAFFICANIMSYS_s *trafficanim_sys; // 0x516c
     PLUGSYS_s *plug_sys;               // 0x5170
 
-    union {
-        i32 field_5174;
-        i32 field_0x5174;
-        u32 progress_flag_5174;
-    };
+    u32 progress_flag_5174;
     char filler15[0x51b0 - 0x5178];
 } WORLDINFO;
-DECOMP_ASSERT(offsetof(WORLDINFO, field_0x5174) == 0x5174, "WORLDINFO saved level state offset");
+DECOMP_ASSERT(offsetof(WORLDINFO, progress_flag_5174) == 0x5174, "WORLDINFO saved level state offset");
 
 DECOMP_ASSERT(offsetof(WORLDINFO, camera_splines) == 0x2ac4, "WORLDINFO camera splines offset");
 DECOMP_ASSERT(offsetof(WORLDINFO, equivalent_groups) == 0x46b4, "WORLDINFO equivalent-object groups offset");
 DECOMP_ASSERT(offsetof(WORLDINFO, equivalent_group_count) == 0x46b8, "WORLDINFO equivalent-object count offset");
 DECOMP_ASSERT(offsetof(WORLDINFO, field_50d0) == 0x50d0, "WORLDINFO reset field offset");
-DECOMP_ASSERT(offsetof(WORLDINFO, field_5174) == 0x5174, "WORLDINFO saved reset field offset");
 
 DECOMP_ASSERT(offsetof(WORLDINFO, gizmo_blowup_type_count) == 0x50c0, "WORLDINFO blowup type count offset");
 DECOMP_ASSERT(offsetof(WORLDINFO, gizmo_blowup_types) == 0x50c8, "WORLDINFO blowup types offset");

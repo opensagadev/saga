@@ -35,7 +35,6 @@ build:target --per_file_copt=^src/gamelib/util/VirtualStackAllocator\.cpp$@-O3
 # The original CRC constructor and hash loops are optimized; this is the
 # measured TU setting, not a calling-convention override.
 build:target --per_file_copt=^src/gamelib/util/CRC16\.cpp$@-O3
-build:target --per_file_copt=^src/gamelib/util/Network_stubs\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Message\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Stats\.cpp$@-O3
 # Listener-list registration in the original is optimized, including direct
@@ -64,9 +63,7 @@ build:target --per_file_copt=^src/legoapi/menus/screens/movies\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/menus\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/shop\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/gamestructure\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/core/startup/game\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/core/startup/text\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/core/startup/virtual\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/cutscenes/cutscenes\.cpp$@-O3
 build:target --per_file_copt=^src/legogame/startup\.cpp$@-O3
 build:target --per_file_copt=^src/legogame/game\.cpp$@-O3
@@ -77,9 +74,6 @@ build:target --per_file_copt=^src/nu2api/numath/nutrig_gen\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/utilities\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/misc/utilities\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/misc/androidbatman\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/render/core/terrain\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/render/core/terrain\.cpp$@-fno-ipa-sra
-build:target --per_file_copt=^src/legoapi/render/core/terrain_stubs\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/actions/character/transform\.cpp$@-O3
 # The original static initializer and array maintenance require -O3.
 build:target --per_file_copt=^src/legoapi/actions/character/simpletons\.cpp$@-O3
@@ -103,6 +97,7 @@ build:target --per_file_copt=^src/legoapi/actions/movement/climbing\.cpp$@-O3
 # Super-carry movement is optimized in the target; its state dispatch and
 # animation-speed selection are folded before the trig-table update.
 build:target --per_file_copt=^src/legoapi/actions/movement/carrying\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/actions/movement/carrying\.cpp$@-fno-ipa-cp
 build:target --per_file_copt=^src/MechInputTouch/MechEdgeStopAddon\.cpp$@-O3
 build:target --per_file_copt=^src/MechInputTouch/MechJumpAutopilotAddon\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/render/core/screen\.cpp$@-O3
@@ -112,6 +107,9 @@ build:target --per_file_copt=^src/legoapi/render/fx/edsplines\.cpp$@-O3
 # The RefPack encoder uses the original vectorized table initialization and
 # optimized match-search loops.
 build:target --per_file_copt=^src/legoapi/render/fx/inflate\.cpp$@-O3
+# The reference inflate helpers keep FillBits as a call during branch prediction
+# (bit-buffer refills are laid out cold), which only happens without early inlining.
+build:target --per_file_copt=^src/legoapi/render/fx/inflate\.cpp$@-fno-early-inlining
 # The HTML plotting helpers keep their original optimized codegen after
 # moving out of the mixed spline source.
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizmo\.cpp$@-O3
@@ -120,12 +118,10 @@ build:target --per_file_copt=^src/legoapi/gizmo/base/gizactions\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizmessage\.cpp$@-O3
 # The flow-box initializer and remap helpers match the target better at -O3.
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizflow\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/gizmo/base/gizmo_sys\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels/levels\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/core/players\.cpp$@-O3
 # FinishWeirdoNames uses GCC's -O3 vectorized variable-length fill in the original.
 build:target --per_file_copt=^src/legoapi/characters/core/characters\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/characters/core/character\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/gameanim\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/gameanim\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/animation\.cpp$@-O3
@@ -133,8 +129,10 @@ build:target --per_file_copt=^src/legoapi/characters/motion/contexts\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/buffers\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-sra
+build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-cp-clone
 # The original keeps ResetSpaceLevel's full local symbol and passes its two
 # pointer arguments in eax/edx; disabling IPA-SRA reproduces that exact shape.
+# Retail keeps StarFighterAlign unspecialized although one caller passes constants (no -fipa-cp-clone).
 # The retail static constructor stores its VuVec constants with movaps.
 # Both pivot routines use optimized loop and vector lowering in the target.
 build:target --per_file_copt=^src/legoapi/characters/motion/charpivot\.cpp$@-O3
@@ -144,7 +142,6 @@ build:target --per_file_copt=^src/legoapi/actions/movement/dropinout\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/ai/game/creature\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/ai/game/gameantinode\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/ai/core/aisysall\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/ai/core/aisysall\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/ai/game/starwars_gameai\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/ai/game/aipathcnxhelper\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/core/config/cheats\.cpp$@-O3
@@ -173,18 +170,14 @@ build:target --per_file_copt=^src/legoapi/world/levels/episodeIV\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels/episodeV\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels/episodeVI\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels/hub\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/world/levels/episode\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/world/levels/episode\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/world/levels/episodes\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmo/object/gizbuildit\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmo/object/gizbuildit\.cpp$@-fno-ipa-sra
 # Turret lookup and hint traversal use the same optimized leaf/loop forms as
 # the surrounding generated gizmo translation units.
-build:target --per_file_copt=^src/legoapi/world/world\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/worldinfo\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/areas\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/world/leveldata\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/missions\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmos/traps/attracto\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmos/fx/edgizshadow\.cpp$@-O3
@@ -218,7 +211,9 @@ build:target --per_file_copt=^src/legoapi/gizmos/transport/tubes\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/charplatforms\.cpp$@-O3
+# gcutscn keeps every non-inline static helper out of line, even on hot paths (no -finline-functions).
 build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-fno-inline-functions
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/render/light/lighting\.cpp$@-O3
@@ -268,7 +263,6 @@ build:target --per_file_copt=^src/nu2api/nu3d/android/NuRenderDevice_gles2\.cpp$
 build:target --per_file_copt=^src/nu2api/nu3d/android/NuGLES2Extensions\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/NuScreen\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nu3d/NuScreen\.cpp$@-ftree-vectorize
-build:target --per_file_copt=^src/nu2api/nu3d/nurndr_plain\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/nuwater\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/NuDDSFunctions\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/nurendercontext\.cpp$@-O3
@@ -276,7 +270,9 @@ build:target --per_file_copt=^src/nu2api/nu3d/android/numtl_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nufmv_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nurenderthread\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nutex_ios_ex\.cpp$@-O3
+build:target --per_file_copt=^src/nu2api/nuandroid/ios_view\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuandroid/ios_device\.cpp$@-O3
+build:target --per_file_copt=^src/nu2api/nuandroid/ios_flurry\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuandroid/ios_graphics\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/NuInputDevice\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nucore/NuInputManager\.cpp$@-O3
@@ -286,7 +282,6 @@ build:target --per_file_copt=^src/nu2api/nucore/hashedkey\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nucore/NuThreadManager\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/NuVirtualTouchDevice\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/unref\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nucore/nucore_plain\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nuframebuffer_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/nucore\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nucore/nucore\.cpp$@-ftree-slp-vectorize
@@ -306,17 +301,17 @@ build:target --per_file_copt=^src/nu2api/nucore/nustring_c\.cpp$@-O3
 # ten-touch loop unrolling: -O3 reproduces both bodies above 99%.
 build:target --per_file_copt=^src/nu2api/nucore/android/NuInputDevice_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/android/NuThread_android\.cpp$@-O3
+# bgPostRequest(V)'s stack realignment comes from SLP forcing alignment of its locals.
 build:target --per_file_copt=^src/nu2api/nucore/android/bgproc_android\.cpp$@-O2
+build:target --per_file_copt=^src/nu2api/nucore/android/bgproc_android\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/nu2api/nucore/android/numemory_android\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nufile/nufile\.c$@-O2
 build:target --per_file_copt=^src/nu2api/nufile/nufile_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nufile/nufilebase\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nufile/nufilebase\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/nu2api/nufile/tmclient\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nufile/android/nufile_android\.cpp$@-O2
-build:target --per_file_copt=^src/nu2api/numusic/numusic\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/audio/sfx\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-O2
+build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/audio/specialsfx\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuplatform/NuPlatform\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuplatform/nudevicespecs\.cpp$@-O3
@@ -336,7 +331,6 @@ build:target --per_file_copt=^src/nu2api/nusound/nusound_streamer\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_memorymanager\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_mixer\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_routing\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nusound/nusound_system\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_clock\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_voice\.cpp$@-O3
@@ -388,8 +382,9 @@ build:target --per_file_copt=^src/legoapi/items/fx/pulses\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/credits\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/customise\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/menus/screens/customise\.cpp$@-ftree-vectorize
-build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-O2
-build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-ftree-vectorize
+# Customiser_FindSetFromName's partially inlined head is inlined into all
+# three Customiser_Configure call sites, which needs -O3's -finline-functions.
+build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/supportall\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/supportall\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/nu2api/nucore/nu2api_nucore_misc\.cpp$@-O2
@@ -400,7 +395,7 @@ build:target --per_file_copt=^src/nu2api/nusound/nusound_handle\.cpp$@-O2
 build:target --per_file_copt=^src/gamelib/util/Ftp\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Network\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Network\.cpp$@-fno-ipa-sra
-build:target --per_file_copt=^src/legoapi/core/net/network\.cpp$@-O3
+build:target --per_file_copt=^src/gamelib/util/Nos\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/core/net/netplay\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/V2SessionManager\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/nushadermanager_gen\.cpp$@-O3
@@ -419,7 +414,6 @@ build:target --per_file_copt=^src/legoapi/items/fx/ripples\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/render/fx/game_deb\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/items/collect/torpedo\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/core/charconfig\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/characters/core/charconfig\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/core/config/config\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/core/config/config\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/move\.cpp$@-O3
@@ -440,7 +434,6 @@ build:target --per_file_copt=^src/legoapi/items/objects/traffic\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nuvertexformat_android\.cpp$@-O3
 # Measured against the original: these units' system creators, Hub stubs,
 # object-interface statics and C helpers match only when optimized.
-build:target --per_file_copt=^src/legoapi/ai/core/ai_sys\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/ai/core/legoai\.cpp$@-O3
 build:target --per_file_copt=^src/MechInputTouch/MechObjectInterface\.cpp$@-O3
 

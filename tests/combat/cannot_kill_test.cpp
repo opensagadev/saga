@@ -46,7 +46,7 @@ int main() {
     };
 
     GameObject_s object = {};
-    characterdata_s character = {};
+    CHARACTERDATA_s character = {};
     GAMECHARACTERDATA runtime = {};
     object.apiobj.character_data = &character;
     character.game_character = &runtime;

@@ -93,12 +93,12 @@ void NuFramebuffer360BeginZPass(i32) {
 void NuFramebuffer360EndZPass(void) {
 }
 
+// Xbox 360 only; the Android stub has no callers and retail's body is a bare
+// ret that returns nothing.
 bool NuFramebuffer360HasZPass(void) {
     STUBBED();
-    return false;
 }
 
-i32 NuFramebuffer360GetTileCount(nuframebuffer_s *) {
-    STUBBED();
-    return 0;
+i32 NuFramebuffer360GetTileCount(nuframebuffer_s *framebuffer) {
+    return *reinterpret_cast<const i32 *>(reinterpret_cast<const u8 *>(framebuffer) + 0xf4);
 }

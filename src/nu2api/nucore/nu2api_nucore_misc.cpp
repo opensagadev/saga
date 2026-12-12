@@ -36,6 +36,14 @@ i32 NuIOS_GetPurchaseResult() {
 void NuIOS_DisplaySystemAlert(char const *) {
 }
 
+extern "C" {
+    void NuIOS_AwardAchievement(void) {
+    }
+
+    void NuIOS_ShowAchievements(void) {
+    }
+}
+
 i32 NuIOS_IsProductPurchased(char *) {
     return 0;
 }
@@ -77,20 +85,4 @@ i32 NuIOS_PurchaseInAppProductByNum(i32) {
 
 i32 NuIOS_AreInAppPurchasesAvailable() {
     return 0;
-}
-
-extern "C" {
-    u32 NuLgtSeed = 12345;
-}
-
-void NuMemory::MemErrorHandler::CloseDump(NuMemoryManager *, u32) {
-}
-
-void NuMemory::MemErrorHandler::Dump(NuMemoryManager *, u32, char const *) {
-}
-
-void NuMemory::MemErrorHandler::HandleError(NuMemoryManager *, NuMemoryManager::ErrorCode, char const *) {
-}
-
-void NuMemory::MemErrorHandler::OpenDump(NuMemoryManager *, char const *, u32 &) {
 }

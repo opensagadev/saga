@@ -4,6 +4,11 @@
 
 // Physical controller hooks (retail Controllers.cpp).
 
+// MFi gamepad state set by the iOS input layer; unused on Android.
+u8 Controller_iOSFirmwareSupportsMFIGamepad;
+u8 Controller_IOSMFIControllerPausePressed;
+u8 Controller_IOSMFIControllerConnected;
+
 extern "C" {
 
     void Controller_Init(void) {

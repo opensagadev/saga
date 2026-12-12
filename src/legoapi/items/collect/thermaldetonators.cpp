@@ -27,6 +27,7 @@
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/characters/core/players.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/world/area.h"
 #include "legoapi/world/mission.h"
 #include "legoapi/world/levels/levels.h"
@@ -59,25 +60,26 @@ void PartKill_ThermalDetonator(PART_s *part, i32) {
 
     EXPLOSION *explosion = Detonate(&part->position, flags);
     if (explosion != NULL && part->owner != NULL && static_cast<u8>(part->owner->apiobj.field_0x27c) <= 1) {
-        explosion->field_0x33 = static_cast<u8>(part->owner->apiobj.field_0x27c);
+        explosion->player_index = part->owner->apiobj.field_0x27c;
     }
 }
 
 i32 PartDraw_ThermalDetonator(PART_s *part) {
     const i32 draw = PartDraw_Flickerer(part);
-    NUMTX matrix = part->transform;
+    NUMTXVU0 matrix;
+    matrix.mtx = part->transform;
 
     NUMTX reflection;
     i32 reflected = 0;
-    if ((part->reflection_flags & 2) != 0 && part->reflection_height != 2000000.0f) {
-        reflected =
-            MatrixReflection(&matrix, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection);
+    if ((part->reflection_flags & 2) != 0 && part->reflection_height != 2000000.0f &&
+        MatrixReflection(&matrix.mtx, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection)) {
+        reflected = 1;
     }
 
     i32 level_index = -1;
     if (WORLD->lev_objs[0xea].active != 0 && WORLD->lev_objs[0xeb].active != 0) {
-        level_index = draw == 1 ? 0xea : 0xeb;
-        NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix);
+        level_index = draw != 0 ? 0xea : 0xeb;
+        NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix.mtx);
     }
 
     if (reflected != 0) {
@@ -138,10 +140,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 }
 
 void PartImpact_ThermalDetonator(PART_s *part) {
-    if (part == NULL) {
-        return;
-    }
-    if ((part->render_flags & 0x80) != 0 || part->field_209 == 0x1c) {
+    if ((part->render_flags & 0x80) != 0 || part->impact_terrain == 0x1c) {
         KillPart(part, 0);
         return;
     }
@@ -156,7 +155,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
     }
 
     i32 stuck = 0;
-    i8 surface = static_cast<i8>(part->field_209);
+    i8 surface = part->impact_terrain;
     if (surface >= 0 && surface < 32 && ((TerSurface[surface].flags & 0x1000) != 0 || on_blowup)) {
         PlaySfx(const_cast<char *>("imp_thermalDet_attach"), &part->position);
         stuck = 2;
@@ -187,7 +186,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
         PartImpact_Brick(part);
         PlaySfx(const_cast<char *>("ThermalDet_Bnce"), &part->position);
     }
-    if ((part->active & 3) == 1 && WORLD != NULL) {
+    if ((part->active & 3) == 1) {
         NUVEC trail = {
             part->impact_position.x - part->impact_normal.x * part->radius,
             part->impact_position.y - part->impact_normal.y * part->radius,
@@ -347,10 +346,11 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
     if (part != NULL) {
         part->force_flags = ObjHitObj_Flags(object) & 0xffff;
         part->force_player_mask = 0;
+        part->reflection_flags &= ~1;
         part->field_1c4 = PartUpdate_ThermalDetonator;
         part->reflection_height = 2000000.0f;
-        part->reflection_flags &= ~3;
         part->render_flags &= ~0x80;
+        part->reflection_flags &= ~2;
     }
     PlaySfx(const_cast<char *>("ThrowDet"), &object->apiobj.collision_position);
     if (object->pad_gamepad != NULL) {
@@ -360,35 +360,26 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
 
 i32 ThermalDetonator_MoveCode(GameObject_s *object) {
     if (object->character_context != 0x2e) {
-        if (WORLD->lev_objs[0xe9].active != 0 && static_cast<i8>(object->apiobj.flags_low) < 0 &&
+        if (WORLD->lev_objs[0xe9].active != 0 && object->apiobj.is_player &&
             (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
             ((object->apiobj.character_data->model_flags & 0x01000000) != 0 || object->field_0x108e == 6 ||
              SuperWeirdo(object) != 0) &&
-            ((object->apiobj.field_0x27d != 0 || object->field_0xe31 == 1) != 0)) {
-            switch (object->character_context) {
-                case -1:
-                case 6:
-                case 7:
-                    break;
-                default:
-                    if ((CInfo[object->character_context].flags & 4) == 0) {
-                        return 0;
-                    }
-                    break;
-            }
-            PART_s *part = FindPart(NULL, 0, object);
-            if (part == NULL) {
-                goto start_throw;
-            }
-            if ((part->active & 2) != 0 && !(part->field_100 > 1.0f)) {
+            (object->apiobj.field_0x27d != 0 || object->field_0xe31 == 1)) {
+            if (object->character_context != 6 && object->character_context != -1 &&
+                object->character_context != 7 && (CInfo[object->character_context].flags & 4) == 0) {
                 return 0;
             }
-            KillPart(part, 0);
-            return 1;
+            PART_s *part = FindPart(NULL, 0, object);
+            if (part != NULL) {
+                if ((part->active & 2) != 0 && !(part->field_100 > 1.0f)) {
+                    return 0;
+                }
+                KillPart(part, 0);
+                return 1;
+            }
+        } else {
+            return 0;
         }
-        return 0;
-
-    start_throw:
         object->character_context = 0x2e;
         if (object->field_0xe31 == 1) {
             object->context_animation = 0x6f;
@@ -446,14 +437,16 @@ i32 ShinyMetal_UpdateHint(HINT_s *hint) {
         return 0;
     if (hint->control_mode_ids[0] == 0x283 && JABBASPALACE_ADATA != NULL &&
         WORLD->current_level == JABBASPALACEB_LDATA && Game.area_save[JABBASPALACE_ADATA->index].area_complete == 0 &&
-        Mission_Active(NULL) == NULL && (LevGizObst[0] == NULL || LevGizObst[0]->anim_set->state != 0) &&
-        LevBlowUp[0] != NULL && (LevBlowUp[0]->status_flags & 1) == 0) {
-        if (player != NULL &&
-            NuVecDistSqr(&player->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
-            return 1;
-        if (player2 != NULL &&
-            !(NuVecDistSqr(&player2->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) >= 25.0f))
-            return 1;
+        Mission_Active(NULL) == NULL) {
+        if ((LevGizObst[0] == NULL || LevGizObst[0]->anim_set->state != 0) && LevBlowUp[0] != NULL &&
+            (LevBlowUp[0]->status_flags & 1) == 0) {
+            if (player != NULL &&
+                NuVecDistSqr(&player->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
+                return 1;
+            if (player2 != NULL &&
+                NuVecDistSqr(&player2->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
+                return 1;
+        }
     }
     if (FreePlay == 0) {
         if (hint->control_mode_ids[0] != 0x2b8) {

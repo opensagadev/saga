@@ -47,35 +47,48 @@ extern "C" {
     extern i32 CutSceneWaiting;
 }
 
+// Original bss @0x127bd00. Selected by ReadPad's successful normal path.
+nupad_s *Game_NuPad_Store[2];
+nupad_s **Game_NuPad;
+struct nupad_s *pActivePad = NULL;
+
 // Original bss @0x127a500: 64 pads x 0x60 bytes.
 GAMEPAD_s GamePad[64];
 // Original bss @0x127a4e0.
 i32 readpads_always = 0;
 
-u32 GAMEPAD_DRIGHT = 0x2000;
-u32 GAMEPAD_DLEFT = 0x8000;
-u32 GAMEPAD_DDOWN = 0x4000;
-u32 GAMEPAD_DUP = 0x1000;
-u32 GAMEPAD_TOGGLERIGHT = 10;
-u32 GAMEPAD_TOGGLELEFT = 5;
-u32 GAMEPAD_LIFT = 8;
-u32 GAMEPAD_TAG = 16;
-u32 GAMEPAD_SPECIAL = 32;
-u32 GAMEPAD_ACTION = 128;
-u32 GAMEPAD_JUMP = 64;
 u32 GAMEPAD_START = 2048;
+u32 GAMEPAD_JUMP = 64;
+u32 GAMEPAD_ACTION = 128;
+u32 GAMEPAD_SPECIAL = 32;
+u32 GAMEPAD_TAG = 16;
+u32 GAMEPAD_TOGGLELEFT = 5;
+u32 GAMEPAD_TOGGLERIGHT = 10;
+u32 GAMEPAD_DUP = 0x1000;
+u32 GAMEPAD_DDOWN = 0x4000;
+u32 GAMEPAD_DLEFT = 0x8000;
+u32 GAMEPAD_DRIGHT = 0x2000;
+u32 GAMEPAD_SKIP = GAMEPAD_BUTTON_START | GAMEPAD_BUTTON_JUMP | GAMEPAD_BUTTON_TAG;
 u32 GAMEPAD_SELECT = 256;
+i32 GAMEPAD_L1 = 4;
+i32 GAMEPAD_L2 = 1;
+i32 GAMEPAD_L3 = 0x200;
+i32 GAMEPAD_R1 = 8;
+i32 GAMEPAD_R2 = 2;
 u32 GAMEPAD_R3 = 1024;
+u32 GAMEPAD_LIFT = 8;
 u32 GAMEPAD_MENUSELECT = 64;
 u32 GAMEPAD_MENUCANCEL = 16;
 
 // Two frames of direction history for each local player.  MovePlayer shifts
 // these before accepting the new input; GamePad_Rotate then reports a stable
 // angular velocity only when both consecutive turns agree.
-f32 PadOldSpeed2[2] = {};
-f32 PadOldSpeed[2] = {};
-u16 PadOldAngle2[2] = {};
 u16 PadOldAngle[2] = {};
+u16 PadOldAngle2[2] = {};
+f32 PadOldSpeed[2] = {};
+f32 PadOldSpeed2[2] = {};
+
+i32 (*GamePads_IgnoreInputFn)(void) = NULL;
 
 static i32 RotationDistance(i32 difference) {
     return difference < 0 ? -difference : difference;
@@ -241,7 +254,7 @@ void TakeHitRumble(GameObject_s *object, float strength) {
 void FloatRumble(GameObject_s *object) {
     if (object != NULL && object->apiobj.player_controlled) {
         const f32 strength = MIN(1.0f, NuFabs(object->apiobj.velocity.y) /
-                                               object->apiobj.character_data->game_character->movement_speed * 0.15f +
+                                               object->apiobj.character_data->game_character->run_speed * 0.15f +
                                            0.25f);
         NewRumble(object->pad_gamepad->pad, strength, 0);
         NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
@@ -280,7 +293,10 @@ i32 NoPad(i32 port, i32 require_game_input) {
 }
 
 void PadOutPause(i32 port, WORLDINFO_s *world) {
-    if (Paused != 0 || NoPad(port, 1) == 0 || NewMode != 0 || NewLData != NULL || FadeSys.fade != 0.0f) {
+    if (Paused != 0 || NoPad(port, 1) == 0) {
+        return;
+    }
+    if (NewMode != 0 || NewLData != NULL || FadeSys.fade != 0.0f) {
         return;
     }
     if (GamePads_IgnoreInputFn != NULL && GamePads_IgnoreInputFn() != 0) {
@@ -330,59 +346,62 @@ i32 ReadPad(i32 port) {
     // low-level read. Offsets 0x0c..0x20 contain the two sticks' synthesized
     // directional held/pressed/previous masks (some legacy member names are
     // misleading, so use their offset aliases here).
-    gamepad->unknown_0c = 0;
-    gamepad->unknown_10 = 0;
-    gamepad->unknown_18 = 0;
-    gamepad->unknown_1c = 0;
-    gamepad->unknown_04 = 0;
-    gamepad->buttons_down_08 = 0;
+    gamepad->buttons_released = 0;
+    gamepad->left_directions = 0;
+    gamepad->right_directions = 0;
+    gamepad->previous_right_directions = 0;
+    gamepad->buttons_held = 0;
+    gamepad->buttons_pressed = 0;
 
-    if (pad == NULL || NuPadRead(pad) == 0 || input_mode == 1) {
+    if (pad == NULL) {
+        return result;
+    }
+    if (NuPadRead(pad) == 0 || input_mode == 1) {
         return result;
     }
 
     if (input_mode == 3) {
-        gamepad->buttons_down_08 |= pad->digital_buttons_pressed & GAMEPAD_START;
+        gamepad->buttons_pressed |= pad->digital_buttons_pressed & GAMEPAD_START;
         return 3;
     }
 
-    gamepad->unknown_0c = 0;
+    gamepad->buttons_released = 0;
     const f32 left_x = static_cast<f32>(pad->analog_left_x) - 127.5f;
     if (left_x < -85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DLEFT;
+        gamepad->buttons_released |= GAMEPAD_DLEFT;
     } else if (left_x > 85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DRIGHT;
+        gamepad->buttons_released |= GAMEPAD_DRIGHT;
     }
     const f32 left_y = static_cast<f32>(pad->analog_left_y) - 127.5f;
     if (left_y < -85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DUP;
+        gamepad->buttons_released |= GAMEPAD_DUP;
     } else if (left_y > 85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DDOWN;
+        gamepad->buttons_released |= GAMEPAD_DDOWN;
     }
-    gamepad->unknown_10 = gamepad->unknown_0c & ~gamepad->unknown_14;
-    gamepad->unknown_14 = gamepad->unknown_0c;
+    gamepad->left_directions = gamepad->buttons_released & ~gamepad->previous_left_directions;
+    gamepad->previous_left_directions = gamepad->buttons_released;
 
-    gamepad->unknown_18 = 0;
+    gamepad->right_directions = 0;
     const f32 right_x = static_cast<f32>(pad->analog_right_x) - 127.5f;
     if (right_x < -85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DLEFT;
+        gamepad->right_directions |= GAMEPAD_DLEFT;
     } else if (right_x > 85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DRIGHT;
+        gamepad->right_directions |= GAMEPAD_DRIGHT;
     }
     const f32 right_y = static_cast<f32>(pad->analog_right_y) - 127.5f;
     if (right_y < -85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DUP;
+        gamepad->right_directions |= GAMEPAD_DUP;
     } else {
         if (right_y > 85.0f) {
-            gamepad->unknown_18 |= GAMEPAD_DDOWN;
+            gamepad->right_directions |= GAMEPAD_DDOWN;
         }
     }
-    gamepad->unknown_1c = gamepad->unknown_18 & ~gamepad->unknown_20;
-    gamepad->unknown_20 = gamepad->unknown_18;
+    gamepad->previous_right_directions = gamepad->right_directions & ~gamepad->unknown_20;
+    gamepad->unknown_20 = gamepad->right_directions;
     gamepad->input_state = 1;
 
-    gamepad->buttons_down_08 = pad->digital_buttons_pressed;
-    gamepad->unknown_04 = pad->digital_buttons;
+    gamepad->buttons_pressed = pad->digital_buttons_pressed;
+    gamepad->buttons_held = pad->digital_buttons;
     pActivePad = gamepad->pad;
     return 2;
 }
@@ -406,10 +425,8 @@ void DoInput(WORLDINFO_s *world) {
     for (i32 player_index = 0; player_index < 2; ++player_index) {
         GameObject_s *player = Player[player_index];
         nupad_s *pad = GamePad[player_index].pad;
-        if (GamePads_IgnoreInputFn != NULL) {
-            if (GamePads_IgnoreInputFn() != 0) {
-                continue;
-            }
+        if (GamePads_IgnoreInputFn != NULL && GamePads_IgnoreInputFn() != 0) {
+            continue;
         }
         if (static_cast<u32>(input_result[player_index]) <= 1) {
             if (player != NULL && player->apiobj.player_controlled && MiniCutCam == 0) {

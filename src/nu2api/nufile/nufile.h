@@ -15,6 +15,7 @@ typedef struct nufile_info_s {
     i8 month;
     u8 unknown_15;
     i16 year;
+    u8 unknown_18[0x100]; // size from aieditor_Save's stack frame
 } NUFILE_INFO;
 
 typedef enum nufilemode_e {
@@ -200,43 +201,38 @@ namespace NuFile {
         enum T {
             READ = 0,
             WRITE = 1,
+            APPEND = 2,
         };
     }
 
     class IFile {
       public:
-        // Return types uncertain.
+        // Return types uncertain. The base versions are never reached (every file
+        // class overrides them) and retail's bodies return nothing: each is a bare
+        // ret, so they are left empty here too.
         // NOLINTBEGIN
         virtual i32 GetCapabilities() const {
-            return {};
         }
 
         virtual const char *GetFilename() const {
-            return {};
         }
 
         virtual u32 GetType() const {
-            return {};
         }
 
         virtual i64 Seek(i64 offset, SeekOrigin::T) {
-            return {};
         }
 
         virtual isize Read(void *buf, usize size) {
-            return {};
         }
 
         virtual isize Write(const void *buf, usize size) {
-            return {};
         }
 
         virtual i64 GetPos() const {
-            return {};
         }
 
         virtual i64 GetSize() const {
-            return {};
         }
 
         virtual void Close() {
@@ -322,6 +318,7 @@ extern "C" {
 #endif
     extern char g_datfileMode;
     extern i32 NuFile_SwapEndianOnWrite;
+    extern NUFILE_DEVICE host_device;
     extern NUFILE_DEVICE *default_device;
 
     i32 DEV_FormatName(NUFILE_DEVICE *device, char *formatted_name, char *path, i32 buf_size);
@@ -368,6 +365,9 @@ extern "C" {
     NUFILE NuFileOpenDir(char *path);
     i32 NuFileReadDir(NUFILE file, void *entry);
     void NuFileCloseDir(NUFILE file);
+    i32 NuSysDirOpen(void);
+    i32 NuSysDirClose(i32 index);
+    i32 NuSysDirRead(void);
     f32 NuFileReadFloat(NUFILE file);
     i32 NuFileReadInt(NUFILE file);
     i16 NuFileReadShort(NUFILE file);

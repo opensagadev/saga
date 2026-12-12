@@ -30,11 +30,10 @@ struct numtx_s;
 struct nupad_s;
 struct rndrstream_s;
 
-#ifdef __ANDROID__
-extern "C" __attribute__((weak)) int toupper(int c);
-#endif
-
 extern "C" {
+u32 nu_current_thread_id;
+i32 gscn_showsplines;
+i32 nurndr_tritot_this_frame = 0;
 extern "C" void NuRndrAddShadowPrims(void) {
     STUBBED();
 }

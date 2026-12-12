@@ -19,7 +19,6 @@
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nutrig.h"
-#include "legoapi/menus/core/gamemessages_types.h"
 #include "legoapi/render/core/render.h"
 #include "legoapi/items/collect/torpedo.h"
 #include "legoapi/menus/core/text.h"
@@ -58,7 +57,7 @@
 
 GAMEMESSAGE_s GameMessage[128] = {};
 
-static i32 GameMessageIndex;
+static i32 i_gamemsg;
 
 ADDGAMEMSG AddGameMsg_Default = {
     NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff, 0xff, 0x80, 0,  1.0f, 0.0f, 0, -1,
@@ -80,17 +79,17 @@ void ResetGameMessages() {
 }
 
 GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
-    GAME_MESSAGE_DATA *slot;
-    GAME_MESSAGE_DATA fallback;
+    GAMEMESSAGE_s *slot;
+    GAMEMESSAGE_s fallback;
     i32 temporary = 0;
     i32 slot_index = -1;
     f32 best = 1000000.0f;
-    i32 index = GameMessageIndex;
+    i32 index = i_gamemsg;
 
     for (i32 count = 128; count != 0; --count) {
-        slot = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[index]);
+        slot = &GameMessage[index];
         if (slot->active == 0) {
-            GameMessageIndex = index;
+            i_gamemsg = index;
             goto initialise_slot;
         }
 
@@ -122,10 +121,10 @@ GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
         slot = &fallback;
         temporary = 1;
     } else {
-        GameMessageIndex = slot_index;
-        slot = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[slot_index]);
-        if (slot->active != 0 && slot->score != 0 && slot->field_0xfd <= 1 && slot->end_fn != NULL) {
-            slot->end_fn(reinterpret_cast<GAMEMESSAGE_s *>(slot));
+        i_gamemsg = slot_index;
+        slot = &GameMessage[slot_index];
+        if (slot->active != 0 && slot->score != 0 && static_cast<u8>(slot->player_index) <= 1 && slot->end_fn != NULL) {
+            slot->end_fn(slot);
         }
     }
 
@@ -189,8 +188,8 @@ initialise_slot:
         slot->field_0xfb = 0;
         slot->field_0xf9 = 1;
     }
-    slot->active = 1;
     slot->field_0xfa = 0;
+    slot->active = 1;
     slot->field_0xfc = message->field_0x4f;
     slot->icon = static_cast<u16>(message->icon);
     if (message->special == NULL) {
@@ -199,7 +198,7 @@ initialise_slot:
         slot->special = *message->special;
     }
 
-    slot->field_0xfd = static_cast<u8>(message->player_index);
+    slot->player_index = message->player_index;
     slot->score = message->score;
     slot->field_0xc4 = message->field_0x30;
     slot->delay_fn = message->delay_fn;
@@ -208,21 +207,21 @@ initialise_slot:
     slot->tick_fn = message->tick_fn;
     slot->update_fn = message->update_fn;
     slot->field_0xc8 = message->field_0x34;
-    slot->field_0xe2 = 0;
+    slot->rotation_y = 0;
     slot->field_0xe4 = 0;
-    slot->field_0x10c = message->field_0x44;
+    slot->draw_callback = message->draw_callback;
     slot->end_fn = end_fn;
     slot->field_0xff = message->field_0x4d;
-    slot->field_0xfe = message->field_0x4e;
+    slot->target_type = message->field_0x4e;
     slot->field_0xd0 = message->field_0x20;
     slot->field_0xcc = 1.0f;
 
     if (temporary != 0) {
         if (end_fn != NULL)
-            end_fn(reinterpret_cast<GAMEMESSAGE_s *>(slot));
+            end_fn(slot);
         return NULL;
     }
-    return reinterpret_cast<GAMEMESSAGE_s *>(slot);
+    return slot;
 }
 
 void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale,
@@ -243,8 +242,8 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target
 
 void UpdateGameMessages() {
     using MessageFn = void (*)(GAMEMESSAGE_s *);
-    GAME_MESSAGE_DATA *message = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[0]);
-    GAME_MESSAGE_DATA *end = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[128]);
+    GAMEMESSAGE_s *message = &GameMessage[0];
+    GAMEMESSAGE_s *end = &GameMessage[128];
     for (; message != end; ++message) {
         if (message->active == 0) {
             continue;
@@ -326,8 +325,8 @@ void UpdateGameMessages() {
 }
 
 void TransformGameMessages(nuvec_s *camera_position, nuvec_s *camera_scale, nuvec_s *camera_direction) {
-    GAME_MESSAGE_DATA *message = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[0]);
-    GAME_MESSAGE_DATA *end = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[128]);
+    GAMEMESSAGE_s *message = &GameMessage[0];
+    GAMEMESSAGE_s *end = &GameMessage[128];
     for (; message != end; ++message) {
         if (message->active == 0 || message->field_0xf9 != 0) {
             continue;
@@ -460,21 +459,21 @@ void DrawGameMessages() {
 
 i32 FindGameMsgsWithID(i32 id, i32 remove, i32 player, GAMEMESSAGE_s *exclude) {
     i32 count = 0;
-    GAME_MESSAGE_DATA *message = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[0]);
-    GAME_MESSAGE_DATA *end = reinterpret_cast<GAME_MESSAGE_DATA *>(&GameMessage[128]);
-    GAME_MESSAGE_DATA *excluded = reinterpret_cast<GAME_MESSAGE_DATA *>(exclude);
+    GAMEMESSAGE_s *message = &GameMessage[0];
+    GAMEMESSAGE_s *end = &GameMessage[128];
+    GAMEMESSAGE_s *excluded = exclude;
 
     if (remove == 0) {
         if (player != -1) {
             for (; message != end; ++message) {
-                if (message->active != 0 && static_cast<i8>(message->field_0xfe) == id && message != excluded &&
-                    static_cast<i8>(message->field_0xfd) == player) {
+                if (message->active != 0 && static_cast<i8>(message->target_type) == id && message != excluded &&
+                    message->player_index == player) {
                     ++count;
                 }
             }
         } else {
             for (; message != end; ++message) {
-                if (message->active != 0 && static_cast<i8>(message->field_0xfe) == id && message != excluded) {
+                if (message->active != 0 && static_cast<i8>(message->target_type) == id && message != excluded) {
                     ++count;
                 }
             }
@@ -482,15 +481,15 @@ i32 FindGameMsgsWithID(i32 id, i32 remove, i32 player, GAMEMESSAGE_s *exclude) {
     } else {
         if (player != -1) {
             for (; message != end; ++message) {
-                if (message->active != 0 && static_cast<i8>(message->field_0xfe) == id && message != excluded &&
-                    static_cast<i8>(message->field_0xfd) == player) {
+                if (message->active != 0 && static_cast<i8>(message->target_type) == id && message != excluded &&
+                    message->player_index == player) {
                     ++count;
                     message->active = 0;
                 }
             }
         } else {
             for (; message != end; ++message) {
-                if (message->active != 0 && static_cast<i8>(message->field_0xfe) == id && message != excluded) {
+                if (message->active != 0 && static_cast<i8>(message->target_type) == id && message != excluded) {
                     ++count;
                     message->active = 0;
                 }

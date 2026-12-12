@@ -123,8 +123,11 @@
 #include "nu2api/nu3d/nuspecial_internal.h"
 #include "nu2api/nu3d/nurendercontext.h"
 
+i32 TERRAINMASK_NONWEAPON = 0x20;
+i32 TERRAINMASK_NONDROID;
+
 extern "C" {
-    u32 LAYER_HOVERIGNORE = 0xffffffff;
+    extern u32 LAYER_HOVERIGNORE;
     u16 SURFACEBITS_DUST;
     u16 SURFACEBITS_NODUST;
     TERRAIN_SURFACE_s TerSurface[32] = {
@@ -137,6 +140,12 @@ extern "C" {
         {1.0f, 64, 0xffff},    {1.0f, 64, 0xffff},
     };
 }
+
+TERRAIN_LAYER_s TerLayer[17] = {
+    {1.0f, 0, -1, 0}, {2.0f, 0, -1, 0}, {2.0f, 0, -1, 0}, {1.0f, 1, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0x20, -1, 0},
+    {1.0f, 1, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0},
+    {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0},
+};
 
 void (*SurfaceInfo_ExtraReflectFn)(GameObject_s *object);
 
@@ -189,9 +198,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -199,7 +205,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -233,14 +239,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -257,27 +257,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -288,24 +272,6 @@ extern "C" {
         STUBBED();
     }
 #endif
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
 } // extern "C"
 
 // Original 0x378fb0: the optimized rotating scan shares the terrain engine state.
@@ -319,17 +285,16 @@ void SurfaceMaskOff(u32 *surface_mask) {
 }
 
 void Surfaces_Reset() {
-    SURFACEBITS_DUST = 0;
     LAYER_HOVERIGNORE = 0x10;
-    u16 no_dust = 0;
+    SURFACEBITS_DUST = 0;
+    SURFACEBITS_NODUST = 0;
     for (i32 i = 0; i < 32; ++i) {
         if ((TerSurface[i].flags & 4) != 0) {
             SURFACEBITS_DUST |= 1 << i;
         } else {
-            no_dust |= 1 << i;
+            SURFACEBITS_NODUST |= 1 << i;
         }
     }
-    SURFACEBITS_NODUST = no_dust;
 }
 
 void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height) {
@@ -362,23 +327,23 @@ void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height)
 
     api.water_height = EShadY;
     if (EShadY != 2000000.0f) {
-        i32 layer = EShadowInfo();
-        api.field_0x27f = static_cast<u8>(layer);
-        if (!(VehicleArea != 0 && BonusArea != 0 && (static_cast<u8>(layer) == 0x10 || static_cast<u8>(layer) == 7))) {
-            layer = static_cast<u8>(layer) <= 0x10 ? static_cast<u8>(layer) : 0;
+        u8 layer = EShadowInfo();
+        api.field_0x27f = layer;
+        if (!(VehicleArea != 0 && BonusArea != 0 && (layer == 7 || layer == 0x10))) {
+            layer = layer <= 0x10 ? layer : 0;
             layer &= ~(TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x40);
-            api.field_0x27f = static_cast<u8>(layer);
+            api.field_0x27f = layer;
             FindAnglesZX(&EShadNorm, NULL, NULL);
             object->field_0x1068 = static_cast<u16>(temp_xrot);
             object->field_0x106a = static_cast<u16>(temp_zrot);
         } else {
             api.water_height = 2000000.0f;
-            api.field_0x27f = 0xff;
+            api.field_0x27f = -1;
             object->field_0x1068 = 0;
             object->field_0x106a = 0;
         }
     } else {
-        api.field_0x27f = 0xff;
+        api.field_0x27f = -1;
         object->field_0x1068 = 0;
         object->field_0x106a = 0;
     }
@@ -392,7 +357,7 @@ void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height)
             api.field_0x280 = 0;
         }
     } else {
-        api.field_0x280 = 0xff;
+        api.field_0x280 = -1;
     }
 
     if (SurfaceInfo_ExtraReflectFn != NULL) {
@@ -432,7 +397,7 @@ i32 SetObjOnSurface(GameObject_s *object, i32 mode) {
 
 i32 Conveyor_AdjustSpeed(NUVEC *velocity) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world != NULL && world->field_0x5174 != 0) {
+    if (world != NULL && world->progress_flag_5174 != 0) {
         velocity->x += world->current_level->conveyor_x_speed;
         velocity->z += world->current_level->conveyor_z_speed;
     }
@@ -440,14 +405,14 @@ i32 Conveyor_AdjustSpeed(NUVEC *velocity) {
 }
 
 i32 UnderWater(GameObject_s *object) {
-    if ((object->apiobj.field_0x27f & static_cast<u8>(~8u)) == 1) {
+    if (object->apiobj.field_0x27f == 1 || object->apiobj.field_0x27f == 9) {
         return object->apiobj.water_height >= object->apiobj.pos_y;
     }
     return 0;
 }
 
 i32 IntersectWater(GameObject_s *object) {
-    if ((object->apiobj.field_0x27f & static_cast<u8>(~8u)) != 1) {
+    if (object->apiobj.field_0x27f != 1 && object->apiobj.field_0x27f != 9) {
         return 0;
     }
 
@@ -483,11 +448,11 @@ void InitSurfaceInfo(GameObject_s *object) {
     api.intersects_water = static_cast<u8>(IntersectWater(object));
     api.water_height = 2000000.0f;
     api.field_0x220 = 2000000.0f;
-    api.field_0x27f = 0xff;
-    api.field_0x280 = 0xff;
+    api.field_0x27f = -1;
+    api.field_0x280 = -1;
     GetSurfaceInfo(object, 1, api.field_0x218);
 
-    const GAMECHARACTERDATA_s *character = static_cast<GAMECHARACTERDATA_s *>(api.character_data->field11_0x24);
+    const GAMECHARACTERDATA_s *character = api.character_data->game_character;
     if ((character->flags_090 & 0x8000) == 0 && object->field_0x1020 == 2000000.0f && object->field_0x1078 != -1) {
         const f32 reflection_height = FindReflectionNoPlatforms(&api.position);
         if (reflection_height != 2000000.0f) {

@@ -73,15 +73,10 @@
 
 static i32 gExplodeInitialised = 1;
 
-char *implode_inbuffer;
-char *implode_outbuffer;
-usize implode_origsize;
-usize implode_compsize;
 
-static i32 bytes_to_copy;
+
 static void decode_start();
 static void decode(u32 size, unsigned char *buf);
-static unsigned char buffer[0x2000];
 
 static u32 getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
 
@@ -106,42 +101,14 @@ static u32 getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
         ImplodeFillBuf((len)[(dst)]);                                                                                  \
     })
 
-static u32 blocksize;
-static u16 offset_table[0x100];
-static u8 offset_len[0x13];
-static u16 literal_table[0x1000];
-static u8 literal_len[0x1fe];
 
-u16 implode_left[0x3fb];
-u16 implode_right[0x3fb];
 
-u32 implode_bitbuf;
-static u32 subbitbuf;
-static u32 bitcount;
 
 // Encoding-side memory I/O shares the decoder's input/output buffers.
-static i32 inlen;
 
 // The encoder and decoder share the Huffman branch arrays. The encoder builds
 // a frequency heap, limits code lengths to 16 bits, then assigns canonical codes.
-static i32 n;
-static i32 heapsize;
-static i16 heap[511];
-static u16 *freq;
-static u16 *sortptr;
-static u16 len_cnt[17];
-static unsigned char *len;
-static NUMEMALLOCATION *alloc_list;
-static NUMEMEXTERNAL *memexternal;
-static NUMEMEXTERNAL memext;
-static NUMEMDISCARDABLE *discardbuff;
-static isize peakallocaddr;
-static i32 totalloc;
 
-extern "C" {
-    void *NuMem_Heap;
-    extern i32 highallocaddr;
-}
 
 void memmove(void *dest, const void *source, i32 size);
 
@@ -164,70 +131,17 @@ enum NUHEAPBLOCKFLAGS { NUHEAPBLOCK_IN_USE = 0x80000000u, NUHEAPBLOCK_SIZE_MASK 
 #include "nu2api/nufile/android/nufile_android.h"
 #endif
 
-i32 read_critical_section = -1;
-
-static NUDATHDR *curr_dat;
-i32 nufile_try_packed = 0;
-static FILEINFO file_info[33];
-i32 nufile_buffering_enabled;
-static i32 nufile_lasterror = 0;
-NUDATFILEINFO dat_file_infos[20];
-
-NUFILE_DEVICE host_device = {
-    0,
-    0,
-    0xe,
-    0,
-    '/',
-
-    0x400,
-    -1,
-    -1,
-
-    -1,
-    {0, 0, 0, 0},
-    "d:",
-    2,
-    2,
-    "",
-    "Host Xbox 360 filesystem",
-    "",
-    "",
-    "",
-
-    &DEV_FormatName,
-    &DEVHOST_Interrogate,
-};
 
 NUFILE_DEVICE *default_device = &host_device;
 
-static i32 file_time_count;
-static FILEBUFF file_buff[4];
 
-i32 numdevices = 0;
 
-NUFILE_DEVICE devices[16] = {0};
-NUFILE_DEVICE enum_devices[16];
-i32 enum_numdevices;
 
-i32 file_criticalsection;
 
-i32 DontDoFileUpperCaseHack;
 
-i32 NuFile_SwapEndianOnWrite;
 
-static NUDATFILEINFO *unpack_file_info;
-static NUDATOPENFILEINFO *unpack_file_odi;
-static i64 unpack_file_pos;
-static i32 decode_buffer_left;
-static char decode_buffer[0x40000];
-static i32 decode_buffer_pos;
-static char read_buffer[0x40000];
 // Volatile in the original: -O0 comparisons of these emit setcc/test/jcc.
-static volatile i32 read_buffer_size;
-static volatile i32 read_buffer_decoded_size;
 
-NUMEMFILE memfiles[20];
 
 struct NUPPHEADER {
     u32 magic;
@@ -250,22 +164,16 @@ union NUPPADDR {
     u8 *bytes;
 };
 
-static FILEEXTINFO extensions[64];
-static i32 num_extensions;
 static void NuFileExtInit(void);
 
 char *iop_image_name = "ioprp300.img";
+char *nu_platform_name = (char *)"PC";
 
 struct NuFileAddress {
     void *address;
     i64 position;
 };
 
-static i32 MAX_FILE_ADDRESS;
-static NuFileAddress *addr_ref;
-static NuFileAddress *addr_pos;
-static i32 ref_count;
-static i32 pos_count;
 
 struct NuFileWriteBlock {
     i32 tag;
@@ -273,7 +181,6 @@ struct NuFileWriteBlock {
     i64 position;
 };
 
-static NuFileWriteBlock nufile_wblkinfo[1024];
 static i32 wblkcnt = 1;
 static i32 iff_padsize = 16;
 i32 nufile_lsn_allowed = 1;
@@ -283,30 +190,21 @@ struct NuFileReadBlock {
     i32 size;
     i64 position;
 };
-static NuFileReadBlock nufile_blkinfo[1024];
 static i32 blkcnt = 1;
 
 // The original unit constructs its six homogeneous vectors.
 
-i32 datsys_offset = 0;
 
-static NUFILEPAK_ERROR fpk_err;
 
 #define PARSER_COUNT 4
 #define PARSER_BUF_SIZE 0x1000
 
-static NUFPAR _fpars[PARSER_COUNT];
-static char _fparbuffers[PARSER_COUNT * PARSER_BUF_SIZE];
-static NUFPAR *fpars;
-static char *fparbuffers;
-static i32 old_line_pos;
 
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
-nufpcomfn *fnInterpreterError;
 
 struct NUMEMHIGHBLOCK {
     NUMEMHIGHBLOCK *next;
@@ -314,7 +212,6 @@ struct NUMEMHIGHBLOCK {
     u8 reserved[8];
 };
 
-static NUMEMHIGHBLOCK *freep;
 
 typedef struct rdpfctxt_s {
     i32 cur_tok;
@@ -339,10 +236,7 @@ enum {
 
 static f32 f_expr(RDPFCTXT *ctx);
 
-i32 global_tr;
 
-static NUSTRINGBANK StringBank[3];
-static i16 CurrentStringBank;
 static i32 nustring_format = 1;
 char *NuBlankString = " ";
 
@@ -350,32 +244,17 @@ static u16 bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'},
                              {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
 static u16 bad_fluff[] = {'!', 0xffa3, '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=',
                           '{', '}',    '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' '};
-static NUWCHAR **BadWords;
-static i32 NumBadWords;
-static u32 frameStartTime;
 
-NUAPI nuapi;
 
-i32 nuapi_use_target_manager;
-char *nuapi_target_manager_mac_address;
-i32 nuapi_deferspotfxload;
-i32 nuapi_use_target_manager_for_sound;
 
-float nuapi_forced_frame_time;
 i32 nuapi_max_fps = 60;
 
 static i32 NUAPI_PADREC_DEFAULT_BUFFERSIZE = 0x500000;
-/* NEEDS-REVIEW: static variable shared with src/nu2api/nucore/nuapi.cpp */
 // The Android command-line provider is empty. These are still the original
 // private cursors consumed by ParseCommandLine, not host process arguments.
-static i32 argc;
-/* NEEDS-REVIEW: static variable shared with src/nu2api/nucore/nuapi.cpp */
-static char **argv;
 
 extern "C" {
-    extern void (*preRenderFlashingHack)();
-    extern void (*postRenderFlashingHack)();
-    extern void (*nuapi_endframe_callbackfn)();
+    // Frame-end hooks (original bss @0x6bdaec / 0x6bdaf0 / 0x6bdad0).
     static i32 min_delay = 20;
 f32 NuFrameEnd(void);
 
@@ -384,29 +263,6 @@ f32 NuFrameEnd(void);
 void NuPadRecordEndFrame(void);                      // nupad_interface.cpp
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-static void DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                           NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                           void **transform_packet, NUMTX *skin_matrices,
-                                           DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster);
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                                  NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                                  void **transform_packet, f32 alpha);
-    }
-
     extern void (*nuapi_endframe_callbackfn)(void);
 
 #include "nu2api/nucore/nucore_plain_types.h"
@@ -415,12 +271,6 @@ static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
-
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
@@ -440,15 +290,10 @@ static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM
 
 #define ANALOG_CENTER 0x80
 
-static NUGENERICPAD g_nupadScannedPads[MAX_GAME_PAD_COUNT];
-static i32 g_atLeastOnePadBeenActivated;
-static i32 g_directpadMapping;
 
-NUPADMAPPING g_nupadMapping[MAX_GAME_PAD_COUNT];
 i32 g_profilePlayerPad = -1;
 i32 MaxGamePads = MAX_GAME_PAD_COUNT;
 i16 PlayerLastPort[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-char UseCorrectDeadZoning;
 i32 enable_touch_controls = 1;
 
 static f32 ramp_vals[][2] = {{0.0f, 0.0f}, {0.5f, 0.1f}, {0.75f, 0.25f}, {0.85f, 0.5f}, {1.0f, 1.0f}};
@@ -501,21 +346,139 @@ enum {
 static i32 i_expr(RDPICTXT *ctx);
 
 extern "C" {
-    typedef void (*NuErrorFunctionPtr)(char *, ...);
-    typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
-    static i32 bHaveErr;
-    // Volatile in the original: NuErrorCheck keeps the otherwise unused load and test.
-    static volatile i32 nuerror_status;
-    static char ErrMsg[1024];
+    void *NuMem_Heap CACHELINE_ALIGNED;
+}
+i32 highallocaddr = 0;
+i32 DontDoFileUpperCaseHack;
+NUMEMFILE memfiles[20];
+NUDATFILEINFO dat_file_infos[20];
+i32 file_criticalsection;
+i32 nufile_buffering_enabled;
+i32 nufile_try_packed = 0;
+i32 nufile_validate_name;
+i32 datsys_offset = 0;
+NUFILE_DEVICE devices[16] = {0};
+i32 numdevices = 0;
+NUFILE_DEVICE enum_devices[16];
+i32 enum_numdevices;
+i32 NuFile_SwapEndianOnWrite;
+nufpcomfn *fnInterpreterError;
+i32 global_tr;
+NUAPI nuapi;
+extern "C" {
+    void (*nuapi_endframe_callbackfn)() = NULL;
+}
+i32 elapsedShaderTimeAPI;
+i32 nuapi_deferspotfxload;
+i32 nuapi_use_target_manager;
+float nuapi_forced_frame_time;
+i32 nuapi_use_target_manager_for_sound;
+char *nuapi_target_manager_mac_address;
+extern "C" {
+    void (*preRenderFlashingHack)() = NULL;
+    void (*postRenderFlashingHack)() = NULL;
+}
+i32 g_frameCount;
+i32 PadRecInfo;
+i32 PadDemoEnd;
+i32 NuPS2OffDPad;
+i32 multi_touch_enabled;
+i32 padrec_end;
+char UseCorrectDeadZoning;
+NUPADMAPPING g_nupadMapping[MAX_GAME_PAD_COUNT];
+extern "C" {
+    void (*nuerror_handler)(char *);
+    void (*nuwarning_handler)(char *);
+    void (*nudebug_handler)(char *);
+    i32 DisableDebugMsg;
+}
+char *implode_inbuffer;
+char *implode_outbuffer;
+u32 implode_bitbuf;
+usize implode_origsize;
+usize implode_compsize;
+i32 write_byte;
+i32 get_next_block;
+u16 implode_left[0x3fb];
+u16 implode_right[0x3fb];
+static NUMEMALLOCATION *alloc_list;
+static i32 totalloc;
+static NUMEMDISCARDABLE *discardbuff;
+static i32 alloccnt;
+static NUMEMEXTERNAL *memexternal;
+static NUMEMEXTERNAL memext;
+static isize peakallocaddr;
+static NuFileReadBlock nufile_blkinfo[1024];
+static NuFileWriteBlock nufile_wblkinfo[1024];
+static NUDATHDR *curr_dat;
+static FILEINFO file_info[33];
+static FILEBUFF file_buff[4];
+static i32 file_time_count;
+static char decode_buffer[0x40000];
+static i32 decode_buffer_pos;
+static i32 decode_buffer_left;
+static char read_buffer[0x40000] CACHELINE_ALIGNED;
+static volatile i32 read_buffer_size;
+static volatile i32 read_buffer_decoded_size;
+static i64 unpack_file_pos;
+static NUDATFILEINFO *unpack_file_info;
+static NUDATOPENFILEINFO *unpack_file_odi;
+static i32 nufile_lasterror = 0;
+static i32 MAX_FILE_ADDRESS;
+static NuFileAddress *addr_ref;
+static NuFileAddress *addr_pos;
+static i32 ref_count;
+static i32 pos_count;
+static FILEEXTINFO extensions[64];
+static i32 num_extensions;
+static NUFILEPAK_ERROR fpk_err;
+static NUFPAR *fpars;
+static char *fparbuffers;
+static NUFPAR _fpars[PARSER_COUNT];
+static char _fparbuffers[PARSER_COUNT * PARSER_BUF_SIZE];
+static i32 old_line_pos;
+static NUMEMHIGHBLOCK *freep;
+static NUSTRINGBANK StringBank[3];
+static i16 CurrentStringBank;
+static NUWCHAR **BadWords;
+static i32 NumBadWords;
+static u32 frameStartTime;
+static i32 argc;
+static char **argv;
+static i32 g_directpadMapping;
+static NUGENERICPAD g_nupadScannedPads[MAX_GAME_PAD_COUNT];
+static i32 g_atLeastOnePadBeenActivated;
+extern "C" {
     static char *nufile;
     static i32 nuline;
+    static volatile i32 nuerror_status;
+    static char err_msg_filter[32];
     static char txt[16384];
     static char captxt[16384];
-    static char err_msg_filter[32];
-    void (*nuerror_handler)(char *);
-    void (*nudebug_handler)(char *);
-    void (*nuwarning_handler)(char *);
-    i32 DisableDebugMsg;
+    static char ErrMsg[1024];
+    static i32 bHaveErr;
+}
+static i32 inlen;
+static u32 subbitbuf;
+static u32 bitcount;
+static i32 bytes_to_copy;
+static unsigned char buffer[0x2000];
+static u32 blocksize;
+static u16 literal_table[0x1000];
+static u8 literal_len[0x1fe];
+static u16 offset_table[0x100];
+static u8 offset_len[0x13];
+static i32 n;
+static i32 heapsize;
+static i16 heap[511];
+static u16 *freq;
+static u16 *sortptr;
+static u16 len_cnt[17];
+static unsigned char *len;
+extern "C" {
+    typedef void (*NuErrorFunctionPtr)(char *, ...);
+    typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
+    // Volatile in the original: NuErrorCheck keeps the otherwise unused load and test.
 
 }
 
@@ -621,6 +584,9 @@ void NuMemFree(void *ptr) {
     }
 }
 
+static char blk_hdr[13] = "MEMBLKHEADER";
+static char blk_end[13] = "MEMBLKTAIL01";
+
 void *NuMemValidateFn(void) {
     i32 result;
     NUMEMALLOCATION *block;
@@ -633,11 +599,11 @@ void *NuMemValidateFn(void) {
         // The original also computes the data following the tail guard;
         // its diagnostic reporting body is absent in this build.
         tail_data = (u8 *)tail.void_ptr + 12;
-        result = memcmp(block->guard, "MEMBLKHEADER", 12);
+        result = memcmp(block->guard, blk_hdr, 12);
         if (result != 0) {
             return block;
         }
-        result = memcmp(tail.void_ptr, "MEMBLKTAIL01", 12);
+        result = memcmp(tail.void_ptr, blk_end, 12);
         if (result != 0) {
             return tail.void_ptr;
         }
@@ -2092,12 +2058,7 @@ i32 NuFileRead(NUFILE file, void *buf, i32 size) {
 
             available = MIN(info->buf_len + (i32)(info->buf_start - info->read_pos), size);
             if (available != 0) {
-                u32 to_read;
-                void *file_buf;
-
-                to_read = available;
-                file_buf = info->buf;
-                memcpy(char_buf, (void *)((usize)file_buf + (info->read_pos - info->buf_start) + 8), to_read);
+                memcpy(char_buf, &info->buf->data[info->read_pos - info->buf_start], available);
             }
 
             char_buf += available;
@@ -2972,12 +2933,14 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
     char _unused2[256];
     i32 path_len;
     i32 i;
+    i32 n;
     NUFILE file;
     i64 seek_offset;
     i32 file_len;
     i32 bytes_read;
     i32 _unused4;
     i32 read_buf[2];
+    i32 _unused3[2];
     i32 total_read;
 
     NUDATHDR *hdr;
@@ -2990,16 +2953,14 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
     i32 dfnodev2_size;
     i32 dfnodev1_size;
     i32 buffering;
-    i32 _unused3;
 
-    _unused3 = 0;
+    _unused3[0] = 0;
     total_read = 0;
 
     buffering = nufile_buffering_enabled;
 
     file = NuFileOpenDF(filepath, (NUFILEMODE)mode, NULL, 0);
     if (file != 0) {
-        i32 n;
         bytes_read = 0;
 
         file_len = NuFileOpenSize(file);
@@ -3063,8 +3024,8 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
             old_ver = (NUDFNODE_V1 *)hdr->file_tree;
 
             for (n = hdr->tree_node_count - 1; n > 0; n--) {
-                hdr->file_tree[n].unknown = 0;
                 hdr->file_tree[n].unknown2 = 0;
+                hdr->file_tree[n].unknown = 0;
                 hdr->file_tree[n].name = old_ver[n].name;
                 hdr->file_tree[n].sibling_idx = old_ver[n].sibling_idx;
                 hdr->file_tree[n].child_idx = old_ver[n].child_idx;
@@ -3093,8 +3054,7 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
 
         for (n = 0; n < hdr->tree_node_count; n++) {
             _unused4 = 0;
-            hdr->file_tree[n].name = reinterpret_cast<char *>(reinterpret_cast<usize>(hdr->file_tree[n].name) +
-                                                              (reinterpret_cast<usize>(hdr->leaf_names) - _unused4));
+            hdr->file_tree[n].name += reinterpret_cast<usize>(hdr->leaf_names) - _unused4;
         }
 
         hdr->file_tree[0].name = NULL;
@@ -3374,7 +3334,8 @@ i32 NuFileExtConvert(char *dest, char *path) {
         char *out;
         FILEEXTINFO *target;
         target = extensions;
-        for (; target->extension[0] != '\0'; ++target) {
+        // ORIG_BUG: tests the array address instead of the first character.
+        for (; target->extension; ++target) {
             if (target->platform == PC_PLATFORM && target->type == source_type) {
                 out = dest + path_len - source->len + target->len;
                 extension = target->extension;
@@ -3391,7 +3352,8 @@ i32 NuFileExtConvert(char *dest, char *path) {
 
 i32 NuFileExtGetExt(char *dest, i32 dest_size, NUFILETYPE type) {
     FILEEXTINFO *info = extensions;
-    while (info->extension[0] != '\0') {
+    // ORIG_BUG: tests the array address instead of the first character.
+    while (info->extension) {
         if (info->platform == PC_PLATFORM && info->type == type) {
             if (info->len > dest_size) {
                 return 0;
@@ -4585,13 +4547,13 @@ NULISTLNK *NuLinkedListGetPrev(NULISTHDR *list, NULISTLNK *node) {
     }
 }
 
-NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
+NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, i32 alignment_mask) {
     NUMEMBLKLINK *link;
     i32 i;
-    u32 header_size;
-    u32 stride;
+    i32 header_size;
+    i32 stride;
     NUMEMBLK *pool;
-    usize data;
+    i32 data;
     u32 stride_words;
 
     if (element_size < sizeof(NUMEMBLKLINK)) {
@@ -4600,10 +4562,10 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
     header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     stride = (element_size + alignment_mask) & ~alignment_mask;
     pool = (NUMEMBLK *)NuMemoryGet()->GetThreadMem()->_BlockAlloc(header_size + stride * count, 4, 1, "", 0);
-    data = (usize)pool;
-    data = (usize)((NUMEMBLK *)data + 1);
+    data = (i32)pool;
+    data += sizeof(NUMEMBLK);
     data += alignment_mask;
-    data &= ~(usize)alignment_mask;
+    data &= ~alignment_mask;
     pool->free_list = (NUMEMBLKLINK *)data;
     pool->stride = stride;
     pool->capacity = count;
@@ -4619,13 +4581,13 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
     return pool;
 }
 
-NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void *storage) {
+NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, i32 alignment_mask, void *storage) {
     NUMEMBLKLINK *link;
     i32 i;
-    u32 header_size;
-    u32 stride;
+    i32 header_size;
+    i32 stride;
     NUMEMBLK *pool;
-    usize data;
+    i32 data;
     u32 stride_words;
 
     if (element_size < sizeof(NUMEMBLKLINK)) {
@@ -4634,7 +4596,7 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void
     header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     stride = (element_size + alignment_mask) & ~alignment_mask;
     pool = (NUMEMBLK *)storage;
-    data = (usize)pool;
+    data = (i32)pool;
     data += (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     pool->stride = stride;
     pool->capacity = count;
@@ -4655,10 +4617,10 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void
     return pool;
 }
 
-NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask, VARIPTR *buffer) {
+NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, i32 alignment_mask, VARIPTR *buffer) {
     i32 size = NuMemBlkSize(element_size, count, alignment_mask);
     buffer->addr += alignment_mask;
-    buffer->addr &= ~(usize)alignment_mask;
+    buffer->addr &= ~alignment_mask;
     NUMEMBLK *pool = NuMemBlkCreateEx(element_size, count, alignment_mask, buffer->void_ptr);
     buffer->addr += size;
     return pool;
@@ -5415,7 +5377,10 @@ extern "C" char *strstr(const char *haystack, const char *needle) {
         const char *haystack_cursor = haystack;
         const char *needle_cursor = needle;
         while (*needle_cursor != '\0') {
-            if (*haystack_cursor == '\0' || *haystack_cursor != *needle_cursor) {
+            if (*haystack_cursor == '\0') {
+                break;
+            }
+            if (*haystack_cursor != *needle_cursor) {
                 break;
             }
             haystack_cursor++;
@@ -6687,9 +6652,10 @@ i32 NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
 i32 NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     i32 i;
     i32 max_strings;
-    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     NUSTRING *strings = NULL;
+    NUSTRINGBANK *bank = &StringBank[CurrentStringBank];
     char *tmp_buf = NULL;
+    i32 parse_buf_size = 0x8000;
     void *mem_buf;
     i32 bytes_read;
     NUFILE mem_file;
@@ -7282,9 +7248,9 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
     NUPPADDR input_end;
     NUPPADDR output;
     NUPPADDR output_end;
-    // The original reserves an aligned scratch area, stores the unpacked size
-    // at word 64, and places a zero restoration sentinel immediately before it.
-    u16 saved_stack[66] __attribute__((aligned(32)));
+    // The original reserves a scratch area, stores the unpacked size at word
+    // 64, and places a zero restoration sentinel immediately before it.
+    u16 saved_stack[66] OCTAWORD_ALIGNED;
     copy.value = 0x0;
     length.value = copy.value;
     upper.value = length.value;
@@ -8288,12 +8254,12 @@ extern "C" {
             NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
             NuQFntSet(system_qfont);
             char *message;
+            va_list args;
             while (*(message = NuGetErrN(index++)) != '\0') {
                 NuQFntSetColour(system_qfont, 0xff000000);
                 NuQFntMove(system_qfont, 500.0f, y, 0.0f);
-                // Error entries are already formatted. Retail passed an uninitialized
-                // va_list to NuQFntPrintV here; print the text directly instead.
-                NuQFntPrintU(system_qfont, message);
+                // Error entries are already formatted; the va_list is never started.
+                NuQFntPrintV(system_qfont, message, args);
                 y += 150.0f;
             }
             NuQFntPopCoordinateSystem();
@@ -8312,14 +8278,14 @@ extern "C" {
 
         i32 done = 0;
         i32 has_error = NuHasError();
+        NUTIME now;
+        NUTIME delta;
 
         if (nuapi.max_fps != 0) {
             // Wait until at least 1/max_fps seconds have elapsed since frame
             // begin (nuapi.time), then record the elapsed time.
             f32 target = 1.0f / (f32)nuapi.max_fps;
 
-            NUTIME now;
-            NUTIME delta;
             NuTimeGet(&now);
             NuTimeSub(&delta, &now, &nuapi.time);
             while (target > NuTimeSeconds(&delta)) {
@@ -8346,15 +8312,15 @@ extern "C" {
 
         NuRndrSwapScreenEx(-1, nuapi_endframe_callbackfn);
 
-        NUTIME end;
-        NUTIME delta2;
-        NuTimeGet(&end);
-        NuTimeSub(&delta2, &end, &nuapi.time);
-        nuapi.frametime = NuTimeSeconds(&delta2);
-        nuapi.time = end;
+        NuTimeGet(&now);
+        NuTimeSub(&delta, &now, &nuapi.time);
+        nuapi.frametime = NuTimeSeconds(&delta);
+        nuapi.time = now;
 
-        if (nuapi.frametime > 0.1f) {
-            nuapi.frametime = 0.1f;
+        const f32 max_frametime = 0.1f;
+        const f32 min_framerate = 1.0f / max_frametime;
+        if (nuapi.frametime > max_frametime) {
+            nuapi.frametime = max_frametime;
         }
 
         NuTimeGet(&nuapi.time2);
@@ -10472,9 +10438,8 @@ static void downheap(i32 parent) {
 static void make_code(i32 symbols, unsigned char *lengths, u16 *codes) {
     u16 start[18];
     i32 i;
-    // Zero-length symbols are unused, but the original still assigns a code.
-    // Initialize their otherwise indeterminate running counter.
-    start[0] = 0;
+    // ORIG_BUG: zero-length symbols are unused, but still get a code from the
+    // never-initialized start[0] counter.
     start[1] = 0;
     for (i = 1; i <= 16; ++i)
         start[i + 1] = (start[i] + len_cnt[i]) << 1;

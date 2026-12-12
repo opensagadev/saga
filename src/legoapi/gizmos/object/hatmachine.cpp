@@ -58,6 +58,8 @@ struct HATMACHINEPROGRESS {
     u32 visible_mask[1];
 };
 
+f32 HATMACHINE_OUTTIME = 0.5f;
+f32 HATMACHINE_DOWNTIME = 0.5f;
 i32 hatmachine_gizmotype_id = -1;
 
 static i32 HatMachine_GetMaxGizmos(void *world_ptr) {
@@ -187,7 +189,7 @@ static void HatMachine_Update(void *world_ptr, void *, float elapsed) {
 
         if ((machine->flags & HATMACHINE_FLAG_ANIMATING) != 0 && machine->animation_state > 0) {
             machine->state_elapsed += elapsed;
-            if (machine->state_elapsed > machine->state_duration) {
+            if (machine->state_elapsed > machine->animation_duration) {
                 ++machine->animation_state;
                 if (machine->animation_state == HATMACHINE_ANIMATION_PLAY_HAT_SFX) {
                     PlaySfx("SwLever", &machine->position);
@@ -195,7 +197,7 @@ static void HatMachine_Update(void *world_ptr, void *, float elapsed) {
                 machine->state_elapsed = 0.0f;
 
                 if (machine->animation_state >= HATMACHINE_ANIMATION_COMPLETE) {
-                    machine->state_duration = 0.0f;
+                    machine->animation_duration = 0.0f;
                     machine->hat_delay = 0.6f;
                     machine->animation_time = 0.0f;
                     machine->animation_state = HATMACHINE_ANIMATION_IDLE;
@@ -216,20 +218,13 @@ static void HatMachine_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
-    u8 flags = machine->flags;
-    u8 previous_visibility = flags;
-    previous_visibility >>= 2;
-    const i32 was_visible = previous_visibility & 1;
-    visible = visible != 0;
-    flags = static_cast<u8>((flags & ~HATMACHINE_FLAG_VISIBLE) | (visible << 2));
-    machine->flags = static_cast<HATMACHINE_FLAGS>(flags);
+    const i32 was_visible = machine->progress_state1;
+    machine->progress_state1 = visible != 0;
 
-    if ((flags & HATMACHINE_FLAG_VISIBLE) != 0) {
-        if (was_visible == 0) {
-            machine->platform_id = NewPlatPickupInst(machine, HATMACHINE_PLATFORM_COLLISION);
-            PlatInstRotate(machine->platform_id, 1);
-        }
-    } else if (was_visible != 0) {
+    if (machine->progress_state1 != 0 && was_visible == 0) {
+        machine->platform_id = NewPlatPickupInst(&machine->matrix, HATMACHINE_PLATFORM_COLLISION);
+        PlatInstRotate(machine->platform_id, 1);
+    } else if (machine->progress_state1 == 0 && was_visible != 0) {
         DeletePlatinst(machine->platform_id);
     }
 }
@@ -265,10 +260,10 @@ static void HatMachines_StoreProgress(void *world_ptr, void *, void *progress_pt
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
         HATMACHINE *machine = &system->machines[index];
-        if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0) {
+        if (machine->progress_state1 == 0) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0) {
+        if (machine->progress_state0 == 0) {
             progress->enabled_mask[word] &= ~mask;
         }
     }
@@ -280,7 +275,7 @@ void Hat_GetAbsTargetPos(HATMACHINE_s *machine, NUVEC *position) {
     }
 
     NUVEC offset = machine->target_offset;
-    NuVecRotateY(&offset, &offset, machine->y_rotation);
+    NuVecRotateY(&offset, &offset, machine->yaw);
     offset.x += machine->position.x;
     offset.z += machine->position.z;
     *position = offset;
@@ -303,7 +298,7 @@ static void HatMachine_Reset(HATMACHINE_s *machine) {
         machine->target_offset.y = target_y;
     } else {
         machine->target_offset.y = target_y + 0.005f;
-        FindAnglesZX(&ShadNorm, &machine->terrain_pitch, &machine->terrain_roll);
+        FindAnglesZX(&ShadNorm, &machine->ground_x_rotation, &machine->ground_z_rotation);
     }
 
     machine->animation_state = 0;
@@ -311,9 +306,9 @@ static void HatMachine_Reset(HATMACHINE_s *machine) {
     machine->progress_state0 = 1;
     machine->state_bit0 = 0;
     machine->state_bit1 = 0;
-    machine->hat_refresh_timer = 0.0f;
+    machine->hat_delay = 0.0f;
     machine->animation_duration = 0.0f;
-    machine->render_animation_time = 0.0f;
+    machine->animation_time = 0.0f;
 
     if (machine->model_letter == 'r') {
         machine->model_special_index = 0x22;
@@ -361,15 +356,14 @@ static void HatMachine_Activate(GIZMO *gizmo, i32 enabled) {
     }
 
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
-    if (enabled == 0)
-        goto disable;
-
-    machine->progress_state0 = 1;
-    HatMachine_Reset(machine);
-    return;
-
-disable:
-    machine->progress_state0 = 0;
+    if (enabled != 0) {
+        machine->progress_state0 = 1;
+    } else {
+        machine->progress_state0 = 0;
+    }
+    if (enabled != 0) {
+        HatMachine_Reset(machine);
+    }
 }
 
 static void HatMachine_Draw(void *world_ptr, void *, float) {
@@ -405,6 +399,7 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
 
     for (i32 index = 0; index < system->count; ++index) {
         HATMACHINE_s *machine = &system->machines[index];
+        NUMTX matrix;
         if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0 && editor_active == 0) {
             continue;
         }
@@ -425,16 +420,16 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
         // The inactive model is still useful to touch controls.  The selected
         // model is drawn below after the animated machine body.
         if (world->lev_objs[283].active != 0) {
-            NuSpecialDrawAt(&world->lev_objs[283].special, &machine->transform);
+            NuSpecialDrawAt(&world->lev_objs[283].special, &machine->matrix);
         }
 
         if ((machine->flags & HATMACHINE_FLAG_ENABLED) != 0) {
             if (world->lev_objs[286].active != 0) {
-                NuSpecialDrawAt(&world->lev_objs[286].special, &machine->transform);
+                NuSpecialDrawAt(&world->lev_objs[286].special, &machine->matrix);
             }
         } else {
             if (world->lev_objs[287].active != 0) {
-                NuSpecialDrawAt(&world->lev_objs[287].special, &machine->transform);
+                NuSpecialDrawAt(&world->lev_objs[287].special, &machine->matrix);
             }
         }
 
@@ -442,19 +437,18 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
             world->lev_objs[85].active != 0) {
             NUVEC target_position;
             Hat_GetAbsTargetPos(machine, &target_position);
-            NUMTX target_matrix;
-            NuMtxSetRotationY(&target_matrix, spin_angle);
-            if (machine->terrain_roll != 0) {
-                NuMtxRotateZ(&target_matrix, machine->terrain_roll);
+            NuMtxSetRotationY(&matrix, spin_angle);
+            if (machine->ground_z_rotation != 0) {
+                NuMtxRotateZ(&matrix, machine->ground_z_rotation);
             }
-            if (machine->terrain_pitch != 0) {
-                NuMtxRotateX(&target_matrix, machine->terrain_pitch);
+            if (machine->ground_x_rotation != 0) {
+                NuMtxRotateX(&matrix, machine->ground_x_rotation);
             }
-            NuMtxScaleU(&target_matrix, 0.8f);
-            NuMtxTranslate(&target_matrix, &target_position);
-            NuMtxPreScaleU(&target_matrix, machine->scale);
+            NuMtxScaleU(&matrix, 0.8f);
+            NuMtxTranslate(&matrix, &target_position);
+            NuMtxPreScaleU(&matrix, machine->scale);
             const f32 target_alpha = machine->state_bit0 != 0 ? 0.0f : target_pulse;
-            NuSpecialDrawAtAlpha(&world->lev_objs[85].special, &target_matrix, target_alpha);
+            NuSpecialDrawAtAlpha(&world->lev_objs[85].special, &matrix, target_alpha);
         }
 
         // The animated machine body is evaluated in its own space and then
@@ -484,7 +478,7 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
                 if (machine->animation_state <= 3 && machine->animation_time >= 3.0f) {
                     machine->animation_state = 4;
                     machine->state_elapsed = 0.0f;
-                    machine->state_duration = 2.0f;
+                    machine->animation_duration = 2.0f;
                 }
                 animation_frame = machine->animation_time * anims[0]->tfactor * 60.0f;
                 if (end_frames[0] <= animation_frame) {
@@ -492,49 +486,47 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
                 }
             }
 
-            NUMTX animated_matrix;
-            EvalAnim(specials[0], animation_frame, &animated_matrix, 0);
-            NuMtxMulVU0(&animated_matrix, &animated_matrix, &machine->transform);
-            NuSpecialDrawAt(specials[0], &animated_matrix);
+            EvalAnim(specials[0], animation_frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[0], &matrix);
             if (world->lev_objs[machine->target_special_index].active != 0) {
-                NuSpecialDrawAt(&world->lev_objs[machine->target_special_index].special, &animated_matrix);
+                NuSpecialDrawAt(&world->lev_objs[machine->target_special_index].special, &matrix);
             }
             if ((machine->flags & (HATMACHINE_FLAG_ANIMATING | HATMACHINE_FLAG_FINISHED | HATMACHINE_FLAG_ENABLED)) ==
                     HATMACHINE_FLAG_ENABLED &&
                 world->lev_objs[41].active != 0) {
-                NuSpecialDrawAtAlpha(&world->lev_objs[41].special, &animated_matrix, ready_alpha);
+                NuSpecialDrawAtAlpha(&world->lev_objs[41].special, &matrix, ready_alpha);
             }
         }
 
         // Draw the three optional animation effects in order.  The first
         // effect's translation supplies the hat's final placement.
         NUVEC draw_position = machine->position;
-        NUMTX effect_matrix;
         if (specials[1] != NULL && anims[1] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[1] <= frame)
                 frame = end_frames[1];
-            EvalAnim(specials[1], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->transform);
-            NuSpecialDrawAt(specials[1], &effect_matrix);
-            draw_position.x = effect_matrix.m30;
-            draw_position.z = effect_matrix.m32;
+            EvalAnim(specials[1], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[1], &matrix);
+            draw_position.x = matrix.m30;
+            draw_position.z = matrix.m32;
         }
         if (specials[2] != NULL && anims[2] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[2] <= frame)
                 frame = end_frames[2];
-            EvalAnim(specials[2], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->transform);
-            NuSpecialDrawAt(specials[2], &effect_matrix);
+            EvalAnim(specials[2], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[2], &matrix);
         }
         if (specials[3] != NULL && anims[3] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[3] <= frame)
                 frame = end_frames[3];
-            EvalAnim(specials[3], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->transform);
-            NuSpecialDrawAt(specials[3], &effect_matrix);
+            EvalAnim(specials[3], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[3], &matrix);
         }
 
         if ((machine->flags & HATMACHINE_FLAG_ENABLED) != 0 && machine->displayed_hat != 0) {
@@ -557,11 +549,11 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
                 }
 
                 NuVecRotateY(&hat_position, &hat_position, machine->yaw);
-                NuMtxSetRotationY(&effect_matrix, machine->yaw + 0x8000);
-                NuMtxTranslate(&effect_matrix, &draw_position);
-                NuMtxTranslate(&effect_matrix, &hat_position);
-                NuMtxPreScaleU(&effect_matrix, hat_scale);
-                NuSpecialDrawAt(&world->lev_objs[machine->displayed_hat + 249].special, &effect_matrix);
+                NuMtxSetRotationY(&matrix, machine->yaw + 0x8000);
+                NuMtxTranslate(&matrix, &draw_position);
+                NuMtxTranslate(&matrix, &hat_position);
+                NuMtxPreScaleU(&matrix, hat_scale);
+                NuSpecialDrawAt(&world->lev_objs[machine->displayed_hat + 249].special, &matrix);
             }
         }
     }
@@ -697,9 +689,9 @@ void HatMachine_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 special_p
             (special_pressed != 0 || (object->panel_use_request == 2 && object->big_jump_data != NULL))) {
             object->field_0x788 = machine;
             object->apiobj.movement_facing_angle = machine->yaw;
-            object->delayed_turn_timer = 0.0f;
             object->field_0x768 = 0.0f;
-            object->field_0xe21 &= ~0x10;
+            object->delayed_turn_timer = 0.0f;
+            object->panel_used = 0;
             object->character_context = 0x61;
             object->field_0x7a3 = 0;
             FastWeaponIn(object, 0);
@@ -708,7 +700,7 @@ void HatMachine_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 special_p
             machine->animation_duration = 3.0f;
             machine->animation_state = 1;
             const f32 end_frame = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-            machine->blink_timer = 0.0f;
+            machine->idle_bounce_timer = 0.0f;
             machine->flags = static_cast<HATMACHINE_FLAGS>(machine->flags | HATMACHINE_FLAG_ANIMATING);
             machine->state_elapsed = -end_frame;
             machine->animation_duration += end_frame;

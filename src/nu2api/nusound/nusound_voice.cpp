@@ -226,13 +226,9 @@ void NuSoundVoice::Stop(bool with_effects) {
         return;
     }
 
-    if (with_effects) {
-        if (this->BeginStopEffects()) {
-            // Stop effects were started; the voice stops once they finished.
-            if (!this->CheckStopEffects()) {
-                return;
-            }
-        }
+    // Stop effects that were started stop the voice once they finished.
+    if (with_effects && this->BeginStopEffects() && !this->CheckStopEffects()) {
+        return;
     }
 
     this->StopHardwareVoice();
@@ -536,7 +532,7 @@ void NuSoundVoice::UpdateHardwareVoice(f32) {
 // ---------------------------------------------------------------------------
 
 bool NuSoundVoice::AddEffect(NuSoundEffect *effect) {
-    if (effects.Contains(effect) != 0) {
+    if (effects.Find(effect) != NULL) {
         return false;
     }
 

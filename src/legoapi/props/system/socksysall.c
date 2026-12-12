@@ -41,72 +41,80 @@ DECOMP_ASSERT(sizeof(SOCKCAMERARESULT) == 0x64, "Socket camera result ABI");
 
 extern "C" void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position);
 
-extern "C" {
-    NUGSCN *sockpar_scene;
-    SOCK *sockpar_sock;
-}
-
-static VARIPTR *sockpar_buffer_ptr;
-static VARIPTR *sockpar_buffer_end;
-
 i32 GetSockEdgeEnum(char *name);
 
-static __used__ void SockParCircuit(nufpar_s *, void *);
-static __used__ void SockParCurSpeed(nufpar_s *parser, void *);
-static __used__ void SockParMidRangeInner(nufpar_s *parser, void *);
-static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *);
-static __used__ void SockParMidforceYscale(nufpar_s *parser, void *);
-static __used__ void SockParMidforce(nufpar_s *parser, void *);
-static __used__ void SockParMidForceDown(nufpar_s *, void *);
-static __used__ void SockParMidForceYScale(nufpar_s *parser, void *);
-static __used__ void SockParCamScaleLateral(nufpar_s *, void *);
-static __used__ void SockParCamLookRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *);
-static __used__ void SockParCamPosSeek(nufpar_s *parser, void *);
-static __used__ void SockParCamAngSeek(nufpar_s *parser, void *);
-static __used__ void SockParCamSegAhead(nufpar_s *parser, void *);
-static __used__ void SockParCamLateralRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamVerticalRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamXOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamYOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamZOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamRailOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamArenaOffset(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendXRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendYRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendZRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamDistToTargetXZ(nufpar_s *parser, void *);
-static __used__ void SockParCamPullBackYRef(nufpar_s *, void *);
-static __used__ void SockParCamDistToTarget(nufpar_s *parser, void *);
-static __used__ void SockParCamDistRatio(nufpar_s *parser, void *);
-static __used__ void SockParYLimits(nufpar_s *, void *);
-static __used__ void SockParMoveAngle(nufpar_s *parser, void *);
-static __used__ void SockParCamBehind(nufpar_s *parser, void *);
-static __used__ void SockParCamBlendTime(nufpar_s *parser, void *);
-static __used__ void SockParCam1Zoom(nufpar_s *parser, void *);
-static __used__ void SockParPullbackRatio(nufpar_s *parser, void *);
-static __used__ void SockParPullbackRatioXZ(nufpar_s *parser, void *);
-static __used__ void SockParCamHeightAboveTerrain(nufpar_s *parser, void *);
-static __used__ void SockParCamShake(nufpar_s *parser, void *);
-static __used__ void SockParMisc1(nufpar_s *, void *);
-static __used__ void SockParMisc2(nufpar_s *, void *);
-static __used__ void SockParIgnore(nufpar_s *parser, void *);
-static __used__ void SockParTurnOff(nufpar_s *, void *);
-static __used__ void SockParName(nufpar_s *parser, void *);
-static __used__ void SockParObj(nufpar_s *parser, void *);
-static __used__ void SockParBlend(nufpar_s *parser, void *);
-static __used__ void SockCamATSTLIFT(nufpar_s *parser, void *);
-static __used__ void SockCamATSTDIST(nufpar_s *parser, void *);
-static __used__ void SockCamATSTCAMRANGE(nufpar_s *parser, void *);
-static __used__ void SockCamATSTTILT(nufpar_s *parser, void *);
-static __used__ void SockCamATSTTILTRATE(nufpar_s *parser, void *);
-static __used__ void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *);
-static __used__ void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *);
-static __used__ void SockManCam_MAX_X(nufpar_s *parser, void *);
-static __used__ void SockManCam_MAX_Y(nufpar_s *parser, void *);
-static __used__ void SockTerrainCamInActive(nufpar_s *, void *);
+static void SockParCircuit(nufpar_s *, void *);
+static void SockParCurSpeed(nufpar_s *parser, void *);
+static void SockParMidRangeInner(nufpar_s *parser, void *);
+static void SockParMidRangeOuter(nufpar_s *parser, void *);
+static void SockParMidforceYscale(nufpar_s *parser, void *);
+static void SockParMidforce(nufpar_s *parser, void *);
+static void SockParMidForceDown(nufpar_s *, void *);
+static void SockParMidForceYScale(nufpar_s *parser, void *);
+static void SockParCamScaleLateral(nufpar_s *, void *);
+static void SockParCamLookRatio(nufpar_s *parser, void *);
+static void SockParCamLockRatioY(nufpar_s *parser, void *);
+static void SockParCamPosSeek(nufpar_s *parser, void *);
+static void SockParCamAngSeek(nufpar_s *parser, void *);
+static void SockParCamSegAhead(nufpar_s *parser, void *);
+static void SockParCamLateralRatio(nufpar_s *parser, void *);
+static void SockParCamVerticalRatio(nufpar_s *parser, void *);
+static void SockParCamOffset(nufpar_s *parser, void *);
+static void SockParCamXOffset(nufpar_s *parser, void *);
+static void SockParCamYOffset(nufpar_s *parser, void *);
+static void SockParCamZOffset(nufpar_s *parser, void *);
+static void SockParCamRailOffset(nufpar_s *parser, void *);
+static void SockParCamArenaOffset(nufpar_s *parser, void *);
+static void SockParOffsetBlendRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendXRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendYRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendZRatio(nufpar_s *parser, void *);
+static void SockParCamDistToTargetXZ(nufpar_s *parser, void *);
+static void SockParCamPullBackYRef(nufpar_s *, void *);
+static void SockParCamDistToTarget(nufpar_s *parser, void *);
+static void SockParCamDistRatio(nufpar_s *parser, void *);
+static void SockParYLimits(nufpar_s *, void *);
+static void SockParMoveAngle(nufpar_s *parser, void *);
+static void SockParCamBehind(nufpar_s *parser, void *);
+static void SockParCamBlendTime(nufpar_s *parser, void *);
+static void SockParCam1Zoom(nufpar_s *parser, void *);
+static void SockParPullbackRatio(nufpar_s *parser, void *);
+static void SockParPullbackRatioXZ(nufpar_s *parser, void *);
+static void SockParCamHeightAboveTerrain(nufpar_s *parser, void *);
+static void SockParCamShake(nufpar_s *parser, void *);
+static void SockParMisc1(nufpar_s *, void *);
+static void SockParMisc2(nufpar_s *, void *);
+static void SockParIgnore(nufpar_s *parser, void *);
+static void SockParTurnOff(nufpar_s *, void *);
+static void SockParName(nufpar_s *parser, void *);
+static void SockParObj(nufpar_s *parser, void *);
+static void SockParBlend(nufpar_s *parser, void *);
+static void SockCamATSTLIFT(nufpar_s *parser, void *);
+static void SockCamATSTDIST(nufpar_s *parser, void *);
+static void SockCamATSTCAMRANGE(nufpar_s *parser, void *);
+static void SockCamATSTTILT(nufpar_s *parser, void *);
+static void SockCamATSTTILTRATE(nufpar_s *parser, void *);
+static void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *);
+static void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *);
+static void SockManCam_MAX_X(nufpar_s *parser, void *);
+static void SockManCam_MAX_Y(nufpar_s *parser, void *);
+static void SockTerrainCamInActive(nufpar_s *, void *);
+
+// Spline name prefixes for a socket's rails; the socket index is appended
+// zero-padded, e.g. "sock_cam_03". Looked up against the scene splines in
+// SockSysFindInScene.
+static const char *tSockCAM = "sock_cam_";
+static const char *tSockA = "sock_a_";
+static const char *tSockB = "sock_b_";
+static const char *tSockC = "sock_c_";
+static const char *tSockD = "sock_d_";
+static const char *tSockMID = "sock_mid_";
+static const char *tSockLEFT = "sock_left_";
+static const char *tSockRIGHT = "sock_right_";
+static const char *tSockLOOK = "sock_look_";
+static const char *tSockLATERAL = "sock_lateral_";
+static const char *tSockTRACKIN = "sock_trackin_";
+static const char *tSockLIMIT = "sock_limit_";
 
 static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {
     {const_cast<char *>("circuit"), SockParCircuit},
@@ -168,58 +176,40 @@ static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {
     {NULL, NULL},
 };
 
-// Spline name prefixes for a socket's rails; the socket index is appended
-// zero-padded, e.g. "sock_cam_03". Looked up against the scene splines in
-// SockSysFindInScene.
-static const char *tSockCAM = "sock_cam_";
-static const char *tSockA = "sock_a_";
-static const char *tSockB = "sock_b_";
-static const char *tSockC = "sock_c_";
-static const char *tSockD = "sock_d_";
-static const char *tSockMID = "sock_mid_";
-static const char *tSockLEFT = "sock_left_";
-static const char *tSockRIGHT = "sock_right_";
-static const char *tSockLOOK = "sock_look_";
-static const char *tSockLATERAL = "sock_lateral_";
-static const char *tSockTRACKIN = "sock_trackin_";
-static const char *tSockLIMIT = "sock_limit_";
-static __used__ void SockDataError();
+static void SockDataError();
 
 SOCKPOSITION TempSPosList[4];
 SOCKPOSITION *TempBestSPos;
 i32 TempSPosCount;
 NUVEC temp_pos;
 SOCKPOSITION TempSPos;
-u32 TempSLoc[2];
+// The location and ratio head of the last resolved SOCKPOSITION.
+typedef struct SOCKSLOC_s {
+    SOCKLOCATION location;
+    f32 ratio;
+} SOCKSLOC;
+SOCKSLOC TempSLoc;
 i32 complexsockposition_forcesock = -1;
 
 static NUVEC temp_sockmidpos;
 static NUVEC temp_sockcampos;
 
+extern "C" {
+    NUGSCN *sockpar_scene;
+    SOCK *sockpar_sock;
+}
+
+static VARIPTR *sockpar_buffer_ptr;
+static VARIPTR *sockpar_buffer_end;
+
 static i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
-    if ((x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f)
+    if ((x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f)
         return 1;
     return 0;
 }
 
 f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *point_b, NUVEC *normal_b);
-
-static f32 SockDistanceToLineXZ(NUVEC *point, NUVEC *line_a, NUVEC *line_b) {
-    f32 dx = line_b->x - line_a->x;
-    f32 dz = line_b->z - line_a->z;
-    f32 length = NuFsqrt(dx * dx + dz * dz);
-    if (length == 0.0f) {
-        return 0.0f;
-    }
-    f32 cross = (point->x - line_a->x) * dz - (point->z - line_a->z) * dx;
-    return cross < 0.0f ? -cross / length : cross / length;
-}
-
-static f32 RatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC *edge_b0, NUVEC *edge_b1) {
-    f32 distance_a = SockDistanceToLineXZ(point, edge_a0, edge_a1);
-    f32 distance_b = SockDistanceToLineXZ(point, edge_b0, edge_b1);
-    return distance_a / (distance_a + distance_b);
-}
+f32 RatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC *edge_b0, NUVEC *edge_b1);
 
 extern "C" {
 f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys);
@@ -262,42 +252,46 @@ static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
     if (pnt->x < min->x) {
         min->x = pnt->x;
     }
-    if (max->x < pnt->x) {
+    if (pnt->x > max->x) {
         max->x = pnt->x;
     }
     if (pnt->y < min->y) {
         min->y = pnt->y;
     }
-    if (max->y < pnt->y) {
+    if (pnt->y > max->y) {
         max->y = pnt->y;
     }
     if (pnt->z < min->z) {
         min->z = pnt->z;
     }
-    if (max->z < pnt->z) {
+    if (pnt->z > max->z) {
         max->z = pnt->z;
     }
 }
 
 static f32 SplineLength(NUGSPLINE *spline, i32 closed) {
+    NUVEC *previous;
+    i32 segment;
+    i32 next;
+    i32 segment_count;
+    f32 length;
+    NUVEC *point;
+    NUVEC difference;
     if (spline == NULL || spline->length < 2) {
         return 0.0f;
     }
-    i32 segment_count;
     if (closed != 0)
         segment_count = spline->length;
     else
         segment_count = spline->length - 1;
-    f32 length = 0.0f;
-    NUVEC *previous = spline->pts;
-    for (i32 segment = 0; segment < segment_count; ++segment) {
-        i32 next;
+    length = 0.0f;
+    previous = spline->pts;
+    for (segment = 0; segment < segment_count; ++segment) {
         if (segment == spline->length - 1)
             next = 0;
         else
             next = segment + 1;
-        NUVEC *point = &spline->pts[next];
-        NUVEC difference;
+        point = &spline->pts[next];
         NuVecSub(&difference, point, previous);
         length += NuVecMag(&difference);
         previous = point;
@@ -422,8 +416,7 @@ extern "C" {
                 }
                 sprintf(name, "%s%.2i", tSockLIMIT, i);
                 sock->limit = NuSplineFind(gscn, name);
-                sock->max = sock->a->pts[0];
-                sock->min = sock->max;
+                sock->min = sock->max = sock->a->pts[0];
                 for (j = 0; j < len; j++) {
                     AdjustMinMaxBox(&sock->a->pts[j], &sock->min, &sock->max);
                     AdjustMinMaxBox(&sock->b->pts[j], &sock->min, &sock->max);
@@ -472,8 +465,13 @@ static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
 }
 
 static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
-    for (i32 point = 0; point < sock->cam->length; ++point, ++rotations) {
-        i32 samples[3];
+    i32 point;
+    i32 edge_count;
+    f32 midpoint_scale;
+    NUVEC previous_pos, position, next_pos;
+    u16 x[2], y[2];
+    i32 samples[3];
+    for (point = 0; point < sock->cam->length; ++point, ++rotations) {
         samples[0] = point - 1;
         if (samples[0] < 0)
             samples[0] = sock->cam->length - 1;
@@ -481,11 +479,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
         samples[2] = point + 1;
         if (samples[2] >= sock->cam->length)
             samples[2] = 0;
-        NUVEC previous_pos, position, next_pos;
-        f32 midpoint_scale;
         if (spline != NULL) {
-            position = spline->pts[samples[1]];
             previous_pos = spline->pts[samples[0]];
+            position = spline->pts[samples[1]];
             next_pos = spline->pts[samples[2]];
         } else {
             // These three fixed samples are the reference's corner-average path,
@@ -504,10 +500,9 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
             SOCK_RAIL_CORNER_SAMPLE(next_pos, samples[2]);
 #undef SOCK_RAIL_CORNER_SAMPLE
         }
-        u16 x[2], y[2];
         x[0] = x[1] = 0;
         y[0] = y[1] = 0;
-        i32 edge_count = 2;
+        edge_count = 2;
         if (point == 0) {
             if (sock->looping == 0) {
                 SockEdgeAnglesXY(&position, &next_pos, &x[0], &y[0]);
@@ -531,144 +526,154 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
     return rotations;
 }
 
-static __used__ void SockDataError() {
+static void SockDataError() {
     STUBBED();
 }
 
 extern "C" {
     void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
+        SOCKSEGMENT *segment;
+        SOCK *sock;
+        SOCK *other;
+        i32 i;
+        i32 j;
+        i32 n;
+        i32 ignore_y;
+        f32 distance_from_start;
+        i32 segment_count;
+        i32 other_segment_count;
+        i32 k;
+        i32 other_segment;
+
         if (sock_sys == NULL)
             return;
 
-        SOCK *sock = sock_sys->sock;
-        for (i32 sock_index = 0; sock_index < 0x40; ++sock_index, ++sock) {
-            if (sock->valid != 0) {
-
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->cam_rotations = static_cast<SOCKROT *>(buf->void_ptr);
-                buf->void_ptr = SockRailAngles(sock, sock->cam, sock->cam_rotations);
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->mid_rotations = static_cast<SOCKROT *>(buf->void_ptr);
-                buf->void_ptr = SockRailAngles(sock, sock->mid, sock->mid_rotations);
-                if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKSEGMENT) >= buf_end.addr) {
-                    SockDataError();
-                    return;
-                }
-                sock->segments = static_cast<SOCKSEGMENT *>(buf->void_ptr);
-                SOCKSEGMENT *segment = sock->segments;
-                f32 distance_from_start = 0.0f;
-                for (i32 segment_index = 0; segment_index < sock->cam->length; ++segment_index, ++segment) {
-                    i32 next = (segment_index + 1) % sock->cam->length;
-                    if ((sock->flags & 1) == 0) {
-                        NuVecSurfaceNormal(&segment->planes[0], &sock->a->pts[segment_index],
-                                           &sock->b->pts[segment_index], &sock->d->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[1], &sock->a->pts[next], &sock->b->pts[next],
-                                           &sock->b->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[2], &sock->b->pts[next], &sock->c->pts[next],
-                                           &sock->c->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[3], &sock->c->pts[next], &sock->d->pts[next],
-                                           &sock->d->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[4], &sock->d->pts[next], &sock->a->pts[next],
-                                           &sock->a->pts[segment_index]);
-                        NuVecSurfaceNormal(&segment->planes[5], &sock->b->pts[next], &sock->a->pts[next],
-                                           &sock->c->pts[next]);
-                        NuVecAdd(&segment->midpoint, &sock->a->pts[segment_index], &sock->b->pts[segment_index]);
-                        NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->c->pts[segment_index]);
-                        NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->d->pts[segment_index]);
-                        NuVecScale(&segment->midpoint, &segment->midpoint, 0.25f);
-                        NuVecAdd(&segment->next_midpoint, &sock->a->pts[next], &sock->b->pts[next]);
-                        NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->c->pts[next]);
-                        NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->d->pts[next]);
-                        NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.25f);
-                        segment->min = segment->max = sock->a->pts[segment_index];
-                        AdjustMinMaxBox(&sock->b->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->c->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->d->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->a->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->b->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->c->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->d->pts[next], &segment->min, &segment->max);
-                    } else {
-                        NuVecAdd(&segment->midpoint, &sock->a->pts[segment_index], &sock->b->pts[segment_index]);
-                        NuVecScale(&segment->midpoint, &segment->midpoint, 0.5f);
-                        NuVecAdd(&segment->next_midpoint, &sock->a->pts[next], &sock->b->pts[next]);
-                        NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.5f);
-                        segment->min = segment->max = sock->a->pts[segment_index];
-                        AdjustMinMaxBox(&sock->b->pts[segment_index], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->a->pts[next], &segment->min, &segment->max);
-                        AdjustMinMaxBox(&sock->b->pts[next], &segment->min, &segment->max);
-                    }
-                    if (sock->mid != NULL)
-                        segment->length = NuVecDist(&sock->mid->pts[segment_index], &sock->mid->pts[next], NULL);
-                    else
-                        segment->length = NuVecDist(&sock->segments[segment_index].midpoint,
-                                                    &sock->segments[segment_index].next_midpoint, NULL);
-                    segment->distance_from_start = distance_from_start;
-                    distance_from_start += segment->length;
-                }
-                if (sock->mid != NULL) {
-                    sock->unknown_98 = SplineLength(sock->mid, sock->unknown_33);
-                } else {
-                    sock->unknown_98 = 0.0f;
-                    i32 segment_count;
-                    if (sock->unknown_33 != 0)
-                        segment_count = sock->length + 1;
-                    else
-                        segment_count = sock->length;
-                    for (i32 segment_index = 0; segment_index < segment_count; ++segment_index) {
-                        sock->unknown_98 += NuVecDist(&sock->segments[segment_index].midpoint,
-                                                      &sock->segments[segment_index].next_midpoint, NULL);
-                    }
-                }
-                buf->void_ptr = segment;
+        sock = sock_sys->sock;
+        for (i = 0; i < 0x40; ++i, ++sock) {
+            if (sock->valid == 0)
+                continue;
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
+                SockDataError();
+                return;
             }
+            sock->cam_rotations = static_cast<SOCKROT *>(buf->void_ptr);
+            buf->void_ptr = SockRailAngles(sock, sock->cam, sock->cam_rotations);
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKROT) >= buf_end.addr) {
+                SockDataError();
+                return;
+            }
+            sock->mid_rotations = static_cast<SOCKROT *>(buf->void_ptr);
+            buf->void_ptr = SockRailAngles(sock, sock->mid, sock->mid_rotations);
+            if (buf->addr + static_cast<usize>(sock->cam->length) * sizeof(SOCKSEGMENT) >= buf_end.addr) {
+                SockDataError();
+                return;
+            }
+            sock->segments = static_cast<SOCKSEGMENT *>(buf->void_ptr);
+            segment = sock->segments;
+            distance_from_start = 0.0f;
+            for (j = 0; j < sock->cam->length; ++j, ++segment) {
+                n = (j + 1) % sock->cam->length;
+                if ((sock->flags & 1) == 0) {
+                    NuVecSurfaceNormal(&segment->planes[0], &sock->a->pts[j],
+                                       &sock->b->pts[j], &sock->d->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[1], &sock->a->pts[n], &sock->b->pts[n],
+                                       &sock->b->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[2], &sock->b->pts[n], &sock->c->pts[n],
+                                       &sock->c->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[3], &sock->c->pts[n], &sock->d->pts[n],
+                                       &sock->d->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[4], &sock->d->pts[n], &sock->a->pts[n],
+                                       &sock->a->pts[j]);
+                    NuVecSurfaceNormal(&segment->planes[5], &sock->b->pts[n], &sock->a->pts[n],
+                                       &sock->c->pts[n]);
+                    NuVecAdd(&segment->midpoint, &sock->a->pts[j], &sock->b->pts[j]);
+                    NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->c->pts[j]);
+                    NuVecAdd(&segment->midpoint, &segment->midpoint, &sock->d->pts[j]);
+                    NuVecScale(&segment->midpoint, &segment->midpoint, 0.25f);
+                    NuVecAdd(&segment->next_midpoint, &sock->a->pts[n], &sock->b->pts[n]);
+                    NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->c->pts[n]);
+                    NuVecAdd(&segment->next_midpoint, &segment->next_midpoint, &sock->d->pts[n]);
+                    NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.25f);
+                    segment->min = segment->max = sock->a->pts[j];
+                    AdjustMinMaxBox(&sock->b->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->c->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->d->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->a->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->b->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->c->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->d->pts[n], &segment->min, &segment->max);
+                } else {
+                    NuVecAdd(&segment->midpoint, &sock->a->pts[j], &sock->b->pts[j]);
+                    NuVecScale(&segment->midpoint, &segment->midpoint, 0.5f);
+                    NuVecAdd(&segment->next_midpoint, &sock->a->pts[n], &sock->b->pts[n]);
+                    NuVecScale(&segment->next_midpoint, &segment->next_midpoint, 0.5f);
+                    segment->min = segment->max = sock->a->pts[j];
+                    AdjustMinMaxBox(&sock->b->pts[j], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->a->pts[n], &segment->min, &segment->max);
+                    AdjustMinMaxBox(&sock->b->pts[n], &segment->min, &segment->max);
+                }
+                if (sock->mid != NULL)
+                    segment->length = NuVecDist(&sock->mid->pts[j], &sock->mid->pts[n], NULL);
+                else
+                    segment->length = NuVecDist(&sock->segments[j].midpoint,
+                                                &sock->segments[j].next_midpoint, NULL);
+                segment->distance_from_start = distance_from_start;
+                distance_from_start += segment->length;
+            }
+            if (sock->mid != NULL) {
+                sock->unknown_98 = SplineLength(sock->mid, sock->looping);
+            } else {
+                sock->unknown_98 = 0.0f;
+                if (sock->looping != 0)
+                    n = sock->length + 1;
+                else
+                    n = sock->length;
+                for (j = 0; j < n; ++j) {
+                    sock->unknown_98 += NuVecDist(&sock->segments[j].midpoint,
+                                                  &sock->segments[j].next_midpoint, NULL);
+                }
+            }
+            buf->void_ptr = segment;
         }
 
         buf->addr = ALIGN(buf->addr, 16);
         sock = sock_sys->sock;
-        for (i32 sock_index = 0; sock_index < 0x40; ++sock_index, ++sock) {
+        for (i = 0; i < 0x40; ++i, ++sock) {
             if (sock->valid == 0)
                 continue;
-            SOCK *other = sock_sys->sock;
-            for (i32 other_index = 0; other_index < 0x40; ++other_index, ++other) {
-                if (sock_index == other_index || other->valid == 0)
-                    continue;
-                i32 ignore_y;
-                if ((sock->flags & 1) != 0 || (other->flags & 1) != 0)
-                    ignore_y = 1;
-                else
-                    ignore_y = 0;
-                if (sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z ||
-                    sock->min.z > other->max.z ||
-                    (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y))) {
-                    SetSockBit(sock, other_index);
-                } else {
-                    i32 segment_count = sock->length;
-                    if (sock->unknown_33 != 0)
-                        ++segment_count;
-                    i32 other_segment_count = other->length;
-                    if (other->unknown_33 != 0)
-                        ++other_segment_count;
-                    for (i32 segment_index = 0; segment_index < segment_count; ++segment_index) {
-                        for (i32 other_segment = 0; other_segment < other_segment_count; ++other_segment) {
-                            if (sock->segments[segment_index].max.x >= other->segments[other_segment].min.x &&
-                                sock->segments[segment_index].min.x <= other->segments[other_segment].max.x &&
-                                sock->segments[segment_index].max.z >= other->segments[other_segment].min.z &&
-                                sock->segments[segment_index].min.z <= other->segments[other_segment].max.z &&
-                                (ignore_y ||
-                                 (sock->segments[segment_index].max.y >= other->segments[other_segment].min.y &&
-                                  sock->segments[segment_index].min.y <= other->segments[other_segment].max.y))) {
-                                goto next_sock_pair;
+            other = sock_sys->sock;
+            for (j = 0; j < 0x40; ++other, ++j) {
+                if (j != i && other->valid != 0) {
+                    if ((sock->flags & 1) != 0 || (other->flags & 1) != 0)
+                        ignore_y = 1;
+                    else
+                        ignore_y = 0;
+                    if (sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z ||
+                        sock->min.z > other->max.z ||
+                        (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y))) {
+                        SetSockBit(sock, j);
+                    } else {
+                        segment_count = sock->length;
+                        if (sock->looping != 0)
+                            ++segment_count;
+                        other_segment_count = other->length;
+                        if (other->looping != 0)
+                            ++other_segment_count;
+                        for (k = 0; k < segment_count; ++k) {
+                            for (other_segment = 0; other_segment < other_segment_count; ++other_segment) {
+                                if (sock->segments[k].max.x >= other->segments[other_segment].min.x &&
+                                    sock->segments[k].min.x <= other->segments[other_segment].max.x &&
+                                    sock->segments[k].max.z >= other->segments[other_segment].min.z &&
+                                    sock->segments[k].min.z <= other->segments[other_segment].max.z &&
+                                    (ignore_y ||
+                                     (sock->segments[k].max.y >= other->segments[other_segment].min.y &&
+                                      sock->segments[k].min.y <= other->segments[other_segment].max.y))) {
+                                    goto next_sock_pair;
+                                }
                             }
                         }
+                        SetSockBit(sock, j);
                     }
-                    SetSockBit(sock, other_index);
                 }
             next_sock_pair:;
             }
@@ -722,8 +727,8 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
         (u16)(sock->mid_rotations[segment].y +
               (f32)RotDiff(sock->mid_rotations[segment].y, sock->mid_rotations[next].y) * position->ratio);
 
-    position->distance = position->ratio + (f32)position->location.segment;
-    position->normalized_distance = position->distance / (f32)(sock->unknown_33 != 0 ? sock->length + 1 : sock->length);
+    position->distance = (f32)position->location.segment + position->ratio;
+    position->normalized_distance = position->distance / (f32)(sock->looping != 0 ? sock->length + 1 : sock->length);
 }
 
 static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *result) {
@@ -734,7 +739,7 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
         to = &sock->mid->pts[position->next_segment];
     } else {
         from = &sock->segments[position->location.segment].midpoint;
-        to = &sock->segments[position->next_segment].midpoint;
+        to = &sock->segments[position->location.segment].next_midpoint;
     }
     if (result == NULL) {
         result = &temp_sockmidpos;
@@ -748,9 +753,9 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     NUVEC *a0 = NULL, *b0 = NULL, *c0 = NULL, *d0 = NULL, *a1 = NULL, *b1 = NULL, *c1 = NULL, *d1 = NULL;
     i32 segment = 0, next = 0, initial_segment = 0;
     i32 ascending_segment = 0, descending_segment = 0;
-    i32 direction = 0, exhausted_directions = 0, segment_count = 0;
-    SOCK *sock = NULL;
+    i32 direction = 0, exhausted_directions = 0, found = 0, segment_count = 0;
     f32 distance_squared = 0.0f;
+    SOCK *sock = NULL;
     SOCKSEGMENT *segment_data = NULL;
     sock = &sock_sys->sock[sock_index];
     result->location.sock = -1;
@@ -778,6 +783,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     descending_segment = initial_segment - 1;
     // Valid bounds without an accepted segment use the reference failure distance.
     distance_squared = 1000000.0f;
+    found = 0;
     direction = 0;
     exhausted_directions = 0;
 
@@ -838,8 +844,8 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
                 SockSysPointAlongMID(sock, result, &temp_sockmidpos);
                 distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
                 FillSockPosition(sock_sys, result);
-                memcpy(TempSLoc, result, sizeof(TempSLoc));
-                break;
+                TempSLoc = *(SOCKSLOC *)result;
+                return distance_squared;
             }
         } else
             exhausted_directions |= direction;
@@ -917,7 +923,7 @@ extern "C" {
                             best = &positions[candidate_count];
                             best_distance = distance;
                         }
-                        candidate_mask |= 1U << (prior_sock & 0x1f);
+                        candidate_mask |= 1U << prior_sock;
                         ++candidate_count;
                         if (candidate_count == 4) {
                             break;
@@ -951,7 +957,7 @@ extern "C" {
         result->candidate_count = (i8)candidate_count;
         TempBestSPos = best;
         TempSPosCount = candidate_count;
-        memcpy(TempSLoc, result, sizeof(TempSLoc));
+        TempSLoc = *(SOCKSLOC *)result;
     }
 
     void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
@@ -968,16 +974,60 @@ extern "C" {
         i32 length;
         NUVEC *from;
         NUVEC *to;
+        NUVEC *target;
+        f32 remaining;
+        f32 ratio;
         SOCK *sock = &system->sock[result->location.sock];
         NUVEC *point = &result->midpoint;
-        if (sock->unknown_33 != 0)
+        if (sock->looping != 0)
             length = sock->length + 1;
         else
             length = sock->length;
-        for (;;) {
-            result->next_segment = static_cast<i16>(result->location.segment + 1);
-            if (result->next_segment == length && sock->unknown_33 != 0)
-                result->next_segment = 0;
+    next_segment:
+        result->next_segment = static_cast<i16>(result->location.segment + 1);
+        if (result->next_segment == length && sock->looping != 0)
+            result->next_segment = 0;
+        if (sock->mid != NULL) {
+            from = &sock->mid->pts[result->location.segment];
+            to = &sock->mid->pts[result->next_segment];
+        } else {
+            from = &sock->segments[result->location.segment].midpoint;
+            to = &sock->segments[result->location.segment].next_midpoint;
+        }
+        target = direction == 1 ? to : from;
+        remaining = NuVecDist(point, target, NULL);
+        if (distance > remaining) {
+            *point = *target;
+            result->ratio = 0.0f;
+            distance -= remaining;
+            if (direction == 1) {
+                if (sock->looping != 0) {
+                    ++result->location.segment;
+                    if (result->location.segment == length)
+                        result->location.segment = 0;
+                    goto next_segment;
+                }
+                if (result->location.segment < length) {
+                    ++result->location.segment;
+                    goto next_segment;
+                }
+            } else {
+                if (sock->looping != 0) {
+                    --result->location.segment;
+                    if (result->location.segment == -1)
+                        result->location.segment = sock->length;
+                    goto next_segment;
+                }
+                if (result->location.segment > 0) {
+                    --result->location.segment;
+                    goto next_segment;
+                }
+            }
+        } else if (remaining > 0.0f && distance > 0.0f) {
+            ratio = distance / remaining;
+            point->x += (target->x - point->x) * ratio;
+            point->y += (target->y - point->y) * ratio;
+            point->z += (target->z - point->z) * ratio;
             if (sock->mid != NULL) {
                 from = &sock->mid->pts[result->location.segment];
                 to = &sock->mid->pts[result->next_segment];
@@ -985,79 +1035,39 @@ extern "C" {
                 from = &sock->segments[result->location.segment].midpoint;
                 to = &sock->segments[result->location.segment].next_midpoint;
             }
-            NUVEC *target = direction == 1 ? to : from;
-            f32 remaining = NuVecDist(point, target, NULL);
-            if (distance > remaining) {
-                *point = *target;
-                result->ratio = 0.0f;
-                distance -= remaining;
-                if (direction == 1) {
-                    if (sock->unknown_33 != 0) {
-                        ++result->location.segment;
-                        if (result->location.segment == length)
-                            result->location.segment = 0;
-                    } else {
-                        if (result->location.segment >= length)
-                            break;
-                        ++result->location.segment;
-                    }
-                } else {
-                    if (sock->unknown_33 != 0) {
-                        --result->location.segment;
-                        if (result->location.segment == -1)
-                            result->location.segment = sock->length;
-                    } else {
-                        if (result->location.segment <= 0)
-                            break;
-                        --result->location.segment;
-                    }
-                }
-                continue;
-            }
-            if (remaining > 0.0f && distance > 0.0f) {
-                f32 ratio = distance / remaining;
-                point->x += (target->x - point->x) * ratio;
-                point->y += (target->y - point->y) * ratio;
-                point->z += (target->z - point->z) * ratio;
-                if (sock->mid != NULL) {
-                    from = &sock->mid->pts[result->location.segment];
-                    to = &sock->mid->pts[result->next_segment];
-                } else {
-                    from = &sock->segments[result->location.segment].midpoint;
-                    to = &sock->segments[result->location.segment].next_midpoint;
-                }
-                result->ratio = NuVecDist(from, point, NULL) / NuVecDist(from, to, NULL);
-            } else {
-                result->ratio = 0.0f;
-            }
-            break;
+            result->ratio = NuVecDist(from, point, NULL) / NuVecDist(from, to, NULL);
+        } else {
+            result->ratio = 0.0f;
         }
         FillSockPosition(system, result);
         result->camera_position = temp_sockcampos;
     }
 
     void ComplexSockAngles(SOCKROT *angles) {
+        i32 i;
         SOCKPOSITION *positions = TempSPosList;
         i32 count = TempSPosCount;
+        f32 distance;
+        f32 ratio;
+        f32 projection;
+        NUVEC from, to, direction, offset, midpoint;
         if (count > 0) {
             angles->x = positions[0].midpoint_rotation.x;
             angles->y = positions[0].midpoint_rotation.y;
             if (count > 1) {
-                NUVEC midpoint = positions[0].midpoint;
-                for (i32 i = 1; i < count; ++i) {
-                    NUVEC from = midpoint;
-                    NUVEC direction;
-                    NUVEC offset;
-                    NUVEC to = positions[i].midpoint;
+                midpoint = positions[0].midpoint;
+                for (i = 1; i < count; ++i) {
+                    from = midpoint;
+                    to = positions[i].midpoint;
                     NuVecSub(&direction, &to, &from);
-                    f32 distance =
+                    distance =
                         NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-                    f32 ratio = NuFdiv(1.0f, distance);
+                    ratio = NuFdiv(1.0f, distance);
                     direction.x *= ratio;
                     direction.y *= ratio;
                     direction.z *= ratio;
                     NuVecSub(&offset, &temp_pos, &from);
-                    f32 projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
+                    projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
                     if (projection > 0.0f) {
                         if (projection >= 1.0f) {
                             angles->x = positions[i].midpoint_rotation.x;
@@ -1087,7 +1097,7 @@ extern "C" {
             return;
         SOCK *sock = &system->sock[index];
         i32 length;
-        if (sock->unknown_33 != 0) {
+        if (sock->looping != 0) {
             length = sock->length + 1;
             if (segment > length)
                 segment = 0;
@@ -1106,7 +1116,7 @@ extern "C" {
         position->location.segment = static_cast<i16>(segment);
         position->ratio = ratio;
         position->next_segment = static_cast<i16>(segment + 1);
-        if (position->next_segment == length && sock->unknown_33 != 0)
+        if (position->next_segment == length && sock->looping != 0)
             position->next_segment = 0;
         position->candidate_count = 1;
         position->flags = 0;
@@ -1151,7 +1161,7 @@ extern "C" {
         if (sock->look_ahead_segments != 0) {
             *from_segment = segment;
             i32 segments_ahead = sock->look_ahead_segments;
-            if (sock->unknown_33 != 0) {
+            if (sock->looping != 0) {
                 for (; segments_ahead > 0; --segments_ahead) {
                     ++*from_segment;
                     if (*from_segment == sock->length + 1) {
@@ -1190,19 +1200,19 @@ extern "C" {
 
 }
 
-static __used__ void SockParCircuit(nufpar_s *, void *) {
+static void SockParCircuit(nufpar_s *, void *) {
     sockpar_sock->looping = 1;
 }
 
-static __used__ void SockParCurSpeed(nufpar_s *parser, void *) {
+static void SockParCurSpeed(nufpar_s *parser, void *) {
     sockpar_sock->current_speed = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidRangeInner(nufpar_s *parser, void *) {
+static void SockParMidRangeInner(nufpar_s *parser, void *) {
     sockpar_sock->mid_force_inner_radius = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *) {
+static void SockParMidRangeOuter(nufpar_s *parser, void *) {
     f32 radius = NuFParGetFloat(parser);
     if (radius >= 0.0f && radius > sockpar_sock->mid_force_inner_radius) {
         sockpar_sock->mid_force_outer_radius = radius;
@@ -1211,11 +1221,11 @@ static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *) {
     }
 }
 
-static __used__ void SockParMidforceYscale(nufpar_s *parser, void *) {
+static void SockParMidforceYscale(nufpar_s *parser, void *) {
     sockpar_sock->unknown_7c = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidforce(nufpar_s *parser, void *) {
+static void SockParMidforce(nufpar_s *parser, void *) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, const_cast<char *>("y")) == 0) {
             sockpar_sock->flags |= 0x02;
@@ -1228,19 +1238,19 @@ static __used__ void SockParMidforce(nufpar_s *parser, void *) {
     }
 }
 
-static __used__ void SockParMidForceDown(nufpar_s *, void *) {
+static void SockParMidForceDown(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x08;
 }
 
-static __used__ void SockParMidForceYScale(nufpar_s *parser, void *) {
+static void SockParMidForceYScale(nufpar_s *parser, void *) {
     sockpar_sock->unknown_7c = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamScaleLateral(nufpar_s *, void *) {
+static void SockParCamScaleLateral(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_SCALE_LATERAL_OFFSET;
 }
 
-static __used__ void SockParCamLookRatio(nufpar_s *parser, void *) {
+static void SockParCamLookRatio(nufpar_s *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
@@ -1251,7 +1261,7 @@ static __used__ void SockParCamLookRatio(nufpar_s *parser, void *) {
     sockpar_sock->look_ratio_y = ratio;
 }
 
-static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *) {
+static void SockParCamLockRatioY(nufpar_s *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
@@ -1260,98 +1270,98 @@ static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *) {
     sockpar_sock->look_ratio_y = ratio;
 }
 
-static __used__ void SockParCamPosSeek(nufpar_s *parser, void *) {
+static void SockParCamPosSeek(nufpar_s *parser, void *) {
     sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
 }
 
-static __used__ void SockParCamAngSeek(nufpar_s *parser, void *) {
+static void SockParCamAngSeek(nufpar_s *parser, void *) {
     sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
 }
 
-static __used__ void SockParCamSegAhead(nufpar_s *parser, void *) {
+static void SockParCamSegAhead(nufpar_s *parser, void *) {
     sockpar_sock->look_ahead_segments = static_cast<u8>(NuFParGetInt(parser));
 }
 
-static __used__ void SockParCamLateralRatio(nufpar_s *parser, void *) {
+static void SockParCamLateralRatio(nufpar_s *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->camera_local_x_ratio = ratio;
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-static __used__ void SockParCamVerticalRatio(nufpar_s *parser, void *) {
+static void SockParCamVerticalRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_vertical_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamOffset(nufpar_s *parser, void *) {
+static void SockParCamOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamXOffset(nufpar_s *parser, void *) {
+static void SockParCamXOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamYOffset(nufpar_s *parser, void *) {
+static void SockParCamYOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamZOffset(nufpar_s *parser, void *) {
+static void SockParCamZOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamRailOffset(nufpar_s *parser, void *) {
+static void SockParCamRailOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamArenaOffset(nufpar_s *parser, void *) {
+static void SockParCamArenaOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.x = sockpar_sock->camera_arena_blend.y = sockpar_sock->camera_arena_blend.z =
         NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendXRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendXRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendYRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendYRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendZRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendZRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamDistToTargetXZ(nufpar_s *parser, void *) {
+static void SockParCamDistToTargetXZ(nufpar_s *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_CAMERA_DISTANCE_XZ;
 }
 
-static __used__ void SockParCamPullBackYRef(nufpar_s *, void *) {
+static void SockParCamPullBackYRef(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_TWO_PLAYER_VERTICAL_SEPARATION;
 }
 
-static __used__ void SockParCamDistToTarget(nufpar_s *parser, void *) {
+static void SockParCamDistToTarget(nufpar_s *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamDistRatio(nufpar_s *parser, void *) {
+static void SockParCamDistRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_pullback_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParYLimits(nufpar_s *, void *) {
+static void SockParYLimits(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_CLAMP_TARGET_Y;
 }
 
-static __used__ void SockParMoveAngle(nufpar_s *parser, void *) {
+static void SockParMoveAngle(nufpar_s *parser, void *) {
     sockpar_sock->flags |= 0x40;
     sockpar_sock->input_yaw = static_cast<u16>(((NuFParGetInt(parser) % 360) << 16) / 360);
 }
 
-static __used__ void SockParCamBehind(nufpar_s *parser, void *) {
+static void SockParCamBehind(nufpar_s *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER;
     sockpar_sock->camera_local_x_ratio = ratio;
@@ -1359,56 +1369,56 @@ static __used__ void SockParCamBehind(nufpar_s *parser, void *) {
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-static __used__ void SockParCamBlendTime(nufpar_s *parser, void *) {
+static void SockParCamBlendTime(nufpar_s *parser, void *) {
     sockpar_sock->overlap_blend_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCam1Zoom(nufpar_s *parser, void *) {
+static void SockParCam1Zoom(nufpar_s *parser, void *) {
     sockpar_sock->single_player_pullback = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParPullbackRatio(nufpar_s *parser, void *) {
+static void SockParPullbackRatio(nufpar_s *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParPullbackRatioXZ(nufpar_s *parser, void *) {
+static void SockParPullbackRatioXZ(nufpar_s *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_TWO_PLAYER_PLANAR_PULLBACK;
 }
 
-static __used__ void SockParCamHeightAboveTerrain(nufpar_s *parser, void *) {
+static void SockParCamHeightAboveTerrain(nufpar_s *parser, void *) {
     sockpar_sock->camera_height_above_ground = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamShake(nufpar_s *parser, void *) {
+static void SockParCamShake(nufpar_s *parser, void *) {
     sockpar_sock->camera_shake = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMisc1(nufpar_s *, void *) {
+static void SockParMisc1(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x0800;
 }
 
-static __used__ void SockParMisc2(nufpar_s *, void *) {
+static void SockParMisc2(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x1000;
 }
 
-static __used__ void SockParIgnore(nufpar_s *parser, void *) {
+static void SockParIgnore(nufpar_s *parser, void *) {
     while (NuFParGetWord(parser) != 0) {
         SetSockBit(sockpar_sock, NuAToI(parser->word_buf));
     }
 }
 
-static __used__ void SockParTurnOff(nufpar_s *, void *) {
+static void SockParTurnOff(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x100;
 }
 
-static __used__ void SockParName(nufpar_s *parser, void *) {
+static void SockParName(nufpar_s *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 16) {
         NuStrCpy(sockpar_sock->name, parser->word_buf);
     }
 }
 
-static __used__ void SockParObj(nufpar_s *parser, void *) {
+static void SockParObj(nufpar_s *parser, void *) {
     if (sockpar_buffer_ptr == NULL)
         return;
     if (sockpar_buffer_end == NULL)
@@ -1438,7 +1448,7 @@ i32 GetSockEdgeEnum(char *name) {
     return -1;
 }
 
-static __used__ void SockParBlend(nufpar_s *parser, void *) {
+static void SockParBlend(nufpar_s *parser, void *) {
     i32 value = NuFParGetInt(parser);
     NuFParGetWord(parser);
     i32 edge = GetSockEdgeEnum(parser->word_buf);
@@ -1447,52 +1457,52 @@ static __used__ void SockParBlend(nufpar_s *parser, void *) {
 }
 
 // The selected socket is captured before parsing, as in the original callbacks.
-static __used__ void SockCamATSTLIFT(nufpar_s *parser, void *) {
+static void SockCamATSTLIFT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_character_close_lift = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTDIST(nufpar_s *parser, void *) {
+static void SockCamATSTDIST(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_min_distance = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTCAMRANGE(nufpar_s *parser, void *) {
+static void SockCamATSTCAMRANGE(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_range_of_effect = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTTILT(nufpar_s *parser, void *) {
+static void SockCamATSTTILT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_angle_change = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTTILTRATE(nufpar_s *parser, void *) {
+static void SockCamATSTTILTRATE(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_angle_rate = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *) {
+static void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_distance = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *) {
+static void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_height = NuFParGetFloat(parser);
 }
 
-static __used__ void SockManCam_MAX_X(nufpar_s *parser, void *) {
+static void SockManCam_MAX_X(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->manual_camera_max_x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockManCam_MAX_Y(nufpar_s *parser, void *) {
+static void SockManCam_MAX_Y(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->manual_camera_max_y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockTerrainCamInActive(nufpar_s *, void *) {
+static void SockTerrainCamInActive(nufpar_s *, void *) {
     sockpar_sock->terrain_camera_inactive = 1;
 }
 
@@ -1527,7 +1537,7 @@ extern "C" {
         sockpar_sock->terrain_camera_inactive = 0;
 
         NuFParPushComCTX(parser, SockSys_ConfigKeywords);
-        while (NuStrICmp(parser->word_buf, "sock_end") != 0) {
+        while (NuStrICmp(parser->line_buf, "sock_end") != 0) {
             if (NuFParGetWord(parser) != 0) {
                 NuFParInterpretWordCTX(parser, context);
             }
@@ -1535,6 +1545,7 @@ extern "C" {
                 return;
         }
         NuFParPopCom(parser);
+        return;
     }
 
     void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32, VARIPTR *buf, VARIPTR *buf_end, NUGSCN *gscn) {
@@ -1576,9 +1587,11 @@ extern "C" {
     }
 
     void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position) {
-        f32 first_distance = NuVecDist(camera_position, first, NULL);
-        f32 second_distance = NuVecDist(camera_position, second, NULL);
-        f32 ratio = first_distance / (first_distance + second_distance);
+        f32 distance[2];
+        f32 ratio;
+        distance[0] = NuVecDist(camera_position, first, NULL);
+        distance[1] = NuVecDist(camera_position, second, NULL);
+        ratio = distance[0] / (distance[0] + distance[1]);
         result->x = first->x + (second->x - first->x) * ratio;
         result->y = first->y + (second->y - first->y) * ratio;
         result->z = first->z + (second->z - first->z) * ratio;
@@ -1589,22 +1602,26 @@ extern "C" {
                       SOCKPOSITION *camera_socket_position, NUVEC *camera_position, NUVEC *camera_target,
                       f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake,
                       f32 *separation_scale) {
-        NUVEC average_camera_position, average_player_position, accumulated_target;
+        f32 working_scale, pair_offset;
+        i32 i, player, contributing_sockets;
+        f32 single_player_pullback, height_sum, two_player_pullback, camera_height_above_ground;
+        f32 magnitude, side, half_width;
+        NUVEC average_camera_position, average_player_position;
+        i32 look_from, look_to;
+        NUVEC accumulated_target;
         NUVEC scratch = {0.0f, 0.0f, 0.0f};
-        NUVEC candidate_camera, look_position, displacement, local_right, local_x, local_y;
+        NUVEC candidate_camera, look_position, displacement, local_right, limit_offset, local_x, local_y;
         if (sock_sys == NULL) {
             return 0;
         }
 
         average_camera_position.x = average_camera_position.y = average_camera_position.z = 0.0f;
         average_player_position.x = average_player_position.y = average_player_position.z = 0.0f;
-        i32 i;
-        f32 magnitude, side, half_width, height_sum, pair_offset;
         for (i = 0; i < player_count; ++i) {
             NuVecAdd(&average_camera_position, &average_camera_position, &player_camera_positions[i]);
             NuVecAdd(&average_player_position, &average_player_position, &player_positions[i]);
         }
-        f32 working_scale = 1.0f / (f32)player_count;
+        working_scale = 1.0f / (f32)player_count;
         NuVecScale(&average_camera_position, &average_camera_position, working_scale);
         NuVecScale(&average_player_position, &average_player_position, working_scale);
 
@@ -1624,7 +1641,7 @@ extern "C" {
 
         camera_position->x = camera_position->y = camera_position->z = 0.0f;
         accumulated_target.x = accumulated_target.y = accumulated_target.z = 0.0f;
-        i32 contributing_sockets = 0;
+        contributing_sockets = 0;
         if (overlap_blend != NULL) {
             *overlap_blend = 0.0f;
         }
@@ -1641,9 +1658,9 @@ extern "C" {
             *separation_scale = 0.0f;
         }
 
-        f32 two_player_pullback = 0.0f;
-        f32 single_player_pullback = 0.0f;
-        f32 camera_height_above_ground = 0.0f;
+        single_player_pullback = 0.0f;
+        two_player_pullback = 0.0f;
+        camera_height_above_ground = 0.0f;
         for (i = 0; i < TempSPosCount; ++i) {
             SOCKPOSITION *candidate = &TempSPosList[i];
             if (socket_changed == 0 || candidate->location.sock == camera_socket_position->location.sock ||
@@ -1652,8 +1669,8 @@ extern "C" {
 
                 if ((sock->flags & SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER) != 0) {
 
-                    local_y = {0.0f, 1.0f, 0.0f};
                     local_x = {1.0f, 0.0f, 0.0f};
+                    local_y = {0.0f, 1.0f, 0.0f};
                     NuVecSub(&scratch, &average_camera_position, &candidate->midpoint);
                     NuVecRotateX(&local_x, &local_x, candidate->camera_rotation.x);
                     NuVecRotateY(&local_x, &local_x, candidate->camera_rotation.y);
@@ -1737,9 +1754,9 @@ extern "C" {
                             have_limit = 1;
                         }
                         if (have_limit) {
-                            local_x.x = scratch.x - candidate->camera_position.x;
-                            local_x.z = scratch.z - candidate->camera_position.z;
-                            half_width = NuFsqrt(local_x.x * local_x.x + local_x.z * local_x.z);
+                            limit_offset.x = scratch.x - candidate->camera_position.x;
+                            limit_offset.z = scratch.z - candidate->camera_position.z;
+                            half_width = NuFsqrt(limit_offset.x * limit_offset.x + limit_offset.z * limit_offset.z);
                             if (half_width < magnitude) {
                                 working_scale = half_width / magnitude;
                                 displacement.x *= working_scale;
@@ -1778,7 +1795,7 @@ extern "C" {
                     }
                 } else if (sock->camera_arena_offset.y != 0.0f) {
                     height_sum = 0.0f;
-                    for (i32 player = 0; player < player_count; ++player) {
+                    for (player = 0; player < player_count; ++player) {
                         height_sum += player_camera_positions[player].y;
                         height_sum += sock->camera_arena_offset.y;
                     }
@@ -1819,8 +1836,6 @@ extern "C" {
                     } else {
                         look_position.x = look_position.y = 0.0f;
                         look_position.z = NuVecDist(&candidate_camera, camera_target, NULL);
-                        i32 look_from;
-                        i32 look_to;
                         i32 segments_ahead = SockSegmentsAhead(sock, candidate->location.segment, &look_from, &look_to);
                         if (segments_ahead != 0) {
                             const u16 pitch = static_cast<u16>(static_cast<i32>(
@@ -1861,8 +1876,8 @@ extern "C" {
                 if (camera_shake != NULL) {
                     *camera_shake += sock->camera_shake;
                 }
-                two_player_pullback += sock->two_player_pullback;
                 single_player_pullback += sock->single_player_pullback;
+                two_player_pullback += sock->two_player_pullback;
                 camera_height_above_ground += sock->camera_height_above_ground;
                 ++contributing_sockets;
             }
@@ -1883,8 +1898,8 @@ extern "C" {
             if (camera_shake != NULL) {
                 *camera_shake *= working_scale;
             }
-            two_player_pullback *= working_scale;
             single_player_pullback *= working_scale;
+            two_player_pullback *= working_scale;
             if (separation_scale != NULL) {
                 *separation_scale = two_player_pullback * working_scale;
             }
