@@ -32,6 +32,14 @@ The objdiff helper reports the original on the left and current build on the
 right. Read `-` as original behavior missing from the current code, `+` as
 extra current code, and `~`/`>` as original/current operand variants.
 
+When a large optimized function scores far below what its logic suggests,
+check block order first (call order differs, blocks moved to the cold tail).
+Ask GCC why instead of guessing: follow `doc/block-layout.md` (prediction and
+reordering dumps, a temporary `__builtin_expect` probe, then an equivalent
+source form). Never commit the probe. Regenerate the whole report afterwards:
+a function whose size changes can shift `.rodata` displacements and cost exact
+matches elsewhere.
+
 Locate source ownership with `rg`. If membership or options are ambiguous, use:
 
 ```bash
