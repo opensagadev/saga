@@ -10,7 +10,7 @@ on:
     types: [opened, reopened, synchronize]
     paths:
       - "matching.json"
-      - "scripts/matching_diff.py"
+      - "scripts/decomp-tools"
       - ".github/workflows/matching-diff.yaml"
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 1
+          submodules: true
 
       - name: Read matching reports
         env:
@@ -42,7 +43,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           git show "$BASE_SHA:matching.json" > "$RUNNER_TEMP/matching-base.json"
-          git fetch --no-tags --depth=1 origin "pull/$PR_NUMBER/head"
+          git fetch --no-tags --no-recurse-submodules --depth=1 origin "pull/$PR_NUMBER/head"
           git show "$HEAD_SHA:matching.json" > "$RUNNER_TEMP/matching-head.json"
 
       - name: Build Markdown report
@@ -50,7 +51,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 scripts/matching_diff.py \
+          python3 scripts/decomp-tools/report/matching_diff.py \
             --old-label "${BASE_SHA:0:7}" \
             --new-label "${HEAD_SHA:0:7}" \
             "$RUNNER_TEMP/matching-base.json" \
@@ -65,7 +66,9 @@ jobs:
         with:
           script: |
             const fs = require("fs");
-            const marker = "<!-- saga-function-matching-report -->";
+            // Also finds "saga-function-matching-report", from before the
+            // report script was shared.
+            const marker = "matching-report -->";
             const body = fs.readFileSync(process.env.REPORT_PATH, "utf8");
             const {owner, repo} = context.repo;
             const issue_number = context.issue.number;

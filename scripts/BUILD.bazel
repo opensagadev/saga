@@ -28,9 +28,9 @@ py_binary(
 
 py_binary(
     name = "matching_diff",
-    srcs = ["matching_diff.py"],
+    srcs = ["decomp-tools/report/matching_diff.py"],
     env = _PYTHON_ENV,
-    main = "matching_diff.py",
+    main = "decomp-tools/report/matching_diff.py",
 )
 
 py_binary(
