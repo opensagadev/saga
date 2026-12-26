@@ -1,7 +1,7 @@
 # saga
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 85.599%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 15.243%" width="194" height="28"><!-- /progress -->
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 85.544%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 33.253%" width="194" height="28"><!-- /progress -->
 [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/ttdecomp/saga/actions/workflows/build-bazel.yaml)
 
 <!-- progress-details -->
@@ -11,16 +11,13 @@
 **The badges**
 
 - *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
-- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact.
+- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact, and so does the right instruction with the wrong variable, string or call. Where the linker put the function or its data does not count.
 
 **Functions**
 
-- **7,281 of 13,459** functions match exactly (54.09%)
+- **9,570 of 13,043** functions match exactly (73.37%)
+- Two names for the same function count once
 - The linked libraries Ogg Vorbis and Squish are included
-
-**What still counts as a difference**
-
-- Some instructions contain the distance to a piece of data. That distance is only right once all data of the library is in its original place, so a function can have the right code and still not be exact.
 
 The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
 

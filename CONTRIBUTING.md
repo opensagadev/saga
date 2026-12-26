@@ -404,12 +404,22 @@ available, generate the full report:
 bazel run //scripts:generate_bazel_objdiff_report
 ```
 
-This compares the complete original and rebuilt libraries. It writes
-`matching.json`, recording each original function's address, size, match
-percentage, and Bazel source unit. It also stores the original symbol list used
+objdiff compares the complete original and rebuilt libraries and scores every
+function. Whether a function is exact is decided byte for byte, by
+`compare/elf.py` in `scripts/decomp-tools`: it takes the function from its
+object file, before linking, and checks every address left open there against
+what the original uses at that place. An exact function gets 100%, any other
+at most 99.99%.
+
+The script writes `matching.json`, recording each original function's address, size, match
+percentage, and Bazel source unit. The `difference` of a function that is not
+exact says what is wrong: `size` or `code` is the code itself; `variable`,
+`content` (a string or constant), `symbol`, `slot`, `call` and `table` mean the
+right instructions with a wrong target; `missing` means that the build has no
+such function. The code totals count two names at one address once. It also stores the original symbol list used
 by CI and updates the progress badges in `README.md` and
 `docs/badges/`: "fuzzy match" is how similar the code is, "exact match" the
-share of code in functions that match completely.
+share of code in functions that are exact.
 
 Do not edit `matching.json` or the README progress badges by hand. Commit all
 generated files with the target changes that produced them.
