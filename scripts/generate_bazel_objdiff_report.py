@@ -14,13 +14,19 @@ from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
-import re
 import struct
 import subprocess
 import sys
 import tempfile
 
 from scripts.lib.bazel_actions import bazel_units
+
+SHARED = Path(__file__).resolve().parent / "decomp-tools"
+if not (SHARED / "report/badges.py").is_file():
+    raise SystemExit("scripts/decomp-tools is empty or old; run: git submodule update --init")
+sys.path.append(str(SHARED))
+
+from report import badges  # noqa: E402
 
 SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
@@ -194,29 +200,17 @@ def _section_kind(section: dict) -> str:
     return "read"
 
 
-def _badge_color(progress: float) -> str:
-    if progress >= 90:
-        return "brightgreen"
-    if progress >= 70:
-        return "green"
-    if progress >= 50:
-        return "yellow"
-    if progress >= 30:
-        return "orange"
-    return "red"
-
-
 def update_readme(path: Path, report: dict) -> None:
-    """Update the overall progress badge."""
-    content = path.read_text(encoding="utf-8")
-
-    progress = float(report.get("measures", {}).get("fuzzy_match_percent", 0.0))
-    badge = (
-        f"https://img.shields.io/badge/match%20progress-{progress:.2f}%25-"
-        f"{_badge_color(progress)}"
+    """Draw the progress badges beside the README and point it at them."""
+    measures = report.get("measures", {})
+    shown = [
+        badges.percent("fuzzy", "fuzzy match", measures.get("fuzzy_match_percent", 0.0)),
+        badges.percent("exact", "exact match", measures.get("matched_code_percent", 0.0)),
+    ]
+    content = badges.replace(
+        path.read_text(encoding="utf-8"), "progress", badges.images(shown)
     )
-    content = re.sub(r"https://img\.shields\.io/badge/match%20progress-[^)]*", badge, content)
-    path.write_text(content, encoding="utf-8")
+    badges.write(path.parent, {path.name: content, **badges.files(shown)})
 
 
 def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict:
@@ -360,7 +354,7 @@ def main() -> int:
     parser.add_argument(
         "--no-readme",
         action="store_true",
-        help="do not update the progress badge in README.md",
+        help="do not update the progress badges and README.md",
     )
     parser.add_argument("--target", default="//src:saga_target")
     parser.add_argument("--bazel", default="bazel")
