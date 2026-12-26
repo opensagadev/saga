@@ -28,20 +28,23 @@ filegroup(
 py_test(
     name = "check_compiler_hints",
     size = "small",
-    srcs = ["check_compiler_hints.py"],
+    srcs = ["//scripts:decomp.py"],
+    args = ["hints"],
     data = ["//src:all_source_files"],
     env = _PYTHON_ENV,
-    main = "check_compiler_hints.py",
+    main = "//scripts:decomp.py",
+    deps = ["//scripts:decomp_tools"],
 )
 
 py_test(
     name = "check_duplicate_definitions",
     size = "small",
-    srcs = ["check_duplicate_definitions.py"],
+    srcs = ["//scripts:decomp.py"],
+    args = ["duplicates"],
     data = ["//src:all_source_files"],
     env = _PYTHON_ENV,
-    main = "check_duplicate_definitions.py",
-    deps = ["//scripts/lib:ndk_tools"],
+    main = "//scripts:decomp.py",
+    deps = ["//scripts:decomp_tools"],
 )
 
 py_binary(

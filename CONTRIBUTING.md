@@ -283,11 +283,13 @@ test pass. Shared behavior should still reconstruct the original game.
      --original-symbols matching.json
    ```
 
-The fast test target contains:
+The fast test target needs the `scripts/decomp-tools` submodule
+(`git submodule update --init`). It contains:
 
 | Check                          | What it protects                                                             |
 | ------------------------------ | ---------------------------------------------------------------------------- |
 | `check_bazel_optimization_map` | Target optimization entries are valid and refer to the intended source files |
+| `check_compiler_hints`         | No branch hints or optimization attributes stand in for source structure     |
 | `check_duplicate_definitions`  | C and C++ types do not have conflicting definitions                          |
 | `check_host_boundary`          | Host-only behavior does not leak into shared game or engine code             |
 

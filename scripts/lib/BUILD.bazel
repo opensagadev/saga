@@ -9,5 +9,8 @@ py_library(
 py_library(
     name = "ndk_tools",
     srcs = ["ndk_tools.py"],
-    visibility = ["//scripts/checks:__pkg__"],
+    visibility = [
+        "//scripts:__pkg__",
+        "//scripts/checks:__pkg__",
+    ],
 )
