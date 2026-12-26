@@ -200,8 +200,37 @@ def _section_kind(section: dict) -> str:
     return "read"
 
 
+def progress_details(measures: dict) -> str:
+    """The folded README section that says what the badges count."""
+    matched = int(measures.get("matched_functions", 0))
+    total = int(measures.get("total_functions", 0))
+    # Cut off, not rounded: 100% only when nothing is missing.
+    share = f"{10000 * matched // total / 100:.2f}%" if total else "0%"
+    return f"""<details>
+<summary>What the numbers mean, and more detail</summary>
+
+**The badges**
+
+- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
+- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact.
+
+**Functions**
+
+- **{matched:,} of {total:,}** functions match exactly ({share})
+- The linked libraries Ogg Vorbis and Squish are included
+
+**What still counts as a difference**
+
+- Some instructions contain the distance to a piece of data. That distance is only right once all data of the library is in its original place, so a function can have the right code and still not be exact.
+
+The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
+
+</details>
+"""
+
+
 def update_readme(path: Path, report: dict) -> None:
-    """Draw the progress badges beside the README and point it at them."""
+    """Draw the progress badges beside the README and write their part of it."""
     measures = report.get("measures", {})
     shown = [
         badges.percent("fuzzy", "fuzzy match", measures.get("fuzzy_match_percent", 0.0)),
@@ -210,6 +239,7 @@ def update_readme(path: Path, report: dict) -> None:
     content = badges.replace(
         path.read_text(encoding="utf-8"), "progress", badges.images(shown)
     )
+    content = badges.replace(content, "progress-details", progress_details(measures))
     badges.write(path.parent, {path.name: content, **badges.files(shown)})
 
 
