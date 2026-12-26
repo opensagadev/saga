@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # decomp-tools: .gitmodules names its branch latest, the newest tag.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily
