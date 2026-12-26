@@ -15,6 +15,7 @@ py_binary(
     srcs = ["generate_bazel_objdiff_report.py"],
     deps = [
         ":badges",
+        ":compare",
         "//scripts/lib:bazel_actions",
     ],
     env = _PYTHON_ENV,
@@ -43,6 +44,14 @@ py_library(
     ),
     visibility = ["//scripts/checks:__pkg__"],
     deps = ["//scripts/lib:ndk_tools"],
+)
+
+py_library(
+    name = "compare",
+    srcs = glob(
+        ["decomp-tools/compare/*.py"],
+        allow_empty = True,
+    ),
 )
 
 py_library(

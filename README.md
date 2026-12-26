@@ -1,9 +1,28 @@
 # saga
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 85.599%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 15.243%" width="194" height="28"><!-- /progress -->
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 85.544%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 33.253%" width="194" height="28"><!-- /progress -->
 [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/ttdecomp/saga/actions/workflows/build-bazel.yaml)
-[![Discord](https://img.shields.io/discord/1467775700894224555?style=for-the-badge&color=%235865F2&logo=discord&logoColor=%23FFFFFF)](https://discord.gg/2HJuMtzA7q)
+
+<!-- progress-details -->
+<details>
+<summary>What the numbers mean, and more detail</summary>
+
+**The badges**
+
+- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
+- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact, and so does the right instruction with the wrong variable, string or call. Where the linker put the function or its data does not count.
+
+**Functions**
+
+- **9,570 of 13,043** functions match exactly (73.37%)
+- Two names for the same function count once
+- The linked libraries Ogg Vorbis and Squish are included
+
+The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
+
+</details>
+<!-- /progress-details -->
 
 **saga** is a matching decompilation of the Android x86 release of
 *LEGO Star Wars: The Complete Saga*.
