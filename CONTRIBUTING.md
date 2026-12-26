@@ -319,7 +319,7 @@ stopped. The hook then checks the staged diff for whitespace errors, runs the
 three fast Bazel tests, and runs each clang-tidy target supported by the host.
 If `res/libTTapp.so` is present, it also builds `target`, checks its symbols,
 regenerates the full matching report, and stages the generated `matching.json`
-and README progress badge for the same commit.
+and README progress badges for the same commit.
 
 Without `res/libTTapp.so`, the binary-dependent steps are skipped. The hook
 does not generate the website; that belongs to opensaga.dev.
@@ -407,9 +407,11 @@ bazel run //scripts:generate_bazel_objdiff_report
 This compares the complete original and rebuilt libraries. It writes
 `matching.json`, recording each original function's address, size, match
 percentage, and Bazel source unit. It also stores the original symbol list used
-by CI and updates the match progress badge in `README.md`.
+by CI and updates the progress badges in `README.md` and
+`docs/badges/`: "fuzzy match" is how similar the code is, "exact match" the
+share of code in functions that match completely.
 
-Do not edit `matching.json` or the README progress badge by hand. Commit both
+Do not edit `matching.json` or the README progress badges by hand. Commit all
 generated files with the target changes that produced them.
 
 The standalone website, progress explorer, shared styling and GitHub Pages

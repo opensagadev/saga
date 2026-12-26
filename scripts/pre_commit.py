@@ -217,7 +217,7 @@ def main() -> int:
         if status:
             return status
 
-    generated = ["matching.json", "README.md"]
+    generated = ["matching.json", "README.md", "docs/badges"]
     status = run(["git", "add", "--", *generated], root)
     if status:
         return status

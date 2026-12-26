@@ -13,7 +13,10 @@ py_binary(
 py_binary(
     name = "generate_bazel_objdiff_report",
     srcs = ["generate_bazel_objdiff_report.py"],
-    deps = ["//scripts/lib:bazel_actions"],
+    deps = [
+        ":badges",
+        "//scripts/lib:bazel_actions",
+    ],
     env = _PYTHON_ENV,
     main = "generate_bazel_objdiff_report.py",
 )
@@ -40,6 +43,17 @@ py_library(
     ),
     visibility = ["//scripts/checks:__pkg__"],
     deps = ["//scripts/lib:ndk_tools"],
+)
+
+py_library(
+    name = "badges",
+    srcs = glob(
+        [
+            "decomp-tools/report/__init__.py",
+            "decomp-tools/report/badges.py",
+        ],
+        allow_empty = True,
+    ),
 )
 
 py_binary(
