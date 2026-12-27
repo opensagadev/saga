@@ -371,7 +371,7 @@ def build_custom_report(
             "match_percent": None if score is None else round(float(score), 6),
         }
         if difference is not None:
-            record["difference"] = difference
+            record["difference"] = str(difference)
         records.append(record)
         ambiguous = original_name_counts[symbol["name"]] > 1 or len(candidate_units) > 1
         if ambiguous:

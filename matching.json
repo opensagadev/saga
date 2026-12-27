@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.720456,
+    "fuzzy_match_percent": 88.72046,
     "total_code": "4667096",
-    "matched_code": "1929912",
-    "matched_code_percent": 41.351453,
+    "matched_code": "1930862",
+    "matched_code_percent": 41.371808,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13043,
-    "matched_functions": 10578,
-    "matched_functions_percent": 81.100974,
+    "matched_functions": 10583,
+    "matched_functions_percent": 81.139308,
     "total_units": 1
   },
   "text": {
@@ -20803,7 +20803,7 @@
           "offset": 3671216,
           "size": 362,
           "match_percent": 80.2619,
-          "difference": "content"
+          "difference": "content: original .LC0 or .LC1 or .LC10 or .LC11 or .LC12 or .LC13 or .LC14 or .LC15 or .LC16 or .LC17 or .LC2 or .LC27 or .LC3 or .LC31 or .LC32 or .LC34 or .LC4 or .LC5 or .LC6 or .LC7 or .LC8 or .LC9, ours 00 00 80 bf"
         },
         {
           "name": "_ZN20MechTouchUITexButtonC2ERK5VuVecf",
@@ -20812,7 +20812,7 @@
           "offset": 3671216,
           "size": 362,
           "match_percent": 80.2619,
-          "difference": "content"
+          "difference": "content: original .LC0 or .LC1 or .LC10 or .LC11 or .LC12 or .LC13 or .LC14 or .LC15 or .LC16 or .LC17 or .LC2 or .LC27 or .LC3 or .LC31 or .LC32 or .LC34 or .LC4 or .LC5 or .LC6 or .LC7 or .LC8 or .LC9, ours 00 00 80 bf"
         },
         {
           "name": "_ZN20MechTouchUITexButton13UpdateTextureEs",
@@ -24324,7 +24324,7 @@
           "offset": 4662144,
           "size": 392,
           "match_percent": 98.08046,
-          "difference": "slot"
+          "difference": "slot: original EdLevelAttr, ours _Z24cbEdLevelDestroyOnSelectP10eduimenu_sP10eduiitem_sj"
         },
         {
           "name": "_ZN11ClassEditor22cbEdCopySelectedObjectER14EdInputContext",
@@ -32566,7 +32566,7 @@
           "offset": 2932928,
           "size": 69,
           "match_percent": 99.85714,
-          "difference": "variable"
+          "difference": "variable: original _ZL6gp_cam+32, ours gp_cam+24"
         },
         {
           "name": "edcamSetAng",
@@ -32583,7 +32583,7 @@
           "offset": 2933040,
           "size": 89,
           "match_percent": 99.888885,
-          "difference": "variable"
+          "difference": "variable: original _ZL6gp_cam+32, ours gp_cam+24"
         },
         {
           "name": "edcamGetPosAng",
@@ -39601,7 +39601,7 @@
           "offset": 3162096,
           "size": 543,
           "match_percent": 99.978874,
-          "difference": "variable"
+          "difference": "variable: original _ZL17load_refscripthdr, ours load_aistate"
         },
         {
           "name": "_ZL12xActionMacroP8nufpar_s",
@@ -53202,7 +53202,7 @@
           "offset": 4165120,
           "size": 392,
           "match_percent": 98.85294,
-          "difference": "variable"
+          "difference": "variable: original _ZZ25GizBuildIts_RegisterGizmoiE7addtype+60, ours _ZZ25GizBuildIts_RegisterGizmoiE7addtype+68"
         },
         {
           "name": "_Z21ForceBuildItToUseNextR12GIZBUILDIT_s",
@@ -55150,7 +55150,7 @@
           "offset": 4095456,
           "size": 390,
           "match_percent": 98.83582,
-          "difference": "variable"
+          "difference": "variable: original _ZZ26GizmoPickups_RegisterGizmoiE7addtype+60, ours _ZZ26GizmoPickups_RegisterGizmoiE7addtype+68"
         },
         {
           "name": "_Z24GizmoPickup_NumberOfTypeP11WORLDINFO_sic",
@@ -55831,7 +55831,7 @@
           "offset": 4014160,
           "size": 400,
           "match_percent": 98.833336,
-          "difference": "variable"
+          "difference": "variable: original _ZL22GizObstacles_AddGizmosP10GIZMOSYS_siPvS1_, ours _ZL20GizmoObstacle_GetPosP7GIZMO_s"
         }
       ]
     },
@@ -58707,7 +58707,7 @@
           "offset": 4118128,
           "size": 400,
           "match_percent": 98.763885,
-          "difference": "variable"
+          "difference": "variable: original _ZL20GizTurrets_AddGizmosP10GIZMOSYS_siPvS1_, ours _ZL18GizmoTurret_GetPosP7GIZMO_s"
         }
       ]
     },
@@ -63174,7 +63174,7 @@
           "offset": 3381120,
           "size": 398,
           "match_percent": 99.941864,
-          "difference": "slot"
+          "difference": "slot: original edpart_set_debris, ours edpart_set_part"
         },
         {
           "name": "_ZL19edpartDieDebrisMenuP10eduimenu_sP10eduiitem_sj",
@@ -67845,7 +67845,7 @@
           "offset": 3809264,
           "size": 3007,
           "match_percent": 99.98148,
-          "difference": "slot"
+          "difference": "slot: original dme_r, ours dme_g"
         },
         {
           "name": "_Z20MenuInitStoreHoldingP6MENU_s",
@@ -68551,7 +68551,7 @@
           "offset": 1476208,
           "size": 1020,
           "match_percent": 99.011856,
-          "difference": "slot"
+          "difference": "slot: original GAMEPAD_DLEFT, ours GAMEPAD_DRIGHT"
         },
         {
           "name": "_Z8ItemMenuP6MENU_s",
@@ -70090,7 +70090,7 @@
           "offset": 3913632,
           "size": 2060,
           "match_percent": 98.37156,
-          "difference": "slot"
+          "difference": "slot: original dco_wearinghat, ours dco_reflectaxis"
         },
         {
           "name": "_Z21CreateUsefulMaterialsv",
@@ -70563,7 +70563,7 @@
           "offset": 1081408,
           "size": 376,
           "match_percent": 98.87302,
-          "difference": "variable"
+          "difference": "variable: original _ZZ27SecurityDoors_RegisterGizmoiE7addtype+60, ours _ZZ27SecurityDoors_RegisterGizmoiE7addtype+68"
         },
         {
           "name": "_Z21SecurityDoor_MoveCodeP11WORLDINFO_sP12GameObject_s",
@@ -70988,7 +70988,7 @@
           "offset": 1058672,
           "size": 390,
           "match_percent": 98.83582,
-          "difference": "variable"
+          "difference": "variable: original _ZZ21Technos_RegisterGizmoiE7addtype+60, ours _ZZ21Technos_RegisterGizmoiE7addtype+68"
         },
         {
           "name": "_Z14Techno_isReadyP8TECHNO_s",
@@ -86456,7 +86456,7 @@
           "offset": 843072,
           "size": 536,
           "match_percent": 99.849556,
-          "difference": "slot"
+          "difference": "slot: original downrepeattime, ours rightrepeattime"
         },
         {
           "name": "_ZL20Hub_UpdateSelectModev",
@@ -89847,7 +89847,7 @@
           "offset": 16368,
           "size": 267,
           "match_percent": 99.85294,
-          "difference": "variable"
+          "difference": "variable: original _ZL11texturePool+2048, ours nativeTexPool+1536"
         },
         {
           "name": "NuEffectTexLockVP",
@@ -92309,7 +92309,7 @@
           "offset": 13264,
           "size": 377,
           "match_percent": 99.93104,
-          "difference": "variable"
+          "difference": "variable: original _ZL11programPool+2048, ours programPool+2056"
         },
         {
           "name": "_Z17LinkShaderProgramj",
@@ -93317,7 +93317,7 @@
           "offset": 1912112,
           "size": 1259,
           "match_percent": 99.69655,
-          "difference": "variable"
+          "difference": "variable: original _ZL16proxyColorBuffer+8, ours proxyColorBuffer+9"
         },
         {
           "name": "_ZN15NuPostFilterGen26initSharedTextureResourcesEii",
@@ -93910,7 +93910,7 @@
           "offset": 1942752,
           "size": 195,
           "match_percent": 99.803276,
-          "difference": "table"
+          "difference": "table: original code at 0x48, ours code at 0x38"
         },
         {
           "name": "NuDynamicLightSetParameteri",
@@ -114985,7 +114985,7 @@
           "offset": 18144,
           "size": 721,
           "match_percent": 99.942856,
-          "difference": "slot"
+          "difference": "slot: original _ZN17NuCriticalSectionD1Ev or _ZN17NuCriticalSectionD2Ev, ours _ZN22NuSoundCriticalSectionD1Ev"
         },
         {
           "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
@@ -119726,7 +119726,7 @@
           "offset": 2396688,
           "size": 206,
           "match_percent": 99.833336,
-          "difference": "content"
+          "difference": "content: original .LC5, ours 'A'"
         },
         {
           "name": "_ZN20NuSoundMemoryManager11EnableDebugEb",
@@ -119869,7 +119869,7 @@
           "offset": 2397264,
           "size": 33,
           "match_percent": 99.888885,
-          "difference": "variable"
+          "difference": "variable: original CSWTCH.178, ours _ZZN19NuSoundRoutingTable8GetIndexEN13NuSoundSystem13ChannelConfigEE7indices"
         },
         {
           "name": "_ZNK19NuSoundRoutingTable9GetMatrixEN13NuSoundSystem13ChannelConfigES1_",
@@ -119902,7 +119902,7 @@
           "offset": 2400496,
           "size": 36,
           "match_percent": 99.888885,
-          "difference": "variable"
+          "difference": "variable: original CSWTCH.183, ours _ZZN19NuSoundRoutingTable9GetConfigEiE7configs"
         },
         {
           "name": "_ZN19NuSoundRoutingTableC1EPKcPKS_",
@@ -120056,7 +120056,7 @@
           "offset": 2404096,
           "size": 310,
           "match_percent": 99.98718,
-          "difference": "variable"
+          "difference": "variable: original CSWTCH.185, ours _ZZN13NuSoundSample4LoadEPviP23NuSoundOutOfMemCallbackE6errors"
         },
         {
           "name": "_ZN13NuSoundSample6UnloadEv",
@@ -121578,7 +121578,7 @@
       "offset": 785328,
       "size": 645,
       "match_percent": 98.79679,
-      "difference": "slot",
+      "difference": "slot: original Obj, ours HIGHGAMEOBJECT",
       "candidate_units": [
         "gameapi/ai/aisys/gameaiscript.cpp.o",
         "legoapi/ai/core/aisysall.cpp.o"
@@ -128277,7 +128277,7 @@
       "offset": 1883936,
       "size": 360,
       "match_percent": 0.0,
-      "difference": "variable"
+      "difference": "variable: original .LC0, ours _ZZL42BuildRegisterIndexToUniformLocationMappingP17nushaderprogram_sPKcS2_E11uniformName+1"
     },
     {
       "name": "_ZL20GetHLSLRegisterIndexPKcS0_b.constprop.26",
@@ -130313,7 +130313,7 @@
       "offset": 4734544,
       "size": 102,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggAllocMem, ours malloc"
     },
     {
       "name": "oggpackB_writeinit",
@@ -130345,8 +130345,7 @@
       "address": 5624752,
       "offset": 4734784,
       "size": 85,
-      "match_percent": 99.96296,
-      "difference": "variable"
+      "match_percent": 100.0
     },
     {
       "name": "oggpackB_writetrunc",
@@ -130354,8 +130353,7 @@
       "address": 5624848,
       "offset": 4734880,
       "size": 85,
-      "match_percent": 99.96296,
-      "difference": "variable"
+      "match_percent": 100.0
     },
     {
       "name": "oggpack_reset",
@@ -130380,7 +130378,7 @@
       "offset": 4735072,
       "size": 89,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "oggpackB_write",
@@ -130389,7 +130387,7 @@
       "offset": 4735168,
       "size": 340,
       "match_percent": 99.99,
-      "difference": "variable"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "oggpackB_writealign",
@@ -130406,7 +130404,7 @@
       "offset": 4735584,
       "size": 340,
       "match_percent": 99.99,
-      "difference": "variable"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "oggpack_writealign",
@@ -130423,7 +130421,7 @@
       "offset": 4736000,
       "size": 325,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "oggpackB_writecopy",
@@ -130432,7 +130430,7 @@
       "offset": 4736336,
       "size": 333,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "oggpackB_writeclear",
@@ -130464,8 +130462,7 @@
       "address": 5626800,
       "offset": 4736832,
       "size": 239,
-      "match_percent": 99.987015,
-      "difference": "variable"
+      "match_percent": 100.0
     },
     {
       "name": "oggpackB_look",
@@ -130529,8 +130526,7 @@
       "address": 5627632,
       "offset": 4737664,
       "size": 330,
-      "match_percent": 99.9899,
-      "difference": "variable"
+      "match_percent": 100.0
     },
     {
       "name": "oggpackB_read",
@@ -130691,7 +130687,7 @@
       "offset": 4739568,
       "size": 178,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "ogg_stream_init",
@@ -130709,7 +130705,7 @@
       "offset": 4740032,
       "size": 62,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "ogg_page_checksum_set",
@@ -130717,8 +130713,7 @@
       "address": 5630064,
       "offset": 4740096,
       "size": 211,
-      "match_percent": 99.974686,
-      "difference": "variable"
+      "match_percent": 100.0
     },
     {
       "name": "ogg_stream_flush_i",
@@ -130800,7 +130795,7 @@
       "offset": 4743680,
       "size": 146,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "ogg_sync_destroy",
@@ -130809,7 +130804,7 @@
       "offset": 4743840,
       "size": 62,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "ogg_sync_check",
@@ -130826,7 +130821,7 @@
       "offset": 4743920,
       "size": 206,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "ogg_sync_wrote",
@@ -130859,7 +130854,7 @@
       "offset": 4744864,
       "size": 1590,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggReAllocMem, ours realloc"
     },
     {
       "name": "ogg_sync_reset",
@@ -130908,7 +130903,7 @@
       "offset": 4747040,
       "size": 141,
       "match_percent": 99.99,
-      "difference": "symbol"
+      "difference": "symbol: original OggFreeMem, ours free"
     },
     {
       "name": "__udivdi3",

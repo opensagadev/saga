@@ -415,8 +415,8 @@ The script writes `matching.json`, recording each original function's address, s
 percentage, and Bazel source unit. The `difference` of a function that is not
 exact says what is wrong: `size` or `code` is the code itself; `variable`,
 `content` (a string or constant), `symbol`, `slot`, `call` and `table` mean the
-right instructions with a wrong target; `missing` means that the build has no
-such function. The code totals count two names at one address once. It also stores the original symbol list used
+right instructions with a wrong target, and name what the original uses there
+and what ours does; `missing` means that the build has no such function. The code totals count two names at one address once. It also stores the original symbol list used
 by CI and updates the progress badges in `README.md` and
 `docs/badges/`: "fuzzy match" is how similar the code is, "exact match" the
 share of code in functions that are exact.

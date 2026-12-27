@@ -1,7 +1,7 @@
 # saga
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.720%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 41.351%" width="194" height="28"><!-- /progress -->
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.720%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 41.372%" width="194" height="28"><!-- /progress -->
 [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/ttdecomp/saga/actions/workflows/build-bazel.yaml)
 
 <!-- progress-details -->
@@ -15,7 +15,7 @@
 
 **Functions**
 
-- **10,578 of 13,043** functions match exactly (81.10%)
+- **10,583 of 13,043** functions match exactly (81.13%)
 - Two names for the same function count once
 - The linked libraries Ogg Vorbis and Squish are included
 
