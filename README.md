@@ -2,7 +2,7 @@
 
 <!-- progress -->
 <img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.720%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 41.372%" width="194" height="28"><!-- /progress -->
-[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/ttdecomp/saga/actions/workflows/build-bazel.yaml)
+[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga/actions/workflows/build-bazel.yaml)
 
 <!-- progress-details -->
 <details>
