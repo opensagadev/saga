@@ -76,15 +76,13 @@ matters because GCC stores the right-most target first.
 
 ## Watch the size of the function
 
-Measure the whole report, not only the function you changed. Unresolved
-`GOTOFF` displacements (string literals, constants; see #125) are distances
-from the GOT to `.rodata`, so they shift when the total `.text` size changes
-by an amount that is not absorbed by section alignment. On the tree of #158,
-whose layout lines up with retail, porting the 60.58% `UpdatePushBlocks` (174
-bytes larger than the 58.80% version) moved `.text` by 0xc0, shifted those
-displacements by 0x40 and cost 697 exactly matched functions. A gain in one
-function that changes its size can be a net loss until the function reaches
-its retail size.
+Measure the whole report, not only the function you changed. A function that
+changes size moves everything after it, and with it the unresolved `GOTOFF`
+displacements (string literals, constants), which are distances from the GOT to
+`.rodata`. Exact matches do not depend on this: they are decided from the object
+files, wherever the linker puts the data. objdiff's fuzzy score still compares
+these displacements as numbers, so a gain in one function can come with tiny
+losses in many others until the function reaches its original size.
 
 ## Limits
 

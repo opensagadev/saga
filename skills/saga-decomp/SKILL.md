@@ -37,8 +37,8 @@ check block order first (call order differs, blocks moved to the cold tail).
 Ask GCC why instead of guessing: follow `doc/block-layout.md` (prediction and
 reordering dumps, a temporary `__builtin_expect` probe, then an equivalent
 source form). Never commit the probe. Regenerate the whole report afterwards:
-a function whose size changes can shift `.rodata` displacements and cost exact
-matches elsewhere.
+a function whose size changes can shift `.rodata` displacements, which lowers
+the fuzzy score elsewhere (exact matches are not affected).
 
 Locate source ownership with `rg`. If membership or options are ambiguous, use:
 
