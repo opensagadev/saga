@@ -5,3 +5,11 @@ updates:
     directory: /
     schedule:
       interval: daily
+  # The actions in .github/workflows/, each pinned to a commit with its version behind it; one pull request a week.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

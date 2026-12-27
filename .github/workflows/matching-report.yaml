@@ -1,0 +1,25 @@
+name: Matching report
+
+# Comments on each pull request with the matching changes in its committed matching.json. The work is done by
+# decomp-tools (.github/workflows/matching-report.yml there).
+#
+# pull_request_target runs this file as it is on the base branch, with a token that may comment on pull requests
+# from forks. Never check out or run code from the pull request here.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - matching.json
+      - scripts/decomp-tools
+      - .github/workflows/matching-report.yaml
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  report:
+    uses: opensagadev/decomp-tools/.github/workflows/matching-report.yml@v19
+    with:
+      tools: scripts/decomp-tools # the submodule
