@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate the GitHub Pages matching data from the two complete binaries.
 
-The objdiff score comes from one whole-binary comparison. Bazel's action graph
+objdiff scores every function with one comparison of the two libraries. Whether
+a function is exact comes from its object file instead: with the original's
+addresses filled in, every byte has to be the same. Bazel's action graph
 provides the source-to-object mapping, and each produced object file's symbol
 table provides translation-unit ownership. The original ELF supplies stable
 addresses and sizes for the address map.
@@ -14,13 +16,20 @@ from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
-import re
 import struct
 import subprocess
 import sys
 import tempfile
 
-from scripts.lib.bazel_actions import bazel_units
+from scripts.lib.bazel_actions import bazel_link_inputs, bazel_units
+
+SHARED = Path(__file__).resolve().parent / "decomp-tools"
+if not (SHARED / "compare/elf.py").is_file():
+    raise SystemExit("scripts/decomp-tools is empty or old; run: git submodule update --init")
+sys.path.append(str(SHARED))
+
+from compare import elf  # noqa: E402
+from report import badges  # noqa: E402
 
 SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
@@ -28,6 +37,10 @@ SHF_WRITE = 0x1
 SHT_NOBITS = 8
 SHT_SYMTAB = 2
 STT_FUNC = 2
+
+# The highest score of a function that is not exact. objdiff can call one 100%
+# when it only uses the wrong variable or string.
+NEARLY_EXACT = 99.99
 
 
 def workspace_root() -> Path:
@@ -178,6 +191,39 @@ def whole_binary_report(
             return json.load(report_file)
 
 
+def function_differences(original: Path, inputs: list[Path]) -> dict:
+    """What differs in every original function, None when it is exact."""
+    objects = [item for path in inputs for item in elf.objects(path)]
+    return {
+        (symbol.value, symbol.name): difference
+        for symbol, difference in elf.compare(elf.Elf(original), objects)
+    }
+
+
+def code_measures(measures: dict, functions: list[dict]) -> dict:
+    """Replace objdiff's code totals by those of ``functions``, once per address."""
+    best: dict[int, dict] = {}
+    for function in functions:
+        other = best.setdefault(function["address"], function)
+        if (function["match_percent"] or 0) > (other["match_percent"] or 0):
+            best[function["address"]] = function
+    exact = [function for function in best.values() if function["match_percent"] == 100]
+    total = sum(function["size"] for function in best.values())
+    matched = sum(function["size"] for function in exact)
+    similar = sum(
+        function["size"] * (function["match_percent"] or 0) for function in best.values()
+    )
+    return measures | {
+        "fuzzy_match_percent": round(similar / total, 6),
+        "total_code": str(total),
+        "matched_code": str(matched),
+        "matched_code_percent": round(100 * matched / total, 6),
+        "total_functions": len(best),
+        "matched_functions": len(exact),
+        "matched_functions_percent": round(100 * len(exact) / len(best), 6),
+    }
+
+
 def _number(value: object) -> int:
     if isinstance(value, int):
         return value
@@ -194,32 +240,49 @@ def _section_kind(section: dict) -> str:
     return "read"
 
 
-def _badge_color(progress: float) -> str:
-    if progress >= 90:
-        return "brightgreen"
-    if progress >= 70:
-        return "green"
-    if progress >= 50:
-        return "yellow"
-    if progress >= 30:
-        return "orange"
-    return "red"
+def progress_details(measures: dict) -> str:
+    """The folded README section that says what the badges count."""
+    matched = int(measures.get("matched_functions", 0))
+    total = int(measures.get("total_functions", 0))
+    # Cut off, not rounded: 100% only when nothing is missing.
+    share = f"{10000 * matched // total / 100:.2f}%" if total else "0%"
+    return f"""<details>
+<summary>What the numbers mean, and more detail</summary>
+
+**The badges**
+
+- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
+- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact, and so does the right instruction with the wrong variable, string or call. Where the linker put the function or its data does not count.
+
+**Functions**
+
+- **{matched:,} of {total:,}** functions match exactly ({share})
+- Two names for the same function count once
+- The linked libraries Ogg Vorbis and Squish are included
+
+The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
+
+</details>
+"""
 
 
 def update_readme(path: Path, report: dict) -> None:
-    """Update the overall progress badge."""
-    content = path.read_text(encoding="utf-8")
-
-    progress = float(report.get("measures", {}).get("fuzzy_match_percent", 0.0))
-    badge = (
-        f"https://img.shields.io/badge/match%20progress-{progress:.2f}%25-"
-        f"{_badge_color(progress)}"
+    """Draw the progress badges beside the README and write their part of it."""
+    measures = report.get("measures", {})
+    shown = [
+        badges.percent("fuzzy", "fuzzy match", measures.get("fuzzy_match_percent", 0.0)),
+        badges.percent("exact", "exact match", measures.get("matched_code_percent", 0.0)),
+    ]
+    content = badges.replace(
+        path.read_text(encoding="utf-8"), "progress", badges.images(shown)
     )
-    content = re.sub(r"https://img\.shields\.io/badge/match%20progress-[^)]*", badge, content)
-    path.write_text(content, encoding="utf-8")
+    content = badges.replace(content, "progress-details", progress_details(measures))
+    badges.write(path.parent, {path.name: content, **badges.files(shown)})
 
 
-def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict:
+def build_custom_report(
+    original: Path, report: dict, units: list[dict], differences: dict
+) -> dict:
     """Combine whole-binary scores, original addresses, and Bazel ownership."""
     sections, original_symbols = read_elf32(original)
     text_section = next(
@@ -282,6 +345,7 @@ def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict
     original_name_counts = Counter(function["name"] for function in original_functions)
     ambiguous_functions = []
     unassigned_functions = []
+    records = []
 
     for symbol in sorted(
         original_functions, key=lambda item: (item["address"], item["name"])
@@ -292,6 +356,11 @@ def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict
         metadata = detail.get("metadata", {}) if detail else {}
         # Protobuf JSON omits scalar fields whose value is zero.
         score = detail.get("fuzzy_match_percent", 0.0) if detail is not None else None
+        difference = differences[symbol["address"], symbol["name"]]
+        if difference is None:
+            score = 100.0
+        elif score is not None:
+            score = min(score, NEARLY_EXACT)
         candidate_units = sorted(symbol_units.get(symbol["name"], set()))
         record = {
             "name": symbol["name"],
@@ -301,6 +370,9 @@ def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict
             "size": symbol["size"],
             "match_percent": None if score is None else round(float(score), 6),
         }
+        if difference is not None:
+            record["difference"] = difference
+        records.append(record)
         ambiguous = original_name_counts[symbol["name"]] > 1 or len(candidate_units) > 1
         if ambiguous:
             record["candidate_units"] = candidate_units
@@ -328,7 +400,7 @@ def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict
     assigned_count = sum(len(unit["functions"]) for unit in public_units)
     return {
         "schema_version": 1,
-        "measures": report.get("measures", {}),
+        "measures": code_measures(report.get("measures", {}), records),
         "text": {
             "address": text_section["address"],
             "size": text_section["size"],
@@ -360,7 +432,7 @@ def main() -> int:
     parser.add_argument(
         "--no-readme",
         action="store_true",
-        help="do not update the progress badge in README.md",
+        help="do not update the progress badges and README.md",
     )
     parser.add_argument("--target", default="//src:saga_target")
     parser.add_argument("--bazel", default="bazel")
@@ -383,7 +455,9 @@ def main() -> int:
                 raise ValueError(f"missing binary {binary}")
         report = whole_binary_report(root, args.objdiff, original, current)
         units = bazel_units(root, args.bazel, args.target)
-        custom_report = build_custom_report(original, report, units)
+        inputs = bazel_link_inputs(root, args.bazel, "//src:libTTapp.so")
+        differences = function_differences(original, inputs)
+        custom_report = build_custom_report(original, report, units, differences)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(custom_report, indent=2) + "\n", encoding="utf-8")
         if not args.no_readme:

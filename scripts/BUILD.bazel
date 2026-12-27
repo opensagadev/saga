@@ -1,4 +1,4 @@
-load("@rules_python//python:defs.bzl", "py_binary")
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
 
 _PYTHON_ENV = {"PYTHONDONTWRITEBYTECODE": "1"}
 
@@ -13,7 +13,11 @@ py_binary(
 py_binary(
     name = "generate_bazel_objdiff_report",
     srcs = ["generate_bazel_objdiff_report.py"],
-    deps = ["//scripts/lib:bazel_actions"],
+    deps = [
+        ":badges",
+        ":compare",
+        "//scripts/lib:bazel_actions",
+    ],
     env = _PYTHON_ENV,
     main = "generate_bazel_objdiff_report.py",
 )
@@ -26,11 +30,46 @@ py_binary(
     main = "generate_objdiff_gui_config.py",
 )
 
+exports_files(
+    ["decomp.py"],
+    visibility = ["//scripts/checks:__pkg__"],
+)
+
+# Without the submodule the package still loads; decomp.py then says how to fetch it.
+py_library(
+    name = "decomp_tools",
+    srcs = glob(
+        ["decomp-tools/source/*.py"],
+        allow_empty = True,
+    ),
+    visibility = ["//scripts/checks:__pkg__"],
+    deps = ["//scripts/lib:ndk_tools"],
+)
+
+py_library(
+    name = "compare",
+    srcs = glob(
+        ["decomp-tools/compare/*.py"],
+        allow_empty = True,
+    ),
+)
+
+py_library(
+    name = "badges",
+    srcs = glob(
+        [
+            "decomp-tools/report/__init__.py",
+            "decomp-tools/report/badges.py",
+        ],
+        allow_empty = True,
+    ),
+)
+
 py_binary(
     name = "matching_diff",
-    srcs = ["matching_diff.py"],
+    srcs = ["decomp-tools/report/matching_diff.py"],
     env = _PYTHON_ENV,
-    main = "matching_diff.py",
+    main = "decomp-tools/report/matching_diff.py",
 )
 
 py_binary(
