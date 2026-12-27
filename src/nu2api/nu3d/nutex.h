@@ -21,15 +21,13 @@ typedef struct nutex_s {
     NUTEXTYPE type;
     i32 width;
     i32 height;
+    i32 mmcnt;
+    void *bits;
+    i32 *pal;
 } NUTEX;
 
-// Bitmap loader results carry a separate allocation at offset 0x10. Plain
-// NUTEX descriptors (such as render targets) contain only the first 12 bytes.
-typedef struct nutexbitmap_s {
-    NUTEX texture;
-    u32 unknown_0c;
-    void *pixels;
-} NUTEXBITMAP;
+DECOMP_ASSERT(sizeof(NUTEX) == 0x18, "texture descriptor size");
+DECOMP_ASSERT(offsetof(NUTEX, bits) == 0x10, "texture descriptor bits");
 
 struct nutexmanager_s {
     NUVEC grid_centre;
@@ -96,7 +94,7 @@ enum NUTEXFORMAT : i32 {
     NUTEX_RT_A2R10G10B10 = 119
 };
 
-struct __attribute__((packed)) dds_pixelformat_s {
+struct dds_pixelformat_s {
     u32 dw_size;
     u32 dw_flags;
     u32 dw_four_cc;
@@ -107,7 +105,7 @@ struct __attribute__((packed)) dds_pixelformat_s {
     u32 dw_a_bit_mask;
 };
 
-struct __attribute__((packed)) dds_header_s {
+struct dds_header_s {
     char magic[4];
     u32 dw_size;
     u32 dw_flags;
@@ -124,6 +122,8 @@ struct __attribute__((packed)) dds_header_s {
     u32 dw_caps4;
     u32 dw_reserved2;
 };
+DECOMP_ASSERT(sizeof(dds_pixelformat_s) == 0x20, "DDS pixel format size");
+DECOMP_ASSERT(sizeof(dds_header_s) == 0x80, "DDS header size");
 
 #ifdef __cplusplus
 class NuCriticalSection;
@@ -182,9 +182,9 @@ i32 NuTexGetReqSize(i32 tex_id, i32 level);
 
 i32 NuTexReserve(i32 size);
 void NuTexUnReserve();
-NUTEXBITMAP *NuTexReadBitmap(char *name);
+NUTEX *NuTexReadBitmap(char *name);
 
-i32 NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
+bool NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
                                i32 &out_depth, i32 &out_mip_count, bool &out_is_cube_map, bool *out_has_four_cc);
 void NuDDSSetTextureDescription(char *dds_data, NUTEXFORMAT format, i32 width, i32 height, i32 depth, i32 mip_count,
                                 nutexturetype_e texture_type);

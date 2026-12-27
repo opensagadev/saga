@@ -653,7 +653,7 @@ namespace saga::host::harness {
             }
 
             static void select_scene_object(eduimenu_s *, eduiitem_s *item, u32) {
-                auto *object = static_cast<HostSceneObject *>(item->data_ptr);
+                auto *object = reinterpret_cast<HostSceneObject *>(item->data);
                 if (!object)
                     return;
                 // CloseMenu detaches the submenu but defers destroying the root.

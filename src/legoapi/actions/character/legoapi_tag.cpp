@@ -63,15 +63,19 @@
 
 // Character takeover and tag swapping (original legoapi_tag.cpp translation unit).
 
-i32 players_cannot_exit_speeder;
+i32 Tag_DoneAny = 0;
+i32 Tag_DoneFirst = 0;
+
 
 static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.869999885559082f, -17.600000381469727f};
 
 extern i16 id_BUGGY, id_GYROCOPTER, id_BOMARRMONK;
 extern i16 id_LANDSPEEDER;
 extern i16 id_HEAVYREPEATINGCANNON, id_TROOPERCANNON;
-extern GameObject_s *player_tag_to;
-extern GameObject_s *player_tag_from;
+GameObject_s *player_tag_to;
+GameObject_s *player_tag_from;
+f32 player_tag_timer;
+i32 do_player_tag;
 static i32 Tag_Mode = 2;
 void (*Tag_DrawIconFn)(GameObject_s *);
 
@@ -92,7 +96,7 @@ extern i16 tBUNDLESAVINGSAVAILABLE;
 extern f32 text3d_height;
 
 // GCC otherwise rewrites this once-called helper; the original has a separate local body.
-static __attribute__((noinline)) GameObject_s *Tag_FindGameObject_TRANSFER(GameObject_s *object) {
+static GameObject_s *Tag_FindGameObject_TRANSFER(GameObject_s *object) {
     f32 nearest_distance = object->character_context == 0x17 ? 1.44f : 0.48999998f;
     const i32 count = Tag_Mode == 3 ? HIGHGAMEOBJECT : 8;
     GameObject_s *nearest = NULL;
@@ -104,7 +108,7 @@ static __attribute__((noinline)) GameObject_s *Tag_FindGameObject_TRANSFER(GameO
         }
         const i8 context = candidate->character_context;
         if (context == 0x17 || context == 0x3d || (CInfo[context].flags & 0x8000) != 0 ||
-            ((candidate->field_0xf00 & 2) != 0 && object->id != id_LUKESKYWALKERDAGOBAH)) {
+            (candidate->can_be_carried && object->id != id_LUKESKYWALKERDAGOBAH)) {
             continue;
         }
         NUVEC direction;
@@ -128,7 +132,7 @@ static i32 Tag_FindNextPlayer(GameObject_s *object) {
         GameObject_s *candidate = &Obj[index];
         if (candidate == object || candidate == NULL || (candidate->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
             candidate->apiobj.field_0x287 != 0 || candidate->apiobj.field_0x27c == -1 ||
-            (candidate->tag_flags & 2) != 0 || (candidate->field_0xf00 & 2) != 0 ||
+            (candidate->tag_flags & 2) != 0 || candidate->can_be_carried ||
             (CInfo[candidate->character_context].flags & 0x800) != 0)
             continue;
         return candidate->apiobj.field_0x27c;
@@ -137,9 +141,7 @@ static i32 Tag_FindNextPlayer(GameObject_s *object) {
 }
 
 static inline i32 GetBundlePackProduct(STOREBUNDLE *bundle, i32 pack, NuIOS_InAppProduct *product) {
-    if (Store_IsPackUnlocked(pack))
-        return 0;
-    if ((bundle->pack_mask & (1u << pack)) == 0)
+    if (Store_IsPackUnlocked(pack) || (bundle->pack_mask & (1u << pack)) == 0)
         return 0;
     return NuIOS_GetInAppProductByID(StorePack[pack].product_id, product);
 }
@@ -157,15 +159,21 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
     i32 alpha = static_cast<i32>(pulse * 128.0f);
     const f32 label_y = position->y + 0.1f;
 
-    if (!NuIOS_AreInAppPurchasesAvailable())
-        goto purchases_unavailable;
-    if (!NuIOS_CanMakeInAppPurchases())
-        goto purchases_disabled;
-    {
+    if (!NuIOS_AreInAppPurchasesAvailable()) {
+        Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
+                 position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
+        Text3DEx(TTab[0x613], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
+                 alpha & 0xff);
+    } else if (!NuIOS_CanMakeInAppPurchases()) {
+        Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
+                 position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
+        Text3DEx(TTab[0x610], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
+                 alpha & 0xff);
+    } else {
         product.price = 0.0f;
-        NuIOS_GetInAppProductByID(StorePack[static_cast<i8>(message->field_0xfe)].product_id,
+        NuIOS_GetInAppProductByID(StorePack[static_cast<i8>(message->target_type)].product_id,
                                   reinterpret_cast<NuIOS_InAppProduct *>(&product));
-        sprintf(text, "%s ~0%.2f~~", TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index],
+        sprintf(text, "%s ~0%.2f~~", TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index],
                 static_cast<double>(product.price));
         Text3DEx(text, position->x, label_y, position->z, scale, scale, scale, 4, message->red, message->green,
                  message->blue, alpha & 0xff);
@@ -173,7 +181,7 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
         const f32 savings_height = text3d_height;
         STOREBUNDLE *bundle = StoreBundle;
         for (i32 count = 3; count != 0; --count, ++bundle) {
-            if ((bundle->pack_mask & (1 << static_cast<i8>(message->field_0xfe))) == 0)
+            if ((bundle->pack_mask & (1 << static_cast<i8>(message->target_type))) == 0)
                 continue;
             product.price = 0.0f;
             NuIOS_GetInAppProductByID(bundle->name, reinterpret_cast<NuIOS_InAppProduct *>(&product));
@@ -191,7 +199,6 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
         }
     }
 
-draw_button:
     DrawPanel3DObject(position->x, position->y, position->z, ICONSIZE, ICONSIZE, ICONSIZE, 0, 0, 0,
                       &WORLD->lev_objs[165].special, 0, pulse);
     Text3DEx(">", position->x + 0.00625f, position->y, position->z, 0.78f, 0.6f, 0.6f, 0, 255, 255, 255, alpha & 0xff);
@@ -200,22 +207,7 @@ draw_button:
     MechInputTouchMenuController::PackButtonX = position->x;
     MechInputTouchMenuController::PackButtonY = position->y;
     MechInputTouchMenuController::PackButtonW = ICONSIZE * 0.5f;
-    MechInputTouchMenuController::PackButtonID = static_cast<i8>(message->field_0xfe);
-    return;
-
-purchases_disabled:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index], position->x, label_y,
-             position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
-    Text3DEx(TTab[0x610], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
-             alpha & 0xff);
-    goto draw_button;
-
-purchases_unavailable:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index], position->x, label_y,
-             position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
-    Text3DEx(TTab[0x613], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
-             alpha & 0xff);
-    goto draw_button;
+    MechInputTouchMenuController::PackButtonID = static_cast<i8>(message->target_type);
 }
 
 static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
@@ -224,7 +216,7 @@ static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
         action = 0x70;
     else if (vehicle->id == id_GYROCOPTER)
         action = 0x83;
-    else if (static_cast<GAMECHARACTERDATA *>(vehicle->apiobj.character_data->field11_0x24)->field275_0x116 == 12) {
+    else if (vehicle->apiobj.character_data->game_character->uses_weapon_action == 12) {
         if (CurrentAnim(&vehicle->apiobj.anim_packet) == 3 || CurrentAnim(&vehicle->apiobj.anim_packet) == 0x17) {
             action = 0xc4;
         } else {
@@ -248,11 +240,11 @@ static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
         action = 0xc1;
     else if (vehicle->id == id_CLONEWALKER)
         action = 0xc0;
-    else {
-        rider->context_animation = 0x6c;
-        return;
-    }
-    rider->context_animation = rider->apiobj.character_model->model_data_b[action] != NULL ? action : 0x6c;
+    else
+        action = -1;
+    if (action == -1 || rider->apiobj.character_model->model_data_b[action] == NULL)
+        action = 0x6c;
+    rider->context_animation = action;
 }
 
 void Tag_SetMode(i32 mode) {
@@ -328,7 +320,8 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             source->pause_context_state = 0;
             source->input_toggle_hold_time = TOGGLEHOLDTIME;
             source->reset_lighting = 1;
-            source->field_0xefe &= ~0x18;
+            source->camera_ray_blocked = 0;
+            source->camera_ray_blocked_settled = 0;
             destination->hud_icon_timer = 2.0f;
             destination->input_toggle_hold_time = TOGGLEHOLDTIME;
             destination->reset_lighting = 1;
@@ -337,23 +330,23 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
                 Player[static_cast<i8>(source->apiobj.field_0x27c)] = source;
                 if (source->field_0xcc0 != NULL)
                     source->hitpoints =
-                        static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->hitpoints;
+                        source->apiobj.character_data->game_character->hitpoints;
                 else if (WORLD->current_level != VADERC_LDATA)
                     source->hitpoints = DEFAULT_PLAYERHITPOINTS;
             } else
                 source->hitpoints =
-                    static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->hitpoints;
+                    source->apiobj.character_data->game_character->hitpoints;
             if (static_cast<i8>(destination->apiobj.field_0x27c) != -1) {
                 Player[static_cast<i8>(destination->apiobj.field_0x27c)] = destination;
                 if (destination->field_0xcc0 != NULL)
                     destination->hitpoints =
-                        static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->hitpoints;
+                        destination->apiobj.character_data->game_character->hitpoints;
                 else if (WORLD->current_level != VADERC_LDATA)
                     destination->hitpoints = DEFAULT_PLAYERHITPOINTS;
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
             } else
                 destination->hitpoints =
-                    static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->hitpoints;
+                    destination->apiobj.character_data->game_character->hitpoints;
             destination->current_hp = source_hp;
             if (source_hp > destination->hitpoints)
                 destination->current_hp = source_hp = destination->hitpoints;
@@ -366,7 +359,8 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             else
                 source->current_hp = source->hitpoints;
         }
-        destination->field_0xefe &= ~0x18;
+        destination->camera_ray_blocked = 0;
+        destination->camera_ray_blocked_settled = 0;
         destination->field_0xef0 = 0;
         destination->pause_context_state = 0;
         destination->tag_cooldown = 1.0f;
@@ -380,9 +374,9 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             AISCRIPTPROCESS *processor = reinterpret_cast<AISCRIPTPROCESS *>(&destination->ai);
             if (AIScriptSetBaseScriptStateByName(processor, const_cast<char *>("JustBeenTakenOver")) != 0)
                 AIScriptProcess(WORLD->ai_sys, &destination->apiobj, &destination->ai, processor, FRAMETIME);
-            destination_script.processor.unknown_b0 = destination_set;
+            destination_script.processor.creature_set = destination_set;
             memcpy(&source->ai, &destination_script, sizeof(destination_script));
-            source_script.processor.unknown_b0 = source_set;
+            source_script.processor.creature_set = source_set;
             memcpy(&destination->ai, &source_script, sizeof(source_script));
             source->ai.creature_set = source_set;
             destination->ai.creature_set = destination_set;
@@ -393,7 +387,7 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             ReleaseBuildIt(source, 0);
             ReleasePush(source);
             Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(source->player_packet));
-            if ((source->field_0xef8 & 0x10) == 0)
+            if (!source->keep_weapon_out)
                 SetWeaponIn(source);
             source->field_0xcc0 = destination;
             source->takeover_target = NULL;
@@ -402,13 +396,13 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             destination->takeover_target = NULL;
             source->character_context = 0x3b;
             TakeOver_SetAction(source, source->field_0xcc0);
-            source->external_force = source->apiobj.position;
             source->takeover_timer = 1.0f;
+            source->external_force = source->apiobj.position;
             if (blend_camera != 0)
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-            if (static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->field_0x28 > 0.0f)
+            if (destination->apiobj.character_data->game_character->field_0x28 > 0.0f)
                 destination->apiobj.velocity.y -=
-                    0.5f * static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->jump_speed;
+                    0.5f * source->apiobj.character_data->game_character->jump_speed;
         }
     }
     return 1;
@@ -431,8 +425,8 @@ i32 TagCharacter(GameObject_s *source, GameObject_s *target, i32 mode) {
             return 0;
         target = Player[i];
     }
-    const u8 target_active = target->apiobj.flags_low >> 7;
-    const u8 source_active = source->apiobj.flags_low >> 7;
+    const u8 target_active = target->apiobj.is_player;
+    const u8 source_active = source->apiobj.is_player;
     const i32 result = TagCode(source, target, 0, 0, mode);
     if (result == 2) {
         const u8 flags = (source->tag_context_flags | 4) & ~8;
@@ -443,13 +437,13 @@ i32 TagCharacter(GameObject_s *source, GameObject_s *target, i32 mode) {
     }
     if (result == 0)
         return 0;
-    target->apiobj.flags_low = (target->apiobj.flags_low & 0x7f) | (source_active << 7);
-    source->apiobj.flags_low = (source->apiobj.flags_low & 0x7f) | (target_active << 7);
+    target->apiobj.is_player = source_active;
+    source->apiobj.is_player = target_active;
     return 1;
 }
 
 void GetTakeOverPos(GameObject_s *object, nuvec_s *position) {
-    i32 locator = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->ride_locator;
+    i32 locator = object->apiobj.character_data->game_character->ride_locator;
     if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
         NUMTX *matrix = &object->joint_matrices[locator];
         *position = *NUMTX_GET_ROW_VEC(matrix, 3);
@@ -480,7 +474,7 @@ void ReleaseTakeOver(GameObject_s *self, i32) {
     u8 object_set = object->ai.creature_set;
     u8 rider_flag = rider->apiobj.script_enabled;
     u8 object_flag = object->apiobj.script_enabled;
-    if ((rider->field_0xf00 & 2) == 0 && (TagCode(rider, object, 1, 0, 0) == 0))
+    if (!rider->can_be_carried && (TagCode(rider, object, 1, 0, 0) == 0))
         return;
     object_script.process.creature_set = object_set;
     memcpy(&rider->ai, &object_script, sizeof(object_script));
@@ -518,7 +512,7 @@ void ReleaseTakeOver(GameObject_s *self, i32) {
     object->field_0xcc0 = NULL;
     rider->tag_highlighted = 0;
     object->tag_highlighted = 0;
-    rider->ai.path_info.flags &= ~1;
+    rider->ai.path_info.on_path = 0;
     object->saved_position = object->apiobj.position;
     if (rider->apiobj.field_0x27c != -1 || object->apiobj.field_0x27c != -1) {
         GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
@@ -546,7 +540,7 @@ i32 TakeOverYoda(GameObject_s *rider, GameObject_s *vehicle, i32 blend_camera, i
     ReleaseBuildIt(rider, 0);
     ReleasePush(rider);
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(rider->player_packet));
-    if ((rider->field_0xef8 & 0x10) == 0)
+    if (!rider->keep_weapon_out)
         SetWeaponIn(rider);
     rider->field_0xcc0 = vehicle;
     vehicle->field_0xcc0 = rider;
@@ -570,7 +564,7 @@ void TakeOverGameObject2(GameObject_s *rider, GameObject_s *vehicle, i32 blend_c
         (vehicle->apiobj.flags_low & 1) == 0 || rider->field_0xcc0 != NULL || vehicle->field_0xcc0 != NULL) {
         return;
     }
-    if ((rider->field_0xf00 & 2) != 0) {
+    if (rider->can_be_carried) {
         if (TakeOverYoda(rider, vehicle, blend_camera, 1) != 2)
             return;
     } else {
@@ -615,7 +609,7 @@ void TakeOver2GetIn(GameObject_s *rider, GameObject_s *vehicle) {
     rider->context_animation_timer = 0.0f;
     rider->takeover_target = NULL;
     rider->external_force = rider->apiobj.position;
-    rider->takeover_start_angle = rider->apiobj.field_0x276;
+    rider->context_y_rotation = rider->apiobj.field_0x276;
     rider->field_0x780 = vehicle;
     vehicle->takeover_target = NULL;
     PlayJumpSfx(rider, 0);
@@ -631,7 +625,8 @@ void Tag_Check(GameObject_s *object) {
     const i32 arcade = Arcade;
     if (arcade != 0 || (object->tag_flags & 1) != 0 || object->character_context == 0x51) {
         if ((object->tag_flags & 1) != 0 || object->character_context == 0x51) {
-            object->field_0xefe &= ~0x18;
+            object->camera_ray_blocked = 0;
+            object->camera_ray_blocked_settled = 0;
             object->hud_icon_timer = 0.0f;
             object->field_0xef0 = 0.0f;
             object->pause_context_state = 0.0f;
@@ -640,7 +635,8 @@ void Tag_Check(GameObject_s *object) {
         } else {
             object->field_0xef0 = 0.0f;
             object->pause_context_state = 0.0f;
-            object->field_0xefe &= ~0x18;
+            object->camera_ray_blocked = 0;
+            object->camera_ray_blocked_settled = 0;
         }
     }
     if (object->apiobj.field_0x27c == -1)
@@ -672,7 +668,7 @@ void Tag_Check(GameObject_s *object) {
                         if (pack_index != -1) {
                             STOREPACK *pack = &StorePack[pack_index];
                             difference = pack->custodian_position;
-                            difference.y += CDataList[*pack->id].field16_0x38 + 0.075f;
+                            difference.y += CDataList[*pack->id].bounds_max_y + 0.075f;
                             ADDGAMEMSG message = AddGameMsg_Default;
                             message.position = &difference;
                             message.red = 255;
@@ -681,7 +677,7 @@ void Tag_Check(GameObject_s *object) {
                             message.blue = 0;
                             message.flags = 0x1083;
                             message.field_0x4e = pack_index;
-                            message.field_0x44 = reinterpret_cast<void *>(DrawPackButton);
+                            message.draw_callback = DrawPackButton;
                             message.scale = 0.4f;
                             AddGameMsg(&message);
                             Hint_CancelCurrent();
@@ -697,7 +693,7 @@ void Tag_Check(GameObject_s *object) {
                         object->input_toggle_hold_time = TOGGLEHOLDTIME;
                     } else if (Arcade == 0) {
                         if (Tag_Mode == 3) {
-                            if (object->character_context == 0x17 || object->character_context == -1 ||
+                            if (object->character_context == -1 || object->character_context == 0x17 ||
                                 (CInfo[object->character_context].flags & (0x10ull << 32)) != 0 ||
                                 (CInfo[object->character_context].flags & 4) != 0) {
                                 target = Tag_FindGameObject_TRANSFER(object);
@@ -732,7 +728,7 @@ void Tag_Check(GameObject_s *object) {
                             }
                         } else {
                             if (Tag_Mode == 1) {
-                                if (object->character_context == 0x17 || (object->character_context == -1) ||
+                                if (object->character_context == -1 || object->character_context == 0x17 ||
                                     (CInfo[object->character_context].flags & (0x10ull << 32)) != 0 ||
                                     (CInfo[object->character_context].flags & 4) != 0) {
                                     GameObject_s *found = Tag_FindGameObject_TRANSFER(object);
@@ -747,7 +743,7 @@ void Tag_Check(GameObject_s *object) {
                         }
                         if (target != NULL) {
                             no_target = 0;
-                            if ((target->field_0xf00 & 2) != 0) {
+                            if (target->can_be_carried) {
                                 TakeOver2GetIn(target, object);
                             } else if (!object->apiobj.player_controlled || !target->apiobj.player_controlled) {
                                 result = TagCode(object, target, 0, 0, 1);
@@ -778,8 +774,8 @@ void Tag_Check(GameObject_s *object) {
             if ((target->apiobj.field_0x1f8 & 0x1001) != 0x1001) {
                 object->pending_tag_target = NULL;
             } else {
-                result = (object->field_0xf00 & 2) != 0 ? TakeOverYoda(object, target, 0, 1)
-                                                        : TagCode(object, target, (object->tag_flags >> 3) & 1, 0, 1);
+                result = object->can_be_carried ? TakeOverYoda(object, target, 0, 1)
+                                                : TagCode(object, target, (object->tag_flags >> 3) & 1, 0, 1);
             }
         }
         if (result == 0)
@@ -809,7 +805,7 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_ca
         TakeOver2GetIn(rider, vehicle);
 }
 
-__attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
+void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
     APIOBJECT &api = object->apiobj;
     NUVEC destination;
     if (object->character_context == 0x3c) {
@@ -850,7 +846,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
         target = object->takeover_entry_target;
         f32 height = target->apiobj.field_0x1e0;
         if (object->context_animation == 6 || object->context_animation == 0xc9) {
-            const f32 jump_height = api.character_data->game_character->field_0x34;
+            const f32 jump_height = api.character_data->game_character->jump_height;
             height = jump_height > height ? jump_height : height;
         }
         if (target->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
@@ -859,7 +855,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
         }
         const f32 phase = fraction * 32768.0f;
         api.position.y += height * NU_SIN_LUT(static_cast<i32>(phase));
-        const i32 start_angle = object->takeover_start_angle;
+        const i32 start_angle = object->context_y_rotation;
         const i32 difference = RotDiff(start_angle, target->apiobj.field_0x276);
         const f32 blend = 1.0f - (NU_SIN_LUT(static_cast<i32>(phase + 16384.0f)) + 1.0f) * 0.5f;
         const u16 angle = static_cast<u16>(static_cast<f32>(start_angle) + static_cast<f32>(difference) * blend);
@@ -874,7 +870,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
         if (object->character_context == 0x3b) {
             if (!(players_cannot_exit_speeder != 0 && target->id == id_SPEEDERBIKE)) {
                 u32 buttons = target->pad_gamepad->buttons_pressed;
-                if ((object->field_0xf00 & 2) != 0)
+                if (object->can_be_carried)
                     buttons &= ~GAMEPAD_JUMP;
                 if (target->character_context != 0x2a && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
                     ReleaseTakeOver(object, 1);
@@ -892,7 +888,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
             api.movement_facing_angle = target->apiobj.facing_angle;
             GameObjectOrigin(object);
             object->takeover_timer = 1.0f;
-        } else if (api.character_data->game_character->field275_0x116 == 12) {
+        } else if (api.character_data->game_character->uses_weapon_action == 12) {
             i16 animation = 0xc3;
             if (CurrentAnim(&api.anim_packet) == 3 || CurrentAnim(&api.anim_packet) == 0x17)
                 animation = 0xc4;
@@ -918,9 +914,10 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
     GameObject_s *candidate = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
         const APIOBJECT &other = candidate->apiobj;
-        if ((other.field_0x1f8 & 0x1001) != 0x1001 || other.field_0x287 != 0 || other.field_0x27c != -1 ||
-            (CInfo[candidate->character_context].flags & 0x8000) != 0 || candidate->field_0xcc0 != NULL ||
-            (other.character_data->game_character->flags_090 & 0x40) == 0 ||
+        if ((other.field_0x1f8 & 0x1001) != 0x1001 || other.field_0x287 != 0)
+            continue;
+        if (other.field_0x27c != -1 || (CInfo[candidate->character_context].flags & 0x8000) != 0 ||
+            candidate->field_0xcc0 != NULL || (other.character_data->game_character->flags_090 & 0x40) == 0 ||
             ((other.character_data->model_flags & 0x40000000) != 0 &&
              (candidate->character_context == 0x17 || candidate->character_context == 0x3e)) ||
             (candidate->tag_flags & 2) != 0)

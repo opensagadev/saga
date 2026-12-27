@@ -45,22 +45,17 @@ extern "C" void AddAnimEffects(CHARACTERMODEL_s *model, CHARACTERDATA *character
                                APIDEBRISSYS_s *debris_sys);
 
 struct CHARCONFIG_s {
-    characterdata_s *character;
+    CHARACTERDATA_s *character;
     GAMECHARACTERDATA_s *runtime;
     GAMECHARACTERLAYER_s *layer_scratch;
-    union {
-        u8 flags;
-        struct {
-            u8 flags_bit0 : 1;
-            u8 flags_bit1 : 1;
-            u8 flags_bit2 : 1;
-            u8 flags_bit3 : 1;
-            u8 flags_bit4 : 1;
-            u8 flags_bit5 : 1;
-            u8 flags_bit6 : 1;
-            u8 flags_bit7 : 1;
-        };
-    };
+    u8 bsa_default : 1;
+    u8 collect_layers : 1;
+    u8 turn_rate_set : 1;
+    u8 turn_rate_2_set : 1;
+    u8 timebase_set : 1;
+    u8 collect_animations : 1;
+    u8 permanent : 1;
+    u8 : 1;
     u8 named_layers;
     u8 field_0x0e[2];
     u32 field_0x10;
@@ -74,7 +69,7 @@ struct CHARCONFIG_s {
 };
 
 DECOMP_ASSERT(sizeof(CHARCONFIG_s) == 0xfc8, "CHARCONFIG size");
-DECOMP_ASSERT(offsetof(CHARCONFIG_s, flags) == 0x0c, "CHARCONFIG flags offset");
+DECOMP_ASSERT(offsetof(CHARCONFIG_s, named_layers) == 0x0d, "CHARCONFIG named layers offset");
 DECOMP_ASSERT(offsetof(CHARCONFIG_s, effect_count) == 0x14, "CHARCONFIG effect count offset");
 DECOMP_ASSERT(offsetof(CHARCONFIG_s, character_id) == 0x1c, "CHARCONFIG character offset");
 DECOMP_ASSERT(offsetof(CHARCONFIG_s, arena) == 0x20, "CHARCONFIG arena offset");

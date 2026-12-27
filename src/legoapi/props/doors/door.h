@@ -40,13 +40,7 @@ struct DOOR_s {
     NUGSPLINE *camera_spline;    // 0x0f8
     f32 camera_wait;             // 0x0fc
     f32 camera_blend_time;       // 0x100
-    union {
-        u64 takeover_character_mask; // 0x104
-        struct {
-            u32 vehicle_mask;
-            i32 vehicle_mode;
-        };
-    };
+    u64 takeover_character_mask; // 0x104
     NUPLANE plane;  // 0x10c
     void *cutscene; // 0x11c
 };
@@ -60,8 +54,8 @@ extern NUVEC Door_CutCamPos0;
 extern NUVEC Door_CutCamPos1;
 extern i32 Door_UseCutCam;
 extern struct nugspline_s *Door_CutSpl;
-extern char Door_ExitCameraSplineName[32];
-extern char Door_ExitName[64];
+extern char Door_ExitCameraSplineName[];
+extern char Door_ExitName[];
 extern i32 Door_Start;
 extern i32 Door_NextSock;
 extern f32 Door_CutCamWait;

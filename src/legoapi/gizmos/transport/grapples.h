@@ -8,28 +8,16 @@ extern i32 grapple_gizmotype_id;
 
 #ifdef __cplusplus
 
-enum GRAPPLE_FLAGS {
-    GRAPPLE_FLAG_ACTIVE = 1 << 0,
-    GRAPPLE_FLAG_VISIBLE = 1 << 1,
-    GRAPPLE_FLAG_DISABLED = 1 << 2,
-    GRAPPLE_FLAG_REVERSED = 1 << 3,
-};
-
 typedef struct GRAPPLE_s {
     char name[16];           // 0x00
     NUVEC position;          // 0x10
     u8 has_terrain_platform; // 0x1c
     u8 retain_attachment;    // 0x1d
-    union {
-        u8 flags;
-        struct {
-            u8 active : 1;
-            u8 visible : 1;
-            u8 disabled : 1;
-            u8 reversed : 1;
-            u8 reserved_flags : 4;
-        };
-    };
+    u8 active : 1;
+    u8 visible : 1;
+    u8 disabled : 1;
+    u8 reversed : 1;
+    u8 reserved_flags : 4;
     u8 field_0x1f;
     u16 y_rotation;              // 0x20
     u16 x_rotation;              // 0x22
@@ -49,7 +37,7 @@ typedef struct GRAPPLE_s {
 
 DECOMP_ASSERT(sizeof(GRAPPLE) == 0xf8, "GRAPPLE ABI");
 DECOMP_ASSERT(offsetof(GRAPPLE, has_terrain_platform) == 0x1c, "GRAPPLE platform-state offset");
-DECOMP_ASSERT(offsetof(GRAPPLE, flags) == 0x1e, "GRAPPLE flags offset");
+DECOMP_ASSERT(offsetof(GRAPPLE, field_0x1f) == 0x1f, "GRAPPLE field_0x1f offset");
 DECOMP_ASSERT(offsetof(GRAPPLE, ground_position) == 0x24, "GRAPPLE ground-position offset");
 DECOMP_ASSERT(offsetof(GRAPPLE, hook_position) == 0x30, "GRAPPLE hook-position offset");
 DECOMP_ASSERT(offsetof(GRAPPLE, attached_object) == 0x54, "GRAPPLE attached-object offset");
@@ -81,4 +69,4 @@ struct GameObject_s;
 GRAPPLE_s *Grapple_AddDynamic(void *, i32);
 GameObject_s *Grapple_Occupied(GRAPPLE_s *, GameObject_s *, AIPATHCNX_s *);
 void Grapple_MoveCode(GameObject_s *);
-void Grapple_RemoveDynamic(void *);
+GRAPPLE *Grapple_RemoveDynamic(void *);

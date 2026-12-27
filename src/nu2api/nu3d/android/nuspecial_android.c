@@ -5,7 +5,7 @@
 // The reference places this platform wrapper immediately before
 // _GLOBAL__sub_I_nuspecial_android.c (0x2a08d5).
 extern "C" i32 NuSpecialDrawAtAlpha(void *special, NUMTX *mtx, f32 alpha) {
-    if (static_cast<NuSpecialHandleLayout *>(special)->scene == NULL)
+    if (static_cast<nuhspecial_s *>(special)->scene == NULL)
         return 0;
     if (alpha <= 0.0f)
         return 0;

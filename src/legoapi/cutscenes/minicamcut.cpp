@@ -58,8 +58,21 @@
 
 MINICAM_s MiniCam = {};
 
-nugspline_s ObstacleCamCutSpline;
+nugspline_s *ObstacleCamSpl = NULL;
+f32 ObstacleCamStart = 0.0f;
+f32 ObstacleCamEnd = 0.0f;
+f32 ObstacleCamTime = 0.0f;
+f32 ObstacleCamBlendInTime = 0.0f;
+f32 ObstacleCamBlendOutTime = 0.0f;
+u16 ObstacleCamRotZ = 0;
+u8 ObstacleCamAlwaysSnapAngles = 0;
+i32 ObstacleCamHoldUntilPlayersMove = 0;
+i32 ObstacleCamBorders = 0;
 i32 ObstacleCamTargetGuid;
+nugspline_s ObstacleCamCutSpline;
+NUVEC ObstacleCamCutPts[2];
+NUVEC *ObstacleCamCutTgtPtr = NULL;
+NUVEC *ObstacleCamCutCamPtr = NULL;
 
 void Minicam_InitSystem() {
     memset(&MiniCam, 0, sizeof(MiniCam));
@@ -276,11 +289,11 @@ void Minicam_AddDeltas(float duration) {
 }
 
 void Minicam_ClearDeltas() {
-    MiniCam.target_distance = MiniCam.start_distance = MiniCam.distance;
-    MiniCam.target_pitch = MiniCam.start_pitch = MiniCam.pitch;
-    MiniCam.target_yaw = MiniCam.start_yaw = MiniCam.yaw;
-    MiniCam.target_roll = MiniCam.start_roll = MiniCam.roll;
-    MiniCam.focus_velocity = MiniCam.focus_offset = v000;
+    MiniCam.start_distance = MiniCam.target_distance = MiniCam.distance;
+    MiniCam.start_pitch = MiniCam.target_pitch = MiniCam.pitch;
+    MiniCam.start_yaw = MiniCam.target_yaw = MiniCam.yaw;
+    MiniCam.start_roll = MiniCam.target_roll = MiniCam.roll;
+    MiniCam.focus_offset = MiniCam.focus_velocity = v000;
 }
 
 void Minicam_ResetForNextCommand() {
@@ -330,6 +343,7 @@ execute_command:
     MiniCam.elapsed_time += FRAMETIME;
     if (MiniCam.duration != 0.0f && MiniCam.elapsed_time > MiniCam.duration) {
         Minicam_AddDeltas(command_duration);
+        Minicam_CalcCamPos();
         goto end_cut;
     }
     if (MiniCam.current_command >= MiniCam.command_count) {
@@ -338,7 +352,9 @@ execute_command:
         return;
     }
     if (MiniCam.commands[MiniCam.current_command].type == 1) {
-        if (command_duration <= MiniCam.delta_time) {
+        if (command_duration > MiniCam.delta_time) {
+            MiniCam.delta_time += FRAMETIME;
+        } else {
             NUVEC delta;
             MiniCam.distance = MiniCam.start_distance =
                 NuVecDist(NUMTX_GET_ROW_VEC(&GameCam->render_mtx, 3), MiniCam.focus, &delta);
@@ -346,8 +362,6 @@ execute_command:
             MiniCam.yaw = MiniCam.start_yaw = GameCam->yaw;
             MiniCam.position = GameCam->pos;
             Minicam_ResetForNextCommand();
-        } else {
-            MiniCam.delta_time += FRAMETIME;
         }
         return;
     }
@@ -359,6 +373,7 @@ execute_command:
             return;
         }
         ObstacleCamAlwaysSnapAngles = 0;
+        Minicam_CalcCamPos();
         goto end_cut;
     }
     if (MiniCam.commands[MiniCam.current_command].type == 4 && MiniCam.delta_time == 0.0f) {
@@ -409,7 +424,6 @@ execute_command:
     Minicam_CalcCamPos();
     return;
 end_cut:
-    Minicam_CalcCamPos();
     ObstacleCamEnd = 0.0f;
     if (ObstacleCamBlendOutTime == 0.0f) {
         GameCam->mode = -1;
@@ -564,8 +578,8 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
                                    blend_in_time, 0.0f, 1, 1, MiniCam.reserved_384);
         } else {
             MiniCam.focus = &MiniCam.target;
-            MiniCam.target = v000;
             MiniCam.focus_offset = v000;
+            MiniCam.target = v000;
             MiniCam.position = *position;
             GameCameraMakeMiniCut2(&MiniCam.position, NULL, target_guid, start_time, 1000000000.0f, blend_in_time, 0.0f,
                                    0, 1, MiniCam.reserved_384);

@@ -51,7 +51,7 @@ typedef struct GIZBOMBGENSYS_s {
         u8 flags;
         struct {
             u8 reset : 1;
-            u8 kill_bombs_on_reset : 1;
+            i8 kill_bombs_on_reset : 1;
         };
     };
     u8 reserved_0x0d[3];

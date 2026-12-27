@@ -1,4 +1,5 @@
 exports_files([
+    "android_gold_link.specs",
     "android_cc_toolchain_config.bzl",
     "android_ndk_repository.bzl",
     "llvm_mingw_cc.sh",

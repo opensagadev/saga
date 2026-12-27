@@ -18,11 +18,6 @@ extern "C" {
 HashedKey MechAutofireAddon::s_hashId("MechAutofireAddon");
 HashedKey CantPickupBombTimerAddon::s_hashId("CantPickupBombTimerAddon");
 
-bool CantPickupBombTimerAddon::OnProcess(MechAddon::ProcessStage, float elapsed) {
-    remaining_time -= elapsed;
-    return remaining_time > 0.0f;
-}
-
 bool MechAutofireAddon::OnProcess(MechAddon::ProcessStage stage, float) {
     if (character == NULL)
         return false;
@@ -49,18 +44,23 @@ bool MechAutofireAddon::OnProcess(MechAddon::ProcessStage stage, float) {
     return true;
 }
 
-CantPickupBombTimerAddon::~CantPickupBombTimerAddon() {
+bool CantPickupBombTimerAddon::OnProcess(MechAddon::ProcessStage, float elapsed) {
+    remaining_time -= elapsed;
+    return remaining_time > 0.0f;
 }
 
 MechAutofireAddon::~MechAutofireAddon() {
 }
 
+CantPickupBombTimerAddon::~CantPickupBombTimerAddon() {
+}
+
 MechAutofireAddon::MechAutofireAddon(MechObjectInterface &object)
-    : MechAddon(object, s_hashId.value), character(object.GetCharacterObject()) {
+    : MechAddon(object, s_hashId), character(object.GetCharacterObject()) {
 }
 
 CantPickupBombTimerAddon::CantPickupBombTimerAddon(MechObjectInterface &object, float duration)
-    : MechAddon(object, s_hashId.value), remaining_time(duration) {
+    : MechAddon(object, s_hashId), remaining_time(duration) {
     GameObject_s *character = object.GetCharacterObject();
     if (character != NULL) {
         character->apiobj.velocity.x += character->apiobj.velocity.x;

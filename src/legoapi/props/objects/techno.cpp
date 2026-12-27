@@ -25,6 +25,7 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct TECHNOPROGRESS {
     i32 state[2];
@@ -84,7 +85,7 @@ static void Technos_EarlyUpdate(void *world_ptr, void *, float) {
     }
     TECHNO *techno = world->technos;
     for (i32 index = 0; index < world->ntechnos; ++index, ++techno) {
-        techno->flags &= ~TECHNO_FLAG_USED_THIS_FRAME;
+        techno->used_this_frame = 0;
     }
 }
 
@@ -174,13 +175,12 @@ static i32 Techno_GetOutput(GIZMO *gizmo, i32, i32) {
     }
 
     TECHNO *techno = static_cast<TECHNO *>(gizmo->object);
-    if ((techno->flags & (TECHNO_FLAG_ACTIVE | TECHNO_FLAG_VISIBLE)) != (TECHNO_FLAG_ACTIVE | TECHNO_FLAG_VISIBLE) ||
-        techno->controlled_object == NULL) {
+    if (!techno->active || !techno->visible || techno->controlled_object == NULL) {
         return 0;
     }
     switch (techno->target_mode) {
         case 1:
-            return (techno->flags & TECHNO_FLAG_COMPLETE) != 0;
+            return techno->complete;
         case 3: {
             GIZMO *target = static_cast<GIZMO *>(techno->controlled_object);
             if (NuStrICmp(gizmotypes->types[target->type_id].name, "GIZOBSTACLE") == 0) {
@@ -227,40 +227,40 @@ static void Technos_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTXVU0 matrix;
         if (TechnoSys.active_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.idle_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.active_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.idle_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.active_effect_id].special, &matrix.mtx);
         }
         if (TechnoSys.success_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.active_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.success_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.active_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.success_effect_id].special, &matrix.mtx);
         }
         if (TechnoSys.failure_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.complete_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.failure_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.complete_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.failure_effect_id].special, &matrix.mtx);
         }
 
-        Techno_DrawHand(world, techno, &matrix, &TechnoSys.activation_effect_id, &TechnoSys.left_hand_offset, 0);
-        Techno_DrawHand(world, techno, &matrix, &TechnoSys.completion_effect_id, &TechnoSys.right_hand_offset, 1);
+        Techno_DrawHand(world, techno, &matrix.mtx, &TechnoSys.activation_effect_id, &TechnoSys.left_hand_offset, 0);
+        Techno_DrawHand(world, techno, &matrix.mtx, &TechnoSys.completion_effect_id, &TechnoSys.right_hand_offset, 1);
 
-        if ((techno->flags & TECHNO_FLAG_ACTIVE) != 0 && techno->ground_position.y != 2000000.0f &&
+        if (techno->active && techno->ground_position.y != 2000000.0f &&
             world->lev_objs[TechnoSys.floor_target_object_id].active != 0 && pulse > 0.0f) {
-            NuMtxSetRotationY(&matrix, spin_angle);
+            NuMtxSetRotationY(&matrix.mtx, spin_angle);
             if (techno->ground_z_rotation != 0) {
-                NuMtxRotateZ(&matrix, techno->ground_z_rotation);
+                NuMtxRotateZ(&matrix.mtx, techno->ground_z_rotation);
             }
             if (techno->ground_x_rotation != 0) {
-                NuMtxRotateX(&matrix, techno->ground_x_rotation);
+                NuMtxRotateX(&matrix.mtx, techno->ground_x_rotation);
             }
-            NuMtxTranslate(&matrix, &techno->ground_position);
-            NuSpecialDrawAtAlpha(&world->lev_objs[TechnoSys.floor_target_object_id].special, &matrix, pulse);
+            NuMtxTranslate(&matrix.mtx, &techno->ground_position);
+            NuSpecialDrawAtAlpha(&world->lev_objs[TechnoSys.floor_target_object_id].special, &matrix.mtx, pulse);
         }
     }
 }
@@ -272,8 +272,7 @@ static void Technos_LateUpdate(void *world_ptr, void *, float) {
         if (techno != NULL && world->ntechnos > 0) {
             for (i32 index = 0; index < world->ntechnos; ++index, ++techno) {
                 techno->ground_offset =
-                    SeekLinearF(techno->ground_offset, (techno->flags & TECHNO_FLAG_USED_THIS_FRAME) != 0 ? 1.0f : 0.0f,
-                                FRAMETIME * 2.5f);
+                    SeekLinearF(techno->ground_offset, techno->used_this_frame ? 1.0f : 0.0f, FRAMETIME * 2.5f);
             }
         }
     }
@@ -501,9 +500,7 @@ TECHNO *Techno_FindNearest(WORLDINFO_s *world, nuvec_s *position, GameObject_s *
     for (i32 i = 0; i < world->ntechnos; ++i, ++techno) {
         f32 candidate_distance;
         if (object != NULL) {
-            if ((techno->flags & (TECHNO_FLAG_ACTIVE | TECHNO_FLAG_VISIBLE)) !=
-                    (TECHNO_FLAG_ACTIVE | TECHNO_FLAG_VISIBLE) ||
-                techno->ground_position.y == 2000000.0f) {
+            if (!techno->active || !techno->visible || techno->ground_position.y == 2000000.0f) {
                 continue;
             }
             candidate_distance = NuVecDistSqr(position, &techno->ground_position, NULL);
@@ -587,7 +584,7 @@ i32 Techno_isReady(TECHNO_s *techno) {
 void Techno_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     if (object->character_context == 0x51) {
         TECHNO *techno = static_cast<TECHNO *>(object->field_0x788);
-        techno->flags |= TECHNO_FLAG_USED_THIS_FRAME;
+        techno->used_this_frame = 1;
 
         if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
             AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0) == NULL) {
@@ -617,7 +614,7 @@ void Techno_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
             f32 range = object->apiobj.field_0x1dc + 0.25f;
             f32 hint_range = range * 2.5f;
             if (hint_range * hint_range > distance) {
-                techno->flags |= TECHNO_FLAG_USED_THIS_FRAME;
+                techno->used_this_frame = 1;
             }
 
             if (object->apiobj.field_0x27d == 0 || ObjLandReady(object) == 0 || !(range * range > distance) ||
@@ -633,7 +630,7 @@ void Techno_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_animation_timer = 0.0f;
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
                 if (static_cast<u8>(object->apiobj.field_0x27c) < 2) {
-                    TechnoMoveSpeed[static_cast<u8>(object->apiobj.field_0x27c)] = 0.0f;
+                    TechnoMoveSpeed[object->apiobj.field_0x27c] = 0.0f;
                 }
             } else {
                 GameAudio_PlaySfx(0x32, &techno->position, 0, 0);

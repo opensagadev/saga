@@ -46,8 +46,9 @@ extern u32 g_lastBoundVAO;
 extern "C" {
 #endif
     extern i32 g_vaoLifetimeMutex;
-    // Placeholder only: the original consumes three stack arguments; their types remain unresolved.
-    void NuGSceneSetCrossFade(void);
+    // The original stores two 16-bit arguments (its -O0 prologue spills them as shorts); the first
+    // argument is unused. Parameter names are not known.
+    void NuGSceneSetCrossFade(struct nugscn_s *scene, i16 fade_from, i16 fade_to);
     void NuGSceneSetCrossFadeAlpha(void);
     void NuGSceneProcessCrossFade(void);
 #ifdef __cplusplus

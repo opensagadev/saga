@@ -49,13 +49,12 @@
 // NuMain is the TCS application entry point installed from the platform
 // layer: it owns the full main loop (area setup, per-frame update/draw of
 // world, characters, menus and cut scenes, frame-rate smoothing) and the
-// level-transition tail.  `Trailer` and `uberShader2` are the TU's data.
+// level-transition tail.  `Trailer` is the TU's data.
 // ----------------------------------------------------------------------
 
 extern "C" i32 NuMain(i32 argc, char **argv);
 
-extern char *Trailer[3];
-extern char uberShader2[];
+extern char *Trailer[];
 
 // ----------------------------------------------------------------------
 // Frame / render helpers (nu2api render + editor terrain swap)
@@ -248,7 +247,7 @@ void GameAISysSetGame(void);
 void GizmoSysSetGame(void);
 void LoadAreaCharacters(void);
 void RememberPlayerIDs(i32, i32, i32);
-i32 UpdateAchievements(STATUSPACKET_s *);
+void UpdateAchievements(STATUSPACKET_s *);
 void InitStatusScreen(WORLDINFO_s *);
 
 // ----------------------------------------------------------------------
@@ -301,15 +300,15 @@ i32 NuIOS_CanMakeInAppPurchases(void);
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern MENU GameMenu[10];
+    extern MENU GameMenu[];
     extern i32 GameMenuLevel;
-    extern GAMEPAD_s GamePad[64];
-    extern MENUFNINFO MenuInfo[100];
+    extern GAMEPAD_s GamePad[];
+    extern MENUFNINFO MenuInfo[];
     extern OPTIONSSAVE TempOptions;
-    extern "C++" volatile i32 abort_load;
-    extern f32 AddCoinDelay[2];
-    extern i32 adaptivedifficulty[3];
-    extern i32 back_rgba[2];
+    extern "C++" i32 abort_load;
+    extern f32 AddCoinDelay[];
+    extern i32 adaptivedifficulty[];
+    extern i32 back_rgba[];
     extern TIMER BonusTimer;
     extern f32 brickimpactwait;
     extern i32 BURNOUTON;
@@ -329,7 +328,7 @@ extern "C" {
     extern i32 editor_active;
     extern i32 enable_zero_frametime;
     extern i32 FinishLoop_On;
-    extern LANGUAGEDATA Game_LanguageList[7];
+    extern LANGUAGEDATA Game_LanguageList[];
     extern OPTIONSSAVE *Game_OptionsSave;
     extern "C++" i32 (*GamePads_IgnoreInputFn)(void);
     extern i32 g_introState;
@@ -367,7 +366,7 @@ extern "C" {
     extern i32 SHADOWCALLS;
     extern numtl_s *ShadowMat;
     extern STATUSPACKET_s StatusPacket;
-    extern u8 status_plr_active[8];
+    extern u8 status_plr_active[];
     extern i32 SuperStory;
     extern i32 TERRAINCALLS;
     extern f32 tieoffsfxwait;

@@ -30,40 +30,130 @@
 #include "gameapi/edtools/edtoolsall.h"
 #include "legoapi/render/light/lighting.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct rtl_s;
 
+extern "C" {
+    eduimenu_s *edrtl_active_menu;
+    eduimenu_s *edrtl_burn_main_menu;
+    eduimenu_s *edrtl_burn_defaults_menu;
+    eduimenu_s *edrtl_burn_radius_menu;
+    eduimenu_s *edrtl_burn_set_menu;
+    eduimenu_s *edrtl_burn_transitions_menu;
+    burnset_s *edrtl_edit_burnset;
+    i32 rtl_error = 0;
+    i32 fog_editor_active;
+    u16 rtltimer1 = 0;
+    eduimenu_s *modifier_adj_menu;
+    i32 rtled_menu_active;
+    i32 delete_menu_active;
+    rtl_s *curr_rtl;
+    rtl_s clipboard_light;
+    rtl_s *rtl_locked;
+    rtlset *curr_set = NULL;
+    rtlfog_s *curr_fog;
+    rtlfog_s clipboard_fog;
+    rtl_s *base_rtl;
+    i32 RTL_EditorActive;
+}
+
 static NULSTHDR *rtl_dynamic_pool;
-static i32 rtl_dynamic_lights_enabled = 1;
-static f32 rtl_shadow_blend_rate = 2.0f;
-static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
 static i32 rtl_dynamic_max;
 static i32 rtl_dynamic_cnt;
-static f32 rtl_frametime;
-static i16 rtl_uid = 1;
-static i32 curr_version = 5;
-static rtlindex_s *dbg_rtlindex;
-i32 rtl_error = 0;
-u16 rtltimer1 = 0;
-f32 rtlwob = 0.05f;
-f32 edrtl_text_scale = 1.0f;
-static f32 default_modifiers = 1.0f;
-f32 *modifiers = &default_modifiers;
-i32 modifier_cnt = 1;
-static i32 curFogLoc = -1;
-f32 rtltimer1adv = 2500.0f;
-static i32 numsegs = 16;
-static i32 hide_types[9];
-f32 min_r = 1.0f;
-f32 def_fr = 2.0f;
-static i32 fogmode;
-static NUCAMERA *usr_cam;
-static NUMTL *mtls[3];
 static i32 edrtl_mode;
-static i32 ed_just_entered;
+static i32 fogmode;
+static f32 rtl_frametime;
+static rtlindex_s *dbg_rtlindex;
+static eduimenu_s *main_menu;
+static eduimenu_s *type_menu;
+static eduimenu_s *flicker_menu;
+static eduimenu_s *jonflicker_menu;
+static eduimenu_s *prop_menu;
+static eduimenu_s *hide_menu;
+static eduimenu_s *associd_menu;
+static eduimenu_s *excludeid_menu;
+static eduimenu_s *userid_menu;
+static eduimenu_s *delete_menu;
+static eduimenu_s *load_confirm_menu;
+static eduimenu_s *global_confirm_menu;
+static eduimenu_s *global_menu;
+static eduimenu_s *modifier_menu;
+static eduimenu_s *fog_main_menu;
+static eduimenu_s *fog_menu;
+static eduiitem_s *prop_item;
+static eduiitem_s *multiplier_item;
+static eduiitem_s *groupid_item;
+static eduiitem_s *modifierid_item;
+static eduiitem_s *colour_item;
+static eduiitem_s *flicker_item;
+static eduiitem_s *associd_item;
+static eduiitem_s *castshadow_item;
+static eduiitem_s *hasspecular_item;
+static eduiitem_s *associd_items[16];
+static eduiitem_s *excludeid_items[16];
+static eduiitem_s *userid_items[16];
+static eduiitem_s *fog_item;
+static eduiitem_s *modifier_items[32];
+static eduiitem_s *modifier_adj_items[32];
+static eduiitem_s *point_item;
+static eduiitem_s *jonflicker_item;
+static eduiitem_s *pointflicker_item;
+static eduiitem_s *pointblend_item;
+static eduiitem_s *ambient_item;
+static eduiitem_s *directional_item;
+static eduiitem_s *antilight_item;
+static eduiitem_s *camdir_item;
+static eduiitem_s *copy_item;
+static eduiitem_s *paste_item;
+static eduiitem_s *pasteinto_item;
+static eduiitem_s *copytogroup_item;
+static eduiitem_s *undo_item;
+static eduiitem_s *redo_item;
+static eduiitem_s *global_scale_item;
+static eduiitem_s *fog_copy_item;
+static eduiitem_s *fog_paste_item;
+static eduiitem_s *fog_pasteinto_item;
+static eduiitem_s *hide_point_item;
+static eduiitem_s *hide_pointflicker_item;
+static eduiitem_s *hide_pointblend_item;
+static eduiitem_s *hide_ambient_item;
+static eduiitem_s *hide_directional_item;
+static eduiitem_s *hide_antilight_item;
+static eduiitem_s *hide_camdir_item;
+static eduiitem_s *t_hi_item;
+static eduiitem_s *rt_hi_item;
+static eduiitem_s *t_low_item;
+static eduiitem_s *rt_low_item;
+static eduiitem_s *jon_t_hi_item;
+static eduiitem_s *jon_rt_hi_item;
+static eduiitem_s *jon_t_low_item;
+static eduiitem_s *fogcol_item;
+static eduiitem_s *fogalpha_item;
+static eduiitem_s *fogdensity_item;
+static eduiitem_s *fogdensitywii_item;
+static eduiitem_s *fogstart_item;
+static eduiitem_s *fogend_item;
+static eduiitem_s *fogstartpsp_item;
+static eduiitem_s *fogendpsp_item;
+static eduiitem_s *fogadjrng_item;
+static eduiitem_s *fogadjnear_item;
+static eduiitem_s *fogadjfar_item;
+static eduiitem_s *dof_fstop_item;
+static eduiitem_s *hazecol_item;
+static eduiitem_s *hazedensity_item;
+static eduiitem_s *blurdensity_item;
+static i32 rtl_zoff;
+static NUCAMERA *usr_cam;
 static i32 rtl_near_clip_at_cursor;
-static f32 lockflash;
-static f32 lockflash_rate = 0.7f;
+static f32 game_nearclip;
+static f32 game_farclip;
+static NUMTL *mtls[3];
+static i32 ed_just_entered;
+static i32 menu_cancelled;
+static NUVEC pcpos;
+static i32 peax;
+static i32 peay;
 static i32 maxundo;
 static rtl_s *rtl_undo;
 static rtl_s **curr_rtl_undo;
@@ -73,31 +163,37 @@ static NUVEC *curpos_undo;
 static i32 rtl_undo_cnt;
 static i32 rtl_undo_maxcnt;
 static u32 rtl_undo_ix;
-static eduiitem_s *undo_item;
-static eduiitem_s *redo_item;
-static NUVEC pcpos;
+static i32 hide_types[9];
+static rtl_s menu_undo;
 static i32 helpmode;
-static i32 menu_cancelled;
-static i32 peax;
-static i32 peay;
-static f32 scale_rate = 0.1f;
-static f32 camscale_factor = 0.1f;
+static f32 lockflash;
+static i32 rtl_debug;
+static i32 rtl_dynamic_lights_enabled = 1;
+static i32 curr_version = 5;
+static f32 rtl_shadow_blend_rate = 2.0f;
+static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
+static u16 rtl_uid = 1;
+f32 edrtl_text_scale = 1.0f;
+static f32 default_modifiers = 1.0f;
+i32 modifier_cnt = 1;
+static i32 curFogLoc = -1;
+f32 rtlwob = 0.05f;
+f32 rtltimer1adv = 2500.0f;
 static u32 ctl[2][8] = {
     {0x80, 0x10, 0x40, 0x1000, 0x100, 0x20, 0x8000, 0x2000},
     {0x40, 0x10, 0x20, 0x1000, 0x80, 0x100, 0x4, 0x8},
 };
+static i32 ctl_ix = 1;
+static f32 scale_rate = 0.1f;
+static f32 camscale_factor = 0.1f;
+f32 min_r = 1.0f;
+f32 def_fr = 2.0f;
+static f32 lockflash_rate = 0.7f;
+static f32 cursor_size = 1.0f;
+static i32 numsegs = 16;
+// The original editor keeps a separate help-text start line, initialized to 190.
+static i32 help_line = 190;
 
-extern "C" {
-    rtlset *curr_set = NULL;
-    rtl_s *curr_rtl;
-    rtl_s *rtl_locked;
-    rtl_s *base_rtl;
-    i32 RTL_EditorActive;
-    i32 rtled_menu_active;
-    eduimenu_s *edrtl_active_menu;
-    extern rtlfog_s *curr_fog;
-    extern rtl_s clipboard_light;
-}
 
 extern "C" {
     static void NuVecClear(NUVEC *v) {
@@ -106,7 +202,7 @@ extern "C" {
 }
 
 extern "C" {
-    static __used__ void NuRndrSetDirectionalLights(NUVEC *dir0, NUCOLOUR3 *colour0, NUVEC *dir1, NUCOLOUR3 *colour1,
+    static void NuRndrSetDirectionalLights(NUVEC *dir0, NUCOLOUR3 *colour0, NUVEC *dir1, NUCOLOUR3 *colour1,
                                                     NUVEC *dir2, NUCOLOUR3 *colour2) {
         NuRndrLightingStateCurrent.direction[0] = *dir0;
         NuRndrLightingStateCurrent.direction[1] = *dir1;
@@ -117,12 +213,12 @@ extern "C" {
         NuRndrSetDirectionalLightsPS(dir0, colour0, dir1, colour1, dir2, colour2);
     }
 
-    static __used__ void NuRndrSetAmbientLight(NUCOLOUR3 *colour) {
+    static void NuRndrSetAmbientLight(NUCOLOUR3 *colour) {
         NuRndrLightingStateCurrent.ambient = *colour;
         NuRndrSetAmbientLightPS(colour);
     }
 
-    static __used__ void NuRndrSetSpecularLight(nuvec_s *direction, nucolour4_s *intensity) {
+    static void NuRndrSetSpecularLight(nuvec_s *direction, nucolour4_s *intensity) {
         if (direction) {
             NuRndrLightingStateCurrent.specular_direction = *direction;
             NuRndrLightingStateCurrent.field_0x60 = 0;
@@ -263,15 +359,15 @@ extern "C" {
         }
     }
 
-    i32 rtlDynamicAllocTemplate(rtlset *set, i32 user_id) {
+    i32 rtlDynamicAllocTemplate(usize rtl_set, i32 user_id) {
         i32 id = -1;
-        i32 template_id = rtlFindByUserId(reinterpret_cast<usize>(set), user_id);
+        i32 template_id = rtlFindByUserId(rtl_set, user_id);
         if (template_id >= 0) {
             id = rtlDynamicAlloc();
             if (id >= 0) {
                 rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
-                rtlset *source = set;
-                *light = source->lights[template_id];
+                rtlset *set = reinterpret_cast<rtlset *>(rtl_set);
+                *light = set->lights[template_id];
                 return id;
             }
         }
@@ -332,16 +428,16 @@ extern "C" {
         return 0;
     }
 
-    bool rtlDynamicEnable(i32 id, i32 enabled) {
+    i32 rtlDynamicEnable(i32 id, i32 enabled) {
         if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max)
-            return false;
+            return 0;
         rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
         if (light != NULL) {
             i32 previous = !light->disabled;
             light->disabled = enabled == 0;
             return previous;
         }
-        return false;
+        return 0;
     }
 
     i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
@@ -393,7 +489,7 @@ extern "C" {
     }
 }
 
-static __used__ void rtlSwapEndianess32(void *) {
+static void rtlSwapEndianess32(void *) {
 }
 
 void rtlSwapSetEndianess(rtlset *) {
@@ -426,7 +522,7 @@ extern "C" {
         maximum_x = -FLT_MAX;
         minimum_z = FLT_MAX;
         maximum_z = -FLT_MAX;
-        for (light = set->lights; light < set->lights + 128 && light->type != 0; ++light) {
+        for (light = set->lights; light->type != 0; ++light) {
             minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
             maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
             minimum_z = MIN(minimum_z, light->position.z - light->outer_radius);
@@ -467,7 +563,7 @@ extern "C" {
                 maximum_x = static_cast<f32>(column + 1) / grid->scale - grid->offset_x;
                 light = set->lights;
                 index = 0;
-                while (light < set->lights + 128 && light->type != 0) {
+                while (light->type != 0) {
                     // Original JBE overlap branches accept unordered comparisons.
                     if (light->type != 5) {
                         if (minimum_x > light->position.x + light->outer_radius) {
@@ -491,11 +587,7 @@ extern "C" {
                             continue;
                         }
                     }
-                    // GetNextRTL's original char count cannot represent 128.
-                    // Stop at a full cell instead of wrapping the count.
-                    if (*indices == 127)
-                        return;
-                    ++*indices;
+                    *indices += 1;
                     indices[*indices] = static_cast<char>(index);
                     ++buffer->addr;
                     ++index;
@@ -614,37 +706,40 @@ extern "C" {
     }
 }
 
-static __used__ void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
+static void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
     i32 slot, move;
-    if (light->type != 1) {
-        for (slot = 0; slot < 3; ++slot) {
-            if (lighting_data->directional_strengths[slot] < strength) {
-                for (move = 2; move != slot; --move) {
-                    lighting_data->directional_lights[move] = lighting_data->directional_lights[move - 1];
-                    lighting_data->directional_strengths[move] = lighting_data->directional_strengths[move - 1];
+    switch (light->type) {
+        default:
+            for (slot = 0; slot < 3; ++slot) {
+                if (lighting_data->directional_strengths[slot] < strength) {
+                    for (move = 2; move != slot; --move) {
+                        lighting_data->directional_lights[move] = lighting_data->directional_lights[move - 1];
+                        lighting_data->directional_strengths[move] = lighting_data->directional_strengths[move - 1];
+                    }
+                    lighting_data->directional_lights[slot] = light;
+                    lighting_data->directional_strengths[slot] = strength;
+                    return;
                 }
-                lighting_data->directional_lights[slot] = light;
-                lighting_data->directional_strengths[slot] = strength;
-                return;
             }
-        }
-    } else {
-        for (slot = 0; slot < 3; ++slot) {
-            if (lighting_data->ambient_strengths[slot] < strength) {
-                for (move = 2; move != slot; --move) {
-                    lighting_data->ambient_lights[move] = lighting_data->ambient_lights[move - 1];
-                    lighting_data->ambient_strengths[move] = lighting_data->ambient_strengths[move - 1];
+            break;
+        case 1:
+            for (slot = 0; slot < 3; ++slot) {
+                if (lighting_data->ambient_strengths[slot] < strength) {
+                    for (move = 2; move != slot; --move) {
+                        lighting_data->ambient_lights[move] = lighting_data->ambient_lights[move - 1];
+                        lighting_data->ambient_strengths[move] = lighting_data->ambient_strengths[move - 1];
+                    }
+                    lighting_data->ambient_lights[slot] = light;
+                    lighting_data->ambient_strengths[slot] = strength;
+                    return;
                 }
-                lighting_data->ambient_lights[slot] = light;
-                lighting_data->ambient_strengths[slot] = strength;
-                return;
             }
-        }
+            break;
     }
     rtl_error = 1;
 }
 
-static __used__ void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
+static void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
     if (lighting_data->anti_light_count < 3) {
         lighting_data->anti_lights[lighting_data->anti_light_count] = light;
         lighting_data->anti_strengths[lighting_data->anti_light_count] = strength;
@@ -652,7 +747,7 @@ static __used__ void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, fl
     }
 }
 
-static __used__ f32 ApplyAntilights(rtl_s *light, rtlidata_s *lighting_data, f32 strength) {
+static f32 ApplyAntilights(rtl_s *light, rtlidata_s *lighting_data, f32 strength) {
     f32 anti_strength = 0.0f;
     for (i32 index = 0; index < lighting_data->anti_light_count; ++index) {
         if (lighting_data->anti_lights[index]->field_5e != 0 &&
@@ -686,18 +781,7 @@ extern "C" {
     }
 }
 
-static __used__ bool InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
-    return 0.0f <= (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1);
-}
-
-static f32 ClampUnit(f32 value) {
-    if (value < 0.0f) {
-        return 0.0f;
-    }
-    return value > 1.0f ? 1.0f : value;
-}
-
-static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlidata_s *lighting_data) {
+static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlidata_s *lighting_data) {
     const NUVEC black = {0.0f, 0.0f, 0.0f};
     i32 slot;
     f32 strength;
@@ -743,9 +827,9 @@ static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 sca
             if (invalid)
                 lighting_data->intensity_vectors[slot] = black;
             else {
-                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data,
-                                           lighting_data->directional_strengths[slot] *
-                                               lighting_data->directional_lights[slot]->intensity);
+                strength = lighting_data->directional_strengths[slot] *
+                           lighting_data->directional_lights[slot]->intensity;
+                strength = ApplyAntilights(lighting_data->directional_lights[slot], lighting_data, strength);
                 // Re-read selected lights after service callbacks, as in the reference.
                 lighting_data->intensity_vectors[slot].x =
                     lighting_data->directional_lights[slot]->ambient.x * strength;
@@ -769,9 +853,8 @@ static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 sca
     NuVecClear(&lighting_data->ambient);
     for (slot = 0; slot < 3; ++slot) {
         if (lighting_data->ambient_lights[slot] != NULL) {
-            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data,
-                                       lighting_data->ambient_lights[slot]->intensity *
-                                           lighting_data->ambient_strengths[slot]);
+            strength = lighting_data->ambient_lights[slot]->intensity * lighting_data->ambient_strengths[slot];
+            strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data, strength);
 #define RTL_AMBIENT_COMPONENT(component)                                                                               \
     lighting_data->ambient.component =                                                                                 \
         lighting_data->ambient.component + lighting_data->ambient_lights[slot]->ambient.component * strength > 1.0f    \
@@ -788,7 +871,7 @@ static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 sca
     NuVecNorm(&lighting_data->field_134, &lighting_data->field_134);
 }
 
-static __used__ rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
+static rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
     if (set != NULL) {
         if (indices != NULL && index != NULL) {
             rtlset *lights = static_cast<rtlset *>(set);
@@ -796,7 +879,6 @@ static __used__ rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *i
                 light = NULL;
             } else {
                 ++*index;
-                // IndexLights stores only indices 0..127, so this lookup stays in bounds.
                 light = &lights->lights[indices[*index]];
             }
         } else {
@@ -880,9 +962,6 @@ static void rtlApplySetScaleLoop(void *set, rtlidata_s *lighting_data, NUVEC *po
     } while (0)
     if (light != NULL) {
         while (light != NULL) {
-            if (set != NULL &&
-                (light < static_cast<rtlset *>(set)->lights || light >= static_cast<rtlset *>(set)->lights + 128))
-                break;
             if (light->type == 0)
                 break;
             if (light->field_7a != -1) {
@@ -1006,7 +1085,7 @@ static void rtlApplySetScaleLoop(void *set, rtlidata_s *lighting_data, NUVEC *po
 #undef RTL_DISTANCE_SQ
 }
 
-static __used__ void rtlCalcShadow(rtlidata_s *data) {
+static void rtlCalcShadow(rtlidata_s *data) {
     if (data->cached_light != NULL && rtl_frametime != 0.0f &&
         (data->cached_light->type == 3 || data->cached_light->type == 8)) {
         data->shadow_direction.x += (NuRandFloat() - 0.5f) * rtl_shadow_flicker.x;
@@ -1073,7 +1152,7 @@ extern "C" {
     }
 } // extern "C"
 
-static __used__ void rtlApplyModifiersToChainLight(rtl_s *light) {
+static void rtlApplyModifiersToChainLight(rtl_s *light) {
     const NUVEC zero = {0.0f, 0.0f, 0.0f};
     if (light->field_7c != NULL && light->field_79 != -1) {
         light->colour = zero;
@@ -1099,7 +1178,7 @@ static __used__ void rtlApplyModifiersToChainLight(rtl_s *light) {
     }
 }
 
-static __used__ void rtlApplyModifiersToSingleLight(rtl_s *light) {
+static void rtlApplyModifiersToSingleLight(rtl_s *light) {
     if (light->field_79 == -1 && light->field_7a == -1)
         return;
     f32 scale = modifiers[light->field_7b];
@@ -1108,7 +1187,9 @@ static __used__ void rtlApplyModifiersToSingleLight(rtl_s *light) {
     light->ambient.z += light->colour.z * scale;
 }
 
-static __used__ void rtlProcessLight(rtl_s *light, f32 elapsed) {
+static void rtlProcessLight(rtl_s *light, f32 elapsed) {
+    f32 blend;
+
     if (light->field_79 != -1 && light->field_7a == -1)
         rtlApplyModifiersToChainLight(light);
 
@@ -1137,7 +1218,7 @@ static __used__ void rtlProcessLight(rtl_s *light, f32 elapsed) {
             }
             if (light->field_64 > 0.0f) {
                 light->parameter_54 += elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->colour.x * blend + light->secondary_colour.x * (1.0f - blend);
                 light->ambient.y = light->colour.y * blend + light->secondary_colour.y * (1.0f - blend);
                 light->ambient.z = light->colour.z * blend + light->secondary_colour.z * (1.0f - blend);
@@ -1147,7 +1228,7 @@ static __used__ void rtlProcessLight(rtl_s *light, f32 elapsed) {
                 }
             } else {
                 light->parameter_54 -= elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->secondary_colour.x * blend + light->colour.x * (1.0f - blend);
                 light->ambient.y = light->secondary_colour.y * blend + light->colour.y * (1.0f - blend);
                 light->ambient.z = light->secondary_colour.z * blend + light->colour.z * (1.0f - blend);
@@ -1162,7 +1243,7 @@ static __used__ void rtlProcessLight(rtl_s *light, f32 elapsed) {
             light->ambient.y = light->secondary_colour.y * light->blend + light->colour.y * (1.0f - light->blend);
             light->ambient.z = light->secondary_colour.z * light->blend + light->colour.z * (1.0f - light->blend);
             light->blend += light->blend_rate * elapsed;
-            light->blend = MIN(1.0f, MAX(0.0f, light->blend));
+            light->blend = MAX(0.0f, MIN(1.0f, light->blend));
             light->parameter_54 -= elapsed;
             if (light->parameter_54 <= 0.0f) {
                 light->parameter_54 = light->parameters[2];
@@ -1275,7 +1356,7 @@ static void edrtlInvalidateUndo() {
     redo_item->disabled = 1;
 }
 
-static __used__ i32 rtlCmp(rtl_s *first, rtl_s *second) {
+static i32 rtlCmp(rtl_s *first, rtl_s *second) {
     i32 different = 0;
     different |= memcmp(&first->position, &second->position, sizeof(NUVEC));
     different |= memcmp(&first->direction, &second->direction, sizeof(NUVEC));
@@ -1351,9 +1432,9 @@ extern "C" {
         i32 index = light - curr_set->lights;
         for (rtl_s *entry = curr_set->lights; entry < &curr_set->lights[128]; ++entry) {
             if (entry->field_79 >= index)
-                --entry->field_79;
+                entry->field_79 -= 1;
             if (entry->field_7a >= index)
-                --entry->field_7a;
+                entry->field_7a -= 1;
         }
         rtl_s *next = light + 1;
         while (light < &curr_set->lights[128] && light->type != 0) {
@@ -1424,31 +1505,19 @@ struct numtx_s;
 
 typedef rtlfog_s EDRTLFOG_s;
 
-rtlfog_s *curr_fog;
-rtl_s clipboard_light;
-rtlfog_s clipboard_fog;
-static f32 game_nearclip;
-static f32 game_farclip;
-static i32 rtl_zoff;
-static i32 ctl_ix = 1;
-static rtl_s menu_undo;
-i32 delete_menu_active;
 
 extern "C" {
     void cbModifierAdjust(eduimenu_s *, eduiitem_s *, u32);
 }
 
 static char *default_modifier_names[] = {"default"};
+f32 *modifiers = &default_modifiers;
 char **modifier_names = default_modifier_names;
-static eduimenu_s *associd_menu;
 static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                     "ID 8", "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
-static eduiitem_s *associd_items[16];
-static eduimenu_s *excludeid_menu;
-static eduiitem_s *excludeid_items[16];
-static eduimenu_s *userid_menu;
 static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                  "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+char *tempenv[3] = {(char *)"foo", (char *)"bar", NULL};
 extern "C" void rtlSetAssocName(i32 index, char *name) {
     if (index < 16)
         camdir_id_names[index] = name;
@@ -1458,78 +1527,6 @@ extern "C" void rtlSetUserIdName(i32 index, char *name) {
     if (index < 16 && index > 0)
         userid_names[index] = name;
 }
-static eduiitem_s *userid_items[16];
-static eduimenu_s *type_menu;
-static eduiitem_s *point_item;
-static eduiitem_s *jonflicker_item;
-static eduiitem_s *pointflicker_item;
-static eduiitem_s *pointblend_item;
-static eduiitem_s *ambient_item;
-static eduiitem_s *directional_item;
-static eduiitem_s *antilight_item;
-static eduiitem_s *camdir_item;
-static eduimenu_s *modifier_menu;
-static eduiitem_s *modifier_items[32];
-eduimenu_s *modifier_adj_menu;
-static eduiitem_s *modifier_adj_items[32];
-static eduimenu_s *flicker_menu;
-static eduiitem_s *t_hi_item;
-static eduiitem_s *rt_hi_item;
-static eduiitem_s *t_low_item;
-static eduiitem_s *rt_low_item;
-static eduimenu_s *jonflicker_menu;
-static eduiitem_s *jon_t_hi_item;
-static eduiitem_s *jon_rt_hi_item;
-static eduiitem_s *jon_t_low_item;
-static eduimenu_s *prop_menu;
-static eduiitem_s *colour_item;
-static eduiitem_s *flicker_item;
-static eduiitem_s *associd_item;
-static eduiitem_s *multiplier_item;
-static eduiitem_s *groupid_item;
-static eduiitem_s *modifierid_item;
-static eduiitem_s *castshadow_item;
-static eduiitem_s *hasspecular_item;
-static eduimenu_s *hide_menu;
-static eduiitem_s *hide_point_item;
-static eduiitem_s *hide_pointflicker_item;
-static eduiitem_s *hide_pointblend_item;
-static eduiitem_s *hide_ambient_item;
-static eduiitem_s *hide_directional_item;
-static eduiitem_s *hide_antilight_item;
-static eduiitem_s *hide_camdir_item;
-static eduimenu_s *delete_menu;
-static eduimenu_s *global_confirm_menu;
-static eduimenu_s *global_menu;
-static eduiitem_s *global_scale_item;
-static eduimenu_s *load_confirm_menu;
-static eduimenu_s *main_menu;
-static eduiitem_s *prop_item;
-static eduiitem_s *copy_item;
-static eduiitem_s *paste_item;
-static eduiitem_s *pasteinto_item;
-static eduiitem_s *copytogroup_item;
-static eduimenu_s *fog_menu;
-static eduiitem_s *fogcol_item;
-static eduiitem_s *fogalpha_item;
-static eduiitem_s *fogdensity_item;
-static eduiitem_s *fogdensitywii_item;
-static eduiitem_s *fogstart_item;
-static eduiitem_s *fogend_item;
-static eduiitem_s *fogstartpsp_item;
-static eduiitem_s *fogendpsp_item;
-static eduiitem_s *hazecol_item;
-static eduiitem_s *hazedensity_item;
-static eduiitem_s *blurdensity_item;
-static eduiitem_s *fogadjrng_item;
-static eduiitem_s *fogadjnear_item;
-static eduiitem_s *fogadjfar_item;
-static eduiitem_s *dof_fstop_item;
-static eduimenu_s *fog_main_menu;
-static eduiitem_s *fog_item;
-static eduiitem_s *fog_copy_item;
-static eduiitem_s *fog_paste_item;
-static eduiitem_s *fog_pasteinto_item;
 static void cbCancelMenu(eduimenu_s *, eduimenu_s *) {
     rtled_menu_active = 0;
 }
@@ -1549,7 +1546,7 @@ static void cbDeleteNo(eduimenu_s *, eduiitem_s *item, u32) {
     delete_menu_active = 0;
     item->highlighted = 0;
 }
-static __used__ void RefreshUI() {
+static void RefreshUI() {
     i32 i;
 
     NuQFntPushCoordinateSystem(static_cast<NUQFNT_CSMODE>(1));
@@ -1583,12 +1580,12 @@ static __used__ void RefreshUI() {
                 break;
             case 3:
                 eduiMenuHighlight(type_menu, pointflicker_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 6:
                 eduiMenuHighlight(type_menu, pointblend_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 4:
@@ -1602,7 +1599,7 @@ static __used__ void RefreshUI() {
                 break;
             case 8:
                 eduiMenuHighlight(type_menu, jonflicker_item);
-                flicker_item->data_ptr = jonflicker_menu;
+                flicker_item->data = (i32)jonflicker_menu;
                 flicker_item->disabled = 0;
                 break;
             default:
@@ -1890,7 +1887,7 @@ static void cbFogAdjFar(eduimenu_s *, eduiitem_s *item, u32) {
     if (fogadjnear_item) {
         static_cast<edui_slider_s *>(fogadjnear_item)->range =
             game_farclip - static_cast<edui_slider_s *>(fogadjnear_item)->minimum;
-        game_nearclip = game_nearclip > game_farclip ? game_farclip : game_nearclip;
+        game_nearclip = game_farclip < game_nearclip ? game_farclip : game_nearclip;
         eduiItemSliderSetValEx(static_cast<edui_slider_s *>(fogadjnear_item), game_nearclip, 0, 0);
     }
 }
@@ -1946,9 +1943,10 @@ static void cbPasteIntoLight(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
     }
 }
 static void cbCopyToGroup(eduimenu_s *, eduiitem_s *, u32) {
+    i32 i;
     i32 save_undo = 1;
     if (curr_rtl && curr_rtl->group_id) {
-        for (i32 i = 0; i < 128; ++i) {
+        for (i = 0; i < 128; ++i) {
             if (&curr_set->lights[i] == curr_rtl)
                 continue;
             if (curr_set->lights[i].type && curr_set->lights[i].group_id == curr_rtl->group_id) {
@@ -2044,7 +2042,7 @@ extern "C" void rtlScaleSetMultipliers(f32 scale, rtlset *set_ptr) {
     for (i32 i = 0; i < 128; ++i)
         set->lights[i].intensity = set->lights[i].intensity * scale;
 }
-static __used__ void InitUI() {
+static void InitUI() {
     static i32 initialised;
     i32 i;
     u32 colours[4] = {0x80000000, 0x800000ff, 0x80808080, 0x80f0f0f0};
@@ -2251,7 +2249,6 @@ static __used__ void InitUI() {
 
 // Burnset persistence and editing state from the same original RTL editor run.
 
-burnset_s *edrtl_edit_burnset;
 
 i32 edrtlBurnoutSave(char *filename, burnset_s *set) {
     i32 i;
@@ -2314,6 +2311,7 @@ i32 edrtlBurnoutLoadSet(char *filename, burnset_s *set) {
         return 0;
     EdFileSetMedia(1);
     if (EdFileOpen(filename, static_cast<NUFILEMODE>(0))) {
+        i32 i;
         EdFileSetReadWrongEndianess(1);
         i32 version = EdFileReadInt();
         if (version > max_version) {
@@ -2345,7 +2343,7 @@ i32 edrtlBurnoutLoadSet(char *filename, burnset_s *set) {
         if (set->active_count + count > 32)
             count = 32 - set->active_count;
         i32 slot = 0;
-        for (i32 i = 0; i < count; ++i) {
+        for (i = 0; i < count; ++i) {
             while (set->burnouts[slot].active && slot < 32)
                 ++slot;
             if (slot < 32) {
@@ -2561,11 +2559,6 @@ extern "C" {
     extern char edbits_level_save_directory[256];
     extern char edbits_level_save_name[256];
     extern char edbits_level_save_extension[256];
-    extern eduimenu_s *edrtl_burn_main_menu;
-    eduimenu_s *edrtl_burn_defaults_menu;
-    eduimenu_s *edrtl_burn_radius_menu;
-    eduimenu_s *edrtl_burn_set_menu;
-    eduimenu_s *edrtl_burn_transitions_menu;
 }
 
 static void edrtlCancelBurnDefaultsMenu(eduimenu_s *, eduimenu_s *) {
@@ -2920,7 +2913,7 @@ static void edrtlLeave() {
     RTL_EditorActive = 0;
 }
 
-static __used__ rtl_s *FindNearestRTL(nuvec_s *position, int ignore_radius) {
+static rtl_s *FindNearestRTL(nuvec_s *position, int ignore_radius) {
     i32 i;
     i32 nearest = -1;
     f32 nearest_distance = FLT_MAX;
@@ -2998,9 +2991,8 @@ void SelectPrevRTL() {
         i32 count = 0;
         light = curr_rtl;
         while (count < 128) {
-            if (light != curr_set->lights)
-                --light;
-            else
+            --light;
+            if (light < curr_set->lights)
                 light = &curr_set->lights[127];
             if (light->type != 0 && light->field_7a == -1)
                 break;
@@ -3196,7 +3188,7 @@ static i32 edrtlProcRTL(float delta_time, nupad_s *pad) {
     return 0;
 }
 
-static __used__ EDRTLFOG_s *FindNearestFog(nuvec_s *position) {
+static EDRTLFOG_s *FindNearestFog(nuvec_s *position) {
     i32 i;
     i32 nearest = -1;
     f32 nearest_distance = FLT_MAX;
@@ -3278,9 +3270,6 @@ static EDRTLFOG_s *SelectNextFog() {
     return NULL;
 }
 
-extern "C" {
-    i32 fog_editor_active;
-}
 
 static i32 edrtlProcFog(float delta_time, nupad_s *pad) {
     static i32 dragging;
@@ -3406,7 +3395,6 @@ void edrtlDetermineNearestBurn(float distance, burnset_s *set) {
     }
 }
 
-eduimenu_s *edrtl_burn_main_menu;
 
 static i32 edrtlProcBurn(float delta_time, nupad_s *pad) {
     i16 previous_yaw;
@@ -3506,7 +3494,7 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
     f32 desired_intensity;
     f32 desired_dispersion;
     if (nearest_index != -1) {
-        if (!(nearest_distance <= set->burnouts[nearest_index].field_1c)) {
+        if (nearest_distance > set->burnouts[nearest_index].field_1c) {
             f32 fraction =
                 (nearest_distance - set->burnouts[nearest_index].field_1c) / set->burnouts[nearest_index].field_20;
             desired_threshold =
@@ -3602,30 +3590,30 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
 
 extern "C" void edrtlCalculateBurnoutEx(burnset_s *set, NuBloomParameters *parameters, NUVEC *camera_position,
                                         f32 frame_time) {
-    memcpy(parameters, &set->parameters, sizeof(*parameters));
+    *reinterpret_cast<burn_parameters_s *>(parameters) = set->parameters;
     edrtlCalculateBurnout(set, &parameters->threshold, &parameters->intensity, &parameters->blur_iterations,
                           camera_position, frame_time);
 }
 
 static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
     NUMTX *transform;
-    NUVEC start;
-    NUVEC end;
-    NUMTX_ALIGNED16 aligned;
+    NUVECVU0 start;
+    NUVECVU0 end;
+    NUMTXVU0 aligned;
 
-    start = vertices[0].position;
-    end = vertices[1].position;
+    start.vec = vertices[0].position;
+    end.vec = vertices[1].position;
     if (matrix != NULL) {
         if ((reinterpret_cast<usize>(matrix) & 0xf) != 0) {
-            aligned = *reinterpret_cast<NUMTX *>(matrix);
-            transform = &aligned;
+            aligned.mtx = *reinterpret_cast<NUMTX *>(matrix);
+            transform = &aligned.mtx;
         } else {
             transform = reinterpret_cast<NUMTX *>(matrix);
         }
-        NuVecMtxTransform(&start, &start, transform);
-        NuVecMtxTransform(&end, &end, transform);
+        VuVecMtxMul(&start.vec, &start.vec, transform);
+        VuVecMtxMul(&end.vec, &end.vec, transform);
     }
-    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
+    NuRndrLine3dDbg(start.vec.x, start.vec.y, start.vec.z, end.vec.x, end.vec.y, end.vec.z, vertices[0].colour);
 }
 
 static i32 edrtlProc(float delta_time, nupad_s *pad) {
@@ -3641,10 +3629,8 @@ static i32 edrtlProc(float delta_time, nupad_s *pad) {
     return 1;
 }
 
-static f32 cursor_size = 1.0f;
-
 static void edrtlDrawCursor() {
-    nuvtx_tc1_s line[2];
+    nuvtx_tc1_s line[3];
     line[0].position.x = pcpos.x - cursor_size;
     line[0].position.y = pcpos.y;
     line[0].position.z = pcpos.z;
@@ -3706,7 +3692,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
     switch (curr_set->lights[index].type) {
         case 1:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 4:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3714,7 +3700,7 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             NuVecSub(&line[1].position, &line[0].position, &line[1].position);
             edrtlRndrLine3d(line, NULL, NULL);
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
         case 5:
             line[0].colour = line[1].colour = colour;
             line[0].position = curr_set->lights[index].position;
@@ -3725,14 +3711,16 @@ extern "C" void edrtlDrawLightEx(i32 index, i32 style) {
             RndrOSphere(&curr_set->lights[index].position, 2.0f, colour, numsegs, mtls[rtl_zoff ? 1 : 0]);
             if (&curr_set->lights[index] == curr_rtl)
                 RndrOSquare(&curr_set->lights[index].position, 2.0f, -1, mtls[rtl_zoff ? 1 : 0]);
-            return;
+            break;
         case 2:
         case 3:
         case 6:
         case 7:
         case 8:
             EDRTL_RADIUS_PAIR();
-            return;
+            break;
+        default:
+            break;
     }
 #undef EDRTL_RADIUS_PAIR
 }
@@ -3779,7 +3767,7 @@ static void edrtlDrawBurnouts() {
     }
     for (i32 index = 0; index < 32; ++index) {
         i32 colour;
-        i32 segments;
+        u32 segments;
         if (edrtl_edit_burnset->selected_index == index) {
             colour = 0xf0f0f0f0;
             segments = 48;
@@ -3799,33 +3787,31 @@ static void edrtlDrawBurnouts() {
     }
 }
 
-// The original editor keeps a separate help-text start line, initialized to 190.
-static i32 help_line = 190;
+static const char *help_txt[2][6] = {
+    {
+        NULL,
+        "SQR=ADD, O=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
+        "L-LEFT=PREV, L-RIGHT=NEXT",
+    },
+    {
+        NULL,
+        "X=ADD, SELECT=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
+        "L1-PREV, R1-NEXT",
+    },
+};
 
 static void edrtlDrawHelp() {
-    static const char *help_text[2][6] = {
-        {
-            NULL,
-            "SQR=ADD, O=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
-            "L-LEFT=PREV, L-RIGHT=NEXT",
-        },
-        {
-            NULL,
-            "X=ADD, SELECT=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
-            "L1-PREV, R1-NEXT",
-        },
-    };
     NuQFntSet(system_qfont);
     NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
     NuQFntSetColour(system_qfont, 0x80ffffff);
     i32 y = help_line * 16;
-    const char *source = help_text[ctl_ix][helpmode];
+    const char *source = help_txt[ctl_ix][helpmode];
     if (source != NULL) {
         while (*source != 0) {
             char line[512];
@@ -3843,7 +3829,6 @@ static void edrtlDrawHelp() {
     }
 }
 
-static i32 rtl_debug;
 
 static void edrtlDrawRTLInfo() {
     const char *light_types[10] = {
@@ -4054,11 +4039,13 @@ static void edrtlDrawBurnInfo() {
         y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Default Falloff: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->field_55c));
-        y += 2 * height;
+        y += height;
+        y += height;
         NuQFntPrintEx(system_qfont, x, y, 16, "Current Global Scale/Intensity: %0.2f",
                       static_cast<f64>(edrtl_edit_burnset->parameters_copy.field_14));
     } else {
         NuQFntPrintEx(system_qfont, x, y, 16, "NO BURNSET LOADED");
+        y += height;
     }
 }
 
@@ -4104,7 +4091,7 @@ extern "C" {
                              edrtlInit,   edrtlClose, edrtlEnter,
                              edrtlLeave,  NULL,       NULL,
                              NULL,        0x2e6c7472, edrtlProc,
-                             edrtlRender, NULL};
+                             edrtlRender, 0};
 }
 
 extern "C" void rtlFrameUpdate(f32 frame_time) {

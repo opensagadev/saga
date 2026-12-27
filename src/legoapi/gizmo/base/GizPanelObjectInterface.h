@@ -7,10 +7,10 @@ struct GIZPANEL_s;
 struct GizPanelObjectInterface : MechObjectInterface {
     GIZPANEL_s &panel;
     GizPanelObjectInterface(GIZPANEL_s &);
+    const char *GetTargetName() const override;
     void GetFloorTargetPos(VuVec &, i32) const override;
     void GetPos(VuVec &, i32) const override;
     f32 GetRadius() const override;
-    const char *GetTargetName() const override;
     i32 GetObjectType() const override {
         return 10;
     }

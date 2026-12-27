@@ -4,28 +4,18 @@
 // This translation unit owns the header's six VuVec statics in the original ELF.
 #include "nu2api/nucore/nuvuvec.hpp"
 
-void NuOnlineResetProfiles() {
-    g_signedinUser = -1;
+extern "C" {
+i32 g_signedinUser = -1;
+i32 g_newsignin = -1;
+i32 g_signedinProfiles[4];
+i32 g_changedProfiles[4];
+i32 g_changedSettings[4];
+i32 g_signinUIFinishedDisplaying;
 }
 
-void NuOnlineSetContextProfilePS(i32, i32, i32) {
-    STUBBED();
-}
-void NuOnlineSetPropertyProfilePS(i32, i32, i32, void *) {
-    STUBBED();
-}
-void NuOnlineSetPresenceModeProfilePS(i32, i32) {
-    STUBBED();
-}
 i32 NuOnlineAchievementAchievedProfile(i32, i32, NUONLINEACHIEVEMENTCALLBACK) {
     STUBBED();
     return 0;
-}
-void NuOnlineSetDefaultContextProfilePS(i32, i32, i32) {
-    STUBBED();
-}
-void NuOnlineSetDefaultPresenceModeProfilePS(i32, i32) {
-    STUBBED();
 }
 
 extern "C" {
@@ -81,4 +71,23 @@ extern "C" {
         STUBBED();
         return 0;
     }
+}
+void NuOnlineResetProfiles() {
+    g_signedinUser = -1;
+}
+void NuOnlineSetPresenceModeProfilePS(i32, i32) {
+    STUBBED();
+}
+void NuOnlineSetDefaultPresenceModeProfilePS(i32, i32) {
+    STUBBED();
+}
+void NuOnlineSetContextProfilePS(i32, i32, i32) {
+    STUBBED();
+}
+void NuOnlineSetDefaultContextProfilePS(i32, i32, i32) {
+    STUBBED();
+}
+
+void NuOnlineSetPropertyProfilePS(i32, i32, i32, void *) {
+    STUBBED();
 }

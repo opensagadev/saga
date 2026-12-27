@@ -16,7 +16,7 @@ void MechInputTouchDeathStarTurretController::Activate() {
     if (active) {
         return;
     }
-    active = 1;
+    active = true;
     MechSystems::Get()->gesture_tracking_system.RegisterGestureTracker(*this, 150);
     MechSystems::Get()->active_main_controller = this;
     turret = NULL;
@@ -27,14 +27,14 @@ void MechInputTouchDeathStarTurretController::Activate() {
 
 void MechInputTouchDeathStarTurretController::Deactivate() {
     if (active) {
-        active = 0;
+        active = false;
         MechSystems::Get()->gesture_tracking_system.UnregisterGestureTracker(*this);
     }
 }
 
 MechInputTouchDeathStarTurretController::MechInputTouchDeathStarTurretController(i32 player_index)
     : MechInputTouchMainController(player_index) {
-    active = 0;
+    active = false;
     aim_touch = NULL;
     turret = NULL;
 }

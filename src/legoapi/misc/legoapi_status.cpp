@@ -84,18 +84,9 @@
 #include "legoapi/misc/legoapi_status.h"
 #include "legogame/game.h"
 #include "nu2api/nuandroid/ios_device.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
-    i32 DEVCDDVDROM_Interrogate(NUFILE_DEVICE *device) {
-        device->status = 1;
-        return 1;
-    }
-
-    i32 DEVMEMORYCARD_Interrogate(NUFILE_DEVICE *device) {
-        device->status = 1;
-        return 1;
-    }
-
     void DebugLog(void) {
     }
 } // extern "C"
@@ -105,18 +96,22 @@ extern "C" STATUSPACKET_s StatusPacket;
 static i32 gamedemo_option;
 static i32 goldbrickmsgcount;
 
-STATUS_STAGE_s *StatusStages;
+i32 status_coin_total[8];
+i32 status_plr_ids[8];
+u8 status_plr_active[8] = {0};
+STATUSPACKET_s StatusPacket = {0};
+i32 status_prompt;
+i32 draw_player_icons;
+i32 currentminikit;
+STATUSCOLLECTLIST_s StatusCollectList = {};
+
 static i32 DrawGoldBrick_Stage;
 static i32 DrawGoldBrick_Phase;
 extern "C" TIMER BonusTimer;
 extern i16 tSUPERSTORYCOMPLETE, tNEWBESTTIME, tLEVELCOMPLETE, tMISSIONCOMPLETE;
 extern i16 tNONEWBESTTIME;
 extern i16 tCHALLENGECOMPLETE, tMINIKIT;
-extern i32 newminikitcount;
-extern i32 currentminikit;
 static u32 collect_suit_bits;
-
-NEWMINIPIECE_s NewMiniPiece[10];
 
 static inline bool StatusRumbleTargetsPlayer(i32 player, i32 index) {
     return player == index || player == -1;
@@ -139,7 +134,6 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 extern i16 tLEVELCOMPLETE, tFREEPLAYUNLOCKED, tSUPERSTORYCOMPLETE, tBONUSUNLOCKED;
 extern i16 tEPISODEVUNLOCKED, tEPISODEVIUNLOCKED, tCHALLENGECOMPLETE, tOUTOFTIME;
 extern i16 tYOUDIDNTCOLLECTALL10CANISTERS, tMISSIONCOMPLETE, tSTORYCLIPSUNLOCKED;
-extern i32 currentminikit, newminikitcount;
 extern i16 tMINIKIT;
 extern i16 tALLMINIKITSBUILT;
 extern NUCOLOUR3 panelcol[3], panelamb;
@@ -147,10 +141,19 @@ extern NUCOLOUR3 panelcol[3], panelamb;
 static STATUSMINIKITPART_s KitPart[10];
 
 f32 slideseek;
+f32 icon_y;
+f32 iconalphaoverride;
+i32 newminikitcount;
 f32 pop_timer;
 f32 jibberlen = 0.1f;
 f32 slidetime = 0.25f;
+f32 STATUS_TITLE_Y = 0.5f;
+i32 hintFlag = -1;
+i32 STATUS_R = 255;
+i32 STATUS_G = 191;
+i32 STATUS_B;
 
+STATUS_STAGE_s *StatusStages;
 rtldata_s KitPartRTL;
 
 void SetDrawGoldBrick(STATUSPACKET_s *packet, i32) {
@@ -321,7 +324,7 @@ void NewStatusRumbleBuzz(i32 player, float amount, float buzz, i32 priority) {
 void NextStatusStage(STATUSPACKET_s *packet) {
     if (packet->stage != NULL) {
         if (packet->stage->field_0x14 == -1 && packet->field_0x68 > packet->stage->field_0x18) {
-            packet->field_0xb0 |= 2;
+            packet->stages_finished = 1;
             return;
         }
         packet->stage->field_0x12 = 1;
@@ -349,7 +352,7 @@ void NextStatusStage(STATUSPACKET_s *packet) {
     }
 
     StatusStage_Reset(packet->stage);
-    packet->field_0xb0 &= ~2;
+    packet->stages_finished = 0;
     status_prompt = 0;
 
     if ((packet->stage != NULL && packet->stage->type == 11) || packet->stage->type == 10) {
@@ -565,8 +568,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             }
             return;
         }
-        if ((p.mode_flags & 1) != 0 && area != -1) {
-            p.field_0xb0 = (p.field_0xb0 & 0xdf) | ((BonusWinner & 1) << 5);
+        if (p.bonus_mode && area != -1) {
+            p.bonus_winner = BonusWinner;
             p.elapsed_time = BonusTimer.time_elapsed;
             p.previous_best_time = Game.area_save[area].challenge_trial_time;
             i32 gold = 0;
@@ -579,7 +582,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.new_best_time = p.elapsed_time;
                 Game.area_save[area].challenge_trial_time = p.elapsed_time;
             }
-            if ((p.mode_flags & 2) == 0) {
+            if (!p.super_bonus_mode) {
                 AddStatusStage(&p, 20, 0);
                 if (p.elapsed_time < p.previous_best_time)
                     AddStatusStage(&p, 3, 0);
@@ -610,8 +613,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             return;
         }
         if (p.mission_state != 0) {
-            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.newly_completed = 0;
+            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.original_score = *p.score;
             p.reward_score = p.original_score;
             i32 gold = 0;
@@ -641,7 +644,16 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 AddStatusStage(&p, 19, 0);
             AddStatusStage(&p, 9, 0);
             AddStatusStage(&p, 10, 0);
-            goto challenge_finish;
+            if (netclient == 0)
+                AddStatusStage(&p, 11, 0);
+            AddStatusStage(&p, 12, 0);
+            p.stage_types[p.stage_count] = -1;
+            p.current_gold_brick = -1;
+            p.next_stage = FindStatusStage(p.stage_types[0]);
+            NextStatusStage(&p);
+            draw_player_icons = 1;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
+            return;
         }
         if (p.challenge_state != 0) {
             p.elapsed_time = ChallengeTimer.time_elapsed;
@@ -673,7 +685,6 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 AddStatusStage(&p, 19, 0);
             AddStatusStage(&p, 9, 0);
             AddStatusStage(&p, 10, 0);
-        challenge_finish:
             if (netclient == 0)
                 AddStatusStage(&p, 11, 0);
             AddStatusStage(&p, 12, 0);
@@ -687,7 +698,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
         }
         if (area != -1) {
             if (BuildUpDone != 0)
-                p.field_0xb0 |= 4;
+                p.true_hero_complete = 1;
             p.minikit_count = Game.area_save[area].field_0x5[0] + AreaGlobals.values.field_0x10;
             p.minikit_max = (p.area->flags & 0x10) != 0 ? 10 : 0;
             if (p.minikit_count > p.minikit_max)
@@ -701,7 +712,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
         else
             p.collected_score = static_cast<f32>(p.coins_remaining[0] + p.coins_remaining[1]);
         p.newly_completed = 0;
-        if ((p.field_0xb0 & 4) == 0) {
+        if (!p.true_hero_complete) {
             f32 numerator = p.collected_score * 100.0f;
             if (numerator != 0.0f && p.true_hero_target != 0.0f) {
                 f32 percent = numerator / p.true_hero_target;
@@ -712,14 +723,14 @@ void InitStatusScreen(WORLDINFO_s *world) {
         } else {
             p.true_hero_percent = 100.0f;
         }
-        p.coins_collected[0] = p.coins_remaining[0];
         p.coins_collected[1] = p.coins_remaining[1];
+        p.coins_collected[0] = p.coins_remaining[0];
         draw_player_icons = 0;
         if (area != -1) {
             if (!p.free_play && p.episode != NULL && p.chapter < p.episode->regular_areas) {
                 p.next_area = p.episode->area_ids[p.chapter + 1];
                 if (p.chapter < p.episode->regular_areas - 1)
-                    p.field_0xb0 |= 8;
+                    p.next_area_unlocked = 1;
             }
             for (i32 i = 0; i < AreaGlobals.values.field_0x10; ++i) {
                 if (Game.area_save[area].field_0x5[0] < 10)
@@ -737,7 +748,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.newly_completed = 1;
                 AddToCompletionPoints(POINTS_PER_STORY);
                 gold = 0;
-                if ((p.mode_flags & 1) == 0 && (p.area->flags & 0x800) == 0)
+                if (!p.bonus_mode && (p.area->flags & 0x800) == 0)
                     gold = AddGoldBrickMessage(&p, tLEVELCOMPLETE);
                 if (p.episode != NULL && Episode_IsComplete(p.episode, NULL) != 0)
                     completed_episode = static_cast<i8>(p.area->episode_index);
@@ -754,7 +765,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                     Game.area_save[EDataList[4].area_ids[0]].complete = 1;
                     Game.area_save[EDataList[5].area_ids[0]].complete = 1;
                 }
-                if ((p.field_0xb0 & 8) != 0)
+                if (p.next_area_unlocked)
                     Game.area_save[p.next_area].complete = 1;
                 else if (p.episode != NULL) {
                     const i32 bonus = Episode_FindAreaFromFlags(p.episode, 5, 4);
@@ -793,7 +804,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
             if (BOTHTRUEJEDIGOLDBRICKS != 0) {
                 u8 &complete = Game.area_save[area].true_hero_complete[p.free_play];
                 if (complete == 0) {
-                    if ((p.field_0xb0 & 4) != 0) {
+                    if (p.true_hero_complete) {
                         complete = 1;
                         AddToCompletionPoints(POINTS_PER_TRUEJEDI);
                         AddStatusStage(&p, 1, AddGoldBrickMessage(&p, tTRUEHERO));
@@ -802,7 +813,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 }
             } else if (Game.area_save[area].true_hero_complete[0] == 0 &&
                        Game.area_save[area].true_hero_complete[1] == 0) {
-                if ((p.field_0xb0 & 4) != 0) {
+                if (p.true_hero_complete) {
                     Game.area_save[area].true_hero_complete[0] = Game.area_save[area].true_hero_complete[1] = 1;
                     AddToCompletionPoints(POINTS_PER_TRUEJEDI);
                     AddStatusStage(&p, 1, AddGoldBrickMessage(&p, tTRUEHERO));
@@ -813,7 +824,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                         sprintf(event, "truejedi_%s_awarded", p.area->file);
                         NuIOS_RecordFlurryEvent(event);
                     }
-                } else if (p.collected_score > 0.0f && (p.mode_flags & 8) == 0)
+                } else if (p.collected_score > 0.0f && !p.saved_and_exited)
                     AddStatusStage(&p, 2, 0);
             }
         }
@@ -825,20 +836,20 @@ void InitStatusScreen(WORLDINFO_s *world) {
             i32 gold = 0;
             if (p.minikit_max <= Game.area_save[area].field_0x5[0]) {
                 Game.area_save[area].minikit_complete = SAVE_COMPLETE;
-                p.field_0xb0 |= 0x10;
+                p.new_minikit_complete = 1;
                 AddToCompletionPoints(POINTS_PER_MINIKIT);
                 gold = AddGoldBrickMessage(&p, tMINIKIT);
             }
             if (from_save_and_exit == 0 || p.new_minikits != 0)
                 AddStatusStage(&p, 4, gold);
-            if ((p.field_0xb0 & 0x10) != 0 && AllMiniKitsDone(Game.area_save) != 0) {
+            if (p.new_minikit_complete && AllMiniKitsDone(Game.area_save) != 0) {
                 AddToCollection(id_SLAVE1);
                 AddStatusStage(&p, 17, 0);
             }
         }
         if (Game.field_0x7c26[0] > p.previous_gold_bricks)
             AddStatusStage(&p, 19, 0);
-        if ((p.mode_flags & 8) == 0)
+        if (!p.saved_and_exited)
             AddStatusStage(&p, 9, 0);
         AddStatusStage(&p, 10, 0);
         if (netclient == 0)
@@ -921,9 +932,10 @@ void DrawStatusMiniKit(float x, float y, float z, float built_scale, float new_s
         i32 i = 0;
         do {
             HUBMINIKITPIECE_s &piece = pieces[i];
-            NUMTX_ALIGNED16 matrix = piece.matrix;
+            NUMTXVU0 matrix;
+            matrix.mtx = piece.matrix;
             if (i >= currentminikit) {
-                NuMtxScale(&matrix, &new_size);
+                NuMtxScale(&matrix.mtx, &new_size);
                 i32 piece_angle = 0x2000;
                 if (i == currentminikit) {
                     const f32 phase = slideseek * 16384.0f + 49152.0f + 16384.0f;
@@ -934,66 +946,67 @@ void DrawStatusMiniKit(float x, float y, float z, float built_scale, float new_s
                 const HUBMINIKITPIECE_s &animated_piece = animated_pieces[i];
                 switch (animated_piece.direction) {
                     case 0:
-                        matrix.m30 -=
+                        matrix.mtx.m30 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 1:
-                        matrix.m30 +=
+                        matrix.mtx.m30 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 2:
-                        matrix.m31 -=
+                        matrix.mtx.m31 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 3:
-                        matrix.m31 +=
+                        matrix.mtx.m31 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 4:
-                        matrix.m32 +=
+                        matrix.mtx.m32 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 5:
-                        matrix.m32 -=
+                        matrix.mtx.m32 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                 }
             } else {
-                NuMtxScale(&matrix, &built_size);
+                NuMtxScale(&matrix.mtx, &built_size);
             }
             if (i <= currentminikit) {
-                matrix.m30 += offset.x;
-                matrix.m31 += offset.y;
-                matrix.m32 += offset.z;
+                matrix.mtx.m30 += offset.x;
+                matrix.mtx.m31 += offset.y;
+                matrix.mtx.m32 += offset.z;
             }
 
-            NuMtxRotateYInline(&matrix,
-                               static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f)));
+            NuMtxRotateYInline(&matrix.mtx, static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) *
+                                                                              0.5f * 65536.0f)));
             const u16 z_phase =
                 static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.24f) / 2.24f * 65536.0f));
-            NuMtxRotateZInline(&matrix, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(z_phase))));
+            NuMtxRotateZInline(&matrix.mtx, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(z_phase))));
             const u16 x_phase =
                 static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 1.87f) / 1.87f * 65536.0f));
-            NuMtxRotateXInline(&matrix, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(x_phase) - 5461.0f)));
+            NuMtxRotateXInline(&matrix.mtx,
+                               static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(x_phase) - 5461.0f)));
 
-            matrix.m30 += x * PANEL3DMULX;
-            matrix.m31 += y * PANEL3DMULY;
-            matrix.m32 += z;
+            matrix.mtx.m30 += x * PANEL3DMULX;
+            matrix.mtx.m31 += y * PANEL3DMULY;
+            matrix.mtx.m32 += z;
 
             if (i < 10) {
-                KitPart[i].matrix = matrix;
+                KitPart[i].matrix = matrix.mtx;
                 KitPart[i].special = &static_cast<HUBMINIKITPIECE_s *>(WORLD->minikit.field_0x4)[i].special;
                 KitPart[i].enabled = 1;
             }
             if (WORLD->lev_objs[206].active != 0)
                 DrawPanel3DObjectMtxNoAlpha(&static_cast<HUBMINIKITPIECE_s *>(WORLD->minikit.field_0x4)[i].special,
-                                            &matrix);
+                                            &matrix.mtx);
             ++i;
             if (i >= packet->minikit_max || i >= WORLD->minikit.field_0x8 || i == count)
                 break;
@@ -1071,17 +1084,16 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
     labels[1] = -1;
     MENU_s *menu = &GameMenu[GameMenuLevel];
     bool locked = false;
-    if ((packet->mode_flags & 1) != 0 || packet->challenge_state != 0) {
+    if (packet->bonus_mode || packet->challenge_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
     } else if (packet->mission_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
-    } else if ((packet->field_0xb0 & 0x40) != 0 ||
-               (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
+    } else if (packet->free_play || (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
         labels[0] = tMAP;
     } else {
-        const i32 chapter = packet->field_0xb0 & 8;
+        const i32 chapter = packet->next_area_unlocked;
         if (chapter && packet->next_area != -1 && (ADataList[packet->next_area].flags & 2) == 0 &&
             Game.area_save[packet->next_area].complete == 0) {
             labels[0] = tMAP;
@@ -1106,13 +1118,13 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
         Hint_Draw(-1);
         y = 0.48999998f;
     }
-    if ((packet->mode_flags & 1) != 0) {
+    if (packet->bonus_mode) {
         y += 0.075f;
     }
     for (i32 i = 0; i < count; ++i) {
         i32 red, green, blue;
         if (selected != 0 && status_prompt == i && (TestForController())) {
-            if (!(menu_pulsate <= 0.0f)) {
+            if (menu_pulsate > 0.0f) {
                 const f32 inverse = 1.0f - menu_pulsate;
                 red = static_cast<u32>(MENUFLASH0R) * menu_pulsate + static_cast<u32>(MENUFLASH1R) * inverse;
                 green = static_cast<u32>(MENUFLASH0G) * menu_pulsate + static_cast<u32>(MENUFLASH1G) * inverse;
@@ -1173,7 +1185,7 @@ void DrawBonusTime(STATUSPACKET_s *packet, float position, i32 alpha) {
     NuStrCat(previous, time);
     NuStrCat(previous, ")");
     Text3DEx(previous, 0.0f, y - 0.15f, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255,
-             static_cast<u8>(static_cast<u8>(alpha) >> 1));
+             static_cast<u8>(alpha) / 2);
 }
 
 void DrawStatusScreen(WORLDINFO_s *) {
@@ -1183,12 +1195,11 @@ void DrawStatusScreen(WORLDINFO_s *) {
     if (GAMEDEMO != 0) {
         if (GAMEDEMO != 1 || (FadeSys.fade != 0.0f))
             return;
-        char *freeplay_text = TTab[tFREEPLAY];
-        char *exit_text = TTab[tEXIT];
+        char *option_text[2];
+        option_text[0] = TTab[tFREEPLAY];
+        option_text[1] = TTab[tEXIT];
         f32 y = -0.75f - 0.5f * MENUDY;
-        {
-            const i32 option = 0;
-            char *text = freeplay_text;
+        for (i32 option = 0; option < 2; ++option) {
             i32 red, green, blue;
             if (gamedemo_option == option && TestForController() != 0) {
                 if (menu_pulsate > 0.0f) {
@@ -1199,45 +1210,8 @@ void DrawStatusScreen(WORLDINFO_s *) {
                     blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
                                             static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
                 } else if (menu_flash == 0) {
-                    blue = MENUFLASH1B;
-                    green = MENUFLASH1G;
                     red = MENUFLASH1R;
-                } else {
-                    green = MENUFLASH0G;
-                    red = MENUFLASH0R;
-                    blue = MENUFLASH0B;
-                }
-            } else if (menu_pulse > 0.0f) {
-                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                         static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                       static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                        static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
-            } else {
-                green = MENUENTRYG;
-                red = MENUENTRYR;
-                blue = MENUENTRYB;
-            }
-            Text3D(text, 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255, green & 255,
-                   blue & 255);
-        }
-        y += MENUDY;
-        {
-            const i32 option = 1;
-            char *text = exit_text;
-            i32 red, green, blue;
-            if (gamedemo_option == option && TestForController() != 0) {
-                if (menu_pulsate > 0.0f) {
-                    green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                             static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                    red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                           static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                    blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                            static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                } else if (menu_flash == 0) {
                     green = MENUFLASH1G;
-                    red = MENUFLASH1R;
                     blue = MENUFLASH1B;
                 } else {
                     red = MENUFLASH0R;
@@ -1256,8 +1230,9 @@ void DrawStatusScreen(WORLDINFO_s *) {
                 green = MENUENTRYG;
                 blue = MENUENTRYB;
             }
-            Text3D(text, 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255, green & 255,
-                   blue & 255);
+            Text3D(option_text[option], 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255,
+                   green & 255, blue & 255);
+            y += MENUDY;
         }
         return;
     }
@@ -1309,13 +1284,13 @@ void DrawStatusScreen(WORLDINFO_s *) {
             DrawStatusIcons(status, icon_y, iconalphaoverride >= 0.0f ? iconalphaoverride : alpha);
         }
     } else {
-        char time[256] __attribute__((aligned(16)));
+        char time[256];
         const f32 remaining = MAX(0.0f, 6.0f - GameTimer.time_elapsed);
         Text_MakeTime(remaining, 0, 0, 0, time);
         const f32 y_phase = NuFmod(GameTimer.time_elapsed, 0.5f);
-        const f32 y = 0.01f * NuTrigTable[static_cast<u16>(static_cast<i32>((y_phase + y_phase) * 65536.0f)) >> 1];
+        const f32 y = 0.01f * NU_SIN_LUT(static_cast<u16>(static_cast<i32>((y_phase + y_phase) * 65536.0f)));
         const f32 x_phase = NuFmod(GameTimer.time_elapsed, 0.432f);
-        const f32 x = 0.01f * NuTrigTable[static_cast<u16>(static_cast<i32>(x_phase / 0.432f * 65536.0f)) >> 1];
+        const f32 x = 0.01f * NU_SIN_LUT(static_cast<u16>(static_cast<i32>(x_phase / 0.432f * 65536.0f)));
         Text3D(time, x, y, 1.0f, 1.0f, 1.0f, 1.0f, 0, 255, 191, 0);
     }
 }
@@ -1329,7 +1304,7 @@ void FinishStatusPacket(i32 choice) {
     }
     NewLData = HUB_LDATA;
     if (choice == 0 &&
-        ((StatusPacket.mode_flags & 1) != 0 || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
+        (StatusPacket.bonus_mode || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
         NewLData = Area_FindNextPlayLevel(ADataList[StatusPacket.area->index].levels[0]);
         ResetBits = 0xffffffbf;
         reset_area = 1;
@@ -1349,15 +1324,14 @@ void FinishStatusPacket(i32 choice) {
             grab_screen_image = 1;
         } else {
             loadareacharacters_no_backdrop_reset = 1;
-            if ((StatusPacket.mode_flags & 4) != 0) {
+            if (StatusPacket.super_story_mode) {
                 finishloop_backdroponly = 1;
             }
         }
-    } else if ((StatusPacket.mode_flags & 4) != 0 ||
-               ((StatusPacket.area->flags & 4) != 0 && (StatusPacket.field_0xb0 & 0x40) == 0)) {
+    } else if (StatusPacket.super_story_mode || ((StatusPacket.area->flags & 4) != 0 && !StatusPacket.free_play)) {
         NewLData = CREDITS_LDATA;
     }
-    if ((StatusPacket.mode_flags & 8) != 0) {
+    if (StatusPacket.saved_and_exited) {
         NewLData = HUB_LDATA;
     }
     if (NewLData->area_index != -1 && (ADataList[NewLData->area_index].flags & 0x40) != 0 &&
@@ -1386,37 +1360,37 @@ void UpdateStatusScreen(WORLDINFO_s *) {
                 return;
             }
             for (i32 player = 0; player < 2; ++player) {
-                if (StatusPacket.player_active[player] == 0) {
-                    continue;
-                }
-                if ((GamePad[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                    if (gamedemo_option == 0) {
-                        GAMEDEMO = 2;
-                        NewLData = HUB_LDATA;
-                        new_level_from_menu = 1;
-                    } else if (gamedemo_option == 1) {
-                        EndOfDemo(0);
+                if (StatusPacket.player_active[player] != 0) {
+                    if ((GamePad[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                        switch (gamedemo_option) {
+                        case 0:
+                            GAMEDEMO = 2;
+                            NewLData = HUB_LDATA;
+                            new_level_from_menu = 1;
+                            break;
+                        case 1:
+                            EndOfDemo(0);
+                            break;
+                        }
+                        return;
                     }
-                    return;
-                }
-                if (((GamePad[player].left_directions | GamePad[player].buttons_pressed) & GAMEPAD_DUP) != 0) {
-                    if (gamedemo_option > 0) {
-                        --gamedemo_option;
-                        GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                    if (((GamePad[player].left_directions | GamePad[player].buttons_pressed) & GAMEPAD_DUP) != 0) {
+                        if (gamedemo_option > 0) {
+                            --gamedemo_option;
+                            GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                        }
+                        return;
                     }
-                    return;
-                }
-                if ((GamePad[player].left_directions & GAMEPAD_DDOWN) == 0) {
-                    if ((GamePad[player].buttons_pressed & GAMEPAD_DDOWN) == 0) {
-                        continue;
+                    if ((GamePad[player].left_directions & GAMEPAD_DDOWN) != 0 ||
+                        (GamePad[player].buttons_pressed & GAMEPAD_DDOWN) != 0) {
+                        if (gamedemo_option < 1) {
+                            ++gamedemo_option;
+                            GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                        }
+                        return;
                     }
                 }
-                if (gamedemo_option < 1) {
-                    ++gamedemo_option;
-                    GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                }
-                return;
             }
         } else if (GAMEDEMO == 2) {
             if (GameTimer.time_elapsed >= 8.0f) {
@@ -1428,7 +1402,7 @@ void UpdateStatusScreen(WORLDINFO_s *) {
     if (StatusPacket.status_flags == 0) {
         return;
     }
-    if ((StatusPacket.field_0xb0 & 2) == 0) {
+    if (!StatusPacket.stages_finished) {
         bool skip = MechInputTouchMenuController::AnyTouchesThisFrame > 0;
         if (skip) {
             MechInputTouchMenuController::AnyTouchesThisFrame = 0;
@@ -1454,9 +1428,8 @@ void UpdateStatusScreen(WORLDINFO_s *) {
     }
 }
 
-i32 UpdateAchievements(STATUSPACKET_s *) {
+void UpdateAchievements(STATUSPACKET_s *) {
     STUBBED();
-    return 0;
 }
 
 void RegisterStatusScreen(STATUS_STAGE_s *stages, i32 *, REGISTERSTATUSPACKET_s *registration) {

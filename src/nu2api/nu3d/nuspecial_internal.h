@@ -7,39 +7,6 @@
 // Shared legacy/display-list views used by the base NuSpecial unit and the
 // remaining platform draw entry points. Keep these provisional layouts in one
 // internal header until their canonical runtime structures are fully named.
-struct NuSpecialHandleLayout {
-    NUGSCN *scene;
-    void *special;
-    void *display_special;
-};
-
-struct NuSpecialLegacyRuntimeLayout {
-    u8 pad_00[0x40];
-    u8 *instance;
-    char *name;
-    u32 flags;
-};
-
-struct NuSpecialBoundsDisplayLayout {
-    NUMTX mtx;
-    NUMTX draw_mtx;
-    NUVEC min;
-    f32 min_w;
-    NUVEC max;
-    f32 max_w;
-    NUVEC center;
-    f32 radius;
-    NUCLIPOBJECT *clip_objects;
-    char *name;
-    u32 flags;
-    f32 *clip_range;
-    i32 instance_ix;
-    nuinstanim_s *instance_animation;
-    i16 wind_speed;
-    i16 wind_scale;
-    u32 pad_cc;
-};
-
 struct NuSpecialLegacySceneLayout {
     u8 pad_00[0x18];
     void **objects;

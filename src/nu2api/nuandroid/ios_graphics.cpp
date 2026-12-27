@@ -35,6 +35,19 @@
 #include "globals.h"
 #include "nu2api/nuandroid/ios_device.h"
 
+// System framebuffer objects created by NuIOS_AllocateSystemFramebuffers.
+GLuint g_currentFramebuffer;
+GLuint g_earlyColorFramebuffer;
+SAGA_HOST_WEAK GLuint g_earlyColorTexture = 0;
+GLuint g_defaultFramebuffer;
+extern "C" {
+    GLuint g_colorRenderbuffer;
+    GLuint g_depthRenderbuffer;
+}
+GLuint g_earlyColorMSAAFramebuffer;
+i32 g_depthMSAARenderbuffer;
+i32 g_earlyColorMSAARenderbuffer;
+
 // Backing drawable size driven by NuRenderDevice::InitialiseOpenGLContext.
 i32 g_backingWidth;
 i32 g_backingHeight;
@@ -51,46 +64,12 @@ static constexpr u32 kNuClear_Stencil = 0x800;
 SAGA_HOST_WEAK void NuIOS_AllocateSystemFramebuffers(void);
 
 extern "C" {
-    GLuint g_colorRenderbuffer;
-    GLuint g_depthRenderbuffer;
-}
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-static void DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                           NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                           void **transform_packet, NUMTX *skin_matrices,
-                                           DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster);
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                                  NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                                  void **transform_packet, f32 alpha);
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE
 
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
-
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
@@ -152,9 +131,10 @@ void NuIOS_AllocateSystemFramebuffers(void) {
     memset(g_lastBound2DTexIds, 0, sizeof(g_lastBound2DTexIds));
     memset(g_lastBoundCubeTexIds, 0, sizeof(g_lastBoundCubeTexIds));
 
+    const i32 use_msaa = NuIOS_ShouldUseMSAA();
     g_earlyColorFramebuffer = 0;
 
-    if (NuIOS_ShouldUseMSAA()) {
+    if (use_msaa) {
         glGenFramebuffers(1, &g_earlyColorMSAAFramebuffer);
     }
 

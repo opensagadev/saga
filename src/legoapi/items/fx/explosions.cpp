@@ -58,6 +58,9 @@
 #include "legoapi/lib/camera.h"
 #include "legoapi/misc/utilities.h"
 
+EXPLOSION Explosion[8] = {};
+i32 i_explosion = 0;
+
 void ResetExplosions() {
     memset(Explosion, 0, sizeof(Explosion));
     i_explosion = 0;
@@ -77,7 +80,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength, GameObj
     explosion->field_0x24 = flags;
     explosion->field_0x2e = ObjHitObj_Flags(object);
     explosion->field_0x32 = 1;
-    explosion->field_0x33 = 0xff;
+    explosion->player_index = -1;
     explosion->field_0x30 = 0;
     if (++i_explosion == 8) {
         i_explosion = 0;
@@ -94,6 +97,88 @@ static inline void ExplosionFeedback(EXPLOSION *explosion) {
         GameCam_HitJudder();
     } else if (explosion->object != NULL)
         NewBuzz(explosion->object->pad_gamepad->pad, 0.1f, 0);
+}
+
+static void ExplosionHitTarget(EXPLOSION *explosion, GameObject_s *target, i32 *hit_character) {
+    APIOBJECT_s *object = &target->apiobj;
+    if ((explosion->field_0x24 & 8) != 0) {
+        f32 x = object->collision_position.x - explosion->position.x;
+        f32 z = object->collision_position.z - explosion->position.z;
+        if (x == 0.0f && z == 0.0f) {
+            x = static_cast<f32>(qrand()) * (1.0f / 65535.0f) - 0.5f;
+            z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) - 0.5f;
+        }
+        const f32 inverse = 1.0f / NuFsqrt(x * x + z * z);
+        object->field_0x1fc = (x * inverse) + (x * inverse);
+        object->field_0x204 = (z * inverse) + (z * inverse);
+    }
+    if (*hit_character || (explosion->field_0x24 & 1) == 0)
+        return;
+    if (((object->field_0x1e4 & explosion->field_0x00) | (object->field_0x1e8 & explosion->field_0x04)) != 0 ||
+        explosion->object == target || target->spawn_protection_timer > 0.0f || target->invulnerable)
+        return;
+    if (object->field_0x27c != -1 && !(target->field_0x1024 <= 0.0f) && (explosion->field_0x24 & 0x2000) == 0)
+        return;
+    GameObject_s *source;
+    if (explosion->object != NULL && !(Arcade_GetMode(NULL) == 99 && (explosion->field_0x24 & 0x10010) != 0)) {
+        source = explosion->object;
+        if (object->field_0x27c == -1) {
+            if (source->apiobj.field_0x27c == -1 &&
+                ((object->field_0x1f4 ^ source->apiobj.field_0x1f4) & 1) == 0)
+                return;
+        } else if (source->apiobj.field_0x27c != -1 && target->field_0xd24 != 1.0f &&
+                   ((object->field_0x1f4 ^ source->apiobj.field_0x1f4) & 1) == 0) {
+            return;
+        }
+    }
+    explosion->field_0x00 |= object->field_0x1e4;
+    explosion->field_0x04 |= object->field_0x1e8;
+    if (target->field_0xd24 >= 0.99f) {
+        ObjHitShield(explosion->object, target, target->field_0xe37, NULL);
+        if ((explosion->field_0x24 & 0x20) == 0) {
+            *hit_character = 1;
+            return;
+        }
+    }
+    if (CannotKill(target)) {
+        *hit_character = 1;
+        return;
+    }
+    i32 damage;
+    if ((object->flags_low & 0x80) != 0 && Player_HasInvincibility(target))
+        damage = 0;
+    else if ((explosion->field_0x24 & 0x800) != 0 && !target->is_boss)
+        damage = -1;
+    else if ((explosion->field_0x24 & 0x20) != 0 && !target->is_boss &&
+             static_cast<i8>(target->current_hp) > 0)
+        damage = -1;
+    else
+        damage = explosion->field_0x32;
+    source = explosion->object;
+    if (source == NULL) {
+        if (explosion->player_index == 0)
+            source = Player[0];
+        else if (explosion->player_index == 1)
+            source = Player[1];
+    }
+    u16 hit_flags;
+    if ((explosion->field_0x24 & 0x200) != 0)
+        hit_flags = explosion->field_0x2e | 0x4200;
+    else
+        hit_flags = explosion->field_0x2e | 0x200;
+    if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
+        if (source != NULL)
+            NewRumble(source->pad_gamepad->pad, 0.5f, 0);
+        ++explosion->field_0x30;
+        if ((explosion->field_0x24 & 0x200) != 0 && static_cast<u8>(explosion->player_index) <= 1 && Arcade != 0) {
+            if (static_cast<u8>(object->field_0x27c) <= 1)
+                Arcade_PlayerKilled((object->field_0x27c ^ 1) & 1, 0);
+            else if (object->field_0x27c == -1)
+                Arcade_AIKilled(explosion->player_index);
+        }
+    }
+    ExplosionFeedback(explosion);
+    *hit_character = 1;
 }
 
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
@@ -145,85 +230,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if (!SphereSphereOverlapScaleY(&object->collision_position, object->field_0x1dc, object->field_0x1e0,
                                            &explosion->position, radius, radius))
                 continue;
-            if ((explosion->field_0x24 & 8) != 0) {
-                f32 x = object->collision_position.x - explosion->position.x;
-                f32 z = object->collision_position.z - explosion->position.z;
-                if (x == 0.0f && z == 0.0f) {
-                    x = static_cast<f32>(qrand()) * (1.0f / 65535.0f) - 0.5f;
-                    z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) - 0.5f;
-                }
-                const f32 inverse = 1.0f / NuFsqrt(x * x + z * z);
-                object->field_0x1fc = (x * inverse) + (x * inverse);
-                object->field_0x204 = (z * inverse) + (z * inverse);
-            }
-            if (hit_character || (explosion->field_0x24 & 1) == 0)
-                continue;
-            if (((object->field_0x1e4 & explosion->field_0x00) | (object->field_0x1e8 & explosion->field_0x04)) != 0 ||
-                explosion->object == target || target->spawn_protection_timer > 0.0f ||
-                (target->field_0xefe & 0x40) != 0)
-                continue;
-            if (object->field_0x27c != -1 && !(target->field_0x1024 <= 0.0f) && (explosion->field_0x24 & 0x2000) == 0)
-                continue;
-            GameObject_s *source;
-            if (explosion->object != NULL && !(Arcade_GetMode(NULL) == 99 && (explosion->field_0x24 & 0x10010) != 0)) {
-                source = explosion->object;
-                if (object->field_0x27c == -1) {
-                    if (source->apiobj.field_0x27c == -1 &&
-                        ((object->field_0x1f4 ^ source->apiobj.field_0x1f4) & 1) == 0)
-                        continue;
-                } else if (source->apiobj.field_0x27c != -1 && target->field_0xd24 != 1.0f &&
-                           ((object->field_0x1f4 ^ source->apiobj.field_0x1f4) & 1) == 0) {
-                    continue;
-                }
-            }
-            explosion->field_0x00 |= object->field_0x1e4;
-            explosion->field_0x04 |= object->field_0x1e8;
-            if (target->field_0xd24 >= 0.99f) {
-                ObjHitShield(explosion->object, target, target->field_0xe37, NULL);
-                if ((explosion->field_0x24 & 0x20) == 0) {
-                    hit_character = 1;
-                    continue;
-                }
-            }
-            if (CannotKill(target)) {
-                hit_character = 1;
-                continue;
-            }
-            i32 damage;
-            if ((object->flags_low & 0x80) != 0 && Player_HasInvincibility(target))
-                damage = 0;
-            else if ((explosion->field_0x24 & 0x800) != 0 && (target->field_0xefb & 8) == 0)
-                damage = -1;
-            else if ((explosion->field_0x24 & 0x20) != 0 && !target->is_boss &&
-                     static_cast<i8>(target->current_hp) > 0)
-                damage = -1;
-            else
-                damage = explosion->field_0x32;
-            source = explosion->object;
-            if (source == NULL) {
-                if (explosion->field_0x33 == 0)
-                    source = Player[0];
-                else if (explosion->field_0x33 == 1)
-                    source = Player[1];
-            }
-            u16 hit_flags;
-            if ((explosion->field_0x24 & 0x200) != 0)
-                hit_flags = explosion->field_0x2e | 0x4200;
-            else
-                hit_flags = explosion->field_0x2e | 0x200;
-            if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
-                if (source != NULL)
-                    NewRumble(source->pad_gamepad->pad, 0.5f, 0);
-                ++explosion->field_0x30;
-                if ((explosion->field_0x24 & 0x200) != 0 && explosion->field_0x33 <= 1 && Arcade != 0) {
-                    if (static_cast<u8>(object->field_0x27c) <= 1)
-                        Arcade_PlayerKilled((object->field_0x27c ^ 1) & 1, 0);
-                    else if (object->field_0x27c == -1)
-                        Arcade_AIKilled(static_cast<i8>(explosion->field_0x33));
-                }
-            }
-            ExplosionFeedback(explosion);
-            hit_character = 1;
+            ExplosionHitTarget(explosion, target, &hit_character);
         }
     }
     if (!hit_character && (explosion->field_0x24 & 2) != 0) {

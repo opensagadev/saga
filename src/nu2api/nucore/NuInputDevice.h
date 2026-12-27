@@ -100,10 +100,10 @@ class NuInputDevice {
     // device afterwards.
     static void InitSlot(NuInputDevice *&slot, u32 port) {
         slot->port = port;
-        slot->translators[0] = NULL;
         slot->is_rumble_killed = false;
         slot->prev_valid_type = NUPADTYPE_UNKNOWN_7;
         slot->prev_valid_idx_by_type = 7;
+        slot->translators[0] = NULL;
         slot->translators[1] = NULL;
         slot->translator_count = 0;
         slot->SetDisconnected();

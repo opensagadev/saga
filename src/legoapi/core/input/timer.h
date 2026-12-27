@@ -12,7 +12,7 @@ struct TIMER_s {
         };
         NUVEC elapsed_components;
     };
-    i32 update_count;
+    u32 update_count;
 };
 
 typedef struct TIMER_s TIMER;

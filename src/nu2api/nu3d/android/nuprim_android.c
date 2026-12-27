@@ -13,8 +13,8 @@ i32 g_NuPrim_VertexCount;
 char g_NuPrim_NeedsOverbrightening;
 char g_NuPrim_NeedsHalfUVs;
 
-i32 NuPrimCSPos;
 NUPRIMSCALEMODE NuPrimCoordSystemStack[16];
+i32 NuPrimCSPos;
 
 f32 NuPrim_XScale = 1.0f;
 f32 NuPrim_YScale = 1.0f;
@@ -39,22 +39,6 @@ extern "C" {
     }
 }
 
-static void NuDisplayListSetNext(NUDISPLAYLISTITEM *item, void *next) {
-    item->next = next;
-}
-
-static void NuDisplayListSetID_CALL(NUDISPLAYLISTITEM *item) {
-    item->id = 3;
-}
-
-static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *list, u8 type, void *next) {
-    list->items->type = type;
-    NuDisplayListSetID_CALL(list->items);
-    NuDisplayListSetNext(list->items, next);
-    list->items = reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) + 0x10);
-    return reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) - 0x10);
-}
-
 struct PrimStreamHeader {
     u32 prim_type;
     u32 pad0;
@@ -76,8 +60,8 @@ extern "C" void NuPrim2DBegin(u32 prim_type, u32, NUMTL *mtl) {
     NUDISPLAYLIST *list;
     if (mtl->display_list != nullptr) {
         list = mtl->display_list;
-        list->dlist->clip_materials = 1;
-        list->dlist->mtl_used[list->dlist->current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
+        list->dlist->flags.clip_materials = 1;
+        list->dlist->mtl_used[list->dlist->flags.current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
     } else {
         list = NuDisplayListGet2dList();
         NuDisplayListLinkMtl(list, mtl);
@@ -109,8 +93,8 @@ extern "C" void NuPrim3DBegin(u32 prim_type, u32, NUMTL *mtl, NUMTX *world_mtx) 
     NUDISPLAYLIST *list;
     if (mtl->display_list != nullptr) {
         list = mtl->display_list;
-        list->dlist->clip_materials = 1;
-        list->dlist->mtl_used[list->dlist->current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
+        list->dlist->flags.clip_materials = 1;
+        list->dlist->mtl_used[list->dlist->flags.current_buffer][list->mtl_id / 8] |= 1 << (list->mtl_id % 8);
     } else {
         list = numtl_defaultmtl3d->display_list;
     }

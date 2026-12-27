@@ -37,7 +37,12 @@
 
 #include "legoapi/actions/character/simpletons.h"
 
+nuhspecial_s *hothtroopers = NULL;
+i16 trooper_boltid[2] = {0};
+i8 trooper_side[10] = {0};
+
 i32 droid_hack;
+i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 static i32 trooperteamcount;
 static f32 teamswitchtimer;
 
@@ -173,7 +178,7 @@ static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
 
     team->route_point = &team->path->pts[team->route_index];
     team->formation_mode = qrand() / 0x4000;
-    team->state_timer = static_cast<f32>(qrand()) * (4.0f / 65536.0f) + 1.0f;
+    team->state_timer = static_cast<f32>(qrand()) * (4.0f / 65535.0f) + 1.0f;
 
     const NUVEC &destination = team->path->pts[team->waypoint_index];
     const NUVEC &origin = team->path->pts[team->route_index];
@@ -193,10 +198,10 @@ static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
     for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
         trooper->stopped = 0;
         if (droid_hack != 0) {
-            trooper->state_flags = (trooper->state_flags & 0x8f) | 0x20;
+            trooper->slot = 2;
         } else {
             const i32 slot = qrand() / (0xffff / 3 + 1) + 1;
-            trooper->state_flags = (trooper->state_flags & 0xcf) | ((slot & 3) << 4);
+            trooper->slot = slot;
         }
         trooper->formation_index = static_cast<u8>(i);
     }
@@ -305,8 +310,8 @@ void InitMiniSnowTroopers(WORLDINFO_s *world, i32 team_count, i32 trooper_count,
             for (i32 i = 0; i < team->trooper_count; ++i) {
                 minisnowtrooper_s *current = &troopers[i];
                 const i32 random_state = qrand() / (0xffff / 3 + 1) + 1;
-                current->state_flags = (current->state_flags & 0xcf) | ((random_state & 3) << 4);
-                team->troopers[i].state_flags &= ~0xc;
+                current->slot = random_state;
+                team->troopers[i].step_frame = 0;
                 team->troopers[i].speed_divisor = 6;
                 troopers = team->troopers;
                 minisnowtrooper_s *trooper = &troopers[i];
@@ -444,8 +449,8 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
 
         i32 mode;
         if (droid_hack != 0) {
-            if ((teams[team_index].formation_state & 0xe0) == 0x20)
-                teams[team_index].formation_state = (teams[team_index].formation_state & 0xf) | 0x10;
+            if (teams[team_index].formation_mode == 2 || teams[team_index].formation_mode == 3)
+                teams[team_index].formation_mode = 1;
 
             if (player != NULL) {
                 GameObject_s *nearest = player;
@@ -456,7 +461,7 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
                     nearest = player2;
                 }
                 if (NuVecDist(teams[team_index].route_point, &nearest->apiobj.collision_position, NULL) < 40.0f) {
-                    teams[team_index].formation_state &= 0xf;
+                    teams[team_index].formation_mode = 0;
                     mode = 0;
                 } else {
                     mode = teams[team_index].formation_mode;
@@ -478,7 +483,7 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
                     if (i == selected && shoot_due != 0)
                         shot = TrooperShoot(world, &teams[team_index], trooper, &shot_angle, team_index);
 
-                    trooper->state_flags = (trooper->state_flags & ~0xc) | 4;
+                    trooper->step_frame = 1;
                     trooper->rotation = SeekRot(trooper->rotation, trooper->target_rotation, MiniTrooperTurnSpeed());
                     if (static_cast<i32>(trooper->rotation) - static_cast<i32>(trooper->target_rotation) <= 0x16c) {
                         if (shot != 0)
@@ -743,9 +748,22 @@ void DrawMiniSnowTroopers(WORLDINFO_s *world) {
             NUMTX *matrix = next[frame];
             const f32 cosine = NU_COS_LUT(draw_rotation);
             const f32 sine = NU_SIN_LUT(static_cast<u16>(draw_rotation));
-            NUMTX rotation = {cosine, 0.0f, -sine,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                              sine,   0.0f, cosine, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-            *matrix = rotation;
+            matrix->m00 = cosine;
+            matrix->m01 = 0.0f;
+            matrix->m02 = -sine;
+            matrix->m03 = 0.0f;
+            matrix->m10 = 0.0f;
+            matrix->m11 = 1.0f;
+            matrix->m12 = 0.0f;
+            matrix->m13 = 0.0f;
+            matrix->m20 = sine;
+            matrix->m21 = 0.0f;
+            matrix->m22 = cosine;
+            matrix->m23 = 0.0f;
+            matrix->m30 = 0.0f;
+            matrix->m31 = 0.0f;
+            matrix->m32 = 0.0f;
+            matrix->m33 = 1.0f;
 
             const u16 frame_phase = static_cast<u16>(trooper->step_frame << 14);
             const f32 step_time = 1.0f / static_cast<f32>(static_cast<i32>(trooper->speed_divisor));

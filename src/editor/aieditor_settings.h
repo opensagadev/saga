@@ -2,12 +2,6 @@
 
 #include "decomp.h"
 
-struct AIEditorScriptSelection {
-    u8 unknown_000[0x68];
-    u32 flags;
-    u8 unknown_06c[4];
-    f32 script_params[4];
-};
 struct numtl_s;
 
 struct aieditor_settings_s {
@@ -24,24 +18,24 @@ struct aieditor_settings_s {
         u8 path_display_flags;
         u8 path_flags;
         struct {
-            u8 unknown_060_bit0 : 1;
-            u8 draw_all_paths : 1;
-            u8 unknown_060_bit2 : 1;
-            u8 show_creatures_display : 1;
-            u8 snap_height_display : 1;
-            u8 unknown_060_bit5 : 1;
-            u8 stop_platforms : 1;
-            u8 solid_path_display : 1;
+            i8 unknown_060_bit0 : 1;
+            i8 draw_all_paths : 1;
+            i8 unknown_060_bit2 : 1;
+            i8 show_creatures_display : 1;
+            i8 snap_height_display : 1;
+            i8 unknown_060_bit5 : 1;
+            i8 stop_platforms : 1;
+            i8 solid_path_display : 1;
         };
     };
     union {
         u8 path_draw_flags;
         u8 path_flags2;
         struct {
-            u8 solid_antinode_display : 1;
-            u8 draw_wallsplines : 1;
-            u8 show_creatures_set : 1;
-            u8 unknown_061_bits3_7 : 5;
+            i8 solid_antinode_display : 1;
+            i8 draw_wallsplines : 1;
+            i8 show_creatures_set : 1;
+            i8 unknown_061_bits3_7 : 5;
         };
     };
     u8 unknown_062[2];
@@ -63,8 +57,6 @@ struct aieditor_settings_s {
 };
 
 DECOMP_ASSERT(sizeof(aieditor_settings_s) == 0x200, "aieditor settings size");
-DECOMP_ASSERT(offsetof(AIEditorScriptSelection, flags) == 0x68, "editor script selection flags offset");
-DECOMP_ASSERT(offsetof(AIEditorScriptSelection, script_params) == 0x70, "editor script selection params offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, current_script_name) == 0x30, "editor current script name offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, area_rotation) == 0x40, "editor area rotation offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, current_script_params) == 0x4c, "editor current script params offset");

@@ -254,13 +254,13 @@ i32 DecompressHuffmanTrees(DEFLATECONTEXT *ctx) {
 
     // The five-bit counts can describe 288 literal/length and 32 distance codes,
     // including reserved literal counts; a final repeat can extend another 137 entries.
-    u8 allCodeLengths[288 + 32 + 137];
+    u8 allCodeLengths[286 + 32 + 137];
 
     i32 i = 0;
     do {
         i32 symbol;
         if (ctx->num_bits_available < 0x10) {
-            PEEKBITS(ctx, 0x10);
+            FillBits(ctx);
         }
         u32 bits = ctx->bit_buffer;
         u32 lookupIndex = ctx->temp_code_length.fast_lookup[bits & 0x1ff];
@@ -322,15 +322,11 @@ i32 DecodeUncompressedBlock(DEFLATECONTEXT *ctx) {
 
     u8 bytes[sizeof(ctx->bit_buffer)];
     i32 count = 0;
-    i32 available_bits = ctx->num_bits_available;
-    u32 buffered_bits = ctx->bit_buffer;
-    while (available_bits > 0) {
-        bytes[count++] = buffered_bits;
-        buffered_bits >>= 8;
-        available_bits -= 8;
+    while (ctx->num_bits_available > 0) {
+        bytes[count++] = ctx->bit_buffer;
+        ctx->bit_buffer >>= 8;
+        ctx->num_bits_available -= 8;
     }
-    ctx->num_bits_available = available_bits;
-    ctx->bit_buffer = buffered_bits;
     while (count < 2) {
         bytes[count++] = ctx->read_buffer < ctx->read_buffer_end ? *ctx->read_buffer++ : 0;
     }

@@ -8,7 +8,7 @@ struct nupad_s;
 
 // Gamepad system (module legoapi/core/input, gamepads.cpp).
 
-extern "C" GAMEPAD_s GamePad[64];
+extern "C" GAMEPAD_s GamePad[];
 
 // Directional/button mask constants (original .data @0x667bf0-0x667c40).
 extern u32 GAMEPAD_LIFT;

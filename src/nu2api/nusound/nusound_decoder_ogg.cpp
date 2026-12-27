@@ -97,7 +97,7 @@ int NuSoundDecoderOGG::OGGReadCallbacksDecoder::Read(void *dest, unsigned int si
         cursor += take;
 
         this->decoder->locked_buffer->Unlock();
-        if (remaining == 0 || ((context.flags & 2) != 0 && !this->decoder->ogg_loop)) {
+        if (remaining == 0 || (context.end_of_stream && !this->decoder->ogg_loop)) {
             result = copied;
             break;
         }
@@ -156,7 +156,8 @@ u64 NuSoundDecoderOGG::Decode(NuSoundSource &source, NuSoundBuffer &buffer, bool
 
     buffer.Lock();
 
-    context.flags &= ~0x3u;
+    context.start_of_stream = 0;
+    context.end_of_stream = 0;
     context.size2 = 0;
 
     desc->GetNumChannels();
@@ -166,7 +167,7 @@ u64 NuSoundDecoderOGG::Decode(NuSoundSource &source, NuSoundBuffer &buffer, bool
     u32 buffer_bytes = (u32)buffer.GetBufferSize();
 
     if (this->decoded_bytes == 0) {
-        context.flags |= 1;
+        context.start_of_stream = 1;
     }
 
     i32 block_size = desc->GetBlockSize();
@@ -189,7 +190,7 @@ u64 NuSoundDecoderOGG::Decode(NuSoundSource &source, NuSoundBuffer &buffer, bool
 
     total = desc->GetDecodedLengthBytes();
     if (decoded_count == total) {
-        context.flags |= 2;
+        context.end_of_stream = 1;
         this->decoded_bytes = 0;
     }
 

@@ -24,6 +24,7 @@ struct NuLegacyInstanceLayout {
     };
     u8 pad_45[3];
     nuinstanim_s *animation;
+    u8 pad_4c[4];
 };
 struct NuSpecialLegacyLayout {
     u8 pad_00[0x40];
@@ -73,9 +74,12 @@ enum NUDISPLAYSPECIAL_FLAGS : u32 {
 struct NUDISPLAYSPECIAL {
     NUMTX instance_mtx; // 0x00
     NUMTX draw_mtx;     // 0x40
-    NUVEC4 bounds_min;  // 0x80
-    NUVEC4 bounds_max;  // 0x90
-    u8 pad_a0[0x10];
+    NUVEC bounds_min;   // 0x80
+    f32 bounds_min_w;
+    NUVEC bounds_max;   // 0x90
+    f32 bounds_max_w;
+    NUVEC center;       // 0xa0
+    f32 radius;
     NUCLIPOBJECT *clip_objects; // 0xb0
     char *name;                 // 0xb4
     u32 flags;                  // 0xb8, NUDISPLAYSPECIAL_FLAGS
@@ -85,7 +89,9 @@ struct NUDISPLAYSPECIAL {
         nuinstanim_s *instance_animation; // 0xc4, animated specials point at a matrix-first record
         NUMTX *draw_mtx_ptr;              // 0xc4, direct draw override used by scene rendering
     };
-    u8 pad_c8[8];
+    i16 wind_speed; // 0xc8
+    i16 wind_scale;
+    u8 pad_cc[4];
 };
 typedef NUDISPLAYSPECIAL NUDISPLAYSPECIAL_s;
 

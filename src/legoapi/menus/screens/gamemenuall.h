@@ -100,7 +100,7 @@ extern f32 memcard_message_delay;
 extern f32 memcard_result_delay;
 extern f32 memcard_savemessage_delay;
 extern f32 memcard_saveresult_delay;
-extern i16 (*memcard_hashfn)(void);
+extern i32 (*memcard_hashfn)(void);
 extern i32 ButtonScaleMode;
 extern i32 MENUSFX_MENUBACK;
 extern i32 MENUSFX_MENUMOVE;

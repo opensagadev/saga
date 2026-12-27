@@ -10,9 +10,9 @@ struct GizForceObjectInterface : MechObjectInterface {
     GIZFORCE_s &force;
     GAMEANIMOBJ_s *selected_object;
     GizForceObjectInterface(GIZFORCE_s &);
+    const char *GetTargetName() const override;
     void GetPos(VuVec &, i32) const override;
     f32 GetRadius() const override;
-    const char *GetTargetName() const override;
     void *GetTgtVoidPtr() override;
     i32 GetObjectType() const override {
         return 5;

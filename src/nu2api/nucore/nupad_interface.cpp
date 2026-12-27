@@ -22,6 +22,9 @@
 #include <math.h>
 #include <float.h>
 #include <GLES2/gl2.h>
+#if defined(__SSE__)
+#include <xmmintrin.h>
+#endif
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/numemory.h"
 #include "nu2api/numath/nufloat.h"
@@ -136,28 +139,7 @@ bool used_touch_IDs[10];
 i32 white = 0x32ffffff;
 i32 grey = 0x32646464;
 
-i32 NuInputDevicePS::GetIdentifierPS(u32) {
-    STUBBED();
-    return 0;
-}
-
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE
 
@@ -178,12 +160,6 @@ extern "C" {
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
-
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
@@ -211,12 +187,9 @@ extern i32 LevFlag[4];
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -250,14 +223,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -274,49 +241,13 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -577,219 +508,3 @@ extern "C" void NuPad_Interface_ResetAllTouches(void) {
 }
 
 }
-
-void NuTouchInputButton::Update(NuInputTouchData const *data) {
-    bool found = false;
-    u32 count = data->touch_count;
-    pressed = false;
-    for (u32 i = 0; i < count; ++i) {
-        bool active = data->touch_events[i].unknown_00;
-        bool released = data->touch_events[i].unknown_01;
-        bool started = data->touch_events[i].unknown_02;
-        float ty = data->touch_events[i].unknown_08;
-        float tx = data->touch_events[i].unknown_04;
-        u32 touch_id = data->touch_events[i].unknown_14;
-        if (!released && !started && !active)
-            continue;
-        float dy = ty - y;
-        float ry = height * 0.5f;
-        float rx = width * 0.5f;
-        float dx = tx - x;
-        if (!touch_captured) {
-            if (started) {
-                if (dx * dx / (rx * rx) + dy * dy / (ry * ry) <= 1.0f) {
-                    captured_touch_id = touch_id;
-                    touch_captured = true;
-                    pressed = true;
-                    found = true;
-                }
-            }
-        } else {
-            if (touch_id == captured_touch_id) {
-                pressed = true;
-                found = true;
-            }
-        }
-        if (released && captured_touch_id == touch_id)
-            touch_captured = false;
-    }
-    if (!found)
-        touch_captured = false;
-}
-
-void NuTouchInputStick::Update(NuInputTouchData const *data) {
-    stick_x = 0.0f;
-    stick_y = 0.0f;
-    u32 count = data->touch_count;
-    const NuInputTouch *touch_ptr = data->touch_events;
-    for (; count != 0; --count, ++touch_ptr) {
-        const NuInputTouch &touch = *touch_ptr;
-        u8 active = touch.unknown_00;
-        u8 started = touch.unknown_02;
-        float tx = touch.unknown_04;
-        float ty = touch.unknown_08;
-        u32 touch_id = touch.unknown_14;
-        if (!touch.unknown_01 && !started && !active)
-            continue;
-        float dx = tx - x;
-        float dy = ty - y;
-        float dx2 = dx * dx;
-        float dy2 = dy * dy;
-        float rx = width * 0.5f;
-        float ry = height * 0.5f;
-        if (!unknown_3c && started) {
-            if (dx2 / (rx * rx) + dy2 / (ry * ry) <= 1.0f) {
-                unknown_38 = touch_id;
-                unknown_3c = true;
-            }
-        }
-        if (touch.unknown_01 && unknown_38 == touch_id) {
-            unknown_3c = false;
-        } else if (unknown_3c && unknown_38 == touch_id) {
-            float distance = NuFsqrt(dy2 + dx2);
-            i32 angle = NuAtan2D(dx, dy);
-            float magnitude = distance / height;
-            float sx = NU_SIN_LUT(angle);
-            float sy = NU_COS_LUT(angle);
-            magnitude = MAX(0.0f, MIN(magnitude, 1.0f));
-            magnitude = (float)(magnitude * 1.4) * 3.0f;
-            sx *= magnitude;
-            sy *= magnitude;
-            stick_x = MAX(-1.0f, MIN(sx, 1.0f));
-            stick_y = MAX(-1.0f, MIN(sy, 1.0f));
-            return;
-        }
-    }
-    unknown_3c = false;
-}
-
-f32 GetAspectRatio() {
-    return static_cast<f32>(g_backingHeight) / static_cast<f32>(g_backingWidth);
-}
-
-i32 RndrUnfilledCircle(f32 x, f32 y, f32 radius, f32 border_width, f32 aspect, i32 colour, f32 progress, f32 z,
-                       numtl_s *material) {
-    NuPrim2DBegin(1, 7, material);
-
-    radius *= 0.5f;
-    const f32 inner_radius = radius - border_width * 0.5f;
-    const f32 outer_top = y - radius;
-    const f32 inner_top = y - inner_radius;
-
-    NuRndrPrimSetColour(colour);
-    NuRndrPrimUV(0.0f, 1.0f);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * x, static_cast<f32>(PS2_VREZ_H) * outer_top, z);
-
-    NuRndrPrimSetColour(colour);
-    NuRndrPrimUV(0.0f, 0.0f);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * x, static_cast<f32>(PS2_VREZ_H) * inner_top, z);
-
-    const f32 segments = progress * 360.0f;
-    // Retail CVTTSS2SI returns integer-indefinite for unordered/out-of-range
-    // inputs. The touch widgets actually pass packed colours as progress;
-    // off target the intrinsic keeps that no-segment result well defined.
-#if defined(__ANDROID__) && defined(__i386__)
-    const i32 segment_count = static_cast<i32>(segments);
-#elif defined(__SSE__)
-    const i32 segment_count = _mm_cvtt_ss2si(_mm_set_ss(segments));
-#else
-    const i32 segment_count =
-        segments >= -2147483648.0f && segments < 2147483648.0f ? static_cast<i32>(segments) : INT_MIN;
-#endif
-    if (segment_count >= 0) {
-        f32 angle = 0.0f;
-        for (i32 segment = 0; segment <= segment_count; ++segment, angle += 0.017455555f) {
-            const f32 sine = NuSinf(angle);
-            const f32 negative_cosine = -NuCosf(angle);
-            const f32 outer_x = radius * sine * aspect + x;
-            const f32 outer_y = radius * negative_cosine + y;
-            const f32 inner_x = inner_radius * sine * aspect + x;
-            const f32 inner_y = inner_radius * negative_cosine + y;
-
-            NuRndrPrimSetColour(colour);
-            NuRndrPrimUV(0.0f, 1.0f);
-            NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * outer_x, static_cast<f32>(PS2_VREZ_H) * outer_y, z);
-
-            NuRndrPrimSetColour(colour);
-            NuRndrPrimUV(0.0f, 0.0f);
-            NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * inner_x, static_cast<f32>(PS2_VREZ_H) * inner_y, z);
-        }
-    }
-
-    NuPrim2DEnd();
-    return 1;
-}
-
-void RndrArrow(float x, float y, float scale, i32 angle, i32 colour) {
-    NUVEC points[4] = {};
-    points[0].x = -1.0f;
-    points[0].y = -1.0f;
-    points[1].y = 1.0f;
-    points[2].y = -0.5f;
-    points[3].x = 1.0f;
-    points[3].y = -1.0f;
-    const f32 aspect = GetAspectRatio();
-    NuVecRotateZ(&points[0], &points[0], angle);
-    NuVecRotateZ(&points[1], &points[1], angle);
-    NuVecRotateZ(&points[2], &points[2], angle);
-    NuVecRotateZ(&points[3], &points[3], angle);
-    points[0].x *= scale;
-    points[0].y *= scale;
-    points[1].x *= scale;
-    points[1].y *= scale;
-    points[2].x *= scale;
-    points[2].y *= scale;
-    points[3].x *= scale;
-    points[3].y *= scale;
-    points[0].x *= aspect;
-    points[1].x *= aspect;
-    points[2].x *= aspect;
-    points[3].x *= aspect;
-    points[0].x += x;
-    points[0].y += y;
-    points[1].x += x;
-    points[1].y += y;
-    points[2].x += x;
-    points[2].y += y;
-    points[3].x += x;
-    points[3].y += y;
-    NuPrim2DBegin(1, 5, NULL);
-    NuRndrPrimSetColour(colour);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * points[0].x, static_cast<f32>(PS2_VREZ_H) * points[0].y, 0.0f);
-    NuRndrPrimSetColour(colour);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * points[1].x, static_cast<f32>(PS2_VREZ_H) * points[1].y, 0.0f);
-    NuRndrPrimSetColour(colour);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * points[2].x, static_cast<f32>(PS2_VREZ_H) * points[2].y, 0.0f);
-    NuRndrPrimSetColour(colour);
-    NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * points[3].x, static_cast<f32>(PS2_VREZ_H) * points[3].y, 0.0f);
-    NuPrim2DEnd();
-}
-
-void NuTouchInputStick::Render() {
-    const f32 progress = unknown_3c ? white : grey;
-    const f32 aspect = GetAspectRatio();
-    // This argument order is intentional: retail uses colour 128 and converts
-    // the selected packed colour to the circle helper's progress parameter.
-    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, progress, 0.0f, NULL);
-    RndrArrow(x, height * 0.3f + y, 0.0075f, 0, stick_y > 0.2f ? white : grey);
-    RndrArrow(x - width * 0.3f, y, 0.0075f, 0x4000, stick_x < -0.2f ? white : grey);
-    RndrArrow(x, y - height * 0.3f, 0.0075f, 0x8000, stick_y < -0.2f ? white : grey);
-    RndrArrow(width * 0.3f + x, y, 0.0075f, 0xc000, stick_x > 0.2f ? white : grey);
-}
-
-void NuTouchInputButton::Render() {
-    i32 colour = grey;
-    if (pressed)
-        colour = white;
-    const f32 aspect = GetAspectRatio();
-    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, static_cast<f32>(colour), 0.0f, NULL);
-    i32 angle = 0;
-    if (index == 0x80)
-        angle = 0x4000;
-    else if (index == 0x10)
-        angle = 0x8000;
-    else if (index == 0x20)
-        angle = 0xc000;
-    RndrArrow(x, y, 0.02f, angle, colour);
-}
-

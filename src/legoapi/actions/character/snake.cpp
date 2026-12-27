@@ -100,9 +100,9 @@ void UpdateSnakeBody(GameObject_s *object) {
         f32 absolute = __builtin_fabsf(vertical);
         f32 curved = SnakeMin(NuFsqrt(1.0f - vertical * vertical), absolute);
         f32 side = (absolute - 0.7071067690849304f) * 3.402820018375656e+38f;
-        side = MAX(MIN(side, 1.0f), 0.0f);
+        side = MAX(MIN(side, 1.0f), -1.0f);
         f32 sign = vertical * 3.402820018375656e+38f;
-        sign = sign < 1.0f ? MAX(sign, 0.0f) : 1.0f;
+        sign = sign < 1.0f ? MAX(sign, -1.0f) : 1.0f;
         f32 octant = side * sign;
         f32 t = curved * octant;
         f32 t2 = t * t;
@@ -198,8 +198,8 @@ void BlowUpSnakeBody(GameObject_s *object) {
 
 void SnakeBeenHit(GameObject_s *object) {
     if ((object != NULL) && (object->snake_body != NULL) && (object->snake_body->segment_count > 2)) {
-        ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - 1);
-        ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - 2);
+        for (i32 i = 1; i <= 2; ++i)
+            ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - i);
         object->snake_body->segment_count -= 2;
     }
 }

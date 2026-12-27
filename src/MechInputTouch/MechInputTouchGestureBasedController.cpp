@@ -130,9 +130,6 @@
 extern "C" i16 id_WATTO;
 bool isBucking;
 
-// Retail clears the four stick values with one unaligned vector store.
-typedef f32 StickValuesVec4 __attribute__((vector_size(16), aligned(4)));
-
 extern i32 LevFlag[4];
 
 extern "C" {
@@ -177,9 +174,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -199,7 +193,7 @@ void MechInputTouchGestureBasedController::Deactivate() {
     active = 0;
     MechSystems::Get()->gesture_tracking_system.UnregisterGestureTracker(*this);
     if (player != NULL) {
-        player->jump_input_flags &= ~0x20;
+        player->touch_action = 0;
     }
     buttons_were_pressed = 0;
     buttons_pressed = 0;
@@ -330,7 +324,7 @@ bool MechInputTouchGestureBasedController::OnRelease(GameObject_s &object, Touch
 }
 
 bool MechInputTouchGestureBasedController::OnDown(GameObject_s &object, TouchHolder &holder) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL) {
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL) {
         return false;
     }
     VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
@@ -342,7 +336,7 @@ bool MechInputTouchGestureBasedController::OnDown(GameObject_s &object, TouchHol
         }
         return true;
     }
-    if ((object.incoming_bolt != NULL || (object.field_0xe21 & 0x20) != 0) && holder.target_object.Get() != NULL &&
+    if ((object.incoming_bolt != NULL || object.field_0xe21_bit5) && holder.target_object.Get() != NULL &&
         holder.target_object->GetCharacterObject() == &object) {
         button_was_pressed[0] = 1;
         return true;
@@ -368,21 +362,19 @@ bool MechInputTouchGestureBasedController::OnDown(GameObject_s &object, TouchHol
 }
 
 bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHolder &holder) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL ||
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL ||
         (object.field_0xcc0 != NULL && object.field_0xcc0->id != id_YODA)) {
         return false;
     }
-    MechObjectInterface *target = holder.target_object.Get();
-    if (target == NULL || object.touch_task != NULL) {
+    if (holder.target_object.Get() == NULL || object.touch_task != NULL) {
         return false;
     }
-    VuVec position __attribute__((aligned(16)))(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
+    VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     if (holder.target_object->GetObjectType() == 12) {
         void *force_target = object.force_glow_object;
         if (force_target != NULL) {
             if (holder.target_object->GetPart() == force_target) {
-                target = holder.target_object.Get();
-                StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+                StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
                 holder.consumed = 1;
                 return true;
             }
@@ -391,15 +383,13 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
     const i32 type = holder.target_object->GetObjectType();
     if (type == 5) {
         holder.target_object->TargetedFlash();
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
         holder.consumed = 1;
         return true;
     }
     if (type == 6) {
         holder.target_object->TargetedFlash();
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskBuildIt(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskBuildIt(*this, holder.target_object.Get(), position), holder, true, true);
         holder.consumed = 1;
         return true;
     }
@@ -414,35 +404,26 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
         holder.consumed = 1;
         return true;
     }
-    if ((character->apiobj.character_data->player_config->flags_090 & 0x40) != 0 && character->field_0xcc0 == NULL &&
+    if ((character->apiobj.character_data->game_character->flags_090 & 0x40) != 0 && character->field_0xcc0 == NULL &&
         TouchHacks::CanTagVehicle(object, *character)) {
         StartNewTask(new MechTouchTaskTag(*this, *character), holder, true, true);
     } else if (VehicleArea == 0 && TouchHacks::CanTagTo(object, *character)) {
-        if (!(InCollectList_Index(character->id, NULL, 0) != -1 &&
-              ((WORLD != NULL && WORLD->area == HUB_ADATA) || TouchHacks::InParty(*character)))) {
+        if (InCollectList_Index(character->id, NULL, 0) == -1 ||
+            (WORLD->area != HUB_ADATA && !TouchHacks::InParty(*character))) {
             GameAudio_PlaySfx(0x32, &object.apiobj.collision_position, 0, 0);
-            if (object.pad_gamepad != NULL) {
-                NewRumble(object.pad_gamepad->pad, 0.5f, 0);
-            }
-            if (character->ai.script_process.base_script != NULL &&
-                AIScriptSetBaseScriptStateByName(&character->ai.script_process, const_cast<char *>("MapRunAway")) !=
-                    0) {
-                const f32 elapsed = FRAMETIME;
-                WORLDINFO_s *world = WORLD;
-                if (world != NULL && world->ai_sys != NULL) {
-                    AIScriptProcess(world->ai_sys, &character->apiobj, &character->ai, &character->ai.script_process,
-                                    elapsed);
-                }
+            NewRumble(object.pad_gamepad->pad, 0.5f, 0);
+            if (AIScriptSetBaseScriptStateByName(&character->ai.script_process, const_cast<char *>("MapRunAway")) !=
+                0) {
+                AIScriptProcess(WORLD->ai_sys, &character->apiobj, &character->ai, &character->ai.script_process,
+                                FRAMETIME);
             }
         } else {
             tag_button = MechSystems::Get()->NewTagButton(*character, holder);
         }
     } else if (character == object.force_glow_object) {
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
     } else if (character->apiobj.field_0x27c == -1 && static_cast<i32>(character->apiobj.field_0x1f4) >= 0) {
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskAttack(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskAttack(*this, holder.target_object.Get(), position), holder, true, true);
     } else if (character == &object) {
         StartNewTask(new MechTouchTaskBlock(*this), holder, false, true);
     } else if (dagobah_training != 0 && character->id == id_YODA && WORLD->area == DAGOBAH_ADATA) {
@@ -479,7 +460,7 @@ void MechInputTouchGestureBasedController::ProcessDragMovement(GameObject_s &obj
     if (field_90->target_object.Get() == NULL && isBucking) {
         moving = true;
     }
-    const bool dragged = down_drag.x * down_drag.x + down_drag.y * down_drag.y > 0.0025f;
+    const bool dragged = down_drag.x * down_drag.x + down_drag.y * down_drag.y > 0.05f * 0.05f;
     if (!dragged) {
         if (field_90->held_time > 0.2f || field_90->target_object.Get() == NULL) {
             if (object.character_context != -1 && (object.character_context != LEGOCONTEXT_JUMP || !isBucking)) {
@@ -597,47 +578,46 @@ bool MechInputTouchGestureBasedController::TriggerJumpTask(JumpTriggerPacket con
     GameObject_s *object = packet.player;
     GameObject_s *original_object = object;
     i32 context = object->character_context;
-    if (context == LEGOCONTEXT_JUMP) {
-        return false;
-    }
-    if (object->apiobj.field_0x27d == 0) {
-        if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
-            return false;
+    bool result = false;
+    if (context != LEGOCONTEXT_JUMP) {
+        if (object->apiobj.field_0x27d == 0) {
+            if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
+                return false;
+            }
+        } else if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
+            if (!TouchHacks::CanJump(*object))
+                return false;
+            object = packet.player;
+            context = object->character_context;
         }
-    } else if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
-        if (!TouchHacks::CanJump(*object))
-            return false;
-        object = packet.player;
-        context = object->character_context;
+        result = true;
+        if (context == -1 || context == LEGOCONTEXT_COMBO || context == LEGOCONTEXT_PUNCH ||
+            context == LEGOCONTEXT_BLOCK || context == LEGOCONTEXT_HOLD) {
+            if (object->apiobj.field_0x27d == 0) {
+                if (!ObjLandReady(object) && VehicleArea == 0)
+                    return true;
+                object = packet.player;
+            }
+            const i32 model_flags = object->apiobj.character_data->model_flags;
+            TouchHolder *holder;
+            MechTouchTask *task;
+            if ((model_flags & 0x40) != 0 || original_object->id == id_WATTO) {
+                holder = packet.touch_holder;
+                task = new MechTouchTaskAstroJetPack(*this);
+            } else {
+                if (try_ai_path && StartJumpUsingAIPath(packet, object->apiobj.facing_angle))
+                    return true;
+                holder = packet.touch_holder;
+                task = new MechTouchTaskJump(*this, packet, disable_autopilot, use_velocity);
+            }
+            StartNewTask(task, *holder, false, false);
+        }
     }
-    if (context != -1 && context != LEGOCONTEXT_COMBO && context != LEGOCONTEXT_PUNCH && context != LEGOCONTEXT_BLOCK &&
-        context != LEGOCONTEXT_HOLD) {
-        return true;
-    }
-    if (object->apiobj.field_0x27d == 0) {
-        if (!ObjLandReady(object) && VehicleArea == 0)
-            return true;
-        object = packet.player;
-    }
-
-    const i32 model_flags = object->apiobj.character_data->model_flags;
-    TouchHolder *holder;
-    MechTouchTask *task;
-    if ((model_flags & 0x40) != 0 || original_object->id == id_WATTO) {
-        holder = packet.touch_holder;
-        task = new MechTouchTaskAstroJetPack(*this);
-    } else {
-        if (try_ai_path && StartJumpUsingAIPath(packet, object->apiobj.facing_angle))
-            return true;
-        holder = packet.touch_holder;
-        task = new MechTouchTaskJump(*this, packet, disable_autopilot, use_velocity);
-    }
-    StartNewTask(task, *holder, false, false);
-    return true;
+    return result;
 }
 
 bool MechInputTouchGestureBasedController::OnSwipe(GameObject_s &object, TouchHolder &holder, i32 index) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL) {
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL) {
         return false;
     }
     if (ZipUp_FindNearest(WORLD, &object.apiobj.position, object.field_0x1008, NULL, NULL, &object, true) != NULL) {
@@ -669,11 +649,11 @@ bool MechInputTouchGestureBasedController::OnSwipe(GameObject_s &object, TouchHo
                     MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(2));
                 else
                     MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(1));
-                object.field_0xf04 |= 0x20;
+                object.touch_action = 1;
                 return false;
             }
             MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(0));
-            object.field_0xf04 |= 0x10;
+            object.touch_jump = 1;
             return false;
         }
     }
@@ -691,7 +671,7 @@ bool MechInputTouchGestureBasedController::OnSwipe(GameObject_s &object, TouchHo
     packet.velocity.z = VuVec_Zero.z;
     packet.velocity.w = VuVec_Zero.w;
     packet.end = holder.touch_position;
-    isBucking = (reinterpret_cast<u8 *>(object.apiobj.character_data->player_config)[0x96] & 2) != 0;
+    isBucking = (object.apiobj.character_data->game_character->flags_094[2] & 2) != 0;
     TriggerJumpTask(packet, true, false, true);
     return true;
 }
@@ -701,7 +681,7 @@ bool MechInputTouchGestureBasedController::OnDoubleClick(GameObject_s &object, T
         if (object.character_context == LEGOCONTEXT_JUMP || object.character_context == LEGOCONTEXT_BIGJUMP ||
             object.apiobj.field_0x27d == 0)
             return true;
-        if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL ||
+        if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL ||
             object.id == id_GRABCONTROL || object.character_context == 0x2b)
             return false;
 
@@ -714,7 +694,7 @@ bool MechInputTouchGestureBasedController::OnDoubleClick(GameObject_s &object, T
         if (target == NULL)
             return false;
 
-        VuVec target_position __attribute__((aligned(16)));
+        VuVec target_position;
         target->GetPos(target_position, -1);
         target_position.x -= object.apiobj.position.x;
         target_position.y -= object.apiobj.position.y;
@@ -747,7 +727,7 @@ bool MechInputTouchGestureBasedController::OnDoubleClick(GameObject_s &object, T
                     packet.velocity =
                         VuVec(object.apiobj.velocity.x, object.apiobj.velocity.y, object.apiobj.velocity.z, 1.0f);
                     Hint_SetComplete(0x629);
-                    object.field_0xf04 |= 0x10;
+                    object.touch_jump = 1;
                     TriggerJumpTask(packet, false, false, false);
                 }
                 return true;
@@ -822,28 +802,29 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpOverGap(GameObject_s *
             return;
         }
         if (object->character_context == LEGOCONTEXT_JUMP || object->character_context == LEGOCONTEXT_LAND_JUMP ||
-            (object->touch_task != NULL && !object->touch_task->IsGoToTask()) || (object->field_0xf04 & 0x40) != 0) {
+            (object->touch_task != NULL && !object->touch_task->IsGoToTask()) || object->stopped_at_edge) {
             return;
         }
         bool danger = TouchHacks::CheckForAboutToRunIntoKillTerrain(*object, 0.3f);
         if (!danger && !TouchHacks::CheckForAboutToRunOffAnEdge(*object, 0.3f)) {
             return;
         }
-        if ((object->apiobj.character_data->model_flags & 0x40) == 0 && object->id != id_WATTO &&
-            MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
-            !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
-            return;
+        if ((object->apiobj.character_data->model_flags & 0x40) == 0) {
+            if (object->id != id_WATTO && MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
+                !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
+                return;
+            }
         }
         f32 speed =
-            *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config) + 0x1c);
-        VuVec boosted_velocity __attribute__((aligned(16)))(object->apiobj.velocity.x, object->apiobj.velocity.y,
+            object->apiobj.character_data->game_character->run_speed;
+        VuVec boosted_velocity(object->apiobj.velocity.x, object->apiobj.velocity.y,
                                                             object->apiobj.velocity.z, 1.0f);
         f32 magnitude_sq = boosted_velocity.x * boosted_velocity.x + boosted_velocity.y * boosted_velocity.y +
                            boosted_velocity.z * boosted_velocity.z;
         if (magnitude_sq < speed * speed) {
             NuVecNorm(&boosted_velocity.xyz, &boosted_velocity.xyz);
             speed =
-                *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config) + 0x1c);
+                object->apiobj.character_data->game_character->run_speed;
             boosted_velocity.y *= speed;
             boosted_velocity.x *= speed;
             boosted_velocity.z *= speed;
@@ -897,7 +878,7 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpWhenStuck(GameObject_s
     if (!(GameShadow(player, &probe.xyz, 2.0f, -1) > player->apiobj.position.y + 0.1f)) {
         return;
     }
-    f32 speed = *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(player->apiobj.character_data->player_config) + 0x18);
+    f32 speed = player->apiobj.character_data->game_character->walk_speed;
     intended.x *= speed;
     intended.y *= speed;
     intended.z *= speed;
@@ -916,12 +897,6 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpWhenStuck(GameObject_s
     }
 }
 
-static inline void AssignMechPtr(NuMechPtr<MechTouchUIElement, 4> &dst, const NuMechPtr<MechTouchUIElement, 4> &src) {
-    if (&dst != &src) {
-        dst = src;
-    }
-}
-
 void MechInputTouchGestureBasedController::Update(NuInputTouchData const *data) {
     if (player != NULL && NewMode == 0 && NewLData == NULL && FadeSys.fade == 0.0f && Paused == 0 && CUTSTOPGAME == 0 &&
         !MenuDisable() && TouchHacks::TouchControlsActive && GetMenuID() == -1 && MiniCutCam != 2 &&
@@ -930,7 +905,10 @@ void MechInputTouchGestureBasedController::Update(NuInputTouchData const *data) 
     } else {
         Deactivate();
     }
-    *reinterpret_cast<StickValuesVec4 *>(stick_values) = StickValuesVec4{0.0f, 0.0f, 0.0f, 0.0f};
+    stick_values[0] = 0.0f;
+    stick_values[1] = 0.0f;
+    stick_values[2] = 0.0f;
+    stick_values[3] = 0.0f;
     if (!active || data == NULL) {
         return;
     }
@@ -983,7 +961,7 @@ void MechInputTouchGestureBasedController::Update(NuInputTouchData const *data) 
             }
         }
         if (tag_button.Get() != NULL && tag_button.Get()->on_click != NULL) {
-            AssignMechPtr(tag_button, NuMechPtr<MechTouchUIElement, 4>(static_cast<MechTouchUIElement *>(NULL)));
+            tag_button = NULL;
         }
     }
     UpdateButtons();
@@ -996,18 +974,15 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
 
     VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     f32 distance = 1000000000.0f;
-    MechTouchTask *task;
     VuVec delta;
     if (TouchHacks::CanUseTeleport(object) && Teleport_Find(&object, 0.05f * 0.05f, &delta) != NULL) {
         delta.x -= object.apiobj.position.x;
         delta.y -= object.apiobj.position.y;
         delta.z -= object.apiobj.position.z;
-        if (__builtin_fabsf(delta.y) < object.apiobj.scaled_height) {
+        if (fabsf(delta.y) < object.apiobj.scaled_height) {
             delta.y = 0.0f;
             if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.35f * 0.35f) {
-                task = new MechTouchTaskUseTeleport(*this, NULL, position);
-            start_task:
-                StartNewTask(task, holder, true, true);
+                StartNewTask(new MechTouchTaskUseTeleport(*this, NULL, position), holder, true, true);
                 return true;
             }
         }
@@ -1024,8 +999,8 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         if (machine != NULL) {
             f32 range = object.field_0x1008 + 0.2f;
             if (distance <= range * range) {
-                task = new MechTouchTaskHatMachine(*this, machine->GetMechObjectInterface(), position);
-                goto start_task;
+                StartNewTask(new MechTouchTaskHatMachine(*this, machine->GetMechObjectInterface(), position), holder, true, true);
+                return true;
             }
         }
     }
@@ -1036,19 +1011,19 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         if (lever != NULL) {
             f32 range = object.field_0x1008 + 0.2f;
             if (distance <= range * range) {
-                task = new MechTouchTaskPullLever(*this, lever->GetMechObjectInterface(), position);
-                goto start_task;
+                StartNewTask(new MechTouchTaskPullLever(*this, lever->GetMechObjectInterface(), position), holder, true, true);
+                return true;
             }
         }
     }
 
     distance = 1000000000.0f;
     GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &object.apiobj.position, &object, &distance, 0);
-    if (panel != NULL && GizPanel_CanUsePanel(&object, panel)) {
+    if (panel != NULL && GizPanel_CanUsePanel(&object, panel) == 1) {
         f32 range = object.field_0x1008 + 0.2f;
         if (distance <= range * range) {
-            task = new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position);
-            goto start_task;
+            StartNewTask(new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position), holder, true, true);
+            return true;
         }
     }
 
@@ -1065,12 +1040,12 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
 }
 
 bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHolder &holder) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL ||
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL ||
         object.id == id_GRABCONTROL || object.character_context == 0x2b) {
         return false;
     }
     holder.clicked = 1;
-    VuVec position __attribute__((aligned(16)))(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
+    VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     MechObjectInterface *target = holder.target_object.Get();
     if (target != NULL && (target->GetObjectType() == 5 || target->GetObjectType() == 6)) {
         i32 flags = 0x1f4f;
@@ -1087,16 +1062,13 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         return false;
     }
 
-    bool dispatch = object.id == id_TRAININGREMOTE;
-    if ((!dispatch) && object.character_context != LEGOCONTEXT_JUMP &&
-        object.character_context != LEGOCONTEXT_BIGJUMP) {
-        dispatch = object.apiobj.field_0x27d != 0 || VehicleArea != 0 ||
-                   (object.apiobj.character_data->model_flags & 0x2000) != 0 || object.field_0xe31 == 1;
-    }
-    if (!dispatch) {
-        if ((object.apiobj.character_data->model_flags & 0x8000) != 0 && (object.id != id_WATTO) &&
-            object.field_0xe31 != 1) {
-            object.field_0xf04 |= 0x10;
+    if (object.id != id_TRAININGREMOTE &&
+        (object.character_context == LEGOCONTEXT_JUMP || object.character_context == LEGOCONTEXT_BIGJUMP ||
+         (object.apiobj.field_0x27d == 0 && VehicleArea == 0 &&
+          (object.apiobj.character_data->model_flags & 0x2000) == 0 && object.field_0xe31 != 1))) {
+        if (object.apiobj.character_data != NULL && (object.apiobj.character_data->model_flags & 0x8000) != 0 &&
+            object.id != id_WATTO && object.field_0xe31 != 1) {
+            object.touch_jump = 1;
             return true;
         }
         if (target != NULL && (target->GetObjectType() == 4 || target->GetObjectType() == 2)) {
@@ -1106,11 +1078,11 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 return true;
             }
             ForceNextLungeTarget(target);
-            object.field_0xf04 |= 0x20;
+            object.touch_action = 1;
             return true;
         }
         ForceNextLungeTarget(NULL);
-        object.field_0xf04 |= 0x20;
+        object.touch_action = 1;
         return true;
     }
 
@@ -1138,10 +1110,6 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         button_was_pressed[0] = 1;
     target->TargetedFlash();
     switch (target->GetObjectType()) {
-        case 1:
-        case 5:
-            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
-            return true;
         case 2: {
             GameObject_s *character = target->GetCharacterObject();
             if (character == player) {
@@ -1164,25 +1132,27 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 }
                 return true;
             }
-            if (target->GetCharacterObject() == NULL) {
-                return false;
-            }
-            if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
+            if (target->GetCharacterObject() != NULL &&
+                static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
                 VuVec target_position;
                 target->GetPos(target_position, -1);
-                NUVEC direction = {player->apiobj.position.x - target_position.x, 0.0f,
-                                   player->apiobj.position.z - target_position.z};
-                NuVecNorm(&direction, &direction);
-                f32 scale = target->GetRadius() * 2.5f;
+                VuVec direction(player->apiobj.position.x - target_position.x, 0.0f,
+                                player->apiobj.position.z - target_position.z, 1.0f);
+                NuVecNorm(&direction.xyz, &direction.xyz);
+                const f32 scale = target->GetRadius() * 2.5f;
+                direction.x *= scale;
+                direction.y *= scale;
+                direction.z *= scale;
                 temporary_position.position =
-                    VuVec(target_position.x + direction.x * scale, target_position.y + direction.y * scale,
-                          target_position.z + direction.z * scale, 0.0f);
+                    VuVec(target_position.x + direction.x, target_position.y + direction.y,
+                          target_position.z + direction.z, 0.0f);
                 MechTouchTaskPlannedGoTo *task = new MechTouchTaskPlannedGoTo(*this, &temporary_position, NULL);
                 task->field_6fd = 1;
                 task->field_6fe = 1;
                 StartNewTask(task, holder, false, true);
                 return true;
             }
+            // ORIG_BUG: unlike the test above, this one does not check the character object for NULL.
             if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0)
                 return false;
             StartNewTask(new MechTouchTaskAttack(*this, target, position), holder, false, true);
@@ -1200,6 +1170,10 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
         case 7:
             StartNewTask(new MechTouchTaskPullLever(*this, target, position), holder, false, true);
+            return true;
+        case 1:
+        case 5:
+            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
             return true;
         case 8:
             StartNewTask(new MechTouchTaskUseTeleport(*this, target, position), holder, false, true);

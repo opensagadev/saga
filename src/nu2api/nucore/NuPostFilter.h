@@ -11,4 +11,5 @@ struct NuPostFilter : NuPostFilterGen {
     static u32 m_fullscreenVertexBuffer, m_fullscreenIndexBuffer, m_fullscreenVertexFormat;
     static u32 m_fullscreenGridVertexBuffer, m_fullscreenGridIndexBuffer;
     static i32 m_quadGridPrimCount;
+    static i32 m_quadGridVertCount;
 };

@@ -12,6 +12,7 @@
 
 #include <stdlib.h>
 
+i32 ps2_video_fmt;
 NUVEC tempvec;
 NUVEC4 tempvec4;
 

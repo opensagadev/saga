@@ -117,68 +117,12 @@
 #include "legoapi/items/fx/pulses.h"
 
 extern "C" {
-    SoundTable CurrentSFXTAB;
-    i32 CruiserD_LiftChase;
 }
 
 extern "C" i16 id_GAMORREANGUARD;
 
 extern "C" {
-    f32 sfx_wait;
 } // extern "C"
-
-void AddFootSteps(GameObject_s *object) {
-    ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    if (packet.blending != 0 || packet.animation_index == -1)
-        return;
-    CHARACTERMODEL_s *model = object->apiobj.character_model;
-    const i32 animation = packet.animation_index;
-    if (model->model_data_b[animation] == NULL)
-        return;
-    CHARACTERANIM_s *config = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
-    if ((config->flags & CHARACTER_ANIMATION_FLAG_FOOTSTEPS) == 0 || packet.previous_time == packet.current_time)
-        return;
-    const i32 advancing = (packet.flags & ANIMPACKET_FLAG_LOOPED) != 0 ? packet.previous_time > packet.current_time
-                                                                       : packet.current_time > packet.previous_time;
-    bool crossed = false;
-    if ((config->flags & 0x10000) == 0) {
-        if (!(packet.previous_time > packet.current_time)) {
-            if (!advancing)
-                return;
-            for (i32 i = 2; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
-                    crossed = true;
-            }
-        } else {
-            if (!advancing)
-                return;
-            for (i32 i = 2; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && (packet.current_time >= frame || frame > packet.previous_time))
-                    crossed = true;
-            }
-        }
-    } else {
-        if (!advancing)
-            return;
-        if (!(packet.previous_time > packet.current_time)) {
-            for (i32 i = 0; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
-                    crossed = true;
-            }
-        } else {
-            for (i32 i = 0; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (!(frame < 1.0f) && (packet.current_time >= frame || frame > packet.previous_time))
-                    crossed = true;
-            }
-        }
-    }
-    if (crossed)
-        PlayFootStepSfx(object);
-}
 
 static i32 GameAudio_CheckReverb_LSW();
 static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alternate);
@@ -273,7 +217,99 @@ GAMEAUDIO GameAudio_LSW = {
         "env_padLight_on",
         "Shop_BuyCheat",
     },
-    {},
+    {-1},
+};
+
+GAMEAUDIO GameAudio_Batman = {
+    NULL,
+    NULL,
+    {
+        "Jump",
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "FS_JWalkS",
+        "FS_JWalkM",
+        "FS_DWalkS",
+        "FS_DWalkM",
+        "FS_WaterWade",
+        "Girl_Grunt",
+        "Boy_Grunt",
+        "Girl_Hurt",
+        "Boy_Hurt",
+        "Explode1",
+        "exp_thermalDet",
+        "DroidDie01",
+        "Girl_Death",
+        "Boy_Death",
+        NULL,
+        NULL,
+        "SwChar",
+        "MenuNoEntry",
+        "SwChar",
+        "SwChar",
+        "ToggleChar",
+        "ToggleChar",
+        "MK-Loop",
+        "MK-Panel",
+        "PickupHeart",
+        "BlastHit",
+        "ricochet",
+        "SabDefBlas",
+        "StatusAward",
+        "TrueJedi_100pc",
+        "WipeScreen",
+        "NegC_MagnetCoil",
+        "MenuMove",
+        "MenuSelect",
+        "MenuBack",
+        "MenuNoEntry",
+        "Explode1",
+        "imp_punch",
+        "ui_DoubleScoreText",
+        "MenuSelect",
+        "MenuBack",
+        "fly_paddle_rotate_lp",
+        "fly_paddle_stuck",
+        "MK-Pickup",
+        "LegoForm",
+        "SaberOff",
+        "SaberOn",
+        "SaberSaber01",
+        "SaberMove01",
+        "SaberSmack01",
+        "BlasterHolster",
+        "BlasterDraw",
+        "GrapAttach",
+        "GrapDetach",
+        "FS_WaterOut",
+        "Block_Shove",
+        "Block_Push_Lp",
+        "Blaster",
+        "Punch",
+        "Honk",
+        "WhipSwish",
+        "WhipHit",
+        "WhipNowt",
+        "FallApart01",
+        "PowerUp_On",
+        "PowerUp_Loop",
+        "PowerUp_Off",
+        "env_padLight_on",
+        "Shop_BuyCheat",
+    },
+    {-1},
 };
 
 extern "C" i16 id_GAMORREANGUARD;
@@ -316,7 +352,6 @@ extern i16 id_GAMORREANGUARD;
 
 extern void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32);
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern i16 id_GAMORREANGUARD;
 
@@ -359,18 +394,12 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 struct AISYS_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -409,14 +438,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -432,12 +455,9 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -448,22 +468,6 @@ extern void (*drawslotinfofn)(f32, f32, i32, i32);
 extern void (*drawslotsfn)(MENU *, f32);
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -492,22 +496,6 @@ extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, m
 extern void (*FS_Callback)(char *, char *);
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -515,65 +503,24 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -583,9 +530,6 @@ extern char codechars[37];
 extern char usercode[6];
 extern i16 tSELECT, tBACK, tBUY, tPLAY, tSELECTING;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -616,22 +560,6 @@ extern void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -643,7 +571,6 @@ extern void (*checkantinodefns[3])(APIOBJECT *, AIANTINODE *, NUVEC *, f32);
 }
 
 extern "C" {
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 // Callback storage is declared in reverse linked-BSS order because the
@@ -675,7 +602,7 @@ static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alter
         if (world->current_level != DAGOBAHA_LDATA || object->apiobj.field_0x281 != 0x14) {
             if (world->current_level != DAGOBAHD_LDATA) {
                 if (world->current_level != DAGOBAHE_LDATA ||
-                    (GameCam->sock_position.location.sock != 4 && GameCam->sock_position.location.sock != 1)) {
+                    (GameCam->sock_position.location.sock != 1 && GameCam->sock_position.location.sock != 4)) {
                     return GetSfxId("fs_swamp");
                 }
             }
@@ -683,7 +610,7 @@ static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alter
     }
 
     if (world->current_level == JABBASPALACEA_LDATA &&
-        (object->apiobj.field_0x281 == 9 || object->apiobj.field_0x281 == 0x18)) {
+        (object->apiobj.field_0x281 == 0x18 || object->apiobj.field_0x281 == 9)) {
         return GetSfxId("fs_ice");
     }
 
@@ -1086,9 +1013,9 @@ void SetLevelSfxBits(WORLDINFO *world) {
 
     for (i32 character_id = 0; character_id < apicharsys->character_count; ++character_id) {
         i16 model_id = apicharsys->playermodelids[character_id];
-        if (model_id != -1 && (apicharsys->models[model_id].flags & 1) != 0) {
+        if (model_id != -1 && apicharsys->models[model_id].used_in_area) {
             CHARACTERDATA *character = &CDataList[character_id];
-            GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
+            GAMECHARACTERDATA *game_character = character->game_character;
 
             {
                 const i16 configured_sfx = game_character->sfx_die;

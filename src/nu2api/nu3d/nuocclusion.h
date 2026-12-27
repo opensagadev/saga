@@ -11,7 +11,7 @@ extern "C" {
     void NuOcclusionManagerBeginFrame(void);
     void NuOcclusionManagerEndFrame(void);
     bool NuOcclusionManagerIsEnabled(void);
-    bool NuOcclusionManagerIsInitialised(void);
+    i32 NuOcclusionManagerIsInitialised(void);
     void NuOcclusionManagerOnCameraSet(void);
     void NuOcclusionManagerRenderZPass(void);
     void NuOcclusionManagerSetEnabled(i32 enabled);

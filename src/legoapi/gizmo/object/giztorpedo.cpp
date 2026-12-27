@@ -19,6 +19,7 @@
 #include "nu2api/numath/nutrig.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 enum GIZTORP_LEVEL_OBJECT {
     GIZTORP_LEVEL_OBJECT_GLOW = 0x121,
@@ -31,9 +32,10 @@ i32 giztorpmachine_gizmotype_id;
 i32 PartDraw_Torp(PART_s *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw != 0 && WORLD->lev_objs[0x7b].active != 0) {
-        NUMTX_ALIGNED16 matrix = part->transform;
-        NuMtxPreScaleU(&matrix, 0.1f * WORLD->giz_torp_machine_sys->scale);
-        NuSpecialDrawAt(&WORLD->lev_objs[0x7b].special, &matrix);
+        NUMTXVU0 matrix;
+        matrix.mtx = part->transform;
+        NuMtxPreScaleU(&matrix.mtx, 4.0f * WORLD->giz_torp_machine_sys->scale);
+        NuSpecialDrawAt(&WORLD->lev_objs[0x7b].special, &matrix.mtx);
     }
     return draw;
 }
@@ -160,31 +162,31 @@ static void *GizTorps_ReserveBufferSpace(void *world_ptr) {
 
 static void GizTorp_Draw(void *world_ptr, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (world == NULL || (world->giz_torp_machine_sys == NULL) || (world->giz_torp_machine_sys->count == 0) ||
+    GIZTORPMACHINESYS *system;
+    if (world == NULL || (system = world->giz_torp_machine_sys) == NULL || system->count == 0 ||
         world->lev_objs[GIZTORP_LEVEL_OBJECT_PRIMARY].active == 0 ||
         world->lev_objs[GIZTORP_LEVEL_OBJECT_ALTERNATE].active == 0) {
         return;
     }
 
-    GIZTORPMACHINESYS *system = world->giz_torp_machine_sys;
     EnableShadowMapRendering(0);
     for (i32 index = 0; index < system->count; ++index) {
         GIZTORPMACHINE &machine = system->machines[index];
-        if ((machine.flags & GIZTORPMACHINE_FLAG_VISIBLE) != 0 || editor_active != 0) {
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetRotationY(&matrix, machine.y_rotation);
-            NuMtxTranslate(&matrix, &machine.position);
-            NuMtxPreScaleU(&matrix, system->scale);
+        if (machine.visible || editor_active != 0) {
+            NUMTXVU0 matrix;
+            NuMtxSetRotationY(&matrix.mtx, machine.y_rotation);
+            NuMtxTranslate(&matrix.mtx, &machine.position);
+            NuMtxPreScaleU(&matrix.mtx, system->scale);
 
-            if ((machine.flags & GIZTORPMACHINE_FLAG_ALTERNATE_MODEL) != 0) {
+            if (machine.alternate_model) {
                 if (world->lev_objs[GIZTORP_LEVEL_OBJECT_ALTERNATE].active != 0) {
-                    NuSpecialDrawAt(&world->lev_objs[GIZTORP_LEVEL_OBJECT_ALTERNATE].special, &matrix);
+                    NuSpecialDrawAt(&world->lev_objs[GIZTORP_LEVEL_OBJECT_ALTERNATE].special, &matrix.mtx);
                 }
             } else if (world->lev_objs[GIZTORP_LEVEL_OBJECT_PRIMARY].active != 0) {
-                NuSpecialDrawAt(&world->lev_objs[GIZTORP_LEVEL_OBJECT_PRIMARY].special, &matrix);
+                NuSpecialDrawAt(&world->lev_objs[GIZTORP_LEVEL_OBJECT_PRIMARY].special, &matrix.mtx);
             }
 
-            if ((machine.flags & GIZTORPMACHINE_FLAG_ACTIVE) != 0 && machine.activation_time > 0.0f) {
+            if (machine.active && machine.activation_time > 0.0f) {
                 const f32 activation_phase = machine.activation_time * 2.0f;
                 if (activation_phase >= 0.3f) {
                     const i32 opening_angle =
@@ -227,8 +229,7 @@ GIZTORPMACHINE *GizTorpMachine_FindNearest(WORLDINFO_s *world, NUVEC *position, 
     f32 nearest_distance = 1000000000.0f;
     for (i32 index = 0; index < world->giz_torp_machine_sys->count; ++index) {
         GIZTORPMACHINE *machine = &world->giz_torp_machine_sys->machines[index];
-        if ((machine->flags & (GIZTORPMACHINE_FLAG_ACTIVE | GIZTORPMACHINE_FLAG_VISIBLE)) !=
-            (GIZTORPMACHINE_FLAG_ACTIVE | GIZTORPMACHINE_FLAG_VISIBLE)) {
+        if (!machine->active || !machine->visible) {
             continue;
         }
         const f32 distance = NuVecDistSqr(position, &machine->position, NULL);

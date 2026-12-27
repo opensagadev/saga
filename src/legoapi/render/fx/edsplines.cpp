@@ -112,9 +112,6 @@
 #include <ctype.h>
 #include <limits.h>
 
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
-
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
@@ -131,12 +128,9 @@ struct nuhspecial_s;
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -170,14 +164,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -194,27 +182,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -230,24 +202,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -298,27 +252,9 @@ static i32 numSplinesLoaded;
 char *EDSPLINE_FILECHECK = const_cast<char *>("EDSPLINE v. ");
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 void GameAntiNodeData_Init(GAMEANTINODEDATA_s *data, nuhspecial_s *special) {
     if (data != NULL) {
@@ -357,15 +293,15 @@ void GameAntiNodeData_Read(GAMEANTINODEDATA_s *data) {
     data->max_y = EdFileReadFloat();
     data->extent_x = EdFileReadFloat();
     data->extent_z = EdFileReadFloat();
-    data->flags = EdFileReadShort();
+    data->yrot = EdFileReadShort();
     data->use_largest_extent = static_cast<u8>(EdFileReadChar());
     data->mode = static_cast<u8>(EdFileReadChar());
 }
 
 i32 LoadEditorSplines(char *path, VARIPTR *buf, VARIPTR *buf_end) {
-    NUGSPLINE *store = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
-    splineStore = store;
+    splineStore = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
     buf->addr = (buf->addr + 3) & ~static_cast<usize>(3);
+    NUGSPLINE *store = reinterpret_cast<NUGSPLINE *>(buf->void_ptr);
 
     EdFileSetMedia(1);
     if (EdFileOpen(path, NUFILE_READ) == 0) {
@@ -456,12 +392,13 @@ void edSpline_SplineList(nugscn_s *) {
 }
 
 i32 edSpline_FindAllBeg(NUGSCN *scene, char *prefix, NUGSPLINE **results, i32 capacity) {
+    i32 i;
     i32 count = 0;
     if (capacity <= 0)
         return 0;
     if (splineStore != NULL) {
         NUGSPLINE *spline = splineStore;
-        for (i32 i = 0; i < numSplinesLoaded; ++spline, ++i) {
+        for (i = 0; i < numSplinesLoaded; ++spline, ++i) {
             if (NuStrNICmp(prefix, spline->name, -1) == 0) {
                 results[count++] = spline;
                 if (count >= capacity)
@@ -471,7 +408,7 @@ i32 edSpline_FindAllBeg(NUGSCN *scene, char *prefix, NUGSPLINE **results, i32 ca
     }
     if (scene != NULL) {
         NUGSPLINE *spline = scene->splines;
-        for (i32 i = 0; i < scene->numsplines; ++spline, ++i) {
+        for (i = 0; i < scene->numsplines; ++spline, ++i) {
             if (NuStrNICmp(prefix, spline->name, -1) == 0) {
                 results[count++] = spline;
                 if (count >= capacity)
@@ -483,12 +420,13 @@ i32 edSpline_FindAllBeg(NUGSCN *scene, char *prefix, NUGSPLINE **results, i32 ca
 }
 
 i32 edSpline_FindAllSub(NUGSCN *scene, char *name, NUGSPLINE **results, i32 capacity) {
+    i32 i;
     i32 count = 0;
     if (capacity <= 0)
         return 0;
     if (splineStore != NULL) {
         NUGSPLINE *spline = splineStore;
-        for (i32 i = 0; i < numSplinesLoaded; ++spline, ++i) {
+        for (i = 0; i < numSplinesLoaded; ++spline, ++i) {
             if (NuStrIStr(spline->name, name) != NULL) {
                 results[count++] = spline;
                 if (count >= capacity)
@@ -498,7 +436,7 @@ i32 edSpline_FindAllSub(NUGSCN *scene, char *name, NUGSPLINE **results, i32 capa
     }
     if (scene != NULL) {
         NUGSPLINE *spline = scene->splines;
-        for (i32 i = 0; i < scene->numsplines; ++spline, ++i) {
+        for (i = 0; i < scene->numsplines; ++spline, ++i) {
             if (NuStrIStr(spline->name, name) != NULL) {
                 results[count++] = spline;
                 if (count >= capacity)

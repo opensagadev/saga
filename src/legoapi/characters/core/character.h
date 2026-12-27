@@ -34,7 +34,7 @@ extern "C" i16 id_MACEWINDU;
 extern "C" i16 id_C3PO;
 extern "C" i16 id_TC14;
 extern "C" i16 id_LUKESKYWALKERDAGOBAH;
-i32 RedirectAnim(char *path, ANIMREDIRECT *redirects, ANIMLIST_s *animation_list, char *directory);
+i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation, char *path);
 struct BLADE_s {
     i16 model;
     i16 glow_model;
@@ -68,16 +68,13 @@ typedef void *CHARACTERHGOBJFN(i32 character_type);
 typedef void CHARACTERRENDERFN(struct nuvec_s *position, i16 angle, i32 character_type, i32 flags,
                                struct EDCREATURE_s *creature);
 typedef f32 CHARACTERGOALSPEEDFN(struct APIOBJECT_s *object);
-typedef i32 CHARACTERTYPEIDFN(char *name);
+typedef u8 CHARACTERTYPEIDFN(char *name);
 typedef f32 CHARACTERDISTANCEFN(i32 character_type);
 
-struct CHARACTERANIM_s {
+struct ANIMLIST_s {
     char *name;
     u32 flags;
-    union {
-        i16 animation_id;
-        i16 action_id;
-    };
+    i16 animation_id;
     u8 field_0x0a;
     u8 priority;
     i8 minimum_repetitions;
@@ -108,11 +105,11 @@ struct CHARACTERANIM_s {
     u8 field_0x4b;
 };
 
-DECOMP_ASSERT(sizeof(CHARACTERANIM_s) == 0x4c, "CHARACTERANIM_s size");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, blend_in_time) == 0x10, "CHARACTERANIM_s blend-in offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, playback_rate) == 0x18, "CHARACTERANIM_s playback-rate offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, root_translation) == 0x3c, "CHARACTERANIM_s root translation offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, misc_flags) == 0x48, "CHARACTERANIM_s misc-flags offset");
+DECOMP_ASSERT(sizeof(ANIMLIST_s) == 0x4c, "ANIMLIST_s size");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, blend_in_time) == 0x10, "ANIMLIST_s blend-in offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, playback_rate) == 0x18, "ANIMLIST_s playback-rate offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, root_translation) == 0x3c, "ANIMLIST_s root translation offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, misc_flags) == 0x48, "ANIMLIST_s misc-flags offset");
 
 enum CHARACTER_ANIMATION_CONFIG_FLAGS : u32 {
     CHARACTER_ANIMATION_FLAG_CYCLING = 0x00000002,
@@ -147,63 +144,24 @@ enum GAMECHARACTER_FLAGS_090 : u32 {
 struct GAMECHARACTERDATA_s {
     MAKELAYERLISTFN make_layer_list; // 0x00
     GAMECHARACTERLAYER_s *layers;    // 0x04
-    union {
-        u32 field_0x08;
-        i8 *layer_lookup;
-    };
+    i8 *layer_lookup;
     f32 field_0x0c;
     f32 field_0x10;
-    union {
-        f32 field_0x14;
-        f32 tiptoe_speed;
-    };
-    union {
-        f32 field_0x18;
-        f32 walk_speed;
-    };
-    union {
-        f32 movement_speed;
-        f32 run_speed; // 0x1c, ordinary directional top speed
-    };
-    union {
-        f32 field_0x20;
-        f32 backwards_speed_multiplier;
-    };
-    union {
-        f32 field_0x24;
-        f32 gravity;
-    };
+    f32 tiptoe_speed; // 0x14
+    f32 walk_speed; // 0x18
+    f32 run_speed; // 0x1c
+    f32 backwards_speed_multiplier; // 0x20
+    f32 gravity; // 0x24
     f32 field_0x28;
-    union {
-        f32 field_0x2c;
-        f32 jump_speed;
-    };
-    union {
-        f32 field_0x30;
-        f32 jump_duration;
-    };
-    union {
-        f32 field_0x34;
-        f32 jump_height;
-    };
-    union {
-        f32 field_0x38;
-        f32 second_jump_speed;
-    };
-    union {
-        f32 field_0x3c;
-        f32 second_jump_duration;
-    };
-    union {
-        f32 field_0x40;
-        f32 second_jump_height;
-    };
-    union {
-        f32 field_0x44;
-        f32 velocity_seek_rate;
-    };
+    f32 jump_speed; // 0x2c
+    f32 jump_duration; // 0x30
+    f32 jump_height; // 0x34
+    f32 second_jump_speed; // 0x38
+    f32 second_jump_duration; // 0x3c
+    f32 second_jump_height; // 0x40
+    f32 velocity_seek_rate; // 0x44
     f32 field_0x48;
-    f32 field_0x4c;
+    f32 collision_origin_radius;
     f32 field_0x50;
     f32 field_0x54;
     f32 field_0x58;
@@ -213,16 +171,13 @@ struct GAMECHARACTERDATA_s {
     f32 heardistance;  // 0x68
     f32 maxviewheight; // 0x6c
     f32 minviewheight; // 0x70
-    union {
-        f32 field_0x74;
-        f32 turn_rate;
-    };
+    f32 turn_rate; // 0x74
     f32 field_0x78;
     f32 field_0x7c;
     f32 field_0x80;
     f32 field_0x84;
     f32 field_0x88;
-    f32 field_0x8c;
+    f32 shadow_radius;
     u32 flags_090;
     union {
         u32 field_0x94;
@@ -285,22 +240,10 @@ struct GAMECHARACTERDATA_s {
     u32 ride_layers_off;    // 0xb0
     f32 field_0xb4;
     f32 field_0xb8;
-    union {
-        f32 field_0xbc;
-        f32 ai_update_distance_0;
-    };
-    union {
-        f32 field_0xc0;
-        f32 ai_update_distance_1;
-    };
-    union {
-        u32 field_0xc4;
-        f32 ai_update_distance_2;
-    };
-    union {
-        u32 field_0xc8;
-        f32 ai_update_distance_3;
-    };
+    f32 ai_update_distance_0;
+    f32 ai_update_distance_1;
+    f32 ai_update_distance_2;
+    f32 ai_update_distance_3;
     union {
         u32 field_0xcc;
         struct {
@@ -346,16 +289,8 @@ struct GAMECHARACTERDATA_s {
             i16 sfx_sabre;
         };
     };
-    union {
-        u32 field_0xec;
-        struct {
-            i16 weapon_model;
-            union {
-                i16 field_0xee;
-                u16 score;
-            };
-        };
-    };
+    i16 weapon_model; // 0xec
+    i16 coin_value;   // 0xee
     union {
         u32 field_0xf0;
         struct {
@@ -365,7 +300,7 @@ struct GAMECHARACTERDATA_s {
     };
     u8 hitpoints; // 0xf4
     u8 field_0xf5;
-    u8 field_0xf6;
+    u8 blob_shadow_alpha;
     u8 field_0xf7;
     union {
         u32 field_0xf8;
@@ -414,11 +349,8 @@ struct GAMECHARACTERDATA_s {
             i8 hair_layer;
         };
     };
-    union {
-        u8 field275_0x116;
-        u8 uses_weapon_action;
-    };
-    u8 field_0x117;
+    u8 uses_weapon_action;
+    u8 variant;
     union {
         u32 field_0x118;
         struct {
@@ -469,7 +401,7 @@ enum GAMECHARACTER_FLAGS : u32 {
 
 DECOMP_ASSERT(sizeof(GAMECHARACTERDATA) == 0x120, "GAMECHARACTERDATA size");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_model) == 0xec, "GAMECHARACTERDATA weapon model offset");
-DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, score) == 0xee, "GAMECHARACTERDATA score offset");
+DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, coin_value) == 0xee, "GAMECHARACTERDATA coin value offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_joints) == 0xf8, "GAMECHARACTERDATA weapon joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, streak_joints) == 0x100, "GAMECHARACTERDATA streak joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, tiptoe_speed) == 0x14, "GAMECHARACTERDATA tiptoe speed offset");
@@ -489,118 +421,33 @@ DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_mask_dead) == 0xac, "GAMECHARACT
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, hitpoints) == 0xf4, "GAMECHARACTERDATA hitpoints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_count) == 0x11f, "GAMECHARACTERDATA layer-count offset");
 
-struct PLAYERCHARACTERCONFIG_s {
-    u8 unknown_00[0x30];
-    f32 reset_scale;
-    u8 unknown_34[0x4c - 0x34];
-    f32 collision_origin_radius; // 0x4c; animated collision-origin sphere radius
-    u8 unknown_50[0x8c - 0x50];
-    f32 shadow_radius; // 0x8c; values below 99 override the character radius
-    u32 flags_090;     // 0x90; bit 0x400 suppresses the offscreen Force glow
-    u32 flags_094;
-    u8 unknown_98[0xf0 - 0x98];
-    u16 shadow_joint_mask; // 0xf0
-    u8 unknown_f2[0xf6 - 0xf2];
-    u8 blob_shadow_alpha; // 0xf6; 0xff selects the current level's alpha
-    u8 unknown_f7;
-    i8 weapon_joints[4];       // 0xf8
-    i8 weapon_shoot_joints[4]; // 0xfc
-    u8 unknown_100[8];
-    i8 hand_joints[2];  // 0x108; Force-lightning origins
-    i8 grapple_joint_a; // 0x10a; primary hand/rope attachment joint
-    i8 grapple_joint_b; // 0x10b; optional secondary hand/rope attachment joint
-    u8 unknown_10c;
-    i8 collision_origin_joint; // 0x10d; alternate animated collision-origin joint
-    u8 unknown_10e;
-    i8 model_origin_joint; // 0x10f; primary animated model-origin joint
-    u8 unknown_110;
-    i8 helmet_locator; // 0x111
-    union {
-        u8 unknown_112[0x117 - 0x112];
-        struct {
-            i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
-            u8 unknown_113[4];
-        };
-    };
-    u8 variant;
-};
-
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, shadow_radius) == 0x8c, "PLAYERCHARACTERCONFIG shadow-radius offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, weapon_joints) == 0xf8, "PLAYERCHARACTERCONFIG weapon joints offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, weapon_shoot_joints) == 0xfc,
-              "PLAYERCHARACTERCONFIG shooting joints offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, hand_joints) == 0x108, "PLAYERCHARACTERCONFIG hand joints offset");
-DECOMP_ASSERT(sizeof(PLAYERCHARACTERCONFIG_s) == 0x118, "PLAYERCHARACTERCONFIG size");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, collision_origin_radius) == 0x4c,
-              "PLAYERCHARACTERCONFIG collision-origin radius offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, batarang_joint) == 0x112,
-              "PLAYERCHARACTERCONFIG batarang joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, shadow_joint_mask) == 0xf0,
-              "PLAYERCHARACTERCONFIG shadow-joint-mask offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, blob_shadow_alpha) == 0xf6,
-              "PLAYERCHARACTERCONFIG blob-shadow-alpha offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, grapple_joint_a) == 0x10a,
-              "PLAYERCHARACTERCONFIG grapple joint A offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, grapple_joint_b) == 0x10b,
-              "PLAYERCHARACTERCONFIG grapple joint B offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, collision_origin_joint) == 0x10d,
-              "PLAYERCHARACTERCONFIG collision-origin joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, model_origin_joint) == 0x10f,
-              "PLAYERCHARACTERCONFIG model-origin joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, helmet_locator) == 0x111,
-              "PLAYERCHARACTERCONFIG helmet locator offset");
-
-struct characterdata_s { /* PlaceHolder Structure */
-    union {
-        i32 field0_0x0;
-        i32 name_id;
-    };
+struct CHARACTERDATA_s {
+    i32 name_id;
     u32 model_flags;
     char *dir;
     char *file;
-    CHARACTERANIM_s *animations;
+    ANIMLIST_s *animations;
     undefined2 field5_0x14;
     undefined field6_0x16;
     undefined field7_0x17;
     CHARACTERUPDATEFN move_fn;
     CHARACTERUPDATEFN animate_fn;
     CHARACTERUPDATEFN draw_fn; // 0x20
-    union {
-        void *field11_0x24;
-        PLAYERCHARACTERCONFIG_s *player_config;
-        GAMECHARACTERDATA_s *game_character;
-    };
-    union {
-        undefined4 field12_0x28;
-        struct CHARACTER_EFFECT_s *effects;
-    };
+    GAMECHARACTERDATA_s *game_character; // 0x24
+    struct CHARACTER_EFFECT_s *effects;
     f32 field13_0x2c;
-    union {
-        f32 field14_0x30;
-        f32 collision_radius;
-    };
-    union {
-        f32 field15_0x34;
-        f32 bounds_min_y;
-    };
-    union {
-        f32 field16_0x38;
-        f32 bounds_max_y;
-    };
-    union {
-        f32 field17_0x3c;
-        f32 model_scale;
-    };
-    byte flags;
+    f32 collision_radius; // 0x30
+    f32 bounds_min_y; // 0x34
+    f32 bounds_max_y; // 0x38
+    f32 model_scale; // 0x3c
+    u8 has_scene_element : 1; // 0x40
+    u8 : 7;
     undefined field19_0x41;
     i16 field20_0x42;
-    union {
-        u32 field21_0x44;
-        u32 ai_path_capabilities;
-    };
+    u32 ai_path_capabilities;
     undefined4 field22_0x48;
 };
-typedef struct characterdata_s CHARACTERDATA;
+typedef struct CHARACTERDATA_s CHARACTERDATA;
 
 DECOMP_ASSERT(sizeof(CHARACTERDATA) == 0x4c, "CHARACTERDATA size");
 DECOMP_ASSERT(offsetof(CHARACTERDATA, model_flags) == 0x04, "CHARACTERDATA model-flags offset");
@@ -645,7 +492,7 @@ extern "C" {
     void InitFn_GlobalCharacterHGobj(CHARACTERHGOBJFN *function);
     void InitFn_GlobalCharacterName(GLOBALCHARACTERNAMEFN *function);
     void InitFn_GlobalCharacterRender(CHARACTERRENDERFN *function);
-    void InitFn_GlobalCharacterTypeID(CHARACTERTYPEIDFN *function);
+    void InitFn_GlobalCharacterTypeID(i32 (*function)(char *name));
     void InitFn_GlobalGetMaxViewHeight(CHARACTERDISTANCEFN *function);
     void InitFn_GlobalGetMinViewHeight(CHARACTERDISTANCEFN *function);
     void InitFn_LevelCharacterGlobalID(CHARACTERGLOBALIDFN *function);

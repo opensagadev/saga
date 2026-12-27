@@ -48,9 +48,9 @@ void NuDeviceSpecs::DetermineDeviceSpecs() {
 
     this->specs = 3;
 
-    bool bVar5 = false;
+    bool adreno_320 = false;
     if (NuStrIStr(renderer, "Adreno") != NULL) {
-        bVar5 = NuStrIStr(renderer, "320") != NULL;
+        adreno_320 = NuStrIStr(renderer, "320") != NULL;
     }
 
     if (strstr(version, " 1.") != NULL) {
@@ -58,73 +58,53 @@ void NuDeviceSpecs::DetermineDeviceSpecs() {
         return;
     }
 
-    if (strstr(version, " 3.") == NULL) {
-        if (strstr(version, " 2.") == NULL && !bVar5) {
+    if (strstr(version, " 3.") != NULL) {
+        if (!adreno_320) {
             this->specs = 3;
+            if (NuStrIStr(vendor, "NVIDIA") != NULL && NuStrIStr(renderer, "Tegra") != NULL) {
+                g_forceSysMemVbs = 1;
+            }
             return;
         }
-    } else if (!bVar5) {
+    } else if (strstr(version, " 2.") == NULL && !adreno_320) {
         this->specs = 3;
-        if (NuStrIStr(vendor, "NVIDIA") == NULL) {
-            return;
-        }
-        if (NuStrIStr(renderer, "Tegra") == NULL) {
-            return;
-        }
-        g_forceSysMemVbs = 1;
         return;
     }
 
     this->specs = 2;
+
     if (NuStrIStr(vendor, "Qualcomm") != NULL) {
         this->specs = 0;
-        if (NuStrIStr(renderer, "Adreno") == NULL) {
-            return;
+        if (NuStrIStr(renderer, "Adreno") != NULL) {
+            if (NuStrIStr(renderer, "320") != NULL) {
+                this->specs = 2;
+            }
+            if (NuStrIStr(renderer, "330") != NULL) {
+                this->specs = 2;
+            }
         }
-        if (NuStrIStr(renderer, "320") != NULL) {
-            this->specs = 2;
-        }
-        if (NuStrIStr(renderer, "330") == NULL) {
-            return;
-        }
-        this->specs = 2;
-        return;
-    }
-
-    if (NuStrIStr(vendor, "Imagination") == NULL) {
-        if (NuStrIStr(vendor, "NVIDIA") != NULL) {
+    } else if (NuStrIStr(vendor, "Imagination") != NULL) {
+        this->specs = 0;
+        if (NuStrIStr(renderer, "544MP") != NULL) {
             this->specs = 0;
-            vendor = NuStrIStr(renderer, "Tegra");
-            if (vendor == NULL) {
-                return;
-            }
+        }
+    } else if (NuStrIStr(vendor, "NVIDIA") != NULL) {
+        this->specs = 0;
+        if (NuStrIStr(renderer, "Tegra") != NULL) {
             this->specs = 3;
-            i32 iVar4 = NuStrICmp(renderer, "NVIDIA Tegra 3");
-            if ((iVar4 != 0) && (iVar4 = NuStrICmp(renderer, "NVIDIA Tegra 2"), iVar4 != 0)) {
-                return;
+            if (NuStrICmp(renderer, "NVIDIA Tegra 3") == 0) {
+                this->specs = 0;
+            } else if (NuStrICmp(renderer, "NVIDIA Tegra 2") == 0) {
+                this->specs = 0;
             }
-            goto LAB_0010151e;
         }
-
-        if (NuStrIStr(vendor, "ARM") == NULL) {
-            return;
-        }
+    } else if (NuStrIStr(vendor, "ARM") != NULL) {
         this->specs = 0;
         if (NuStrIStr(renderer, "Mali-T628") != NULL) {
             this->specs = 0;
         }
-        vendor = "Mali-400";
-    } else {
-        this->specs = 0;
-        vendor = "544MP";
+        if (NuStrIStr(renderer, "Mali-400") != NULL) {
+            this->specs = 0;
+        }
     }
-
-    vendor = NuStrIStr(renderer, vendor);
-    if (vendor == NULL) {
-        return;
-    }
-
-LAB_0010151e:
-    this->specs = 0;
-    return;
 }

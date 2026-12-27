@@ -2,9 +2,6 @@
 
 const i32 NuSoundSource::sNumInitialBuffers[2] = {1, 2};
 
-i32 NuSoundSource::GetNumInitialBuffers() const {
-    return NuSoundSource::sNumInitialBuffers[(u32)this->feed_type];
-}
 #include "nu2api/nusound/nusound_weakptr.hpp"
 
 #include "nu2api/nucore/numemory.h"
@@ -36,14 +33,6 @@ NuSoundSource::NuSoundSource(const char *name, SourceType source_type, FeedType 
     this->source_type = source_type;
     this->field_0x18 = 0;
     this->field_0x1c = -1;
-}
-
-const char *NuSoundSource::GetName() const {
-    return this->name;
-}
-
-NuSoundSource *NuSoundSource::GetEncodedSource() {
-    return this;
 }
 
 void NuSoundSource::SetStreamDesc(NuSoundStreamDesc *desc) {

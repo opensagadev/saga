@@ -21,22 +21,26 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nustring.h"
 #include <math.h>
 #include <string.h>
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/items/objects/game_obj.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
+#include "nu2api/numath/nuvu0.h"
 
-extern BATARANG_s Batarang[8];
+f32 catwoman_stun_time = 2.0f;
+
+BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;
 
 static unsigned int Batarang_GetTargetPos(BATARANG_s *batarang, int index, nuvec_s *position) {
     if (batarang->field_0x7d != 0 && batarang->active != 0 && batarang->active == index) {
         GameObject_s *owner = batarang->owner;
         *position = owner->apiobj.collision_position;
-        if ((owner->field_0xe24 & 8) != 0) {
-            i32 joint = owner->apiobj.character_data->player_config->batarang_joint;
+        if (owner->locators_updated) {
+            i32 joint = owner->apiobj.character_data->game_character->throw_locator;
             if (joint != -1 && owner->apiobj.character_model->points_of_interest[joint] != NULL)
                 *position = *NUMTX_GET_ROW_VEC(&owner->joint_matrices[joint], 3);
         }
@@ -95,7 +99,15 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             continue;
         }
 
-        if (automatic != 0) {
+        if (automatic == 0) {
+            if (fabsf(candidate->camera_screen_position.x - batarang->sight_position.x) < 0.1f &&
+                fabsf(candidate->camera_screen_position.y - batarang->sight_position.y) < 0.2f &&
+                NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta) <
+                    selected_distance) {
+                first_object = candidate;
+                break;
+            }
+        } else {
             f32 distance =
                 NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta);
             if (!(delta.x * forward.x + delta.z * forward.z > 0.0f)) {
@@ -104,14 +116,6 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             if (distance < nearest_distance) {
                 nearest_distance = distance;
                 nearest_object = candidate;
-            }
-        } else {
-            if (fabsf(candidate->camera_screen_position.x - batarang->sight_position.x) < 0.1f &&
-                fabsf(candidate->camera_screen_position.y - batarang->sight_position.y) < 0.2f &&
-                NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta) <
-                    selected_distance) {
-                first_object = candidate;
-                break;
             }
         }
     }
@@ -133,11 +137,9 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             if (candidate->active == 0 || candidate->draw_result == 0 || candidate->timer == 0.0f) {
                 continue;
             }
-            i32 target;
-            for (target = 0; target < batarang->active; ++target) {
-                if (batarang->targets[target].object == candidate) {
-                    break;
-                }
+            i32 target = 0;
+            while (target < batarang->active && batarang->targets[target].object != candidate) {
+                ++target;
             }
             if (target != batarang->active || !(fabsf(candidate->field_0x18.x - batarang->sight_position.x) < 0.1f) ||
                 !(fabsf(candidate->field_0x18.y - batarang->sight_position.y) < 0.1f)) {
@@ -156,8 +158,7 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
     GIZMOBLOWUP_s *blowup = NULL;
     nearest_distance = 16.0f;
     GIZMOBLOWUP_s *candidate_blowup = world->gizmo_blowups;
-    auto world_gizmo_blowup_count = world->gizmo_blowup_count;
-    for (i32 i = 0; i < world_gizmo_blowup_count; ++i, ++candidate_blowup) {
+    for (i32 i = 0; i < world->gizmo_blowup_count; ++i, ++candidate_blowup) {
         GIZMOBLOWUP_s *candidate = candidate_blowup;
         if ((candidate->status_flags & 0x80c001) != 0x80c000 || (candidate->draw_flags & 1) == 0 ||
             ((candidate->draw_flags & 0x20) != 0 && ShadowMode == 0)) {
@@ -249,8 +250,8 @@ void Batarang_Release(GameObject_s *object, i32 mode) {
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
     batarang = static_cast<BATARANG_s *>(object->batarang);
     batarang->position = object->apiobj.collision_position;
-    if ((object->field_0xe24 & 8) != 0) {
-        i32 joint = object->apiobj.character_data->player_config->batarang_joint;
+    if (object->locators_updated) {
+        i32 joint = object->apiobj.character_data->game_character->throw_locator;
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             batarang->position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint], 3);
         }
@@ -314,7 +315,7 @@ i32 Batarang_InitRicochet(BATARANG_s *batarang, nuvec_s *normal) {
     NuMtxSetIdentity(&rotation);
     f32 magnitudes = NuVecMag(&batarang->ricochet_normal) * NuVecMag(&reflected_velocity);
     f32 dot = NuVecDot(&batarang->ricochet_normal, &reflected_velocity);
-    f32 cosine = magnitudes == 0.0f || dot == 0.0f ? 0.0f : dot / magnitudes;
+    f32 cosine = magnitudes == 0.0f || dot != 0.0f ? dot / magnitudes : 0.0f;
     i16 angle = 0x4000 - NuASin(cosine);
     NuMtxSetRotationAxis(&rotation, 0x8000 - angle * 2, &axis);
     NuVecMtxRotate(&reflected_velocity, &reflected_velocity, &rotation);
@@ -355,7 +356,7 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
 
     const f32 rate = batarang->flight_time > 1.0f ? (batarang->flight_time - 1.0f) * 5.0f + 5.0f : 5.0f;
     if (batarang->flight_time < 4.0f) {
-        NUVEC travel, destination;
+        NUVEC destination, travel;
         NuVecScale(&travel, &batarang->velocity, FRAMETIME * 2.0f);
         NuVecAdd(&destination, &batarang->position, &travel);
         if (GameRayCast(&batarang->position, &travel, 0.1f, 0x1f) != 0) {
@@ -363,17 +364,12 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
             bool ricochet = batarang->field_0x7d != 0 && batarang->current_target >= batarang->active;
             if (!ricochet) {
                 BATARANG_TARGET_s *current = &batarang->targets[batarang->current_target];
-                switch (current->type) {
-                    case 0:
-                    case 1:
-                    case 3:
-                        ricochet = true;
-                        break;
-                    case 2:
-                        ricochet = platform != static_cast<GIZMOBLOWUP_s *>(current->object)->platform_id;
-                        break;
-                    default:
-                        break;
+                if (current->type == 0 || current->type == 1) {
+                    ricochet = true;
+                } else if (current->type == 2) {
+                    ricochet = platform != static_cast<GIZMOBLOWUP_s *>(current->object)->platform_id;
+                } else if (current->type == 3) {
+                    ricochet = true;
                 }
             }
             if (ricochet != 0) {
@@ -394,8 +390,8 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
         batarang->velocity.z = SeekValF(batarang->velocity.z, desired.z, rate);
         batarang->ricochet_timer += FRAMETIME;
         if (batarang->ricochet_timer > 0.2f && batarang->ricochet_count > 0) {
-            --batarang->ricochet_count;
             batarang->ricochet_timer = 0.0f;
+            --batarang->ricochet_count;
         }
     }
     batarang->position.x += batarang->velocity.x * FRAMETIME;
@@ -408,9 +404,9 @@ void Batarangs_Draw() {
     for (i32 i = 0; i < 8; ++i) {
         BATARANG_s *batarang = &Batarang[i];
         if (batarang->field_0x7d != 0 && WORLD->lev_objs[batarang->cooldown].active != 0) {
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetTranslation(&matrix, &batarang->position);
-            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetTranslation(&matrix.mtx, &batarang->position);
+            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix.mtx);
         }
     }
 }
@@ -487,8 +483,8 @@ void Batarangs_Update() {
         if (batarang->flight_time >= 2.0f && batarang->flight_time > 4.0f)
             batarang->flight_time = 4.0f;
 
-        while (batarang->targets[batarang->current_target].lost != 0 && batarang->current_target < batarang->active) {
-            ++batarang->current_target;
+        for (u8 index = batarang->current_target; batarang->targets[index].lost != 0 && index < batarang->active;) {
+            batarang->current_target = ++index;
         }
 
         if (!Batarang_SeekToTarget(batarang)) {
@@ -530,7 +526,7 @@ void Batarangs_Update() {
         if (type == 0) {
             GameObject_s *victim = static_cast<GameObject_s *>(object);
             if (victim->id == id_CATWOMAN && victim->apiobj.field_0x27c == -1) {
-                victim->field_0xef8 |= 1;
+                victim->been_hit = 1;
                 StunGameObject(victim, batarang->owner, catwoman_stun_time, 0);
             } else if (!victim->is_boss) {
                 ObjHitObj(batarang->owner, victim, 1, 0, 0, 1);
@@ -544,13 +540,14 @@ void Batarangs_Update() {
 }
 
 void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text) {
-    *red = 255;
     if (character == id_ROBIN) {
+        *red = 255;
         *green = 0;
         *blue = 31;
         if (text != NULL)
             NuStrCpy(text, "\xc2\xb1");
     } else {
+        *red = 255;
         *green = 223;
         *blue = 0;
         if (text != NULL)
@@ -586,15 +583,16 @@ void Batarang_MoveCode(GameObject_s *object) {
         return;
     }
     if (object->character_context != 0x4d) {
-        if (object->apiobj.player_controlled &&
-            (object->apiobj.character_data->game_character->flags_090 & 0x20000000) != 0 &&
-            (batarang = static_cast<BATARANG_s *>(object->batarang)) != NULL && batarang->field_0x7d == 0 &&
-            object->use_model_origin != 0 && (object->field_0xe24 & 8) != 0 && object->apiobj.model_draw_result != 0 &&
-            object->field_0xc54 > 0.0f && object->hold_timer >= 0.25f && object->apiobj.field_0x27d != 0 &&
-            ObjLandReady(object) != 0) {
-            object->field_0xe22 |= 0x40;
-            if (0.25f > object->hold_timer - FRAMETIME) {
-                Batarang_StartTargetting(object);
+        if (object->apiobj.player_controlled) {
+            if ((object->apiobj.character_data->game_character->flags_090 & 0x20000000) != 0 &&
+                (batarang = static_cast<BATARANG_s *>(object->batarang)) != NULL && batarang->field_0x7d == 0 &&
+                object->use_model_origin != 0 && object->locators_updated && object->apiobj.model_draw_result != 0 &&
+                object->field_0xc54 > 0.0f && object->hold_timer >= 0.25f && object->apiobj.field_0x27d != 0 &&
+                ObjLandReady(object) != 0) {
+                object->field_0xe22 |= 0x40;
+                if (0.25f > object->hold_timer - FRAMETIME) {
+                    Batarang_StartTargetting(object);
+                }
             }
         }
         return;
@@ -690,49 +688,51 @@ void Batarang_MoveCode(GameObject_s *object) {
         if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0) {
             object->landing_followup = 1;
         }
+        bool jumped = false;
         if ((object->context_flags & 0x40) != 0) {
             if (object->landing_followup == 1 && 0.2f <= object->context_animation_timer) {
                 StartJump(object, 0);
                 object->movement_runtime_flags |= 0x10;
-                goto finish;
-            }
-            if (0.0f < object->pad_gamepad->input_magnitude && 0.3f <= object->context_animation_timer) {
+                jumped = true;
+            } else if (0.0f < object->pad_gamepad->input_magnitude && 0.3f <= object->context_animation_timer) {
                 object->character_context = -1;
                 return;
             }
         }
-        f32 *frame = NULL;
-        if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
-            frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-            if (frame == NULL) {
-                goto finish;
-            }
-        }
-        object->context_animation_timer += FRAMETIME;
-        if (object->airborne_action_duration <= object->context_animation_timer) {
-            object->character_context = -1;
-            if ((object->context_flags & 0x40) != 0) {
-                return;
-            }
-            object->pad_e3c[0] = 1;
-            object->context_flags |= 0x40;
-            return;
-        } else {
-            if ((object->context_flags & 0x40) != 0) {
-                return;
-            }
-            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
-                f32 marker = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
-                if (frame == NULL || !(0.0f < *frame) || !(marker <= *frame)) {
-                    goto finish;
+        if (!jumped) {
+            f32 *frame = NULL;
+            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL)
+                frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+            if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL || frame != NULL) {
+                object->context_animation_timer += FRAMETIME;
+                if (object->airborne_action_duration <= object->context_animation_timer) {
+                    object->character_context = -1;
+                    if ((object->context_flags & 0x40) != 0) {
+                        return;
+                    }
+                    object->pad_e3c[0] = 1;
+                    object->context_flags |= 0x40;
+                    return;
+                } else {
+                    if ((object->context_flags & 0x40) != 0) {
+                        return;
+                    }
+                    if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
+                        f32 marker = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
+                        if (frame != NULL && 0.0f < *frame && marker <= *frame) {
+                            object->pad_e3c[0] = 1;
+                            object->context_flags |= 0x40;
+                            return;
+                        }
+                    } else {
+                        object->pad_e3c[0] = 1;
+                        object->context_flags |= 0x40;
+                        return;
+                    }
                 }
             }
         }
-        object->pad_e3c[0] = 1;
-        object->context_flags |= 0x40;
-        return;
     }
-finish:
     if ((object->context_flags & 0x40) == 0 && object->pad_e3c[0] == 0) {
         object->field_0xe22 |= 0x40;
     }

@@ -45,7 +45,7 @@ DECOMP_ASSERT(offsetof(anakin_door_s, special) == 0x110, "Anakin door special of
 DECOMP_ASSERT(offsetof(anakin_door_s, active) == 0x138, "Anakin door active offset");
 
 // The legacy level callbacks require storage for twelve door records.
-extern anakin_door_s *volatile AnakinC;
+extern anakin_door_s *AnakinC;
 extern anakin_door_setup_s DoorSetupList[15];
 
 struct dogfight_door_s {
@@ -180,17 +180,6 @@ struct quickboltinfo {
 };
 DECOMP_ASSERT(sizeof(quickboltinfo) == 0xc, "quick bolt info size");
 
-struct spacelevel_large_record_s {
-    u8 unknown_000[0x404];
-    f32 saved_value;
-    f32 reset_value;
-    u8 unknown_40c[0x514 - 0x40c];
-    i32 saved_state;
-    i32 reset_state;
-    u8 unknown_51c[0x52c - 0x51c];
-};
-DECOMP_ASSERT(sizeof(spacelevel_large_record_s) == 0x52c, "spacelevel_large_record_s size");
-
 struct spacelevel_scale_s {
     f32 x;
     f32 y;
@@ -230,25 +219,14 @@ struct spacelevel_s {
         anakin_action_config_s *unknown_3370;
         spacelevel_action_s *actions;
     };
-    union {
-        i32 unknown_3374;
-        spacelevel_action_s *current_action;
-    };
+    spacelevel_action_s *current_action;
     i32 unknown_3378;
     i32 unknown_337c;
-    union {
-        u8 unknown_3380[0x338c - 0x3380];
-        struct {
-            i32 reserved_3380;
-            f32 action_timer;
-            i32 reserved_3388;
-        };
-    };
+    i32 reserved_3380;
+    f32 action_timer;
+    i32 reserved_3388;
     void *unknown_338c;
-    union {
-        spacelevel_large_record_s large_records[256];
-        flightspline_s flight_splines[256];
-    };
+    flightspline_s flight_splines[256];
     starfighter_s queued_fighters[96];
     u8 unknown_5ce90[0x62e90 - 0x5ce90];
     union {
@@ -274,23 +252,17 @@ struct spacelevel_s {
     f32 normalized_speed;
     f32 value_one_a;
     f32 value_one_b;
-    union {
-        i32 unknown_62ef0;
-        i32 coin_history_count;
-    };
-    union {
-        u8 unknown_62ef4[0x1000];
-        spacelevel_coin_history_s coin_history[256];
-    };
+    i32 coin_history_count;
+    spacelevel_coin_history_s coin_history[256];
 };
 DECOMP_ASSERT(offsetof(spacelevel_s, flight_groups) == 0xa0, "space flight group array offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, actions) == 0x3370, "space action list offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, current_action) == 0x3374, "space current action offset");
-DECOMP_ASSERT(offsetof(spacelevel_s, large_records) == 0x3390, "large record array offset");
+DECOMP_ASSERT(offsetof(spacelevel_s, flight_splines) == 0x3390, "flight spline array offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, queued_fighters) == 0x55f90, "queued fighter array offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, reset_buffer) == 0x62e90, "reset buffer offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, direction) == 0x62ebc, "direction offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, normalized_speed) == 0x62ee4, "space normalized speed offset");
-DECOMP_ASSERT(offsetof(spacelevel_s, unknown_62ef0) == 0x62ef0, "space allocator state offset");
+DECOMP_ASSERT(offsetof(spacelevel_s, coin_history_count) == 0x62ef0, "space allocator state offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, coin_history) == 0x62ef4, "space coin-history offset");
 DECOMP_ASSERT(sizeof(spacelevel_s) == 0x63ef4, "spacelevel_s allocation size");

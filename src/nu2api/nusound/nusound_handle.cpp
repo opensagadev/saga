@@ -4,7 +4,8 @@
 
 NuCriticalSection NuSoundHandle::sCriticalSection(NULL);
 
-NuSoundHandle::NuSoundHandle() : intrusive_prev(NULL), intrusive_next(NULL), voice(NULL) {
+NuSoundHandle::NuSoundHandle() {
+    voice = NULL;
 }
 
 NuSoundHandle::~NuSoundHandle() {
@@ -226,7 +227,7 @@ NuSoundHandle &NuSoundHandle::operator=(NuSoundHandle &other) {
     return *this;
 }
 
-NuSoundHandle::NuSoundHandle(NuSoundHandle &other) : intrusive_prev(NULL), intrusive_next(NULL), callbacks() {
+NuSoundHandle::NuSoundHandle(NuSoundHandle &other) : callbacks() {
     *this = other;
 }
 

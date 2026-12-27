@@ -23,20 +23,8 @@ void SetSpecialMove(GameObject_s *, AIPATHNODE_s *, AIPATHNODE_s *, char);
 void ClearSpecialMove(GameObject_s *);
 
 typedef struct AIPATHCNX_s {
-    union {
-        u32 traversal_flags[2];
-        struct {
-            u32 node_a;
-            u32 node_b;
-        };
-    };
-    union {
-        u32 original_traversal_flags[2];
-        struct {
-            u32 previous_node_a;
-            u32 previous_node_b;
-        };
-    };
+    u32 traversal_flags[2];
+    u32 original_traversal_flags[2];
     union {
         u8 node_indices[2];
         struct {
@@ -58,10 +46,7 @@ typedef struct AIPATHCNX_s {
         f32 distance;
         f32 width;
     };
-    union {
-        f32 horizontal_distance;
-        f32 cost;
-    };
+    f32 horizontal_distance;
     f32 max_horizontal_distance;
 } AIPATHCNX;
 
@@ -328,15 +313,9 @@ typedef struct AIGROUP_s {
 struct AIANTINODE_s {
     NUVEC position;
     f32 radius;
-    union {
-        f32 min_y;
-        f32 height;
-    };
+    f32 min_y;
     f32 min_y_offset;
-    union {
-        f32 max_y;
-        f32 max_height;
-    };
+    f32 max_y;
     f32 max_y_offset;
     union {
         nuhspecial_s special_handle;
@@ -674,10 +653,9 @@ enum AISCRIPT_REGISTRY_INDEX {
 
 typedef i32 GAMEPARAMTOFLOAT(AIPACKET *, AISCRIPTPROCESS *, char *, f32 *);
 typedef i32 AICHARACTERTYPEID(char *name);
-// Character lookups return -1 when no entry exists.  This must remain a
-// signed integer callback: the level-character lookup is also installed as
-// the default special-route lookup during game AI initialisation.
-typedef i32 AISPECIALROUTECHARACTERTYPEID(char *name);
+// The level-character lookup is also installed as the default special-route
+// lookup during game AI initialisation; both return 0xff when no entry exists.
+typedef u8 AISPECIALROUTECHARACTERTYPEID(char *name);
 typedef f32 AICHARACTERDISTANCE(i32 character_type);
 typedef void GAMEAILOAD(AISYS *system, i32 version, NUGSCN *scene, VARIPTR *buf, VARIPTR *buf_end);
 typedef i32 AIACTIONPARSESPEED(char *name, u8 *speed);

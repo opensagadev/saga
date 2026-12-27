@@ -6,8 +6,8 @@
 
 #include <string.h>
 
-NuMemoryPool *NuMemoryPool::m_firstPool;
 NuCriticalSection NuMemoryPool::m_globalCriticalSection("NuMemoryPool");
+NuMemoryPool *NuMemoryPool::m_firstPool;
 
 void NuMemoryPool::AddPage(void *ptr, u32 size) {
     Page *page = NU_ALLOC_T(Page, NuMemoryManager::MEM_ALLOC_SET_TO_ZERO, "", NUMEMORY_CATEGORY_NONE);
@@ -226,16 +226,17 @@ void *NuMemoryPool::PageAlloc(u32 size, const char *name) {
         Page *previous = page;
         candidate = page->next;
         while (candidate != NULL) {
+            Page *next = candidate->next;
             // The original rotates the first later page that is also full;
             // usable later pages are left in place.
             if (size > candidate->size - candidate->offset) {
-                previous->next = candidate->next;
+                previous->next = next;
                 candidate->next = pages;
                 pages = candidate;
                 break;
             }
             previous = candidate;
-            candidate = candidate->next;
+            candidate = next;
         }
     }
 

@@ -46,8 +46,12 @@
 // nurendercontext.cpp, and material state in numtl_android.cpp.
 // ---------------------------------------------------------------------------
 
+i32 NuRndrShadowCnt = 0;
+NURND_SHADOW_s NuRndrShadPolDat[128] = {};
+
 numtl_s *g_boundMaterial = nullptr;
 void *g_boundLightPacket = nullptr;
+i32 g_boundSkinPacket;
 NuVertexFormatPS *g_boundVertexFormat = NULL;
 u32 g_activeAttributes = 0;
 u32 g_boundShader = 0;
@@ -68,14 +72,13 @@ static inline usize ptrToUsize(const void *p) {
     return reinterpret_cast<usize>(p);
 }
 
-__attribute__((weak)) GLenum NuIOS_PlatformVertexAttributeType(GLenum type) {
-    return type;
-}
-
-__attribute__((weak)) isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize) {
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    return data_address;
-}
+#if !defined(__ANDROID__)
+// Port hooks for the host builds; each host platform layer defines them.
+GLenum NuIOS_PlatformVertexAttributeType(GLenum type);
+#ifdef __EMSCRIPTEN__
+isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize data_size);
+#endif
+#endif
 
 // ---------------------------------------------------------------------------
 extern "C" {
@@ -115,24 +118,26 @@ extern "C" {
 
     // Original 0x293488, 620 bytes. Negation precedes unsigned-to-float conversion.
     static void NuIOS_GetAlphaTestParameters(f32 parameters[2]) {
+        static const f32 oneOver255 = 1.0f / 255.0f;
+
         if (g_alphaTestEnabled != 0) {
             switch (g_alphaFunc) {
                 case 5:
                     parameters[0] = 1.0f;
-                    parameters[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(g_alphaRef) * oneOver255;
                     break;
                 case 3:
                     parameters[0] = -1.0f;
-                    parameters[1] = static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(-g_alphaRef) * oneOver255;
                     break;
                 case 6:
                     parameters[0] = 1.0f;
-                    parameters[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f) + (1.0f / 255.0f);
+                    parameters[1] = static_cast<f32>(g_alphaRef) * oneOver255 + oneOver255;
                     break;
                 case 2:
                     parameters[0] = -1.0f;
-                    parameters[1] = static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f) > 0.0f
-                                        ? static_cast<f32>(-g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f)
+                    parameters[1] = static_cast<f32>(-g_alphaRef) * oneOver255 - oneOver255 > 0.0f
+                                        ? static_cast<f32>(-g_alphaRef) * oneOver255 - oneOver255
                                         : 0.0f;
                     break;
                 default:
@@ -147,27 +152,29 @@ extern "C" {
     }
 }
 
-// Original 0x2936f4, 163 bytes.
-extern "C" void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+extern "C" {
+    // Original 0x2936f4, 163 bytes.
+    static void NuShaderProgramSetVertexParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                 i32 component_count) {
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
-}
 
-// Original 0x293797, 170 bytes.
-extern "C" void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
+    // Original 0x293797, 170 bytes.
+    static void NuShaderProgramSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_index, const f32 *values,
                                                   i32 component_count) {
-    register_index |= 0x8000;
-    for (i32 i = 0; i < program->parameter_count; ++i) {
-        NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
-        if (parameter->register_index == register_index) {
-            g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
-            break;
+        register_index |= 0x8000;
+        for (i32 i = 0; i < program->parameter_count; ++i) {
+            NUSHADERPROGRAMPARAMETER *parameter = &program->parameters[i];
+            if (parameter->register_index == register_index) {
+                g_glConstantSetterTable[parameter->setter](parameter->location, (component_count + 3) / 4, values);
+                break;
+            }
         }
     }
 }
@@ -300,7 +307,7 @@ void NuIOSDLGeom2DCallback(void *arg) {
         return;
     }
     NuIOSBindVAO(0);
-    NuShaderObjectGLSLSetupMaterial(shader, g_LastMtl);
+    NuShaderObjectGLSLSetupMaterial(&shader->glsl, g_LastMtl);
     switch (geom->prim_type) {
         case 4:
             NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, vertices, g_nuPrimVertexFormat);
@@ -365,7 +372,8 @@ void DumpShaderSource(u32 shader) {
     char *source = static_cast<char *>(NU_ALLOC(length, 4, 1, "", 0));
     glGetShaderSource(shader, length, NULL, source);
     u32 key = 0;
-    for (u32 index = 0; index < 2; ++index) {
+    for (i32 index = 0;
+         index < sizeof(g_LastMtl->shader_desc.shader_ids) / sizeof(g_LastMtl->shader_desc.shader_ids[0]); ++index) {
         NUSHADEROBJECT *object = NuShaderManagerGetShaderById(g_LastMtl->shader_desc.shader_ids[index]);
         if (object != NULL && (object->glsl.vertex_shader == shader || object->glsl.fragment_shader == shader)) {
             key = object->glsl.base.key;
@@ -454,7 +462,7 @@ void NuIOSDLPreWarmGeomCallback(void *arg) {
     if (g_LastMtl != NULL && g_LastMtl->shader_desc.blend_op2 != 0xff) {
         shader = NuShaderManagerGetShaderById(g_LastMtl->shader_desc.shader_id);
         if (shader != NULL && shader->glsl.program != 0) {
-            NuShaderObjectGLSLSetupTextureStates(shader, g_LastMtl);
+            NuShaderObjectGLSLSetupTextureStates(&shader->glsl, g_LastMtl);
             NuIOSBindVAO(0);
             switch (geom->primitive_type) {
                 case 6:
@@ -484,12 +492,13 @@ void NuIOSDLGeomCallback(void *arg) {
     i32 vertex_count = 0;
     NUSHADEROBJECT *shader;
     usize vertex_format;
-    isize immediate_vertices = reinterpret_cast<isize>(arg);
-    immediate_vertices += sizeof(NUDISPLAYLISTGEOM);
+    VARIPTR immediate_vertices;
+    immediate_vertices.void_ptr = arg;
+    immediate_vertices.addr += sizeof(NUDISPLAYLISTGEOM);
     shader = NuShaderManagerGetCurrentShader();
     if (shader != NULL && shader->glsl.program != 0) {
 
-        NuShaderObjectGLSLSetupMaterial(shader, g_LastMtl);
+        NuShaderObjectGLSLSetupMaterial(&shader->glsl, g_LastMtl);
         switch (geom->primitive_type) {
             case 6:
                 vertex_count = primitive_count + 2;
@@ -534,32 +543,32 @@ void NuIOSDLGeomCallback(void *arg) {
                 break;
             case 0:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLES, 0, vertex_count);
                 break;
             case 1:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, vertex_count);
                 break;
             case 2:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_LINES, 0, vertex_count);
                 break;
             case 3:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_LINE_STRIP, 0, vertex_count);
                 break;
             case 5:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_TRIANGLE_FAN, 0, vertex_count);
                 break;
             case 0x32:
                 vertex_count = geom->vertex_count;
-                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices, g_nuPrimVertexFormat);
+                NuIOS_BindVertexAttributesImmediateOverrideDataLayout(0, immediate_vertices.addr, g_nuPrimVertexFormat);
                 glDrawArrays(GL_POINTS, 0, vertex_count);
                 break;
             default:
@@ -752,7 +761,6 @@ void NuIOSDLLightsCallback(void *arg) {
     NuVec4Add(&average_direction, &lights->light_direction[0], &lights->light_direction[1]);
     NuVec4Add(&average_direction, &average_direction, &lights->light_direction[2]);
     NuVecNorm(reinterpret_cast<NUVEC *>(&average_direction), reinterpret_cast<NUVEC *>(&average_direction));
-    average_direction.w = 1.0f;
     NuShaderManagerSetfv(0x4e, &average_direction.x);
 
     NUVEC4 average_colour;
@@ -791,6 +799,7 @@ extern "C" void NuRndrPspDraw(void) {
 
 i32 rndr_blend_shape_deformer_wt_cnt = 0x3f00;
 i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
+i32 nurndr_half_scale = 8;
 static f32 rndr_blend_shape_deformer_wts[0x4000][0x21];
 static f32 *rndr_blend_shape_deformer_wt_ptrs[0x800];
 
@@ -962,9 +971,6 @@ extern "C" void NuPolyShadowInit(void) {
 }
 
 extern "C" {
-    i32 NuRndrShadowCnt = 0;
-    NURND_SHADOW_s NuRndrShadPolDat[128] = {};
-
     void NuRndrAddShadow(NUVEC *position, f32 radius, i32 opacity, i32 x_rotation, i32 y_rotation, i32 z_rotation) {
         i32 clipped = NuCameraClipTestPoints(position, 1, NULL);
         if (clipped == 0 && NuRndrShadowCnt <= 127) {
@@ -1000,7 +1006,7 @@ extern "C" {
                 b.z = radius;
                 if (NuRndrShadPolDat[i].y_rotation || NuRndrShadPolDat[i].z_rotation ||
                     NuRndrShadPolDat[i].x_rotation) {
-                    NUMTX matrix __attribute__((aligned(16)));
+                    NUMTX matrix;
                     NuMtxSetIdentity(&matrix);
                     if (NuRndrShadPolDat[i].y_rotation)
                         NuMtxRotateY(&matrix, (i16)NuRndrShadPolDat[i].y_rotation);

@@ -6,6 +6,7 @@
 #include "decomp.h"
 #include "gamelib/util/CRC16.h"
 #include "gameapi/edtools/edfile.h"
+#include "gameapi/edtools/edlistnode.h"
 #include "gameapi/edtools/EdObjectNotifier.h"
 #include "nu2api/nu3d/nurndr.h"
 #include <stddef.h>
@@ -121,15 +122,12 @@ DECOMP_ASSERT(sizeof(NetStats) == 0x220, "NetStats size");
 DECOMP_ASSERT(offsetof(NetStats, sample_index) == 0x18, "NetStats sample index offset");
 DECOMP_ASSERT(offsetof(NetStats, samples) == 0x40, "NetStats sample history offset");
 struct NetPeer {
-    struct Vtable {
-        void *reserved_00;
-        void (*destroy)(NetPeer *);
-        void (*disconnect)(NetPeer *);
-        void (*send)(NetPeer *, NetMessage);
-        void (*reliable_send)(NetPeer *, NetMessage, char const *, u32);
-        void *reserved_14;
-        i32 (*get_available_messages)(NetPeer *);
-    } *vtable;
+    virtual ~NetPeer();
+    virtual void Disconnect() = 0;
+    virtual void Send(NetMessage message) = 0;
+    virtual void ReliableSend(NetMessage message, char const *name, u32 value) = 0;
+    virtual void Reserved14() = 0;
+    virtual i32 GetAvailableMessages() = 0;
     NetPeer *next;
     NetPeer *previous;
     u8 local;
@@ -201,11 +199,9 @@ DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(FtpFile) == 0xb0, "FtpFile 32-bit si
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, name) == 0xc, "FtpFile name 32-bit offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, message_data) == 0xa0, "FtpFile message data 32-bit offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(FtpFile, transfer) == 0xac, "FtpFile transfer 32-bit offset");
-struct NetReplicator {
+struct NetReplicator : EdListNode<NetReplicator> {
     static i32 smNextId;
 
-    NetReplicator *next;
-    NetReplicator *previous;
     u16 id;
     u16 replication_group;
     u16 minimum_interval;
@@ -258,7 +254,7 @@ template <typename T, u32 COUNT> struct TPool {
         }
     }
 };
-struct __attribute__((aligned(16))) NetMessage {
+struct NetMessage {
     typedef TData<0x4b0> MessageData;
     static TPool<MessageData, 512> sm_poolMessageData;
     i32 swap_endianness;
@@ -266,7 +262,8 @@ struct __attribute__((aligned(16))) NetMessage {
     u32 read_offset;
     u32 write_offset;
 
-    NetMessage() : swap_endianness(1), data(sm_poolMessageData.Alloc()), read_offset(0x20), write_offset(0x20) {
+    NetMessage() : data(sm_poolMessageData.Alloc()), read_offset(0x20), write_offset(0x20) {
+        swap_endianness = 1;
     }
     NetMessage(NetMessage const &other) {
         data = other.data;
@@ -288,72 +285,76 @@ struct __attribute__((aligned(16))) NetMessage {
             }
         }
     }
-    void Read8(u8 &value) {
+    void ReadBuffer(void *buffer, i32 element_size, i32 count) {
+        i32 size = element_size * count;
         if (data != NULL) {
-            value = data->bytes[read_offset++];
-        }
-    }
-    void Read16(i16 &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(&value);
+            memmove(buffer, data->bytes + read_offset, size);
+            if (swap_endianness && element_size > 1) {
+                u8 *destination = static_cast<u8 *>(buffer);
+                for (i32 i = 0; i < count; ++i) {
+                    switch (element_size) {
+                        case 2:
+                            EdFileSwapEndianess16(destination);
+                            destination += 2;
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(destination);
+                            destination += 4;
+                            break;
+                    }
+                }
             }
-            read_offset += 2;
-        }
-    }
-    void Read32(i32 &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(&value);
-            }
-            read_offset += 4;
-        }
-    }
-    void ReadFloat(float &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(&value);
-            }
-            read_offset += 4;
-        }
-    }
-    void Read(void *value, u32 size) {
-        if (data != NULL) {
-            memmove(value, data->bytes + read_offset, static_cast<size_t>(size));
             read_offset += size;
         }
     }
-    void Write8(u8 value) {
+    void WriteBuffer(void const *buffer, i32 element_size, i32 count) {
+        i32 size = element_size * count;
         if (data != NULL) {
-            data->bytes[write_offset++] = value;
-        }
-    }
-    void Write16(i16 const &value) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, &value, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+            memmove(data->bytes + write_offset, buffer, size);
+            if (swap_endianness && element_size > 1) {
+                u8 *destination = data->bytes + write_offset;
+                for (i32 i = 0; i < count; ++i) {
+                    switch (element_size) {
+                        case 2:
+                            EdFileSwapEndianess16(destination);
+                            destination += 2;
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(destination);
+                            destination += 4;
+                            break;
+                    }
+                }
             }
-            write_offset += 2;
-        }
-    }
-    void Write32(i32 const &value) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, &value, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(data->bytes + write_offset);
-            }
-            write_offset += 4;
-        }
-    }
-    void Write(void const *value, u32 size) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, value, static_cast<size_t>(size));
             write_offset += size;
         }
+    }
+    void Read8(u8 &value) {
+        ReadBuffer(&value, 1, 1);
+    }
+    void Read16(i16 &value) {
+        ReadBuffer(&value, 2, 1);
+    }
+    void Read32(i32 &value) {
+        ReadBuffer(&value, 4, 1);
+    }
+    void ReadFloat(float &value) {
+        ReadBuffer(&value, 4, 1);
+    }
+    void Read(void *value, u32 size) {
+        ReadBuffer(value, 1, size);
+    }
+    void Write8(u8 value) {
+        WriteBuffer(&value, 1, 1);
+    }
+    void Write16(i16 const &value) {
+        WriteBuffer(&value, 2, 1);
+    }
+    void Write32(i32 const &value) {
+        WriteBuffer(&value, 4, 1);
+    }
+    void Write(void const *value, u32 size) {
+        WriteBuffer(value, 1, size);
     }
     void DebugPrint() const;
     static void RaiseError();
@@ -394,8 +395,8 @@ struct NetFtpManager : NetListenerInterface {
     FtpFile const *GetTransfers() const;
     void Init();
     NetFtpManager();
-    virtual void PeerLeft(NetAddress const &, ePeerLeftReason);
     virtual void Receive(NetMessage, unsigned char, NetAddress const &);
+    virtual void PeerLeft(NetAddress const &, ePeerLeftReason);
     void Reset();
     i32 Send(char const *, void const *, i32, NetAddress const &);
     void Term();
@@ -437,7 +438,6 @@ struct NetPredictor : NetReplicator {
     f32 maximum_value;
 
     bool AllowPush(EdClass const *, void const *, ReplicatorData &, i32, i32) override;
-    virtual i32 CheckPredictionError(EdClass const *, void *, float *, float *, i32);
     i32 DoPrediction(EdClass const *, void *, ReplicatorData &, NetPredictor::PredictorTime *, i32);
     i32 DoPrediction(EdClass const *, void *, ReplicatorData &, i32) override;
     i32 SerialiseObject(EdStream &, NetPeer *, EdClass const *, void *, ReplicatorData &, NetPredictor::PredictorTime *,
@@ -445,6 +445,7 @@ struct NetPredictor : NetReplicator {
     i32 SerialiseObject(EdStream &, NetPeer *, EdClass const *, void *, ReplicatorData &, i16 *) override;
     virtual void StoreSampleData(EdClass const *, void *, NetPredictor::PredictorTime *, NetPredictor::PredictorData **,
                                  float *, i32);
+    virtual i32 CheckPredictionError(EdClass const *, void *, float *, float *, i32);
     virtual void PredictValue(EdClass const *, void *, NetPredictor::PredictorTime *, NetPredictor::PredictorData **,
                               float *, i32) = 0;
 };
@@ -699,6 +700,7 @@ DECOMP_ASSERT(offsetof(NetworkObjectManager::RegisteredCall, callback) == 8, "Re
 extern NetworkObjectManager *theNos;
 struct TouchHacks {
     static bool TouchControlsActive;
+    static bool DisableHints;
 
     struct TintStack {
         NUCOLOUR3 ambient;
@@ -763,9 +765,10 @@ struct V2SessionManager {
     i32 host_visibility;
     i32 num_local_players;
     i32 field_40;
-    i32 fields_44[9];
+    i32 field_44;
+    i32 host_game_data[8];
     i32 field_68;
-    i32 field_6c;
+    f32 field_6c;
     u8 reserved_70[0x74 - 0x70];
     i32 field_74;
     u8 field_78;

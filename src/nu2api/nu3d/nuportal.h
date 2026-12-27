@@ -39,16 +39,14 @@ typedef struct nuroom_s {
     i16 instance_count;    // 0x0c
     u8 plane_count;        // 0x0e
     u8 portal_count;       // 0x0f
-    u8 flags;              // 0x10, bit 0 marks overlapping/priority rooms
+    u8 overlapping : 1;    // 0x10, marks overlapping/priority rooms
+    u8 : 1;
+    u8 visited : 1; // set while roomRecursive walks the portal graph
+    u8 : 5;
     u8 pad_11[3];
     u8 priority; // 0x14, resolves overlapping rooms
     u8 pad_15[3];
 } NUROOM;
-
-enum NUROOM_FLAGS {
-    NUROOM_FLAG_OVERLAPPING = 0x01,
-    NUROOM_FLAG_VISITED = 0x04,
-};
 
 typedef struct NUFRUSTRUM {
     f32 transposed_planes[32]; // 0x00, four SIMD-friendly columns for up to eight planes

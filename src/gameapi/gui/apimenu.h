@@ -132,9 +132,9 @@ extern char *apitxt_PRESSSTART;
 extern "C" {
 #endif
     void BackupMenu(void);
-    extern MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT];
-    extern MENUFNINFO MenuInfo[100];
-    extern MENU GameMenu[10];
+    extern MENUFNINFO GameMenuInfo[];
+    extern MENUFNINFO MenuInfo[];
+    extern MENU GameMenu[];
     extern i32 GameMenuLevel;
     extern i32 MenusUsed;
     extern i32 MenuValidated;

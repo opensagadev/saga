@@ -100,6 +100,21 @@ template <typename T> class NuList {
         return this->length;
     }
 
+    NuListNode<T> *Find(T const &value) const {
+        if (length == 0) {
+            return NULL;
+        }
+        NuListNodeBase *last = tail->GetPrev();
+        NuListNodeBase *node = Head();
+        while (value != static_cast<NuListNode<T> *>(node)->value) {
+            if (node == last) {
+                return NULL;
+            }
+            node = node->GetNext();
+        }
+        return static_cast<NuListNode<T> *>(node);
+    }
+
     bool Contains(T const &value) const {
         if (length == 0) {
             return false;

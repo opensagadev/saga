@@ -59,56 +59,34 @@ struct PURSUIT_TRAFFIC_s {
     i8 side;
 };
 
-struct PURSUIT_ARROW_COLOURS_s {
-    u8 pad_0x0000[0x1340];
-    u32 colour[3];
-    u8 pad_0x134c[2];
-    u8 enabled;
-};
-
 ZAMARROW_s zamarrow;
-i32 pursuit_c_hack = 1;
 f32 traffic_test_z = -360.0f;
+i32 pursuit_c_hack = 1;
 
-// UpdateZamArrow is inlined into its callers apart from the message update,
-// which retail keeps as the split-out body of the IPA-SRA clone (it only needs
-// &world->lev_objs).
-static __attribute__((noinline, noclone)) void
-UpdateZamArrowBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) __asm__("_ZL14UpdateZamArrowP11WORLDINFO_s.isra.5.part.6");
-
-static inline void UpdateZamArrow(WORLDINFO_s *world) {
+static void UpdateZamArrow(WORLDINFO_s *world) {
     if (zamarrow.object != NULL && (zamarrow.object->apiobj.field_0x1f8 & 0x1000) != 0 &&
         zamarrow.object->apiobj.field_0x287 == 0) {
-        if (FadeSys.fade == 0.0f && pause_rndr_on == 0) {
+        if (!(FadeSys.fade == 0.0f && pause_rndr_on == 0)) {
+            zamarrow.timer = 0.0f;
+        } else {
             zamarrow.timer = (FRAMETIME + FRAMETIME) + zamarrow.timer;
             if (zamarrow.timer > 1.0f) {
                 zamarrow.timer = 1.0f;
             }
             if (0.1f > NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f)) {
-                UpdateZamArrowBody(&world->lev_objs);
+                NUVEC position = zamarrow.object->apiobj.upper_position;
+                position.y += 1.0f;
+                GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
+                    AddGameMessage(const_cast<char *>(" "), &position, 0.05f, NULL, 0.0f, 255, 63, 63, 0x10083, 0.0f));
+                if (message != NULL) {
+                    message->alpha = static_cast<u8>(NU_SIN_LUT(static_cast<i32>(zamarrow.timer * 16384.0f)) * 128.0f);
+                    message->icon = 0x134;
+                    if (world->lev_objs[0x134].active != 0) {
+                        message->special = world->lev_objs[0x134].special;
+                    }
+                }
             }
-        } else {
-            zamarrow.timer = 0.0f;
         }
-    }
-}
-
-static void UpdateZamArrowBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
-    NUVEC position = zamarrow.object->apiobj.upper_position;
-    position.y += 1.0f;
-    GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
-        AddGameMessage(const_cast<char *>(" "), &position, 0.05f, NULL, 0.0f, 255, 63, 63, 0x10083, 0.0f));
-    if (message == NULL) {
-        return;
-    }
-
-    message->alpha = static_cast<u8>(NU_SIN_LUT(static_cast<i32>(zamarrow.timer * 16384.0f)) * 128.0f);
-    message->icon = 0x134;
-    PURSUIT_ARROW_COLOURS_s *colours = reinterpret_cast<PURSUIT_ARROW_COLOURS_s *>(*lev_objs);
-    if (colours->enabled != 0) {
-        message->color1 = colours->colour[0];
-        message->color2 = colours->colour[1];
-        message->color3 = colours->colour[2];
     }
 }
 
@@ -231,9 +209,15 @@ void BountyHunterPursuitC_Update(WORLDINFO_s *world) {
     PURSUIT_TRAFFIC_ENTRY_s *entry = traffic->entries;
     for (i32 i = 0; i < traffic->count; ++i, ++entry) {
         if (traffic_test_z > player->apiobj.position.z) {
-            entry->active = entry->direction == 1;
+            if (entry->direction == 1)
+                entry->active = 1;
+            else
+                entry->active = 0;
         } else {
-            entry->active = entry->direction == -1;
+            if (entry->direction == -1)
+                entry->active = 1;
+            else
+                entry->active = 0;
         }
     }
 }
@@ -301,4 +285,3 @@ void BountyHunterPursuitD_Update(WORLDINFO_s *) {
         NuLgtLaser(0, 1.0f, 1.0f, 0.01f, &nearest->position, &delta, 0xff808040, 1.5f, distance);
     }
 }
-

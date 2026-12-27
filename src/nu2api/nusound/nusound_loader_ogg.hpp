@@ -23,25 +23,57 @@ class NuSoundHeaderOGG : public NuSoundFileStreamDesc<FileHeaderOGG, 744> {
 
     NuSoundHeaderOGG() = default;
 
-    DataFormat GetDecodedDataFormat() const;
-    u64 GetEncodedLengthBytes() const;
-    u64 GetLengthSamples() const;
-    f32 GetLengthSeconds() const;
-    u64 GetDataOffset() const;
-    u32 GetNumChannels() const;
-    u32 GetSampleRate() const;
-    u32 GetBitsPerChannel() const;
-    u32 GetBlockSize() const;
-    DataFormat GetEncodedDataFormat() const;
-    u64 GetDecodedLengthBytes() const;
-    u32 GetInterleaveSize() const;
-    u16 GetFormatID() const;
-    u16 GetExtendedDataSize() const;
-    void *GetExtendedData() const;
+    DataFormat GetDecodedDataFormat() const {
+        return DataFormat::ZERO;
+    }
+    u64 GetEncodedLengthBytes() const {
+        return encoded_length_bytes;
+    }
+    u64 GetLengthSamples() const {
+        return length_samples;
+    }
+    f32 GetLengthSeconds() const {
+        return length_seconds;
+    }
+    u64 GetDataOffset() const {
+        return 0;
+    }
+    u32 GetNumChannels() const {
+        return num_channels;
+    }
+    u32 GetSampleRate() const {
+        return sample_rate;
+    }
+    u32 GetBitsPerChannel() const {
+        return bits_per_channel;
+    }
+    u32 GetBlockSize() const {
+        return block_size;
+    }
+    DataFormat GetEncodedDataFormat() const {
+        return DataFormat::THREE;
+    }
+    u64 GetDecodedLengthBytes() const {
+        return decoded_length_bytes;
+    }
+    u32 GetInterleaveSize() const {
+        return bits_per_channel / 8;
+    }
+    u16 GetFormatID() const {
+        return format_id;
+    }
+    u16 GetExtendedDataSize() const {
+        return extended_data_size;
+    }
+    void *GetExtendedData() const {
+        return (void *)extended_data;
+    }
 };
 
 class NuSoundLoaderOGG : public NuSoundLoader {
   public:
+    static i32 sMemoryUsed;
+
     class OGGFileCallbacks {
       private:
         NUFILE file;

@@ -290,7 +290,7 @@ extern "C" {
     i32 edbitsLookupSound(char *name);
     i32 edbitsLookupSoundFX(char *name);
     i32 edgraBufferUsage(void);
-    i32 edppLoadPage(char *, i32, usize);
+    i32 edppLoadPage(char *, char, usize);
     void *PlatSkinEndReigster(i32 cache_slots);
     void *terraininit(i32 level_num, void *buffer, void *buffer_end, i32 options, char *path, void *scene, i32 group);
     void AddPickupTerr(i32 type, nuvec_s *position);
@@ -321,7 +321,7 @@ extern "C" {
     void DebrisSetDrawFlag(i32 handle, i8 draw_flag);
     void DebrisSetFacing(i32, i8, i16, i16);
     void DebrisSetGroupID(i32, i16);
-    void DebrisSetPriority(i32, u16, u8);
+    void DebrisSetPriority(i32, u16, i8);
     void DebrisSetRenderGroup(i32 group);
     void DebrisSetRoomID(i32, nugscn_s *);
     void DebrisSetTrigger(i32, i32, i32, f32);
@@ -385,6 +385,6 @@ extern "C" {
     void edppDrawTorus(debinftype *, i32);
     void edppRegisterPointerToGameCharLocation(nuvec_s *position);
     void edppRestartAllEffectsInLevel(void);
-    void edqrand(void);
+    i32 edqrand(void);
     void terrainpickupinit(char *, void **);
 }

@@ -103,10 +103,6 @@ struct nurenderscene_s {
     u32 unknown_214; // 0x214
 };
 
-enum {
-    NU_DISPLAYSCENE_FLAG_NEEDS_BUILD = 0x10,
-};
-
 // NuVisiEvaluate returns a view beginning at NUGSCN::visibility_result_instance_count.
 typedef struct nuvisibilityresult_s {
     i32 instance_count;            // 0x00
@@ -119,7 +115,13 @@ typedef struct nuvisibilityresult_s {
     u8 *portal_bits;               // 0x1c
     void *visibility_context;      // 0x20
     u8 *instance_tree_bits;        // 0x24
-    u8 state;                      // 0x28
+    union {
+        u8 state; // 0x28
+        struct {
+            u8 : 4;
+            u8 instance_tree_active : 1; // NuVisiInstTree ran this frame
+        };
+    };
 } NuVisibilityResult;
 
 DECOMP_ASSERT(offsetof(NuVisibilityResult, portal_marker) == 0x18, "visibility portal marker offset");
@@ -164,7 +166,7 @@ typedef struct nugscn_s {
     i32 num_texture_anims;
     void *texture_anims;
     u16 *texture_anim_ids;
-    u32 max_portals;   // 0x6c
+    i32 max_portals;   // 0x6c
     NUPORTAL *portals; // 0x70, 0x20-byte entries
     i32 num_rooms;     // 0x74
     NUROOM *rooms;     // 0x78, 0x18-byte entries

@@ -57,12 +57,12 @@ template <typename T> class NuSoundWeakPtrObj {
         NuSoundWeakPtrListNode::sPtrListLock.Lock();
 
         // Insert before the end sentinel.
-        NuSoundWeakPtrListLink *link = node;
         NuSoundWeakPtrListLink *tail = this->tail;
+        NuSoundWeakPtrListLink *link = node;
         NuSoundWeakPtrListLink *previous = tail->prev;
         tail->prev = static_cast<NuSoundWeakPtrListNode *>(link);
         link->prev = static_cast<NuSoundWeakPtrListNode *>(previous);
-        previous->next = node;
+        previous->next = static_cast<NuSoundWeakPtrListNode *>(link);
         link->next = static_cast<NuSoundWeakPtrListNode *>(tail);
         this->weak_count++;
 
@@ -83,8 +83,8 @@ template <typename T> class NuSoundWeakPtrObj {
             if (next != NULL) {
                 next->prev = static_cast<NuSoundWeakPtrListNode *>(previous);
             }
-            node->prev = NULL;
             node->next = NULL;
+            node->prev = NULL;
         }
 
         NuSoundWeakPtrListNode::sPtrListLock.Unlock();
@@ -109,6 +109,28 @@ template <typename T> class NuSoundWeakPtrObj {
 
     virtual ~NuSoundWeakPtrObj();
 };
+
+template <typename T> NuSoundWeakPtrObj<T>::~NuSoundWeakPtrObj() {
+    NuSoundWeakPtrListNode::sPtrListLock.Lock();
+
+    if (this->weak_count != 0) {
+        // The list sentinels are biased NuSoundWeakPtrListNode pointers; the
+        // end sentinel is recognised by its null next link.
+        for (NuSoundWeakPtrListNode *node = this->head->next; node != NULL && node->next != NULL && node->prev != NULL;
+             node = node->next) {
+            node->Clear();
+        }
+        while (this->weak_count != 0) {
+            PopFront();
+        }
+    }
+
+    NuSoundWeakPtrListNode::sPtrListLock.Unlock();
+
+    while (this->weak_count != 0) {
+        delete PopFront();
+    }
+}
 
 template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
   public:
@@ -152,7 +174,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
         this->obj = NULL;
     }
 
-    __attribute__((noinline)) void Set(T *ptr);
+    void Set(T *ptr);
 
     // Copies, assignments and some direct updates expand the pointer update
     // in place.
@@ -176,8 +198,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
     }
 };
 
-// Defined outside the class so it is not implicitly inline: retail calls Set
-// out of line when a weak pointer is built from a raw pointer.
+// Defined outside the class, so it is not implicitly inline.
 template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
     NuSoundWeakPtrListNode::sPtrListLock.Lock();
 
@@ -196,6 +217,10 @@ template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
 
     NuSoundWeakPtrListNode::sPtrListLock.Unlock();
 }
+
+// Set is instantiated once, in nusound_weakptr.cpp; every other user calls it.
+class NuSoundBufferCallback;
+extern template void NuSoundWeakPtr<NuSoundBufferCallback>::Set(NuSoundBufferCallback *ptr);
 
 // Builds a weak pointer whose target is registered in place (Assign) rather
 // than through the out-of-line Set; used when a temporary callback pointer is

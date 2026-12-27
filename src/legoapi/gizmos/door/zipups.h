@@ -11,17 +11,6 @@ extern i32 zipup_gizmotype_id;
 struct GameObject_s;
 struct numtl_s;
 
-enum ZIPUP_FLAGS {
-    ZIPUP_FLAG_CONFIG_0 = 1 << 0,
-    ZIPUP_FLAG_CONFIG_1 = 1 << 1,
-    ZIPUP_FLAG_CONFIG_2 = 1 << 2,
-    ZIPUP_FLAG_CONFIG_3 = 1 << 3,
-    ZIPUP_FLAG_CONFIG_4 = 1 << 4,
-    ZIPUP_FLAG_CONFIG_5 = 1 << 5,
-    ZIPUP_FLAG_ACTIVE = 1 << 6,
-    ZIPUP_FLAG_VISIBLE = 1 << 7,
-};
-
 enum ZIPUP_RUNTIME_FLAGS {
     ZIPUP_RUNTIME_FLAG_OCCUPIED = 1 << 0,
 };
@@ -41,19 +30,14 @@ typedef struct ZIPUP_s {
     u16 direction;               // 0x62
     u16 facing_angle;            // 0x64
     u8 reserved_0x66[2];         // 0x66 .. 0x68
-    union {
-        u8 flags;
-        struct {
-            u8 config_0 : 1; // ZIPUP_FLAG_CONFIG_0
-            u8 config_1 : 1;
-            u8 config_2 : 1;
-            u8 config_3 : 1;
-            u8 config_4 : 1;
-            u8 config_5 : 1;
-            u8 active : 1;
-            u8 visible : 1;
-        };
-    };
+    u8 zip_line : 1;             // 0x68
+    u8 usable_by_anyone : 1;
+    u8 draw_ground_swirl : 1;
+    u8 both_ends_usable : 1;
+    u8 draw_hook : 1;
+    u8 needs_zip_ability : 1;
+    u8 active : 1;
+    u8 visible : 1;
     u8 runtime_flags;            // 0x69
     u8 reserved_0x6a[2];         // 0x6a .. 0x6c
     f32 lower_ground_height;     // 0x6c
@@ -70,7 +54,7 @@ DECOMP_ASSERT(offsetof(ZIPUP, rider_target_position) == 0x50, "ZIPUP rider targe
 DECOMP_ASSERT(offsetof(ZIPUP, occupant) == 0x5c, "ZIPUP occupant offset");
 DECOMP_ASSERT(offsetof(ZIPUP, direction) == 0x62, "ZIPUP direction offset");
 DECOMP_ASSERT(offsetof(ZIPUP, pitch_adjustment) == 0x60, "ZIPUP pitch adjustment offset");
-DECOMP_ASSERT(offsetof(ZIPUP, flags) == 0x68, "ZIPUP flags offset");
+DECOMP_ASSERT(offsetof(ZIPUP, runtime_flags) == 0x69, "ZIPUP runtime flags offset");
 DECOMP_ASSERT(offsetof(ZIPUP, lower_ground_height) == 0x6c, "ZIPUP lower ground height offset");
 
 ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id);

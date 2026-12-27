@@ -7,6 +7,7 @@
 
 #include <string.h>
 
+EDGIZSHADOW oldShadowSys;
 i32 edGizShadow_gizmotype_id;
 
 static void edGizShadow_SetPreset1(EDGIZSHADOW *shadow) {

@@ -18,6 +18,9 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
+
+i32 wait_till_next_frame = 0;
+
 extern f32 FRAMETIME;
 extern i32 pause_rndr_on;
 extern i32 wait_till_next_frame;
@@ -186,8 +189,10 @@ void FadeSystem::Update() {
     f32 next = fade + rate * FRAMETIME;
     if (next > 1.0f)
         fade = 1.0f;
+    else if (next < 0.0f)
+        fade = 0.0f;
     else
-        fade = next < 0.0f ? 0.0f : next;
+        fade = next;
 
     if (old_fade < 1.0f && fade == 1.0f)
         busy = 1;
@@ -225,11 +230,11 @@ i32 FadeSystem::AddFade(FadeBase *o) {
 
 i32 FadeSystem::SetFade(FADETYPE const &t, u32 frames) {
     FADETYPE_VALUE type = t.type;
-    if (type != FADE_TYPE_NONE && fades[type] != NULL) {
-        direction = frames;
-        pending_type = type;
-        return 1;
+    if (type == FADE_TYPE_NONE || fades[type] == NULL) {
+        pending_type = FADE_TYPE_NONE;
+        return 0;
     }
-    pending_type = FADE_TYPE_NONE;
-    return 0;
+    pending_type = type;
+    direction = frames;
+    return 1;
 }

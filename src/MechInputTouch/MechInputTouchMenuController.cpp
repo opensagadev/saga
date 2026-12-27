@@ -36,13 +36,15 @@
 #include "MechInputTouch/MechTouchUIElements.h"
 #include "legoapi/world/levels/hub.h"
 
-bool backButtonPressedLastFrame = false;
-
-f32 MechInputTouchMenuController::PackButtonW = 0.0f;
+i32 MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+NuVec2 MechInputTouchMenuController::LastTouchPos = {0.0f, 0.0f};
+bool MechInputTouchMenuController::PackButtonActive = false;
 f32 MechInputTouchMenuController::PackButtonX = 0.0f;
 f32 MechInputTouchMenuController::PackButtonY = 0.0f;
-bool MechInputTouchMenuController::PackButtonActive = false;
-NuVec2 MechInputTouchMenuController::LastTouchPos = {0.0f, 0.0f};
+f32 MechInputTouchMenuController::PackButtonW = 0.0f;
+bool MechInputTouchMenuController::PackButtonPressed = false;
+bool backButtonPressedLastFrame = false;
+i32 MechInputTouchMenuController::PackButtonID = -1;
 
 // Two frames of direction history for each local player.  MovePlayer shifts
 // these before accepting the new input; GamePad_Rotate then reports a stable
@@ -53,13 +55,9 @@ void MechInputTouchMenuController::Update(NuInputTouchData const *input) {
         stick_values[index] = 0.0f;
     }
     if (input != NULL) {
-        i32 *counter = &AnyTouchesThisFrame;
-        i32 zero = 0;
-        i32 remaining = *counter - 1;
-        if (remaining < 0) {
-            *counter = zero;
-        } else {
-            *counter = remaining;
+        AnyTouchesThisFrame--;
+        if (AnyTouchesThisFrame < 0) {
+            AnyTouchesThisFrame = 0;
         }
     }
 }
@@ -265,17 +263,17 @@ bool MechInputTouchMenuController::OnClick(GameObject_s &, TouchHolder &holder) 
     const volatile NuVec2 &touch = holder.touch_position;
     const f32 touch_y = touch.y;
     const f32 touch_x = touch.x;
-    if (!PackButtonActive) {
-        return false;
+    bool pressed = false;
+    if (PackButtonActive) {
+        PackButtonActive = false;
+        NUVEC delta = {touch_x - PackButtonX, touch_y - PackButtonY, 0.0f};
+        delta.x /= GetAspectRatio();
+        if (NuVecMag(&delta) < PackButtonW) {
+            PackButtonPressed = true;
+            pressed = true;
+        }
     }
-    PackButtonActive = false;
-    NUVEC delta = {touch_x - PackButtonX, touch_y - PackButtonY, 0.0f};
-    delta.x /= GetAspectRatio();
-    if (NuVecMag(&delta) < PackButtonW) {
-        PackButtonPressed = true;
-        return true;
-    }
-    return false;
+    return pressed;
 }
 
 bool MechInputTouchMenuController::OnDown(GameObject_s &, TouchHolder &holder) {
@@ -319,62 +317,3 @@ MechInputTouchMenuController::MechInputTouchMenuController(i32 player_id)
     : MechInputTouchMainController(player_id), field_70(0), field_74(0), field_78(0) {
     MechSystems::Get()->gesture_tracking_system.RegisterGestureTracker(*this, 50);
 }
-
-void VirtualControlDPad_LockButton::Process(float) {
-    const f32 button_radius_x = radius_x;
-    const f32 button_radius_y = radius_y;
-    position.x = dpad->position.x;
-    position.y = dpad->position.y;
-    position.z = dpad->position.z;
-    position.w = dpad->position.w;
-    const f32 desired_y = dpad->position.y - (dpad->position.w * 0.75f + button_radius_y);
-    const f32 desired_x = dpad->position.z * 0.75f + button_radius_x + dpad->position.x;
-    position.x = MAX(button_radius_x - 0.975f, MIN(desired_x, 0.1f));
-    position.y = MAX(button_radius_y - 0.975f, MIN(desired_y, 1.0f - button_radius_y));
-    alpha = alpha_to = hovered != 0 ? 1.0f : 0.4f;
-    alpha_elapsed = alpha_duration;
-    scale = scale_to = hovered != 0 ? 1.2f : 1.0f;
-    scale_elapsed = scale_duration;
-}
-
-void VirtualControlDPad_OnDown_Callback(MechTouchUIElement &element, TouchHolder &touch) {
-    f32 *offset = reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(&element) + 0x80);
-    offset[0] = element.position.x - touch.down_position.x;
-    offset[1] = element.position.y - touch.down_position.y;
-}
-
-void VirtualControlButton_OnDown_Callback(MechTouchUIElement &, TouchHolder &) {
-}
-
-void VirtualControlButtonMover_OnDown_Callback(MechTouchUIElement &element, TouchHolder &touch) {
-    f32 *offset = reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(&element) + 0x7c);
-    offset[0] = element.position.x - touch.down_position.x;
-    offset[1] = element.position.y - touch.down_position.y;
-}
-
-void VirtualControlButton::Render() {
-    MechTouchUITexButton::Render();
-}
-
-void VirtualControlDPad_LockButton::Render() {
-    MechTouchUITexButton::Render();
-}
-
-void VirtualControlButton::Process(float) {
-    if (hovered != 0 && GetMenuID() != 25) {
-        MechSystems::Get()->gesture_controller->button_was_pressed[button_type] = 1;
-        MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
-    }
-
-    alpha = alpha_to = hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
-    alpha_elapsed = alpha_duration;
-    scale = scale_to = hovered != 0 ? 1.2f : 1.0f;
-    scale_elapsed = scale_duration;
-    if (MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) {
-        const f32 pulse =
-            1.0f +
-            0.05f * NU_SIN_LUT(static_cast<i32>(MechInputTouchVirtualConsoleController::s_noInputTimer * 65536.0f));
-        scale = scale_to = scale * pulse;
-    }
-}
-

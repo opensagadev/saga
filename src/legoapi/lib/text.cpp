@@ -127,7 +127,15 @@
 #include <limits.h>
 #include "legoapi/lib/text.h"
 #include "nu2api/nuandroid/ios_device.h"
-char *ASCII_UP = "\xc2\xac";
+
+char *txt_NULL = const_cast<char *>("?");
+char *txt_UNKNOWN = const_cast<char *>("?");
+i32 Text_Language = 1;
+i32 LANGUAGECOUNT = 6;
+i32 IntroText_TextID = -1;
+f32 INTROTEXT_SCALE = 0.79f;
+f32 INTROTEXT_Y = 0.175f;
+
 extern char * apitxt_ENGLISH;
 extern char * apitxt_FRENCH;
 extern char * apitxt_GERMAN;
@@ -139,31 +147,38 @@ extern char * apitxt_DANISH;
 static LANGUAGEDATA Text_LanguageList_Default[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH},  {4, apitxt_GERMAN},
                                                     {5, apitxt_ITALIAN}, {3, apitxt_SPANISH}, {8, apitxt_DANISH},
                                                     {-1, NULL}};
+char *txtpath_ENGLISH = const_cast<char *>("english");
+char *txtpath_FRENCH = const_cast<char *>("french");
+char *txtpath_GERMAN = const_cast<char *>("german");
+char *txtpath_ITALIAN = const_cast<char *>("italian");
+char *txtpath_SPANISH = const_cast<char *>("spanish");
+char *txtpath_DANISH = const_cast<char *>("danish");
+char *txtpath_JAPANESE = const_cast<char *>("japanese");
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
-void (*Text_GameSetLanguageFn)(i32);
 static VUFNT *app_fnt;
-static TEXTCRAWL_s *s_crawlPtr = nullptr;
-static NUMTX s_textcrawl_mtx;
-static NUVEC s_textcrawl_offset = {0.0f, -1.0f, 10.0f};
-f32 APITEXTSCALEX = 1.0f;
-f32 APITEXTSCALEY = 1.0f;
-i32 textcrawlactive = 0;
-i32 Arcade_TextCrawlID = 0x1f1;
-i32 Arcade_TextCrawlParagraphs = 2;
+static TEXTCRAWL_s *TextCrawl;
+static NUMTX textcrawl_mtx;
+static NUVEC textcrawl_offset = {0.0f, -1.0f, 10.0f};
+extern f32 APITEXTSCALEX;
+extern f32 APITEXTSCALEY;
+
+// BSS 0x127c200 / 0x124f6f0 — QFont & string table pointers
+char **TTab = nullptr;
+// Original defaults: LEGOASCII_DOWN is null; txt_UNKNOWN points to "?".
+char *LEGOASCII_UP = NULL;
+char *LEGOASCII_DOWN = NULL;
+char *LEGOASCII_LEFT = NULL;
+char *LEGOASCII_RIGHT = NULL;
+char *LEGOASCII_BIGARROW = NULL;
+void (*Text_GameSetLanguageFn)(i32);
+
+extern i32 Arcade_TextCrawlID;
+extern i32 Arcade_TextCrawlParagraphs;
 
 static char **TTab_Original;
 static i32 Text_MaxStrings_Overall;
 static u32 *Text_StringBits;
 
-i32 MenuStopDraw;
-
-char *txtpath_JAPANESE = const_cast<char *>("japanese");
-char *txtpath_DANISH = const_cast<char *>("danish");
-char *txtpath_SPANISH = const_cast<char *>("spanish");
-char *txtpath_ITALIAN = const_cast<char *>("italian");
-char *txtpath_GERMAN = const_cast<char *>("german");
-char *txtpath_FRENCH = const_cast<char *>("french");
-char *txtpath_ENGLISH = const_cast<char *>("english");
 
 static inline i32 Text_MenuColourLerp(u8 first, u8 second, f32 amount) {
     return static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount));
@@ -192,7 +207,6 @@ struct MENU_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
@@ -213,12 +227,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -252,14 +263,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -276,27 +281,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -316,86 +305,16 @@ union variptr_u;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
 
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -410,50 +329,15 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -545,11 +429,11 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
     usize table_size = (count + 1) * sizeof(char *);
     buf->addr = ALIGN(buf->addr + table_size, 4);
     memset(TTab_Original, 0, table_size);
-    Text_MaxStrings_Overall = count;
     TTab_Original[0] = "Err...";
+    Text_MaxStrings_Overall = count;
     TTab = TTab_Original + 1;
 
-    i32 flags_size = ((count + 31) >> 5) * sizeof(u32);
+    i32 flags_size = (count + 31) / 32 * 4;
     Text_StringBits = buf->u32_ptr;
     memset(Text_StringBits, 0, flags_size);
     buf->addr += flags_size;
@@ -680,8 +564,8 @@ void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
 }
 
 void Text_MakeScore(u32 score, char *text) {
-    char digits[80];
-    char *end = &digits[79];
+    char digits[64];
+    char *end = &digits[63];
     *end = '\0';
 
     char *first = end - 1;
@@ -759,7 +643,6 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
             ++token_length;
         }
 
-        char literal = '[';
         if (input[token_length] != '\0') {
             token[token_length] = ']';
             token[token_length + 1] = '\0';
@@ -778,10 +661,9 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
                     continue;
                 }
             }
-            literal = *input;
         }
 
-        *output = literal;
+        *output = *input;
         output[1] = '\0';
         ++input;
         ++output;
@@ -834,19 +716,19 @@ void TextCrawl_Init(TEXTCRAWL_s *crawl, i32 id, i32 unk) {
     if (crawl == nullptr || QFont3DZ == nullptr) {
         return;
     }
-    s_crawlPtr = crawl;
+    TextCrawl = crawl;
     reinterpret_cast<i8 *>(crawl)[0x0d] = id >= 0 && id < AREACOUNT ? static_cast<i8>(id) : -1;
-    NuMtxSetRotationX(&s_textcrawl_mtx, 0x3333);
-    NuMtxRotateY(&s_textcrawl_mtx, 0);
-    NuMtxRotateZ(&s_textcrawl_mtx, 0);
-    NuMtxTranslate(&s_textcrawl_mtx, &s_textcrawl_offset);
+    NuMtxSetRotationX(&textcrawl_mtx, 0x3333);
+    NuMtxRotateY(&textcrawl_mtx, 0);
+    NuMtxRotateZ(&textcrawl_mtx, 0);
+    NuMtxTranslate(&textcrawl_mtx, &textcrawl_offset);
     if (unk != 0) {
         QFont3DTime = 0.0f;
     }
 }
 
 void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
-    if (s_crawlPtr == nullptr || QFont3DZ == nullptr) {
+    if (TextCrawl == nullptr || QFont3DZ == nullptr) {
         return;
     }
     NuQFntSetJustifiedTolerances(1.2f, 1.2f);
@@ -858,7 +740,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     i32 episode_index = -1;
     i32 body_text_id = -1;
     i32 area_index = -1;
-    const i8 crawl_area = reinterpret_cast<i8 *>(s_crawlPtr)[0x0d];
+    const i8 crawl_area = reinterpret_cast<i8 *>(TextCrawl)[0x0d];
     if (crawl_area != -1) {
         area = &ADataList[crawl_area];
         area_index = static_cast<i8>(area->area_index);
@@ -899,14 +781,14 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
             }
             if (area_index != -1) {
                 if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
-                    i16 *bonus_text = (area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? s_crawlPtr->vehicle_bonus_text
-                                                                                 : s_crawlPtr->character_bonus_text;
+                    i16 *bonus_text = (area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? TextCrawl->vehicle_bonus_text
+                                                                                 : TextCrawl->character_bonus_text;
                     if (bonus_text != NULL) {
                         chapter_text = TTab[*bonus_text];
                     }
                 } else {
-                    if (s_crawlPtr->heading_text != NULL) {
-                        sprintf(chapter_buffer, "%s %i", TTab[*s_crawlPtr->heading_text], area_index + 1);
+                    if (TextCrawl->heading_text != NULL) {
+                        sprintf(chapter_buffer, "%s %i", TTab[*TextCrawl->heading_text], area_index + 1);
                         chapter_text = chapter_buffer;
                     }
                 }
@@ -932,7 +814,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     }
 
     NUMTX matrix;
-    NuMtxMul(&matrix, &s_textcrawl_mtx, NuCameraGetMtx());
+    NuMtxMul(&matrix, &textcrawl_mtx, NuCameraGetMtx());
     NuQFntSet(QFont3DZ);
     NuQFntSetMtx(QFont3DZ, &matrix);
     NuQFntPushPrintMode(4);
@@ -996,7 +878,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     if (body_text_id != -1) {
         NuQFntSetScale(QFont3DZ, x_scale, y_scale);
         if (paragraph_count == 0) {
-            paragraph_count = area == NULL ? s_crawlPtr->paragraph_count : area->text_id_value;
+            paragraph_count = area == NULL ? TextCrawl->paragraph_count : area->text_id_value;
         }
         for (i32 i = 0; i < paragraph_count; ++i) {
             char *paragraph = TTab[body_text_id + i];
@@ -1139,8 +1021,9 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
 }
 
 void Text_LocaliseDecimalPoint(char *text) {
-    if ((Text_Language >= 2 && Text_Language <= 5) || Text_Language == 8 || Text_Language == 6 || Text_Language == 16 ||
-        Text_Language == 7 || Text_Language == 12) {
+    const i32 language = Text_Language;
+    if ((language >= 2 && language <= 5) || language == 8 || language == 16 || language == 6 || language == 12 ||
+        language == 7) {
         while (*text != '\0') {
             if (*text == '.') {
                 *text = ',';

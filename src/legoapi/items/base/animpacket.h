@@ -14,46 +14,22 @@ enum ANIMPACKET_FLAGS : u8 {
 };
 
 struct ANIMPACKET_s {
-    union {
-        f32 current_time;
-        f32 field_0x00;
-    };
-    union {
-        f32 previous_time;
-        f32 field_0x04;
-    };
+    f32 current_time;
+    f32 previous_time;
     f32 blend_elapsed;  // 0x08
     f32 blend_duration; // 0x0c
-    union {
-        f32 blend_source_time;
-        f32 time;
-    };
-    union {
-        f32 blend_target_time;
-        f32 time2;
-    };
+    f32 blend_source_time; // 0x10
+    f32 blend_target_time; // 0x14
     u8 pad_0x18[0x20 - 0x18];
-    union {
-        f32 field_0x20;
-        f32 time_secondary;
-    }; // 0x20
+    f32 time_secondary; // 0x20
     u8 pad_0x24[0x30 - 0x24];
-    union {
-        u8 flags;
-        u8 field_0x30;
-    };
+    u8 flags;
     u8 blending;           // 0x31
     i16 blend_animation_a; // 0x32
     i16 blend_animation_b; // 0x34
     i16 animation_index;   // 0x36
-    union {
-        i16 previous_animation;
-        i16 field_0x38;
-    };
-    union {
-        i16 requested_animation;
-        i16 field_0x3a;
-    };
+    i16 previous_animation;
+    i16 requested_animation;
     u8 blend_source_reversed; // 0x3c
     u8 blend_target_reversed; // 0x3d
     u8 current_reversed;      // 0x3e
@@ -73,10 +49,7 @@ extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32
 
 struct MINIANIMPACKET_s {
     f32 current_time; // 0x00
-    union {
-        f32 previous_time;
-        f32 target_time;
-    }; // 0x04
+    f32 previous_time; // 0x04
     f32 blend_elapsed;     // 0x08
     f32 blend_duration;    // 0x0c
     f32 blend_source_time; // 0x10
@@ -85,10 +58,7 @@ struct MINIANIMPACKET_s {
         u8 flags;
         u8 reset_state;
     }; // 0x18
-    union {
-        u8 blending;
-        u8 field_0x19;
-    }; // 0x19
+    u8 blending; // 0x19
     i16 blend_animation_a; // 0x1a
     i16 blend_animation_b; // 0x1c
     union {

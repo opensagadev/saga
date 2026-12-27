@@ -3,11 +3,12 @@
 #include "nu2api/nucore/nuvuvec.hpp"
 
 extern "C" {
-i32 fmv_force_vidmem;
-i32 fmv_exitframe;
-i32 fmv_pause;
-i32 fmv_playing;
 i32 queue_cnt;
+i32 fmv_playing;
+i32 fmv_pause;
+i32 fmv_exitframe;
+i32 fmv_force_vidmem;
+f32 fmv_volume = 1.0f;
 
 void NuFmvInit(void) {
     STUBBED();

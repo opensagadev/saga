@@ -118,11 +118,11 @@ void NuSoundListener::SetSensitivity(float value) {
     }
 }
 
-// Retail copies the velocity as one unaligned four-float vector.
-typedef f32 NuSoundListenerVec4 __attribute__((vector_size(16), aligned(4)));
-
 void NuSoundListener::SetVelocity(VuVec const &value) {
-    *reinterpret_cast<NuSoundListenerVec4 *>(&velocity) = *reinterpret_cast<const NuSoundListenerVec4 *>(&value);
+    velocity.x = value.x;
+    velocity.y = value.y;
+    velocity.z = value.z;
+    velocity.w = value.w;
 }
 
 NuSoundListener::~NuSoundListener() {

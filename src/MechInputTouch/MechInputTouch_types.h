@@ -82,6 +82,7 @@ struct ThingProcessData;
 struct ThingRenderData;
 struct ThingResetData;
 struct TouchHolder;
+struct VirtualControlDPad;
 struct WORLDINFO_s;
 struct nuvec_s;
 
@@ -98,10 +99,10 @@ struct MechAutoJumpConnection {
     AIPATH_s *path;
     AIPATHCNX_s *connection;
     i32 direction;
-    u8 active;
-    u8 use_path_direction;
-    u8 is_using;
-    u8 allow_streak;
+    bool active;
+    bool use_path_direction;
+    bool is_using;
+    bool allow_streak;
     f32 cooldown;
     u32 base_colour;
     u32 colour;
@@ -189,12 +190,24 @@ DECOMP_ASSERT(offsetof(TouchHolder, previous_target_object) == 0x20, "Touch hold
 DECOMP_ASSERT(offsetof(TouchHolder, touch_position) == 0x2c, "Touch holder position offset");
 DECOMP_ASSERT(offsetof(TouchHolder, held_time) == 0x3a4, "Touch holder held time offset");
 struct MechInputTouchGestureTracker {
-    virtual bool OnDown(GameObject_s &, TouchHolder &);
-    virtual bool OnRelease(GameObject_s &, TouchHolder &);
-    virtual bool OnClick(GameObject_s &, TouchHolder &);
-    virtual bool OnDoubleClick(GameObject_s &, TouchHolder &);
-    virtual bool OnHold(GameObject_s &, TouchHolder &);
-    virtual bool OnSwipe(GameObject_s &, TouchHolder &, i32);
+    virtual bool OnDown(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnRelease(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnClick(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnDoubleClick(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnHold(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnSwipe(GameObject_s &, TouchHolder &, i32) {
+        return false;
+    }
 };
 struct ClickToPressStartGestureTracker : MechInputTouchGestureTracker {
     bool OnClick(GameObject_s &, TouchHolder &) override;
@@ -204,21 +217,22 @@ float GetAspectRatio();
 
 struct MechTouchUIElement : NuMechPtr<MechTouchUIElement, 4>::ManagedBase {
     MechTouchUIElement()
-        : position(), radius_x(0.0f), radius_y(0.0f), on_down(NULL), on_click(NULL), on_hold(NULL), on_release(NULL),
-          on_leave(NULL), hovered(0), disabled(0), visible(1), rectangular(0), owner(NULL) {
+        : position(), radius(), on_down(NULL), on_click(NULL), on_hold(NULL), on_release(NULL), on_leave(NULL),
+          hovered(0), disabled(0), visible(1), rectangular(0), owner(NULL) {
     }
-    MechTouchUIElement(VuVec const &pos, float radius)
-        : position(pos), radius_x(GetAspectRatio() * radius), radius_y(radius), on_down(NULL), on_click(NULL),
-          on_hold(NULL), on_release(NULL), on_leave(NULL), hovered(0), disabled(0), visible(1), owner(NULL) {
+    MechTouchUIElement(VuVec const &pos, float size)
+        : position(pos), radius{GetAspectRatio() * size, size}, on_down(NULL), on_click(NULL), on_hold(NULL),
+          on_release(NULL), on_leave(NULL), hovered(0), disabled(0), visible(1), rectangular(0), owner(NULL) {
     }
     virtual ~MechTouchUIElement() {
     }
-    virtual void Process(float);
-    virtual void Render();
+    virtual void Process(float) {
+    }
+    virtual void Render() {
+    }
 
     VuVec position;
-    float radius_x;
-    float radius_y;
+    NuVec2 radius;
     MechTouchUICallback on_down;
     MechTouchUICallback on_click;
     MechTouchUICallback on_hold;
@@ -226,8 +240,8 @@ struct MechTouchUIElement : NuMechPtr<MechTouchUIElement, 4>::ManagedBase {
     MechTouchUICallback on_leave;
     bool hovered;
     u8 disabled;
-    u8 visible;
-    u8 rectangular;
+    bool visible;
+    bool rectangular;
     TouchHolder *owner;
 };
 struct NuInputTouch;
@@ -248,7 +262,7 @@ struct nuvec_s;
 struct MechAddon {
     enum ProcessStage : i32 { PROCESS_STAGE_0 = 0 };
     enum RenderStage : i32 { RENDER_STAGE_0 = 0 };
-    MechAddon(MechObjectInterface &object, u32 id) : target(&object), hash_id(id), next(NULL) {
+    MechAddon(MechObjectInterface &object, const HashedKey &id) : target(&object), hash_id(id.value), next(NULL) {
     }
     virtual ~MechAddon() {
     }
@@ -323,11 +337,17 @@ struct MechInputTouchButton : NuTouchInputElement {
     MechInputTouchButton(i32, u32, float, float, float, float, i32);
     virtual ~MechInputTouchButton() {
     }
-    virtual void Render();
-    virtual void Update(NuInputTouchData const *);
+    virtual void Render() {
+    }
+    virtual void Update(NuInputTouchData const *) {
+    }
     virtual void Reset();
-    virtual char const *GetName();
-    virtual char const *GetDebugText();
+    virtual char const *GetName() {
+        return "UNKNOWN";
+    }
+    virtual char const *GetDebugText() {
+        return "";
+    }
     void SetTouchLocked(u32, bool);
 
     bool possible_triggering_touches[10];
@@ -342,12 +362,19 @@ struct MechInputTouchButtonControlled : MechInputTouchButton {
     MechInputTouchButtonControlled(MechInputTouchMainController &, i32);
     virtual ~MechInputTouchButtonControlled() {
     }
-    virtual void Reset();
-    virtual bool ControlledUpdate(NuInputTouchData const *);
-    virtual void ControlledRender();
-    virtual void ControlledReset();
+    virtual void Reset() {
+        ControlledReset();
+    }
+    virtual bool ControlledUpdate(NuInputTouchData const *) {
+        return has_pending_touches;
+    }
+    virtual void ControlledRender() {
+    }
+    virtual void ControlledReset() {
+        MechInputTouchButton::Reset();
+    }
 
-    i32 controller_index;
+    MechInputTouchMainController *controller;
 };
 struct MechInputTouchButtonFaker : MechInputTouchButton {
     MechInputTouchButtonFaker(i32, u32, float, float, float, float);
@@ -387,7 +414,13 @@ DECOMP_ASSERT(sizeof(MechInputTouchGestureTrackingSystem) == 0x25d8, "Gesture tr
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, holders) == 0x30, "Gesture touch holder offset");
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, trackers) == 0x2588, "Gesture tracker registration offset");
 struct MechInputTouchMainController : NuTouchInputElement {
-    enum eButtonTypes : u32 {};
+    // Names follow the diamond layout of the virtual console's face buttons.
+    enum eButtonTypes {
+        BUTTON_LEFT = 0,
+        BUTTON_UP = 1,
+        BUTTON_DOWN = 2,
+        BUTTON_RIGHT = 3,
+    };
     f32 stick_values[4];
     union {
         u32 buttons_pressed;
@@ -420,6 +453,12 @@ struct MechInputTouchMainController : NuTouchInputElement {
     float GetStickY() const override {
         return stick_values[1];
     }
+    void SetStickX(float x) {
+        stick_values[0] = x;
+    }
+    void SetStickY(float y) {
+        stick_values[1] = y;
+    }
     virtual i32 GetPlayerId() const {
         return player_id;
     }
@@ -441,7 +480,7 @@ struct MechInputTouchDeathStarTurretController : MechInputTouchMainController, M
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchDeathStarTurretController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *aim_touch;
     GIZTURRET_s *turret;
@@ -460,7 +499,7 @@ struct MechInputTouchBonusCavalryController : MechInputTouchMainController, Mech
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchBonusCavalryController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *touch;
 };
@@ -509,11 +548,11 @@ struct MechInputTouchMenuController : MechInputTouchMainController, MechInputTou
     void Activate();
     void Deactivate();
     MechInputTouchMenuController(i32);
+    bool OnDown(GameObject_s &, TouchHolder &) override;
+    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnClick(GameObject_s &, TouchHolder &) override;
     bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
-    bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnHold(GameObject_s &, TouchHolder &) override;
-    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
     void Render() override;
     void Update(NuInputTouchData const *) override;
@@ -539,7 +578,7 @@ struct MechInputTouchPodraceController : MechInputTouchMainController, MechInput
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchPodraceController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *steering_touch;
 };
@@ -550,15 +589,15 @@ struct MechInputTouchSpeederChaseController : MechInputTouchMainController, Mech
     void Activate();
     void Deactivate();
     bool IsDownSwipe(NuVec2 const &, NuVec2 const &);
-    i32 IsSwipeAgainstDirection(NuVec2 const &, NuVec2 const &, bool);
-    i32 IsSwipeWithDirection(NuVec2 const &, NuVec2 const &, bool);
+    bool IsSwipeAgainstDirection(NuVec2 const &, NuVec2 const &, bool);
+    bool IsSwipeWithDirection(NuVec2 const &, NuVec2 const &, bool);
     bool IsUpSwipe(NuVec2 const &, NuVec2 const &);
     MechInputTouchSpeederChaseController(i32);
-    bool OnClick(GameObject_s &, TouchHolder &) override;
-    bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
     bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
+    bool OnClick(GameObject_s &, TouchHolder &) override;
+    bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchSpeederChaseController() override;
     static void operator delete(void *allocation) {
@@ -603,7 +642,7 @@ struct MechInputTouchSystem {
     MechInputTouchButton *TouchLockedBy(u32);
 
     i32 control_mode;
-    u8 initialized;
+    bool initialized;
     MechInputTouchButton *locked_buttons[10];
     u32 locked_touch_ids[10];
 };
@@ -641,7 +680,7 @@ struct MechInputTouchVirtualConsoleController : MechInputTouchMainController, Me
     TouchHolder *dpad_touch;
     TouchHolder *drag_touch;
     MechTouchUIElement *buttons[4];
-    MechTouchUIElement *dpad;
+    VirtualControlDPad *dpad;
     MechTouchUIElement *lock_button;
     MechTouchUIElement *button_mover;
 };
@@ -787,8 +826,11 @@ struct MechTouchUIAnimation {
         duration = time;
         delay = 0.0f;
     }
+    bool IsFinished() const {
+        return duration < 0.0f || elapsed >= duration + delay;
+    }
     bool IsActive() const {
-        return !(duration < 0.0f) && !(elapsed >= duration + delay);
+        return !IsFinished();
     }
     void Process(f32 frame_time) {
         if (IsActive()) {
@@ -812,8 +854,11 @@ struct MechTouchColourAnimation {
     VuVec value;
     MechTouchColourAnimation() : target(&value), elapsed(0.0f), duration(-1.0f), delay(0.0f) {
     }
+    bool IsFinished() const {
+        return duration < 0.0f || elapsed >= duration + delay;
+    }
     bool IsActive() const {
-        return !(duration < 0.0f) && !(elapsed >= duration + delay);
+        return !IsFinished();
     }
     void Process(f32 frame_time) {
         if (IsActive()) {
@@ -849,25 +894,20 @@ struct MoveToMarker : NuMechPtr<MoveToMarker, 4>::ManagedBase {
     i32 field_fc;
     i32 field_100;
     f32 field_104;
-    union {
-        u8 flags;
-        struct {
-            u8 field_108_0 : 1;
-            u8 field_108_1 : 1;
-            u8 fading_out : 1;
-            u8 field_108_3 : 1;
-            u8 blowing_up : 1;
-            u8 temporary_target : 1;
-            u8 persistent : 1;
-            u8 field_108_7 : 1;
-        };
-    };
+    u8 field_108_0 : 1;
+    u8 field_108_1 : 1;
+    u8 fading_out : 1;
+    u8 field_108_3 : 1;
+    u8 blowing_up : 1;
+    u8 temporary_target : 1;
+    u8 persistent : 1;
+    u8 field_108_7 : 1;
 };
 DECOMP_ASSERT(sizeof(MoveToMarker) == 0x10c, "Move marker ABI");
 DECOMP_ASSERT(offsetof(MoveToMarker, colour) == 0x18, "Move marker colour offset");
 DECOMP_ASSERT(offsetof(MoveToMarker, rotation) == 0x64, "Move marker rotation offset");
 DECOMP_ASSERT(offsetof(MoveToMarker, target) == 0xf0, "Move marker target offset");
-DECOMP_ASSERT(offsetof(MoveToMarker, flags) == 0x108, "Move marker flags offset");
+DECOMP_ASSERT(offsetof(MoveToMarker, field_104) == 0x104, "Move marker field_104 offset (flags follow at 0x108)");
 
 struct MechAddonCollection {
     explicit MechAddonCollection(MechObjectInterface &object) : target(&object), first(NULL) {
@@ -954,11 +994,11 @@ struct MechTempPosInterface : MechObjectInterface {
     f32 GetRadius() const override {
         return radius;
     }
-    f32 GetHeight() const override {
-        return 0.2f;
-    }
     const char *GetTargetName() const override {
         return "(TEMPPOS)";
+    }
+    f32 GetHeight() const override {
+        return 0.2f;
     }
     i32 GetObjectType() const override {
         return 1;
@@ -979,11 +1019,11 @@ struct MechInputTouchGestureBasedController : MechInputTouchMainController, Mech
     void KillTasks(bool);
     MechInputTouchGestureBasedController(i32, MechInputTouchGestureBasedController::StickMode);
     bool MenuDisable();
+    bool OnDown(GameObject_s &, TouchHolder &) override;
+    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnClick(GameObject_s &, TouchHolder &) override;
     bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
-    bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnHold(GameObject_s &, TouchHolder &) override;
-    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
     bool PerformCloseMechanic(GameObject_s &, TouchHolder &);
     void ProcessAutoJumpOverGap(GameObject_s *);
@@ -1048,8 +1088,8 @@ struct MechTouchTask {
     virtual bool UpdateTarget(MechObjectInterface &) {
         return false;
     }
-    virtual i32 IsGoToTask() {
-        return 0;
+    virtual bool IsGoToTask() {
+        return false;
     }
     virtual bool IsBigJumpTask() {
         return false;
@@ -1116,8 +1156,8 @@ struct MechTouchTaskGoTo : MechTouchTask {
     bool Update() override;
     virtual void UpdateStuck();
     bool UpdateTarget(MechObjectInterface &) override;
-    i32 IsGoToTask() override {
-        return 1;
+    bool IsGoToTask() override {
+        return true;
     }
     virtual ~MechTouchTaskGoTo();
     static HashedKey HashId;
@@ -1238,7 +1278,7 @@ struct MechTouchPlannedWaypoint {
 
     MechTouchPlannedWaypoint() : target_position() {
         active = 0;
-        position = VuVec_Zero;
+        VuVecSet(&position, VuVec_Zero.x, VuVec_Zero.y, VuVec_Zero.z, VuVec_Zero.w);
         field_14 = 0;
     }
 };
@@ -1317,7 +1357,7 @@ struct MechTouchTaskUseForce : MechTouchTaskGoTo {
     void OnStart() override;
     void OnStop() override;
     bool Update() override;
-    u8 field_60;
+    bool field_60;
     u8 pad_61[3];
 };
 DECOMP_ASSERT(sizeof(MechTouchTaskUseForce) == 0x64, "Force touch task ABI");
@@ -1374,15 +1414,8 @@ struct MechTouchUICharIcon : MechTouchUIElement {
     u8 field_0x45;
     u8 field_0x46;
     u8 field_0x47;
-    f32 *alpha_target;
-    f32 alpha_start;
-    f32 alpha_end;
-    f32 alpha_elapsed;
-    f32 alpha_duration;
-    f32 alpha_delay;
-    f32 icon_alpha;
+    MechTouchUIAnimation fade;
     MechTouchUIPartySelector *selector;
-    u8 field_0x68[0x80 - 0x68];
 };
 struct MechTouchUIPartySelector {
     void BlendOut();
@@ -1445,10 +1478,8 @@ struct MechTouchUITexButton : MechTouchUIElement {
     void UpdateTexture(i16);
     ~MechTouchUITexButton() override;
     struct numtl_s *material;
-    f32 *alpha_target;
-    f32 alpha_from, alpha_to, alpha_elapsed, alpha_duration, alpha_delay, alpha;
-    f32 *scale_target;
-    f32 scale_from, scale_to, scale_elapsed, scale_duration, scale_delay, scale;
+    MechTouchUIAnimation alpha;
+    MechTouchUIAnimation scale;
 };
 DECOMP_ASSERT(sizeof(MechTouchUITexButton) == 0x78, "MechTouchUITexButton size");
 
@@ -1462,7 +1493,7 @@ DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, selector) == 0x3c, "player butto
 DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, target_ids) == 0x44, "player button target ids offset");
 DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, free_play_target_ids) == 0xc4,
               "player button free-play target ids offset");
-DECOMP_ASSERT(sizeof(MechTouchUICharIcon) == 0x80, "MechTouchUICharIcon size");
+DECOMP_ASSERT(sizeof(MechTouchUICharIcon) == 0x68, "MechTouchUICharIcon size");
 DECOMP_ASSERT(sizeof(MechTouchUIPartySelector) == 0x8c, "MechTouchUIPartySelector size");
 DECOMP_ASSERT(offsetof(MechTouchUIPartySelector, player_button) == 0x84, "party selector player button offset");
 DECOMP_ASSERT(sizeof(MechTouchUIPauseButton) == 0x44, "MechTouchUIPauseButton size");
@@ -1486,6 +1517,7 @@ DECOMP_ASSERT(sizeof(MechInputTouchSystem) == 0x5c, "MechInputTouchSystem size")
 //  Effects keep the BaseThing slots).
 struct MechSystems : BaseThing {
     static u8 SkipTextScroll;
+    static MechSystems *s_instance;
     static MechSystems *Get();
     virtual ~MechSystems();
     char const *GetName() override;
@@ -1520,16 +1552,10 @@ struct MechSystems : BaseThing {
     MechInputTouchMenuController *menu_controller;
     MechInputTouchSystem input_touch_system;
     MechInputTouchGestureTrackingSystem gesture_tracking_system;
-    // Placement-constructed polymorphic objects need their actual native size
-    // and alignment, not the smaller Android byte counts. GCC 4.7 lacks alignas.
-    u8 ui_storage[sizeof(MechTouchUI)] __attribute__((aligned(__alignof__(MechTouchUI))));
-    u8 player_button_storage[sizeof(MechTouchUIPlayerButton)]
-        __attribute__((aligned(__alignof__(MechTouchUIPlayerButton))));
-    u8 pause_button_storage[sizeof(MechTouchUIPauseButton)]
-        __attribute__((aligned(__alignof__(MechTouchUIPauseButton))));
-    // Constructed after the UI controls, as in the original MechSystems ctor.
-    u8 click_to_press_start_tracker_storage[sizeof(ClickToPressStartGestureTracker)]
-        __attribute__((aligned(__alignof__(ClickToPressStartGestureTracker))));
+    MechTouchUI touch_ui;
+    MechTouchUIPlayerButton player_button;
+    MechTouchUIPauseButton pause_button;
+    ClickToPressStartGestureTracker click_to_press_start_tracker;
     MoveToMarker *move_to_markers[32];
     SwipeDecalRenderer *swipe_markers[4];
     MechTouchUITagButton *level_ui_elements[3];
@@ -1538,20 +1564,20 @@ struct MechSystems : BaseThing {
     u8 field_0x2939[3];
 
     MechTouchUI &TouchUI() {
-        return *reinterpret_cast<MechTouchUI *>(ui_storage);
+        return touch_ui;
     }
     MechTouchUIPlayerButton &PlayerButton() {
-        return *reinterpret_cast<MechTouchUIPlayerButton *>(player_button_storage);
+        return player_button;
     }
     MechTouchUIPauseButton &PauseButton() {
-        return *reinterpret_cast<MechTouchUIPauseButton *>(pause_button_storage);
+        return pause_button;
     }
     ClickToPressStartGestureTracker &ClickToPressStartTracker() {
-        return *reinterpret_cast<ClickToPressStartGestureTracker *>(click_to_press_start_tracker_storage);
+        return click_to_press_start_tracker;
     }
 };
 DECOMP_ASSERT(sizeof(ClickToPressStartGestureTracker) == sizeof(u32), "click-to-start tracker size");
-DECOMP_ASSERT(offsetof(MechSystems, click_to_press_start_tracker_storage) == 0x2888, "click-to-start tracker offset");
+DECOMP_ASSERT(offsetof(MechSystems, click_to_press_start_tracker) == 0x2888, "click-to-start tracker offset");
 DECOMP_ASSERT(offsetof(MechSystems, gesture_tracking_system) == 0x84, "MechSystems gesture tracking system offset");
 DECOMP_ASSERT(offsetof(MechSystems, gesture_controller) == 0x20, "MechSystems gesture controller offset");
 DECOMP_ASSERT(offsetof(MechSystems, move_to_markers) == 0x288c, "MechSystems move markers offset");

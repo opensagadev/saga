@@ -52,10 +52,10 @@ typedef struct nuglobalrndrstate_s {
     void *lights_state_diffuse;   // 0x0e8
     void *lights_state_specular;  // 0x0ec
     void *lights_state_fx;        // 0x0f0
-    u32 const_alpha_enabled;      // 0x0f4
+    i32 const_alpha_enabled;      // 0x0f4
     f32 const_alpha;              // 0x0f8
     NUMTL *const_alpha_mtl;       // 0x0fc
-    u32 const_tint_enabled;       // 0x100
+    i32 const_tint_enabled;       // 0x100
     NUCOLOUR3 const_tint;         // 0x104
     void *camera_state;           // 0x110
     u8 unknown_114[0x0c];         // 0x114

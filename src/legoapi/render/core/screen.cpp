@@ -141,6 +141,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 // The fade system and the four fade effects handed to FadeSystem::AddFade()
 // are screen.cpp globals in the original: its static initializer registers
@@ -153,16 +154,14 @@ FadeStillWipe fadeStillWipe;
 FadeStill fadeStill;
 
 // Material handles used by the original 2-D fade paths.
-NUMTL *ScreenFadeMtl;
-NUMTL *FadeMtl2;
 NUMTL *FadeMtl;
+NUMTL *FadeMtl2;
+NUMTL *ScreenFadeMtl;
 
 static u8 ScreenGrabNeeded;
 static i32 pause_rt;
 static NUMTL *pause_rndr_mtl;
 static i32 old_pause_state;
-i32 (*PauseRenderOffFn)(void);
-i32 cut_waiting_for_new_level;
 
 nugscn_s *FadeLoop_ObjScene;
 nuhspecial_s FadeLoop_ObjHSpecial;
@@ -178,7 +177,13 @@ f32 backdrop_top_g = 0.0f;
 f32 backdrop_top_b = 0.0f;
 f32 backdrop_bot_r = 0.0f;
 f32 backdrop_bot_g = 0.0f;
+
+i32 FinishLoop_On = 1;
+
 f32 backdrop_bot_b = 24.0f;
+
+f32 CameraZoom = 1.0f;
+i32 clear_screen_onstill = 1;
 
 static f32 backdrop_top_tr = 0.0f;
 static f32 backdrop_top_tg = 0.0f;
@@ -187,14 +192,30 @@ static f32 backdrop_bot_tr = 0.0f;
 static f32 backdrop_bot_tg = 0.0f;
 static f32 backdrop_bot_tb = 24.0f;
 
-i32 backdrop_black = 0;
+i32 back_rgba[2] = {0};
 
-void (*BackDrop_AlphaFn)(float *) = nullptr;
+i32 backdrop_black = 0;
 
 // Written by ThingManager's ctor (original global @0x124f2e0, .bss).
 
-GAMEFOG_STATE GameFog = {};
 f32 dof_fstop;
+GAMEFOG_STATE GameFog = {};
+
+f32 MainRenderTime = 0.0f;
+f32 MainRenderTargetTime = 0.0f;
+i32 screendump = 0;
+i32 pause_rndr_on = 0;
+i32 GrabScreenWhenFading = 0;
+i32 finishloop_backdroponly = 0;
+i32 BreakFinishLoopNetwork;
+i32 NET_DISCONNECT_MSG_TIMER;
+void (*BackDrop_AlphaFn)(float *) = nullptr;
+f32 CutBorderScale = 0.0f;
+i32 NextFadeUp_Wipe;
+i32 pause_fade_mtl;
+i32 grab_screen_image = 0;
+f32 pause_fade = 0.0f;
+i32 (*PauseRenderOffFn)(void);
 
 static i32 GameFogSnap;
 static rtlfog_s *GameFogSet;
@@ -223,12 +244,9 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -262,14 +280,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -286,27 +298,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -324,24 +320,6 @@ union variptr_u;
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -405,10 +383,10 @@ i32 FadeLoop_UsingObj() {
 void FadeLoop_DrawObj(float alpha) {
     if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
         NUVEC scale = {0.125f, 0.125f, 0.125f};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        matrix.m32 = 1.0f;
-        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        matrix.mtx.m32 = 1.0f;
+        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix.mtx, alpha);
     }
 }
 
@@ -549,17 +527,18 @@ void BackDrop_Draw(float alpha, i32 flags) {
             continue;
         }
         // Retail realigns the frame (and esp,-16) for this matrix.
-        NUMTX_ALIGNED16 mtx = *NuSpecialGetDrawMtx(special);
-        NuSpecialDrawAtAlpha(special, &mtx, alpha);
-        f32 x = mtx.m30;
-        f32 y = mtx.m31;
-        f32 z = mtx.m32;
+        NUMTXVU0 mtx;
+        mtx.mtx = *NuSpecialGetDrawMtx(special);
+        NuSpecialDrawAtAlpha(special, &mtx.mtx, alpha);
+        f32 x = mtx.mtx.m30;
+        f32 y = mtx.mtx.m31;
+        f32 z = mtx.mtx.m32;
         u16 angle = (u16)qrand();
         for (i32 i = 0; i < 3; ++i) {
-            mtx.m30 = NU_SIN_LUT(angle) * 0.01f + x;
-            mtx.m31 = NU_COS_LUT(angle) * 0.01f + y;
-            mtx.m32 = z;
-            NuSpecialDrawAtAlpha(special, &mtx, alpha);
+            mtx.mtx.m30 = NU_SIN_LUT(angle) * 0.01f + x;
+            mtx.mtx.m31 = NU_COS_LUT(angle) * 0.01f + y;
+            mtx.mtx.m32 = z;
+            NuSpecialDrawAtAlpha(special, &mtx.mtx, alpha);
             angle = (u16)(angle + 0x5555);
         }
     }
@@ -616,8 +595,10 @@ void FadeLoop(char *text, i32 direction, float duration, void (*draw)(float)) {
         alpha = 1.0f;
         target = 0.0f;
     }
-    f32 rate = 10.0f;
-    if (duration != 0.0f) {
+    f32 rate;
+    if (duration == 0.0f) {
+        rate = 10.0f;
+    } else {
         rate = 1.0f / duration;
     }
     FRAMETIME = DEFAULTFRAMETIME;
@@ -678,22 +659,22 @@ void DrawParallax(nuhspecial_s *special) {
         return;
     }
 
-    const f32 uniform_scale = pNuCam->far_clip * 0.1f * 0.5f;
-    NUVEC scale = {uniform_scale, uniform_scale, uniform_scale};
-    NUMTX_ALIGNED16 matrix;
-    NuMtxSetScale(&matrix, &scale);
-    matrix.m30 = pNuCam->mtx.m30;
-    matrix.m31 = pNuCam->mtx.m31;
-    matrix.m32 = pNuCam->mtx.m32;
+    NUVEC scale;
+    scale.x = scale.y = scale.z = pNuCam->far_clip * 0.1f * 0.5f;
+    NUMTXVU0 matrix;
+    NuMtxSetScale(&matrix.mtx, &scale);
+    matrix.mtx.m30 = pNuCam->mtx.m30;
+    matrix.mtx.m31 = pNuCam->mtx.m31;
+    matrix.mtx.m32 = pNuCam->mtx.m32;
     NuRndrStateSetFogEnabled(0);
-    NuSpecialDrawAt(special, &matrix);
+    NuSpecialDrawAt(special, &matrix.mtx);
     NuRndrStateSetFogEnabled(1);
 }
 
 void GameFog_Reset() {
     GameFogSnap = 1;
-    GameFogDuration = 0.0f;
     GameFogSet = 0;
+    GameFogDuration = 0.0f;
     GameFogTime = 0.0f;
 }
 
@@ -834,39 +815,37 @@ void GameDisplaySettings(LEVELDATADISPLAY *display, i32 *background_colours) {
     const bool use_backdrop = level == TITLES_LDATA || (level->flags & LEVEL_STATUS) != 0 || level == STATUS_LDATA ||
                               level == CREDITS_LDATA || MainRenderTime < 1.0f;
     if (!use_backdrop) {
-        background_colours[0] =
-            0x80000000u | static_cast<u8>(display->bg_red_top) |
-            (static_cast<u8>(display->bg_green_top) << 8 | static_cast<u8>(display->bg_blue_top) << 16);
-        background_colours[1] =
-            0x80000000u | static_cast<u8>(display->bg_red_bottom) |
-            (static_cast<u8>(display->bg_green_bottom) << 8 | static_cast<u8>(display->bg_blue_bottom) << 16);
+        background_colours[0] = 0x80000000u | static_cast<u8>(display->bg_red_top) |
+                                (static_cast<u8>(display->bg_blue_top) << 16 | static_cast<u8>(display->bg_green_top) << 8);
+        background_colours[1] = 0x80000000u | static_cast<u8>(display->bg_red_bottom) |
+                                (static_cast<u8>(display->bg_blue_bottom) << 16 | static_cast<u8>(display->bg_green_bottom) << 8);
         return;
     }
 
     BackDrop_UpdateColours(0);
 
-    i32 top_b = static_cast<i32>(backdrop_top_b);
     i32 top_g = static_cast<i32>(backdrop_top_g);
-    i32 top_r = static_cast<i32>(backdrop_top_r);
+    i32 top_b = static_cast<i32>(backdrop_top_b);
     i32 bottom_r = static_cast<i32>(backdrop_bot_r);
-    i32 bottom_b = static_cast<i32>(backdrop_bot_b);
     i32 bottom_g = static_cast<i32>(backdrop_bot_g);
+    i32 bottom_b = static_cast<i32>(backdrop_bot_b);
+    i32 top_r = static_cast<i32>(backdrop_top_r);
 
     f32 alpha = 1.0f;
     if (BackDrop_AlphaFn != NULL) {
         BackDrop_AlphaFn(&alpha);
         if (alpha != 1.0f) {
             top_r = static_cast<i32>(static_cast<f32>(top_r) * alpha);
-            top_b = static_cast<i32>(static_cast<f32>(top_b) * alpha);
             top_g = static_cast<i32>(static_cast<f32>(top_g) * alpha);
+            top_b = static_cast<i32>(static_cast<f32>(top_b) * alpha);
             bottom_r = static_cast<i32>(static_cast<f32>(bottom_r) * alpha);
             bottom_g = static_cast<i32>(static_cast<f32>(bottom_g) * alpha);
             bottom_b = static_cast<i32>(static_cast<f32>(bottom_b) * alpha);
         }
     }
 
-    background_colours[0] = 0x80000000u | (top_r & 0xff) | (top_g & 0xff) << 8 | (top_b & 0xff) << 16;
-    background_colours[1] = 0x80000000u | (bottom_r & 0xff) | (bottom_g & 0xff) << 8 | (bottom_b & 0xff) << 16;
+    background_colours[0] = 0x80000000u | static_cast<u8>(top_r) | (static_cast<u8>(top_g) << 8 | static_cast<u8>(top_b) << 16);
+    background_colours[1] = 0x80000000u | static_cast<u8>(bottom_r) | (static_cast<u8>(bottom_g) << 8 | static_cast<u8>(bottom_b) << 16);
 }
 
 void SetCameraZoom(f32 zoom) {
@@ -1110,19 +1089,17 @@ void DrawPauseFade() {
         return;
 
     f32 current = pause_fade;
+    i32 fade;
     if (Paused != 0 || NetPaused != 0) {
-        i32 fade = static_cast<i32>(current + FRAMETIME * 2.0f);
-        if (fade > 0) {
-            pause_fade = 1.0f;
-        } else {
-            pause_fade = static_cast<f32>(fade);
-        }
+        fade = static_cast<i32>(current + FRAMETIME * 2.0f);
+        if (fade > 0)
+            fade = 1;
     } else {
-        i32 fade = static_cast<i32>(current - FRAMETIME * 2.0f);
+        fade = static_cast<i32>(current - FRAMETIME * 2.0f);
         if (fade < 0)
             fade = 0;
-        pause_fade = static_cast<f32>(fade);
     }
+    pause_fade = static_cast<f32>(fade);
 }
 
 void ClearStill() {

@@ -382,22 +382,20 @@ void NuVoiceAndroid::UpdateHardwareVoice(f32 frametime) {
     this->UpdateQueue();
 
     u8 flags = this->hardware_flags;
-    if ((flags & 1) == 0) {
-        if ((flags & 2) != 0) {
-            this->Stop(true);
-
-            u32 state = 3;
-            u32 error = SL_SLOT(this->play_interface, PlayGetPlayStateFn, 4)(this->play_interface, &state);
-            NuSoundAndroid::ReportErrorCode(error, "Get the player state");
-            if (state == 1) {
-                this->hardware_flags &= 0xfd;
-            }
-        }
-    } else {
+    if ((flags & 1) != 0) {
         u32 error = SL_SLOT(this->play_interface, PlaySetPlayStateFn, 0)(this->play_interface, 3);
         u32 reported = NuSoundAndroid::ReportErrorCode(error, "Set the player's state to playing");
         if (reported == 0) {
             this->hardware_flags &= 0xfe;
+        }
+    } else if ((flags & 2) != 0) {
+        this->Stop(true);
+
+        u32 state = 3;
+        u32 error = SL_SLOT(this->play_interface, PlayGetPlayStateFn, 4)(this->play_interface, &state);
+        NuSoundAndroid::ReportErrorCode(error, "Get the player state");
+        if (state == 1) {
+            this->hardware_flags &= 0xfd;
         }
     }
 
@@ -442,7 +440,7 @@ void NuVoiceAndroid::ApplyHardwareVoiceMix() {
         f32 maximum = left > right ? left : right;
         i16 pan = 0;
         if (maximum > 0.0f) {
-            pan = (i16)(i32)(((right - left) / maximum) * 1000.0f);
+            pan = (i16)(i32)((right - left) * (1.0f / maximum) * 1000.0f);
         }
 
         u32 error = SL_SLOT(this->volume_interface, VolumeEnableStereoPositionFn, 0x14)(this->volume_interface, 1);
@@ -468,19 +466,18 @@ void NuVoiceAndroid::OnPlayerEvent(u32 event) {
     if (this->sound_source->feed_type == NuSoundSource::FeedType::STREAMING) {
         NuSoundMutexLock(&this->mutex);
         if (!this->source_flags.looping && this->source_flags.last_buffer_queued) {
-            goto finished;
+            this->hardware_state.stop = 1;
+        } else {
+            this->hardware_state.request_buffer = 1;
         }
     } else {
         NuSoundMutexLock(&this->mutex);
         if (!this->source_flags.looping) {
-            goto finished;
+            this->hardware_state.stop = 1;
+        } else {
+            this->hardware_state.request_buffer = 1;
         }
     }
-    this->hardware_state.request_buffer = 1;
-    goto unlock;
-finished:
-    this->hardware_state.stop = 1;
-unlock:
     NuSoundMutexUnlock(&this->mutex);
 }
 
@@ -511,42 +508,41 @@ void NuVoiceAndroid::UpdateSamplePlaybackCount() {
     i32 rate = (i32)desc->GetSampleRate();
     u32 position = (u32)(rate / 1000) * millisec;
 
-    if (source->feed_type != NuSoundSource::FeedType::STREAMING) {
+    if (source->feed_type == NuSoundSource::FeedType::STREAMING) {
+        u64 max_buffer_size = (u64)(i64)(i32)source->GetMaxBufferSize();
+        u64 block_size = (u64)(i64)(i32)desc->GetBlockSize();
+        u64 block_samples = max_buffer_size / block_size;
+        u64 relative_position = (u64)(u32)position % block_samples;
+
+        if (relative_position < this->block_position) {
+            this->block_wraps++;
+        }
+        this->block_position = relative_position;
+
+        u64 wraps = this->block_wraps;
+        u64 wrapped_position = block_samples * wraps;
+        u64 estimated_position = relative_position + wrapped_position;
+        bool player_position = true;
+        u64 samples = (u64)(u32)position;
+        if (samples < estimated_position) {
+            player_position = false;
+            samples = estimated_position;
+        }
+
+        this->playback_samples = samples;
+
+        char debug[256] = {};
+        strcat(debug, "Position ");
+        sprintf(debug + strlen(debug), "%12d ", (u64)(u32)position);
+        sprintf(debug + strlen(debug), "%12d ", relative_position);
+        sprintf(debug + strlen(debug), "%12d ", block_samples);
+        sprintf(debug + strlen(debug), "%12d ", this->block_wraps);
+        sprintf(debug + strlen(debug), "%12d ", block_samples * this->block_wraps);
+        sprintf(debug + strlen(debug), "%12d ", estimated_position);
+        strcpy(debug + strlen(debug), player_position ? "PLAYER" : "ESTIMATED");
+    } else {
         this->playback_samples = position;
-        return;
     }
-
-    u64 max_buffer_size = (u64)(i64)(i32)source->GetMaxBufferSize();
-    u64 block_size = (u64)(i64)(i32)desc->GetBlockSize();
-    u64 block_samples = max_buffer_size / block_size;
-    u64 relative_position = (u64)(u32)position % block_samples;
-
-    if (relative_position < this->block_position) {
-        this->block_wraps++;
-    }
-    this->block_position = relative_position;
-
-    u64 wraps = this->block_wraps;
-    u64 wrapped_position = block_samples * wraps;
-    u64 estimated_position = relative_position + wrapped_position;
-    bool player_position = true;
-    u64 samples = (u64)(u32)position;
-    if (samples < estimated_position) {
-        player_position = false;
-        samples = estimated_position;
-    }
-
-    this->playback_samples = samples;
-
-    char debug[256] = {};
-    strcat(debug, "Position ");
-    sprintf(debug + strlen(debug), "%12d ", (u64)(u32)position);
-    sprintf(debug + strlen(debug), "%12d ", relative_position);
-    sprintf(debug + strlen(debug), "%12d ", block_samples);
-    sprintf(debug + strlen(debug), "%12d ", this->block_wraps);
-    sprintf(debug + strlen(debug), "%12d ", block_samples * this->block_wraps);
-    sprintf(debug + strlen(debug), "%12d ", estimated_position);
-    strcpy(debug + strlen(debug), player_position ? "PLAYER" : "ESTIMATED");
 }
 
 u64 NuVoiceAndroid::GetPlaybackPositionSamples() {

@@ -14,7 +14,7 @@ enum DDSCAPS : u32 {
     DDSCAPS2_CUBEMAP_NEGATIVEZ = 0x8000
 };
 
-i32 NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
+bool NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
                                i32 &out_depth, i32 &out_mip_count, bool &out_is_cube_map, bool *out_has_four_cc)
 
 {

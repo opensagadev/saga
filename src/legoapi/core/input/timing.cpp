@@ -123,8 +123,219 @@
 #include "editor/edpath_types.h"
 #include <ctype.h>
 #include <limits.h>
+#include "legoapi/misc/supportall_types.h"
 
+i32 PAL = 0;
+f32 DEFAULTFRAMETIME = 0;
+f32 MAXFRAMETIME = 0;
+f32 DEFAULTFPS = 0;
+f32 FRAMETIME = 0;
+i32 FPSDISPLAY = 0;
+f32 game_pulse = 0.0f;
+f32 global_pulse = 0.0f;
+TIMER GlobalTimer;
+
+TIMER GameTimer;
+TIMER GamePlayTimer;
+TIMER OverallGamePlayTimer;
+TIMER PauseTimer = {0};
+TIMER JoinInTimer = {0};
+TIMER SuperStoryTimer = {};
+TIMER BonusTimer = {0};
+TIMER LevelTimer;
+TIMER AreaTimer;
+f32 DoubleScoreTime = 0.0f;
+
+f32 LevelNameTime;
+f32 LevelNameMul;
+f32 LastTouchTime;
+
+i32 TimingBarSet = 0;
+i32 app_tbgameset;
+i32 app_tbplayerset;
+i32 app_tbaiset;
+i32 app_tbdrawset;
+i32 ENGINETIMEBAR;
 i32 do_multiframe_update;
+MAIN_FRAME_COUNTERS_s MainFrameCounters = {};
+i32 PickupFlickerFrame;
+
+
+static i32 TBGAMECOUNT;
+static i32 TBDRAWCOUNT;
+static i32 TBPLAYERCOUNT;
+static i32 TBAICOUNT;
+
+static TIMINGBAR_LABEL GameTB[12];
+static TIMINGBAR_LABEL PlayerTB[12];
+static TIMINGBAR_LABEL AITB[12];
+static TIMINGBAR_LABEL DrawTB[12];
+
+static inline void TBSTART(i32 slot, i32 type) {
+    i32 set;
+    switch (type) {
+        case 2:
+            set = app_tbgameset;
+            break;
+        case 3:
+            set = app_tbplayerset;
+            break;
+        case 4:
+            set = app_tbaiset;
+            break;
+        case 5:
+            set = app_tbdrawset;
+            break;
+        default:
+            return;
+    }
+    _NuTimeBarSlotBegin(set, slot, NULL);
+}
+
+static inline void TBEND(i32 slot, i32 type) {
+    i32 set;
+    switch (type) {
+        case 2:
+            set = app_tbgameset;
+            break;
+        case 3:
+            set = app_tbplayerset;
+            break;
+        case 4:
+            set = app_tbaiset;
+            break;
+        case 5:
+            set = app_tbdrawset;
+            break;
+        default:
+            return;
+    }
+    _NuTimeBarSlotEnd(set, slot);
+}
+
+void ResetTimer(TIMER *timer, f32 reset_time) {
+    timer->last_time_elapsed = reset_time;
+    timer->time_elapsed = reset_time;
+    timer->time_elapsed_mod_seconds = NuFmod(reset_time, 1.0f);
+    timer->update_count = 0;
+}
+
+void UpdateTimer(TIMER *timer) {
+    timer->last_time_elapsed = timer->time_elapsed;
+    timer->time_elapsed += FRAMETIME;
+    timer->time_elapsed_mod_seconds += FRAMETIME;
+
+    while (timer->time_elapsed_mod_seconds >= 1.0f) {
+        timer->time_elapsed_mod_seconds -= 1.0f;
+    }
+
+    if (timer->update_count == 0xffffffff)
+        return;
+
+    timer->update_count++;
+}
+
+void TBRESET() {
+    TBGAMECOUNT = 0;
+    TBDRAWCOUNT = 0;
+    TBPLAYERCOUNT = 0;
+    TBAICOUNT = 0;
+}
+
+void TBOPENFN(char *name, i32 type) {
+    TIMINGBAR_LABEL *labels;
+    i32 *count;
+    switch (type) {
+        case 2:
+            labels = GameTB;
+            count = &TBGAMECOUNT;
+            break;
+        case 3:
+            labels = PlayerTB;
+            count = &TBPLAYERCOUNT;
+            break;
+        case 4:
+            labels = AITB;
+            count = &TBAICOUNT;
+            break;
+        case 5:
+            labels = DrawTB;
+            count = &TBDRAWCOUNT;
+            break;
+        default:
+            return;
+    }
+    const i32 existing_count = *count;
+    i32 index;
+    for (index = 0; index < existing_count; ++index) {
+        if (NuStrCmp(name, labels[index].name) == 0) {
+            break;
+        }
+    }
+    if (index < existing_count) {
+        TBSTART(index, type);
+        return;
+    }
+    if (!(*count < 12)) {
+        return;
+    }
+    char label[256];
+    NuStrCpy(label, name);
+    i32 length = NuStrLen(label);
+    if (!(length > 0)) {
+        return;
+    }
+    if (length > 10)
+        label[10] = '\0';
+    NuStrCpy(labels[*count].name, label);
+    labels[*count].type = static_cast<u8>(type);
+    TBSTART(*count, type);
+    ++*count;
+}
+
+void TBCLOSEFN(char *name, i32 type) {
+    TIMINGBAR_LABEL *label;
+    switch (type) {
+        case 2:
+            label = GameTB;
+            for (i32 index = 0, count = TBGAMECOUNT; index < count; ++index, ++label) {
+                if (NuStrCmp(name, label->name) == 0) {
+                    TBEND(index, type);
+                    return;
+                }
+            }
+            break;
+        case 3:
+            label = PlayerTB;
+            for (i32 index = 0, count = TBPLAYERCOUNT; index < count; ++index, ++label) {
+                if (NuStrCmp(name, label->name) == 0) {
+                    TBEND(index, type);
+                    return;
+                }
+            }
+            break;
+        case 4:
+            label = AITB;
+            for (i32 index = 0, count = TBAICOUNT; index < count; ++index, ++label) {
+                if (NuStrCmp(name, label->name) == 0) {
+                    TBEND(index, type);
+                    return;
+                }
+            }
+            break;
+        case 5:
+            label = DrawTB;
+            for (i32 index = 0, count = TBDRAWCOUNT; index < count; ++index, ++label) {
+                if (NuStrCmp(name, label->name) == 0) {
+                    TBEND(index, type);
+                    return;
+                }
+            }
+            break;
+    }
+}
+
+extern i32 do_multiframe_update;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -144,12 +355,9 @@ extern i32 LevFlag[4];
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -183,14 +391,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -207,27 +409,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -243,24 +429,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -362,8 +530,11 @@ void UpdateFrameCounters() {
     MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
 }
 
+i32 PickUpFlickerFrames = 6;
+i32 PickUpFlickerTest = 3;
+
 void UpdatePickupFlicker() {
-    i32 frames = static_cast<i32>(31.5f / FRAMETIME);
+    i32 frames = static_cast<i32>(1.0f / FRAMETIME);
     i32 flicker_test;
 
     if (frames > 30) {

@@ -19,7 +19,7 @@ struct rtldata_s;
 struct rtlset;
 extern i32 (*Lighting_BlueFlickerFn)(GameObject_s *);
 extern i32 Lighting_HighlightFlash;
-extern nuvec_s paneldir[3];
+extern nuvec_s paneldir[];
 extern rtldata_s lev_rtldata;
 void EnableShadowMapRenderingFn();
 void FindAndSetLights(nuvec_s *, f32, void *);

@@ -13,6 +13,7 @@
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/nustring.h"
 #include "legoapi/menus/core/text.h"
+#include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/menus/screens/store.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/players.h"
@@ -57,13 +58,18 @@
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nupostparams.h"
 #include "legoapi/audio/audio.h"
+#include "nu2api/numath/nuvu0.h"
 
 HUBMINIKITPIECES_s **Char_MiniKit;
 static VARIPTR minikits_savecharacterbufferptr;
 extern "C" VARIPTR characterbuffer_ptr;
 extern "C" VARIPTR characterbuffer_end;
 
-char *LEGOASCII_BIGARROW = NULL;
+i32 MiniKitDrawTime;
+i32 MiniKitFlashTime;
+NEWMINIPIECE_s NewMiniPiece[10];
+f32 MiniKitScale = 0.0f;
+
 
 extern i32 LEGOOBJ_MINIKIT, LEGOOBJ_CHARKIT;
 
@@ -80,8 +86,6 @@ f32 PANEL_MINIKITCOUNTSCALE = 0.5f;
 f32 PANEL_MINIKITCOUNTY = -0.1f;
 // DrawPanel HUD globals referenced by the cantina-bar-patrons WIP. Initial
 // red-brick positions come from the Game init values in legogame/game.cpp.
-i32 LEGOOBJ_CHARKIT = -1;
-i32 LEGOOBJ_MINIKIT = -1;
 
 void MiniKits_Init(variptr_u *buffer, variptr_u *) {
     const usize aligned = (buffer->addr + 3) & ~static_cast<usize>(3);
@@ -152,7 +156,7 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, VARIPTR *buf, VARIPTR *buf_
 }
 
 void CharMiniKit_Draw(i32 id, numtx_s *matrix, i32 reflection_axis, float reflection_plane, float reflection_height) {
-    NUMTX_ALIGNED16 draw_matrix;
+    NUMTXVU0 draw_matrix;
     if (Char_MiniKit == NULL)
         return;
     HUBMINIKITPIECES_s *kit = Char_MiniKit[id];
@@ -164,13 +168,14 @@ void CharMiniKit_Draw(i32 id, numtx_s *matrix, i32 reflection_axis, float reflec
         if (NuSpecialExistsFn(&piece->special) == 0)
             continue;
         piece = &kit->pieces[i];
-        draw_matrix = piece->matrix;
-        NuMtxMul(&draw_matrix, &draw_matrix, matrix);
+        draw_matrix.mtx = piece->matrix;
+        NuMtxMul(&draw_matrix.mtx, &draw_matrix.mtx, matrix);
         piece = &kit->pieces[i];
-        NuSpecialDrawAt(&piece->special, &draw_matrix);
+        NuSpecialDrawAt(&piece->special, &draw_matrix.mtx);
         if (reflection) {
             NUMTX reflected;
-            if (MatrixReflection(&draw_matrix, reflection_axis, reflection_plane, reflection_height, &reflected) != 0) {
+            if (MatrixReflection(&draw_matrix.mtx, reflection_axis, reflection_plane, reflection_height, &reflected) !=
+                0) {
                 NuRndrStartReflectionRender(0);
                 piece = &kit->pieces[i];
                 NuSpecialDrawAt(&piece->special, &reflected);
@@ -196,7 +201,9 @@ void CharacterMiniKits_Load(COLLECTION_s *collection, WORLDINFO *world, VARIPTR 
 
     for (i32 index = 0; index < collection->count_y; ++index) {
         const i32 character_id = collection->list[index].id;
-        if ((GCDataList[character_id].flags_094[1] & 4) != 0 || APICharacterLoaded(character_id) == NULL)
+        if ((GCDataList[character_id].flags_094[1] & 4) != 0)
+            continue;
+        if (APICharacterLoaded(character_id) == NULL)
             continue;
 
         world->minikit_pieces_buf[character_id] = reinterpret_cast<HUBMINIKITPIECES_s *>(buf->addr);

@@ -12,10 +12,10 @@ NuFileDevice *NuFileDevice::sm_Devices[16];
 i32 NuFileDevice::sm_NumDevices;
 NuFileDevice *NuFileDevice::sm_DefaultDevice;
 NuFileDevice *NuFileDevice::sm_HostDevice;
-i32 NuFileDevice::sm_NumRules;
-NuFileDevice::PathRule NuFileDevice::sm_Rules[32];
-NuFileDevice::DirectoryHandle NuFileDevice::sm_DirectoryHandles[16];
 NuCriticalSection NuFileDevice::sm_CriticalSection(NULL);
+NuFileDevice::DirectoryHandle NuFileDevice::sm_DirectoryHandles[16];
+NuFileDevice::PathRule NuFileDevice::sm_Rules[32];
+i32 NuFileDevice::sm_NumRules;
 
 // The original's NuMemory.h string duplicate, allocated from the thread heap.
 static inline char *DuplicateString(const char *string) {
@@ -29,37 +29,13 @@ static inline char *DuplicateString(const char *string) {
     return copy;
 }
 
-void NuFileDevice::AddDevice(NuFileDevice *device) {
-    device->device_id = sm_NumDevices;
-    sm_Devices[sm_NumDevices++] = device;
-}
-
-i32 NuFileDevice::AllocDirectoryHandle(char const *path) {
-    pthread_mutex_lock(&sm_CriticalSection.mutex);
-    i32 handle = 0;
-    for (i32 i = 1; i < 16; ++i) {
-        if (sm_DirectoryHandles[i].device == NULL) {
-            sm_DirectoryHandles[i].device = this;
-            sm_DirectoryHandles[i].path = DuplicateString(path);
-            handle = i;
-            break;
-        }
-    }
-    pthread_mutex_unlock(&sm_CriticalSection.mutex);
-    return handle;
-}
-
-void NuFileDevice::AddPathRule(NuFileDeviceType type, char const *path) {
-    if (sm_NumRules < 32) {
-        sm_Rules[sm_NumRules].device_type = type;
-        sm_Rules[sm_NumRules].path = DuplicateString(path);
-        sm_Rules[sm_NumRules].path_length = NuStrLen(path);
-        sm_NumRules++;
-    }
-}
-
-void NuFileDevice::ClearPathRules() {
-    sm_NumRules = 0;
+NuFileDevice::~NuFileDevice() {
+    if (device_id >= 0)
+        sm_Devices[device_id] = NULL;
+    if (this == sm_DefaultDevice)
+        sm_DefaultDevice = NULL;
+    if (this == sm_HostDevice)
+        sm_HostDevice = NULL;
 }
 
 NuFileBase *NuFileDevice::FileOpen(char const *path, NuFile::OpenMode::T mode) const {
@@ -82,12 +58,20 @@ i64 NuFileDevice::FileSize(char const *path) const {
     return size;
 }
 
+void NuFileDevice::Interrogate() {
+    status = 1;
+}
+
+i32 NuFileDevice::QueryInstallProgress() {
+    return 100;
+}
+
 i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
     char relative[512] = "";
     output[0] = 0;
     char *normalized;
     if (((path[0] >= 'a' && path[0] <= 'z') || (path[0] >= 'A' && path[0] <= 'Z')) && path[1] == ':' &&
-        (path[2] == '/' || path[2] == '\\')) {
+        (path[2] == '\\' || path[2] == '/')) {
         NuStrCat(output, path);
         normalized = output + 3;
     } else {
@@ -98,14 +82,14 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
         if (*mount_name > 0) {
             NuStrCat(output, mount_name);
             char *last = output + NuStrLen(mount_name) - 1;
-            if (*last == '/' || *last == '\\')
+            if (*last == '\\' || *last == '/')
                 *last = 0;
         }
         i32 length = NuStrLen(output);
         normalized = output + length;
         if ((((relative_path[0] >= 'a' && relative_path[0] <= 'z') ||
               (relative_path[0] >= 'A' && relative_path[0] <= 'Z')) &&
-             relative_path[1] == ':' && (relative_path[2] == '/' || relative_path[2] == '\\')) ||
+             relative_path[1] == ':' && (relative_path[2] == '\\' || relative_path[2] == '/')) ||
             relative_path[0] == '/' || relative_path[0] == '\\') {
             NuStrCat(relative, relative_path);
         } else {
@@ -121,10 +105,10 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
         NuFileNormalise(normalized, size, relative);
     char *source = normalized;
     while (*source) {
-        if (*source == '/' || *source == '\\') {
+        if (*source == '\\' || *source == '/') {
             *normalized++ = *separator;
             ++source;
-            while (*source == '/' || *source == '\\')
+            while (*source == '\\' || *source == '/')
                 ++source;
         } else {
             *normalized++ = *source++;
@@ -132,6 +116,44 @@ i32 NuFileDevice::FormatName(char *output, i32 size, char const *path) const {
     }
     *normalized = 0;
     return 1;
+}
+
+void NuFileDevice::SetCurrentDir(char const *path) {
+    char suffix[2] = "\\";
+    if (!path || !*path) {
+        current_dir[0] = 0;
+        return;
+    }
+    i32 length = NuStrCpy(current_dir, path);
+    if (length && path[length - 1] != '/' && path[length - 1] != '\\') {
+        suffix[0] = *separator;
+        NuStrCat(current_dir, suffix);
+    }
+}
+
+NuFileDevice::NuFileDevice() {
+    device_type = NUFILE_DEVICE_UNKNOWN;
+    flags = 0;
+    status = 0;
+    separator = "\\";
+    label = "";
+    current_dir[0] = 0;
+    device_id = -1;
+}
+
+i32 NuFileDevice::AllocDirectoryHandle(char const *path) {
+    pthread_mutex_lock(&sm_CriticalSection.mutex);
+    i32 handle = 0;
+    for (i32 i = 1; i < 16; ++i) {
+        if (sm_DirectoryHandles[i].device == NULL) {
+            sm_DirectoryHandles[i].device = this;
+            sm_DirectoryHandles[i].path = DuplicateString(path);
+            handle = i;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&sm_CriticalSection.mutex);
+    return handle;
 }
 
 void NuFileDevice::FreeDirectoryHandle(i32 handle) {
@@ -144,6 +166,20 @@ void NuFileDevice::FreeDirectoryHandle(i32 handle) {
     pthread_mutex_unlock(&sm_CriticalSection.mutex);
 }
 
+void NuFileDevice::SetDefaultDevice(NuFileDeviceType type) {
+    for (i32 i = 0; i < sm_NumDevices; ++i) {
+        NuFileDevice *device = sm_Devices[i];
+        if (device != NULL && device->device_type == type) {
+            sm_DefaultDevice = device;
+            return;
+        }
+    }
+}
+
+NuFileDevice *NuFileDevice::GetDeviceFromDirectoryHandle(i32 handle) {
+    return sm_DirectoryHandles[handle].device;
+}
+
 NuFileDevice *NuFileDevice::GetDeviceByType(NuFileDeviceType type) {
     if (type == static_cast<NuFileDeviceType>(6))
         return sm_DefaultDevice;
@@ -153,10 +189,6 @@ NuFileDevice *NuFileDevice::GetDeviceByType(NuFileDeviceType type) {
             return device;
     }
     return NULL;
-}
-
-NuFileDevice *NuFileDevice::GetDeviceFromDirectoryHandle(i32 handle) {
-    return sm_DirectoryHandles[handle].device;
 }
 
 NuFileDevice *NuFileDevice::GetDeviceFromPath(char const *path) {
@@ -212,60 +244,29 @@ NuFileDevice *NuFileDevice::GetDeviceFromPath(char const *path) {
     return device;
 }
 
-void NuFileDevice::Interrogate() {
-    status = 1;
+void NuFileDevice::AddDevice(NuFileDevice *device) {
+    device->device_id = sm_NumDevices;
+    sm_Devices[sm_NumDevices++] = device;
 }
 
-NuFileDevice::NuFileDevice() {
-    device_type = NUFILE_DEVICE_UNKNOWN;
-    flags = 0;
-    status = 0;
-    separator = "\\";
-    label = "";
-    current_dir[0] = 0;
-    device_id = -1;
+void NuFileDevice::ClearPathRules() {
+    sm_NumRules = 0;
 }
 
-i32 NuFileDevice::QueryInstallProgress() {
-    return 100;
-}
-
-void NuFileDevice::SetCurrentDir(char const *path) {
-    char suffix[2] = "\\";
-    if (!path || !*path) {
-        current_dir[0] = 0;
-        return;
+void NuFileDevice::AddPathRule(NuFileDeviceType type, char const *path) {
+    if (sm_NumRules < 32) {
+        sm_Rules[sm_NumRules].device_type = type;
+        sm_Rules[sm_NumRules].path = DuplicateString(path);
+        sm_Rules[sm_NumRules].path_length = NuStrLen(path);
+        sm_NumRules++;
     }
-    i32 length = NuStrCpy(current_dir, path);
-    if (length && path[length - 1] != '/' && path[length - 1] != '\\') {
-        suffix[0] = *separator;
-        NuStrCat(current_dir, suffix);
-    }
-}
-
-void NuFileDevice::SetDefaultDevice(NuFileDeviceType type) {
-    for (i32 i = 0; i < sm_NumDevices; ++i) {
-        NuFileDevice *device = sm_Devices[i];
-        if (device != NULL && device->device_type == type) {
-            sm_DefaultDevice = device;
-            return;
-        }
-    }
-}
-
-void NuFileDevice::SetLabel(char *name) {
-    label = name;
 }
 
 void NuFileDevice::SetMountName(char *name) {
     mount_name = name;
 }
 
-NuFileDevice::~NuFileDevice() {
-    if (device_id >= 0)
-        sm_Devices[device_id] = NULL;
-    if (this == sm_DefaultDevice)
-        sm_DefaultDevice = NULL;
-    if (this == sm_HostDevice)
-        sm_HostDevice = NULL;
+void NuFileDevice::SetLabel(char *name) {
+    label = name;
 }
+

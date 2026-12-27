@@ -35,7 +35,7 @@ typedef struct nudisplaylistitem_s {
     u8 type;
     u8 id;
     i16 size;
-    void *next;
+    void *next; // CALL: packet handed to handler[type]; NEXT: item execution continues here
     u32 p[2];
 } NUDISPLAYLISTITEM;
 
@@ -123,7 +123,8 @@ extern "C" {
         struct nusortpri_s *sys_next;           // 0x08 global list link (manager sort_list)
         u32 reserved_0c;                        // 0x0c
         struct nusortpri_s *dlist_next;         // 0x10
-        u32 flags;                              // 0x14 bit1: already captured into current frame
+        u8 flags;                               // 0x14 bit1: already captured into current frame
+        u8 pad_15[3];                           // 0x15
         u32 field_18;                           // 0x18 initialised from manager field_4a8
         struct nudisplayscene_s *display_scene; // 0x1c owning display-list scene (NULL == fx)
         u16 nmtls;                              // 0x20 number of materials covered
@@ -155,6 +156,19 @@ extern "C" {
         NUVEC extent; // 0x10
         f32 extent_w; // 0x1c
     } NUCLIPBOUNDS;
+
+    // Update-request and buffer bits of a display-list scene (0x74..0x75).
+    typedef struct nudlsceneflags_s {
+        u16 unknown_0_1 : 1;
+        u16 clip_materials : 1;       // material update requested
+        u16 clipping : 1;             // clip objects present
+        u16 end_scene : 1;            // update marked at EndScene
+        u16 needs_build : 1;          // rebuild dynamic items (AddRenderScene)
+        u16 material_layer_mask : 8;  // layers hidden by NuGScnMtlLayerMask
+        u16 cloned : 1;               // set by NuDisplaySceneClone
+        u16 center_extent_bounds : 1; // clip bounds are center/extent pairs
+        u16 current_buffer : 1;       // the double-buffer index
+    } NUDLSCENEFLAGS;
 
     // ---------------------------------------------------------------------------
     // Display-list scene record.
@@ -190,25 +204,7 @@ extern "C" {
         f32 *alpha_values;          // 0x68 per-clip-object alpha (SetAlphaPS)
         i32 nspecials;              // 0x6c
         void *specials;             // 0x70
-        union {
-            struct {
-                u8 flags;         // 0x74 update-request bits (see enum below)
-                u8 render_buffer; // 0x75 bit7 selects the current clip/mtl buffer
-            };
-            u16 flags_word;
-            struct {
-                u16 update_flags : 5;
-                u16 material_layer_mask : 8;
-                u16 buffer_flags : 3;
-            };
-            struct {
-                u16 : 1;
-                u16 clip_materials : 1; // NUDL_SCENE_FLAG_CLIP_MATERIALS
-                u16 : 12;
-                u16 center_extent_bounds : 1; // NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS
-                u16 current_buffer : 1; // 0x75 bit7, the double-buffer index
-            };
-        };
+        NUDLSCENEFLAGS flags; // 0x74
         u8 instance_visibility_enabled; // 0x76 bit0: per-instance visibility buffer is active
         u8 pad_77;
         struct nugscn_s *gscene;                 // 0x78
@@ -219,15 +215,8 @@ extern "C" {
         NUMTLANIMSET *material_animations;       // 0x8c
     } NUDLDLISTSCENE;
 
-    // Flag bits inside the two bytes at 0x74/0x75 of the original scene record
-    // (the `flags`/`render_buffer` pair; 0x74 is also read as one u16 by
-    // SwapBuffersEndFrame's visibility test).
+    // Scene instance-visibility and per-instance visibility flag bits.
     enum {
-        NUDL_SCENE_FLAG_CLIP_MATERIALS = 0x02, // 0x74 bit1: material update requested
-        NUDL_SCENE_FLAG_CLIPPING = 0x04,       // 0x74 bit2: clip objects present
-        NUDL_SCENE_FLAG_END_SCENE = 0x08,      // 0x74 bit3: update marked at EndScene
-        NUDL_SCENE_FLAG_NEEDS_BUILD = 0x10,    // 0x74 bit4: rebuild dynamic items (AddRenderScene)
-        NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS = 0x40,
         NUDL_SCENE_INSTANCE_VISIBILITY_ENABLED = 0x01,
         NUDL_INSTANCE_FLAG_VISIBLE = 0x01,
         NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST = 0x08,
@@ -249,9 +238,8 @@ extern "C" {
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, nsort_pris) == 0x60, "scene.nsort_pris");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, sort_pris) == 0x64, "scene.sort_pris");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, alpha_values) == 0x68, "scene.alpha_values");
+    DECOMP_ASSERT(sizeof(NUDLSCENEFLAGS) == 2, "scene flags size");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, flags) == 0x74, "scene.flags");
-    DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, flags_word) == 0x74, "scene.flags_word");
-    DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, render_buffer) == 0x75, "scene.render_buffer");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, gscene) == 0x78, "scene.gscene");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, local_state) == 0x80, "scene.local_state");
     DECOMP_ASSERT(offsetof(NUDLDLISTSCENE, portal_visibility_overrides) == 0x88, "scene.portal_visibility_overrides");
@@ -409,17 +397,65 @@ extern "C" {
         return display_list_buffer;
     }
 
-    // render_buffer bit 7 selects the current clip/mtl buffer. The original
-    // reads it as a one-bit field, which gives a byte-wide shift.
-    typedef struct nurenderbufferbits_s {
-        u8 other : 7;
-        u8 current : 1;
-    } NURENDERBUFFERBITS;
-
     static inline u8 NuDisplaySceneCurrentBuffer(const NUDLDLISTSCENE *scene) {
-        return ((const NURENDERBUFFERBITS *)&scene->render_buffer)->current;
+        return scene->flags.current_buffer;
     }
 #ifdef __cplusplus
+}
+
+// Item-building helpers. Retail keeps them as file-local copies in every TU that uses them
+// (_ZL20NuDisplayListSetNextP19nudisplaylistitem_sPv etc. in the -O0 TUs), i.e. static inline
+// functions of this header. In -O3 code IPA-SRA turns NuDisplayListSetNext's item parameter into
+// a pointer to the `next` slot before inlining, so the store aliases any pointer field.
+static inline void NuDisplayListSetNext(nudisplaylistitem_s *item, void *next) {
+    item->next = next;
+}
+
+static inline void NuDisplayListSetID_CALL(nudisplaylistitem_s *item) {
+    item->id = 3;
+}
+
+static inline void NuDisplayListSetID_CNT(nudisplaylistitem_s *item) {
+    item->id = 0;
+}
+
+static inline void NuDisplayListSetID_NEXT(nudisplaylistitem_s *item) {
+    item->id = 1;
+}
+
+static inline void NuDisplayListSetID_RET(nudisplaylistitem_s *item) {
+    item->id = 4;
+}
+
+static inline void NuDisplayListSetID(nudisplaylistitem_s *item, u8 id) {
+    switch (id) {
+        case 0:
+            NuDisplayListSetID_CNT(item);
+            break;
+        case 1:
+            NuDisplayListSetID_NEXT(item);
+            break;
+        case 3:
+            NuDisplayListSetID_CALL(item);
+            break;
+        case 4:
+            NuDisplayListSetID_RET(item);
+            break;
+    }
+}
+
+static inline void NuDisplayListSetItem(nudisplaylistitem_s *item, u8 type, u8 id, void *next) {
+    item->type = type;
+    NuDisplayListSetNext(item, next);
+    NuDisplayListSetID(item, id);
+}
+
+static inline nudisplaylistitem_s *NuDisplayListAddItem(nudisplaylist_s *list, u8 type, void *next) {
+    list->items->type = type;
+    NuDisplayListSetID_CALL(list->items);
+    NuDisplayListSetNext(list->items, next);
+    list->items++;
+    return list->items - 1;
 }
 
 // Original core C++ entry point (_Z20NuDisplaySceneUnclipP16nudisplayscene_s).

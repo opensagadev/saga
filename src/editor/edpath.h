@@ -8,19 +8,6 @@
 struct nupad_s;
 struct eduimenu_s;
 
-struct EDAIPATHCHECK_s {
-    i32 on_path;
-    EDAIPATH_s *path;
-    EDAIPATHNODE_s *first;
-    EDAIPATHNODE_s *second;
-    f32 fraction;
-    f32 width;
-    i32 angle;
-};
-DECOMP_ASSERT(sizeof(EDAIPATHCHECK_s) == 0x1c, "editor path check size");
-DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, fraction) == 0x10, "editor path check fraction offset");
-DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, angle) == 0x18, "editor path check angle offset");
-
 typedef void AIEDITORPATHNODECALLBACK(EDAIPATHNODE_s *node);
 extern "C" {
     extern char *(*EdGetCnxFlagNames)(u32 flags);

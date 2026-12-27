@@ -17,6 +17,8 @@
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/characters/motion/move.h"
 
+i32 drop_out_counter[2];
+
 void StartDropIn(GameObject_s *object) {
     if (WORLD->current_level == PODSPRINTA_LDATA || (PODRACE_ADATA != NULL && PODRACE_ADATA == WORLD->area)) {
         return;
@@ -43,26 +45,22 @@ void StartDropOut(GameObject_s *object) {
 
 void DropInOutCode(GameObject_s *object) {
     const u8 context = static_cast<u8>(object->character_context);
-    if (context != CHARACTER_CONTEXT_DROP_IN && context != CHARACTER_CONTEXT_DROP_OUT) {
-        return;
-    }
-
-    object->drop_transition_time += FRAMETIME;
-    if (!(object->drop_transition_time >= object->drop_transition_duration)) {
-        if (WORLD->current_level == PODSPRINTA_LDATA) {
-            GameObject_s *other = Player[0] == object ? Player[1] : Player[0];
-            object->apiobj.position = other->apiobj.position;
+    if (context == CHARACTER_CONTEXT_DROP_IN || context == CHARACTER_CONTEXT_DROP_OUT) {
+        object->drop_transition_time += FRAMETIME;
+        if (object->drop_transition_time >= object->drop_transition_duration) {
+            if (context == CHARACTER_CONTEXT_DROP_OUT) {
+                object->apiobj.position =
+                    Player[0] == object ? Player[1]->apiobj.position : Player[0]->apiobj.position;
+            }
+            object->character_context = -1;
+            if ((object->apiobj.character_data->model_flags & 0x2000) == 0) {
+                object->apiobj.field_0x27d = 0;
+                object->apiobj.velocity.y = -0.1f;
+            }
+        } else if (WORLD->current_level == PODSPRINTA_LDATA) {
+            object->apiobj.position =
+                Player[0] == object ? Player[1]->apiobj.position : Player[0]->apiobj.position;
         }
-        return;
-    }
-    if (context == CHARACTER_CONTEXT_DROP_OUT) {
-        GameObject_s *other = Player[0] == object ? Player[1] : Player[0];
-        object->apiobj.position = other->apiobj.position;
-    }
-    object->character_context = -1;
-    if ((object->apiobj.character_data->model_flags & 0x2000) == 0) {
-        object->apiobj.field_0x27d = 0;
-        object->apiobj.velocity.y = -0.1f;
     }
 }
 

@@ -112,6 +112,8 @@ http_archive(
     build_file = "//third_party:squish.BUILD.bazel",
     # Retail uses subtract-and-select scalar math and double Vec4 rounding.
     # Vec3 integer rounding is used only after finite colour-grid clamping.
+    # ComputePrincipleComponent and the weight square roots call the double
+    # atan2/sqrt/pow/cos/sin, as retail imports.
     # CompressAlphaDxt5 updates the 7-alpha maximum after the 5-alpha range.
     patches = [
         "//third_party:squish-scalar-math.patch",

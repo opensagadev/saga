@@ -161,6 +161,3 @@ void NuSoundSample::RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBufferCallbac
     pthread_mutex_unlock(&NuSoundWeakPtrListNode::sPtrAccessLock.critical_section.mutex);
 }
 
-bool NuSoundSample::IsStreamOpen() const {
-    return GetLoadState() == LoadState::LOADED;
-}

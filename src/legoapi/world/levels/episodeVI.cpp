@@ -67,7 +67,6 @@ struct SarlaccBattlePacket {
 DECOMP_ASSERT(sizeof(SarlaccBattlePacket) == 20, "Sarlacc battle packet size");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, disco_active) == 0x10, "Sarlacc disco active offset");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, completion_sound_played) == 0x12, "Sarlacc sound latch offset");
-SarlaccBattlePacket *sarlaccb_netpacket;
 struct SarlaccDisco {
     AIAREA_s *area;
     nuhspecial_s off[16];
@@ -105,21 +104,18 @@ DECOMP_ASSERT(offsetof(SarlaccDisco, height) == 0x3e8, "Sarlacc height offset");
 DECOMP_ASSERT(offsetof(SarlaccDisco, complete_message) == 0x3f4, "Sarlacc completion message offset");
 DECOMP_ASSERT(offsetof(SarlaccDisco, last_selected_position) == 0x3fc, "Sarlacc last selected position offset");
 static SarlaccDisco sarlaccdisco;
-f32 disco_base_offset = -0.12f;
-f32 sarlaccdiscotime = 40.0f;
-f32 discoheightseek = 2.0f;
+i32 fire_clip_dist = 1000;
 f32 discoheight = 1.27f;
-GIZMO *obstMirrorBall;
-GIZMO *forceMirrorBall;
-nuhspecial_s LevSpecial[7];
-void *LevelBuildits[2];
-static __used__ i32 power;
-static __used__ i32 recharging;
-static __used__ i32 target_shield[2];
-static __used__ volatile i32 taken_over;
-static __used__ i32 gizmoblowuptargetcount;
-static __used__ GIZMOBLOWUP_s *gizmoblowuptarget[4];
-static __used__ f32 rechargetimer;
+f32 discoheightseek = 2.0f;
+f32 sarlaccdiscotime = 40.0f;
+f32 disco_base_offset = -0.12f;
+static i32 power;
+static i32 recharging;
+static i32 target_shield[2];
+static i32 taken_over;
+static i32 gizmoblowuptargetcount;
+static GIZMOBLOWUP_s *gizmoblowuptarget[4];
+static f32 rechargetimer;
 
 // Sarlacc Pit (SarlaccPit_A / B / C)
 
@@ -159,9 +155,6 @@ struct EmperorFightAPacket {
     u8 reserved;
 };
 DECOMP_ASSERT(sizeof(EmperorFightAPacket) == 8, "Emperor fight packet ABI");
-EmperorFightAPacket *emperorfighta_netpacket;
-f32 eFloor_timer;
-i32 floor_route_on;
 static u64 routemask_efloor_on;
 static u64 routemask_efloor_off;
 static nuhspecial_s *hspecial_efloor;
@@ -177,12 +170,12 @@ static inline u64 EmperorFloorAreaMask(WORLDINFO_s *world) {
 // Fire / slow-down helpers (Death Star 2 fire)
 // ===========================================================================
 
+i32 prevUpSpline;
 SPLINEPOS_s fireSplinePos;
 SPLINEPOS_s fireBackPos;
+f32 fireDeltaPos;
 f32 runningTotalPos;
 f32 fireSpeedScale;
-f32 fireDeltaPos;
-i32 fire_clip_dist = 1000;
 extern i32 objhitobj_nohurtsfx, objhitobj_noimpactsfx;
 static f32 slowDownTimer[2];
 
@@ -336,13 +329,9 @@ void DeathStar2BattleD_Update(WORLDINFO_s *) {
         rtlDynamicSetRadii((*player)->dynamic_light_id, radius, radius + 5.0f);
         qrand();
         colour.x = 0.0f;
-        if (qrand() > 0x7fff) {
-            colour.y = 0.25f;
-            colour.z = 0.25f;
-        } else {
-            colour.z = 2.0f;
-            colour.y = 2.0f;
-        }
+        f32 brightness = qrand() <= 0x7fff ? 2.0f : 0.25f;
+        colour.y = brightness;
+        colour.z = brightness;
         rtlDynamicSetColours((*player)->dynamic_light_id, &colour, NULL);
         position.x = (*player)->apiobj.collision_position.x + delta.x * 0.5f;
         position.y = (*player)->apiobj.collision_position.y + delta.y * 0.5f;
@@ -432,13 +421,13 @@ void DeathStar2BattleFire_UpdateSlowDownMul(f32 dt) {
 void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     u16 yaw = 0;
     u16 pitch = 0;
+    NUVEC difference;
     NUVEC point = v000;
     NUMTX matrix;
-    NUVEC difference;
     DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
     if (Player[0] != NULL)
         fireDeltaPos =
-            1.25f * static_cast<GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24)->run_speed;
+            1.25f * Player[0]->apiobj.character_data->game_character->run_speed;
     else
         fireDeltaPos = 30.0f;
 
@@ -512,14 +501,14 @@ void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     MoveSplinePosition(&fireBackPos, -(fireDeltaPos * FRAMETIME));
     if (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) > 0.95f) {
         switch (static_cast<i32>(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) * 3.0f)) {
+            default:
+                PlaySfx("exp_asteroid", &fireSplinePos.position);
+                break;
             case 1:
                 PlaySfx("explode_SDest", &fireSplinePos.position);
                 break;
             case 2:
                 PlaySfx("explode_SDG", &fireSplinePos.position);
-                break;
-            default:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
                 break;
         }
     }
@@ -538,6 +527,10 @@ f32 DeathStar2BattleFire_GetSlowDownMul(GameObject_s *object) {
     }
     return 1.0f;
 }
+
+i32 floor_route_on;
+f32 eFloor_timer;
+EmperorFightAPacket *emperorfighta_netpacket;
 
 void EmperorFightA_Init(WORLDINFO_s *world) {
     emperorfighta_netpacket = static_cast<EmperorFightAPacket *>(SetLevelHack(8));
@@ -718,17 +711,11 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
     EmperorFightAPacket *packet = emperorfighta_netpacket;
     if (!client) {
         packet->player_floor_mask = 0;
-        {
-            GameObject_s *player = Player[0];
+        for (i32 i = 0; i < 2; ++i) {
+            GameObject_s *player = Player[i];
             if (player != NULL && !player->apiobj.field_0x287 && player->field_0x101c <= 0.0f && LevArea[0] != NULL &&
                 (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)))
-                packet->player_floor_mask |= 1 << 0;
-        }
-        {
-            GameObject_s *player = Player[1];
-            if (player != NULL && !player->apiobj.field_0x287 && player->field_0x101c <= 0.0f && LevArea[0] != NULL &&
-                (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)))
-                packet->player_floor_mask |= 1 << 1;
+                packet->player_floor_mask |= 1 << i;
         }
         f32 state = LevAIMessage[1]->value;
         if (state == 1.0f) {
@@ -788,7 +775,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                 if (player->apiobj.field_0x287 || !(player->field_0x101c <= 0.0f) ||
                     !(emperorfighta_netpacket->player_floor_mask & (1 << i)))
                     continue;
-                if ((static_cast<i8>(player->apiobj.object_flags) < 0) && Player_HasInvincibility(player))
+                if (player->apiobj.player_controlled && Player_HasInvincibility(player))
                     continue;
                 player = Player[i];
                 if (!(player->apiobj.position.y > floor_position->y))
@@ -849,7 +836,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }
@@ -859,7 +846,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }
@@ -890,12 +877,12 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                         connection->traversal_flags[1] |= 0x80000000;
                     }
                 } else if (connection->route_mask & static_cast<u32>(routemask_efloor_off)) {
-                    if (!(floor_route_on)) {
-                        connection->traversal_flags[0] &= 0x7fffffff;
-                        connection->traversal_flags[1] &= 0x7fffffff;
-                    } else {
+                    if (floor_route_on) {
                         connection->traversal_flags[0] |= 0x80000000;
                         connection->traversal_flags[1] |= 0x80000000;
+                    } else {
+                        connection->traversal_flags[0] &= 0x7fffffff;
+                        connection->traversal_flags[1] &= 0x7fffffff;
                     }
                 }
             }
@@ -1039,10 +1026,10 @@ void JabbasPalaceA_Init(WORLDINFO_s *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[0], "grill_02", 1);
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "entrance11");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     blowup = GizmoBlowUp_FindByName(world, "entrance21");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void JabbasPalaceA_Reset(WORLDINFO_s *) {
@@ -1067,7 +1054,7 @@ void JabbasPalaceB_Init(WORLDINFO_s *world) {
     LevBlowUp[0] = GizmoBlowUp_FindByName(world, "prison_stone1");
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "prison_blast1");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void JabbasPalaceB_Reset(WORLDINFO_s *) {
@@ -1140,19 +1127,21 @@ void JabbasPalaceE_Update(WORLDINFO_s *world) {
             }
         }
     }
-    GIZMOBLOWUP_s *blowup = LevGizmo[0] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[0]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    GIZMO *gizmo = LevGizmo[0];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[6] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[6] = 1;
         }
     } else {
         LevFlag[6] = 0;
     }
-    blowup = LevGizmo[1] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[1]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    gizmo = LevGizmo[1];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[7] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[7] = 1;
         }
     } else {
@@ -1168,6 +1157,14 @@ void JabbasPalaceE_Panel(WORLDINFO_s *) {
             DrawBossHitPoints(NULL);
     }
 }
+
+nuhspecial_s LevSpecial[7];
+GIZMO *forceMirrorBall;
+GIZMO *obstMirrorBall;
+u8 LevPickupFlag[128];
+void *LevelBuildits[2];
+i32 debug_disco_built;
+SarlaccBattlePacket *sarlaccb_netpacket;
 
 void SarlaccPitA_Reset(WORLDINFO_s *world) {
     LevSafePlatID[0] = -1;
@@ -1382,6 +1379,13 @@ static i32 SarlaccDiscoPickPanel(i32 state, i32 exclude) {
     return count != 0 ? candidates[NuRand(NULL) % count] : -1;
 }
 
+static void SarlaccDiscoSeekHeight(void) {
+    f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
+    amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
+    f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
+    sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+}
+
 void SarlaccPitB_Update(WORLDINFO_s *world) {
 
     static NUVEC lumppos;
@@ -1405,19 +1409,20 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
         switch (sarlaccdisco.phase) {
             case 0:
                 sarlaccb_netpacket->disco_active = 0;
-                if (NuSpecialExistsFn(&LevSpecial[0]) && ready &&
-                    ((player != NULL && (player->apiobj.ai_area_mask &
-                                         static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))) ||
-                     (player2 != NULL &&
-                      (player2->apiobj.ai_area_mask &
-                       static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))))) {
-                    sarlaccdisco.phase = 1;
-                    sarlaccdisco.timer = 0.0f;
-                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
-                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
-                    if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
-                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
-                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                if (NuSpecialExistsFn(&LevSpecial[0]) && ready) {
+                    if ((player != NULL && (player->apiobj.ai_area_mask &
+                                            static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))) ||
+                        (player2 != NULL &&
+                         (player2->apiobj.ai_area_mask &
+                          static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31))))) {
+                        sarlaccdisco.phase = 1;
+                        sarlaccdisco.timer = 0.0f;
+                        sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
+                        sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
+                        if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
+                            sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                            sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                        }
                     }
                 }
                 break;
@@ -1434,7 +1439,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 NUVEC *position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.first_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
+                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
@@ -1459,7 +1464,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.second_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
+                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
@@ -1478,7 +1483,21 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                         NUMTX_GET_ROW_VEC(NuSpecialGetDrawMtx(&sarlaccdisco.on[sarlaccdisco.second_panel]), 3);
                     sarlaccb_netpacket->sound_mask |= 1 << sarlaccdisco.second_panel;
                 }
-                if (!(first_occupied && second_occupied)) {
+                if (first_occupied && second_occupied) {
+                    sarlaccdisco.timer = 0.0f;
+                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
+                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
+                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
+                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
+                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
+                        sarlaccdisco.phase = 2;
+                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
+                            sarlaccdisco.panel_state[index] = 4;
+                    } else {
+                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                    }
+                } else {
                     sarlaccdisco.timer += FRAMETIME;
                     if (sarlaccdisco.timer > 2.5f) {
                         sarlaccdisco.timer = 0.0f;
@@ -1505,20 +1524,6 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                             }
                         }
                     }
-                } else {
-                    sarlaccdisco.timer = 0.0f;
-                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
-                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
-                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
-                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
-                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
-                        sarlaccdisco.phase = 2;
-                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
-                            sarlaccdisco.panel_state[index] = 4;
-                    } else {
-                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
-                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
-                    }
                 }
                 break;
             }
@@ -1533,10 +1538,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 break;
         }
         if (sarlaccdisco.phase != 0) {
-            f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
-            amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
-            f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
-            sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+            SarlaccDiscoSeekHeight();
         }
         sarlaccb_netpacket->off_mask = 0;
         sarlaccb_netpacket->flash_mask = 0;
@@ -1661,8 +1663,8 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         }
 
         if (power == 0) {
-            if ((LevGameObject[0]->field_0xef8 & 8) != 0)
-                LevGameObject[0]->field_0xef8 &= ~8;
+            if (LevGameObject[0]->can_use_weapon)
+                LevGameObject[0]->can_use_weapon = 0;
         } else if (static_cast<i8>(LevGameObject[0]->quick_shoot_bolt_id) >= 0) {
             --power;
             NuSpecialSetVisibility(&LevHSpecial[power], 1);
@@ -1681,7 +1683,7 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         } else {
             rechargetimer -= FRAMETIME;
             if (rechargetimer <= 0.0f) {
-                LevGameObject[0]->field_0xef8 |= 8;
+                LevGameObject[0]->can_use_weapon = 1;
                 NuSpecialSetVisibility(&LevHSpecial[power], 0);
                 NuSpecialSetVisibility(&LevHSpecial[power + 8], 1);
                 PlaySfx("imp_c3po_magnet_drop", NuSpecialGetDrawPos(&LevHSpecial[power + 8]));
@@ -1735,16 +1737,9 @@ void LegoCity_Reset(WORLDINFO_s *world) {
     prevOnTownCar = 0;
 
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
-    if (pickup == NULL) {
-        return;
-    }
-    if (world->pickup_sys->pickup_count <= 0) {
-        return;
-    }
-
     for (i32 pickup_index = 0; pickup != NULL && pickup_index < world->pickup_sys->pickup_count;
          ++pickup_index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 3:
                 case 4:
@@ -1809,7 +1804,7 @@ void LegoCity_Update(WORLDINFO_s *world) {
     }
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
     for (i32 index = 0; pickup != NULL && index < world->pickup_sys->pickup_count; ++index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 3:
                     pickup->collected = onTractor;
@@ -1857,14 +1852,14 @@ void SenateA_Init(WORLDINFO_s *world) {
 
 void NewTown_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "dummy_exp8");
-    char buf[0x18];
+    char buf[32];
     i32 i = 1;
     for (;;) {
         sprintf(buf, "Pop_%d_House_61", i);
         GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, buf);
         if (g == NULL)
             break;
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
         i++;
     }
 }
@@ -1876,13 +1871,8 @@ void NewTown_Reset(WORLDINFO_s *world) {
     prevOnLifeBoat = 0;
 
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
-    if (pickup == NULL)
-        return;
-    if (world->pickup_sys->pickup_count <= 0)
-        return;
-    auto world_pickup_sys = world->pickup_sys;
-    for (i32 i = 0; pickup != NULL && i < world_pickup_sys->pickup_count; ++i, ++pickup) {
-        if (!(pickup->runtime_flags & 8)) {
+    for (i32 i = 0; pickup != NULL && i < world->pickup_sys->pickup_count; ++i, ++pickup) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 2:
                 case 3:
@@ -1944,7 +1934,7 @@ void NewTown_Update(WORLDINFO_s *world) {
     }
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
     for (i32 index = 0; pickup != NULL && index < world->pickup_sys->pickup_count; ++index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 2:
                     pickup->collected = onTaunTaun;

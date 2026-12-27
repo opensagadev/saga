@@ -10,14 +10,6 @@ struct WORLDINFO_s;
 
 i32 ObjInTube(GameObject_s *object);
 
-enum TUBE_FLAGS {
-    TUBE_FLAG_ACTIVE = 1 << 0,
-    TUBE_FLAG_VISIBLE = 1 << 1,
-    TUBE_FLAG_DIRECTIONAL = 1 << 2,
-    TUBE_FLAG_REVERSED = 1 << 3,
-    TUBE_FLAG_TOUCH_RADIUS = 1 << 4,
-};
-
 typedef struct TUBE_s {
     char name[16];  // 0x00
     NUVEC position; // 0x10
@@ -32,8 +24,10 @@ typedef struct TUBE_s {
         struct {
             u8 active : 1;
             u8 visible : 1;
-            u8 directional : 1; // TUBE_FLAG_DIRECTIONAL
-            u8 reserved_flags : 5;
+            u8 directional : 1;
+            u8 reversed : 1;
+            u8 touch_radius : 1;
+            u8 reserved_flags : 3;
         };
     };
     u8 reserved_0x35[3];

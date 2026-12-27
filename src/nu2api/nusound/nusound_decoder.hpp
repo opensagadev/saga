@@ -7,6 +7,9 @@
 #include "nu2api/nusound/nusound_sync.hpp"
 #include "nu2api/nusound/nusound_weakptr.hpp"
 
+#include <new>
+#include <string.h>
+
 class NuSoundBufferCallback;
 class NuSoundDecodeThread;
 class NuSoundStreamDesc;
@@ -48,11 +51,22 @@ class NuSoundDecoder : public NuSoundSource {
     // to two ring buffers upfront in OpenStream; further chunks are decoded
     // through the decode thread as the voice consumes them.
     virtual u64 Decode(NuSoundSource &source, NuSoundBuffer &buffer, bool loop) = 0;
-    virtual void Reset();
+    virtual void Reset() {}
 
   protected:
     NuSoundSource *source;    // +0x20: wrapped source
-    NuSoundBuffer buffers[2]; // +0x24: two inline 0x40-byte ring buffers
+    // The ring of decode buffers the voice consumes in turn. Every loop over
+    // it hoists &buffers[0] (this+0x24) as its own base in libTTapp.so: the
+    // buffers are indexed through this wrapper, not as a plain member array.
+    struct BufferRing {
+        NuSoundBuffer buffers[2];
+
+        NuSoundBuffer &operator[](i32 index) {
+            return buffers[index];
+        }
+    };
+
+    BufferRing buffers; // +0x24: two inline 0x40-byte ring buffers
     u32 buffer_size;          // bytes per ring buffer
     i32 ring_count;           // buffers filled so far
     i32 decode_pos;           // next buffer index to decode
@@ -67,11 +81,7 @@ class NuSoundDecoder : public NuSoundSource {
     bool stream_open; // +0xd8
     bool closing;     // +0xd9
     u8 padding_0xda[2];
-    NuSoundMutex decode_mutex;    // +0xdc: decode-completion sync pair
-    NuSoundCondition decode_cond; // +0xe0
-    bool decode_done;             // +0xe4
-    bool decode_broadcast;        // +0xe5: manual-reset/broadcast mode
-    u8 padding_0xe6[2];
+    NuThreadEvent decode_event; // +0xdc: raised by the decode thread per completed request
 };
 
 // libTTapp.so: the async decode worker. RequestDecode parks a 0x1c-byte
@@ -103,11 +113,37 @@ class NuSoundDecodeThread {
     void Shutdown();
     void RequestDecode(NuSoundDecoder &, NuSoundBuffer &, NuSoundWeakPtr<NuSoundBufferCallback>, bool);
 
-    NuThread *thread;            // +0x000
-    LoaderSlot loaders[128];     // +0x004; raw storage, not automatically destroyed
-    u32 tail_index;              // +0xe04, producer (RequestDecode) write index
-    u32 head_index;              // +0xe08, consumer (ThreadFunc) read index
-    NuThreadSemaphore semaphore; // +0xe0c
+    // The same raw-storage ring as NuSoundStreamer::RingQueue: the slots are
+    // not automatically constructed or destroyed.
+    struct RingQueue {
+        LoaderSlot slots[128];       // +0x000
+        u32 tail_index;              // +0xe00, producer (RequestDecode) write index
+        u32 head_index;              // +0xe04, consumer (ThreadFunc) read index
+        NuThreadSemaphore semaphore; // +0xe08
+
+        RingQueue() : semaphore(128) {
+            memset(this->slots, 0, sizeof(this->slots));
+            this->tail_index = 0;
+            this->head_index = 0;
+        }
+
+        void Push(const Loader &loader) {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->tail_index % 128]);
+            new (slot) Loader(loader);
+            __sync_fetch_and_add(&this->tail_index, 1);
+        }
+
+        Loader Pop() {
+            Loader *slot = reinterpret_cast<Loader *>(&this->slots[(i32)this->head_index % 128]);
+            Loader loader(*slot);
+            slot->~Loader();
+            __sync_fetch_and_add(&this->head_index, 1);
+            return loader;
+        }
+    };
+
+    NuThread *thread; // +0x000
+    RingQueue queue;  // +0x004
 
     static i32 sThreadPriority;
     static NuThreadSemaphore sShutdownSemaphore;

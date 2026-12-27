@@ -12,7 +12,7 @@ struct nushaderprogram_s;
 struct VuVec;
 struct VuMtx {
     NUMTX matrix;
-};
+} QUADWORD_ALIGNED;
 struct nucamera_s;
 struct nuvec_s;
 struct numtx_s;
@@ -29,10 +29,7 @@ struct NuDynamicLight {
                 u32 reserved_108[2];
             };
         };
-        union {
-            f32 warp_factor;
-            f32 parameter_110;
-        };
+        f32 warp_factor;
         NUVEC4 corners[8];
         NUVEC4 shadow_planes[12];
         i32 shadow_plane_count;
@@ -58,14 +55,8 @@ struct NuDynamicLight {
                 u8 reserved_2e8[0x54];
             };
         };
-        union {
-            u32 reserved_33c[8];
-            nugscn_s *render_scenes[8];
-        };
-        union {
-            i32 geometry_count;
-            i32 render_scene_count;
-        };
+        i32 render_scenes[8];
+        i32 geometry_count;
     };
     NuDynamicLight();
     static NUMTX cacheCameraView, cacheCameraProj;
@@ -90,14 +81,8 @@ struct NuDynamicLight {
     i32 testShadowExtrusions(VuVec const &, VuVec const &);
 
     RenderSet render_sets[2];
-    union {
-        u32 reserved_6c0[3];
-        f32 split_distances[3];
-    };
-    union {
-        i32 render_set_capacity;
-        i32 render_set_count;
-    };
+    f32 split_distances[3];
+    i32 render_set_count;
     i32 active_render_set_count;
     union {
         f32 reserved_6d4[20];
@@ -112,43 +97,27 @@ struct NuDynamicLight {
         };
     };
     NUVEC direction;
-    union {
-        f32 reserved_730;
-        f32 direction_w;
-    };
+    f32 direction_w;
     NUMTX view;
     NUMTX projection;
     i32 parameter_4;
     i32 parameter_5;
-    union {
-        u32 reserved_7bc;
-        i32 enabled;
-    };
-    union {
-        f32 reserved_7c0[2];
-        struct {
-            f32 parameter_7c0;
-            f32 parameter_7c4;
-        };
-    };
-    union {
-        NUVEC4 reserved_7c8;
-        struct {
-            f32 parameter_7c8;
-            f32 parameter_7cc;
-            f32 parameter_7d0;
-            f32 parameter_7d4;
-        };
-    };
+    i32 enabled;
+    f32 parameter_7c0;
+    f32 parameter_7c4;
+    f32 parameter_7c8;
+    f32 parameter_7cc;
+    f32 parameter_7d0;
+    f32 parameter_7d4;
     i32 used_on_specials;
 };
 DECOMP_ASSERT(offsetof(NuDynamicLight, parameter_4) == 0x7b4, "Dynamic light parameter 4 offset");
 DECOMP_ASSERT(sizeof(NuDynamicLight::RenderSet) == 0x360, "Dynamic light render-set stride");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_100) == 0x100, "Dynamic light render parameter 100 offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_104) == 0x104, "Dynamic light render parameter 104 offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_110) == 0x110, "Dynamic light render parameter 110 offset");
+DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, warp_factor) == 0x110, "Dynamic light warp factor offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_scenes) == 0x33c, "Dynamic light render-scene list offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_scene_count) == 0x35c,
+DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, geometry_count) == 0x35c,
               "Dynamic light render-scene count offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_count) == 0x6cc, "Dynamic light render-set count offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight, position) == 0x714, "Dynamic light position offset");
@@ -173,7 +142,7 @@ DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, far_plane) == 0x258, "Dynamic 
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, capsule_radius) == 0x288, "Dynamic light capsule radius offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, display_lists) == 0x28c, "Dynamic light display lists offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, geometry_count) == 0x35c, "Dynamic light geometry count offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_capacity) == 0x6cc, "Dynamic light render set capacity offset");
+DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_count) == 0x6cc, "Dynamic light render set count offset");
 DECOMP_ASSERT(sizeof(NuDynamicLight) == 0x7dc, "Dynamic light state size before arena alignment");
 
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_states) == 0x314,

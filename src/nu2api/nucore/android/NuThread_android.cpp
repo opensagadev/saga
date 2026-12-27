@@ -8,8 +8,10 @@
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/nucore/nuvuvec.hpp"
 
-static thread_local NuThreadBase *g_currentThread;
+static thread_local NuThreadBase *g_currentThread = NULL;
 static thread_local pthread_t g_currentPthread;
+thread_local i32 gt_currentThreadId = -1;
+i32 g_threadCount;
 
 NuThreadBase *NuThreadGetCurrentThread() {
     return g_currentThread;
@@ -220,16 +222,15 @@ NuThread *NuThreadInitPS() {
 }
 
 void NuThreadSleep(i32 seconds) {
-    timespec time __attribute__((aligned(16)));
+    timespec time;
 
     if (seconds < 1000) {
         time.tv_sec = 0;
+        time.tv_nsec = seconds * 1000000;
+        nanosleep(&time, NULL);
     } else {
         time.tv_sec = seconds / 1000;
-        seconds -= time.tv_sec * 1000;
+        time.tv_nsec = (seconds - time.tv_sec * 1000) * 1000000;
+        nanosleep(&time, NULL);
     }
-
-    time.tv_nsec = seconds * 1000000;
-
-    nanosleep(&time, NULL);
 }

@@ -6,8 +6,8 @@
 struct CRC16 {
     CRC16();
 
-    static u32 hash(unsigned char const *data, i32 length);
-    static u32 hashInverse(unsigned char const *data, i32 length);
+    static u16 hash(unsigned char const *data, i32 length);
+    static u16 hashInverse(unsigned char const *data, i32 length);
 
     static CRC16 instance;
     static u32 crcTable[256];

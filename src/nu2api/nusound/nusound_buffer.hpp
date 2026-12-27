@@ -15,7 +15,8 @@ class SAGA_HOST_PACKED_ALIGN4 NuSoundBuffer {
         u64 size2;
         u64 size3;
         i32 field5_0x18;
-        u8 flags;
+        u8 start_of_stream : 1; // first chunk of the stream
+        u8 end_of_stream : 1;   // last chunk of the stream
         u8 padding_0x1d[3];
         i32 field5_0x20;
     };

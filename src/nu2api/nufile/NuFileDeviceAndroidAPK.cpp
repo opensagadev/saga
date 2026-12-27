@@ -17,7 +17,33 @@
 #include "java/asset_manager.h"
 #include "java/android.h"
 
+NuFileDeviceAndroidAPK *g_apkFileDevice;
 NuFileAndroidAPK *NuFileAndroidAPK::ms_fileId[0x400];
+
+isize NuFileAndroidAPK::Write(const void *buf, usize size) {
+    STUBBED();
+    return 0;
+}
+
+i64 NuFileAndroidAPK::Seek(i64 offset, NuFile::SeekOrigin::T origin) {
+    i32 next;
+    switch (origin) {
+        case NuFile::SeekOrigin::START:
+            next = offset;
+            break;
+        case NuFile::SeekOrigin::CURRENT:
+            next = position + offset;
+            break;
+        case NuFile::SeekOrigin::END:
+            next = file_size + offset;
+            break;
+        default:
+            next = position;
+            break;
+    }
+    position = MIN(file_size, (MAX(0, next)));
+    return position;
+}
 
 NuFileDeviceAndroidAPK::~NuFileDeviceAndroidAPK() {
 }
@@ -95,7 +121,7 @@ NuFileAndroidAPK::NuFileAndroidAPK(const char *filepath, NuFile::OpenMode::T mod
 }
 
 NuFileAndroidAPK *NuFileAndroidAPK::Open(const char *path, NuFile::OpenMode::T mode) {
-    if (mode == 1 || mode == 2) {
+    if (mode == NuFile::OpenMode::WRITE || mode == NuFile::OpenMode::APPEND) {
         return NULL;
     }
     AAsset *first_asset = AAssetManager_open(g_assetManager, path, AASSET_MODE_UNKNOWN);

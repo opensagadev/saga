@@ -32,13 +32,20 @@ bool MechInputTouchSpeederChaseController::IsDownSwipe(NuVec2 const &start, NuVe
     return diff <= 0x1c71;
 }
 
-i32 MechInputTouchSpeederChaseController::IsSwipeAgainstDirection(NuVec2 const &start, NuVec2 const &end,
-                                                                  bool direction) {
-    return direction ? IsDownSwipe(start, end) : IsUpSwipe(start, end);
+bool MechInputTouchSpeederChaseController::IsSwipeAgainstDirection(NuVec2 const &start, NuVec2 const &end,
+                                                                   bool direction) {
+    if ((!direction && IsUpSwipe(start, end)) || (direction && IsDownSwipe(start, end))) {
+        return true;
+    }
+    return false;
 }
 
-i32 MechInputTouchSpeederChaseController::IsSwipeWithDirection(NuVec2 const &start, NuVec2 const &end, bool direction) {
-    return direction ? IsUpSwipe(start, end) : IsDownSwipe(start, end);
+bool MechInputTouchSpeederChaseController::IsSwipeWithDirection(NuVec2 const &start, NuVec2 const &end,
+                                                                bool direction) {
+    if ((direction && IsUpSwipe(start, end)) || (!direction && IsDownSwipe(start, end))) {
+        return true;
+    }
+    return false;
 }
 
 bool MechInputTouchSpeederChaseController::IsUpSwipe(NuVec2 const &start, NuVec2 const &end) {
@@ -82,8 +89,8 @@ bool MechInputTouchSpeederChaseController::OnRelease(GameObject_s &, TouchHolder
 }
 
 bool MechInputTouchSpeederChaseController::OnSwipe(GameObject_s &, TouchHolder &touch, i32 index) {
-    const NuVec2 &start = *reinterpret_cast<const NuVec2 *>(reinterpret_cast<const u8 *>(&touch) + 0x34 + index * 0x2c);
     const NuVec2 &end = touch.touch_position;
+    const NuVec2 &start = touch.swipe_samples[index].position;
     if (IsSwipeAgainstDirection(start, end, swipe_direction)) {
         swipe_direction ^= 1;
     } else if (IsSwipeWithDirection(start, end, swipe_direction)) {

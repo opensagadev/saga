@@ -32,8 +32,8 @@ struct SCENEPROGRESS_s;
 // World-loader global (defined in world.cpp, used by terrain.cpp)
 extern LEVELDATA *PLATFORM_LDATA;
 
-// Terrain subsystem (defined in terrain.cpp, used by world.cpp)
-extern char *debris_name[400];
+// Debris effect names (defined in game_deb.cpp)
+extern char *debris_name[];
 
 // Gizmo subsystem (defined in gizmo_sys.cpp, used by world.cpp)
 extern COLLECTION_s MiniKitCollection;
@@ -117,7 +117,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param);
 // --- cutscene.cpp — cutscenes / character scenes ---
 extern "C" {
     NUGCUTSCENE_s *NuGCutSceneLoad(char *name, VARIPTR *buf, VARIPTR *buf_end, i32 flags);
-    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, i32 flags, i32 area);
+    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, void *trigger_names, i32 area);
     void NuGCutSceneFixUpExtra(NUGCUTSCENE_s *cutscene, NUGSCN *scene);
     instNUGCUTSCENE_s *instNuGCutSceneCreate(NUGCUTSCENE_s *cutscene, NUGSCN *scene, void *extra, char *name,
                                              VARIPTR *buf, i32 flags);

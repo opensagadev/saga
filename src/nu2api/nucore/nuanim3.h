@@ -5,6 +5,7 @@
 #include "nu2api/nucore/fixed_width.h"
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/nufile/nufile.h"
+#include "nu2api/numath/nuquat.h"
 #include "nu2api/numath/nuvec.h"
 
 struct ani3_animheader_s;
@@ -216,12 +217,18 @@ struct ani3_animheader_s {
 
 // One decompressed joint sample in the ANI4/ANI5 animation buffer.  The
 // player stores translation, Euler rotation and scale as three aligned
-// vectors; NuAnimBuffEvaluate_3 consumes the same 0x30-byte stride.
+// vectors; NuAnimBuffEvaluate_3 consumes the same 0x30-byte stride and
+// reads the rotation slot as a quaternion.
 struct nuanimbuffjoint_s {
     NUVEC translation;
     f32 translation_w;
-    NUVEC rotation;
-    f32 rotation_w;
+    union {
+        struct {
+            NUVEC rotation;
+            f32 rotation_w;
+        };
+        NUQUAT quaternion;
+    };
     NUVEC scale;
     f32 scale_w;
 };

@@ -11,7 +11,6 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "MechInputTouch/MechInputTouchMainController.h"
 
-u32 colourPurple = 0xffff00ff;
 f32 s_mechTouchTapFrequency = 0.4f;
 
 MechInputTouchMainController::~MechInputTouchMainController() {

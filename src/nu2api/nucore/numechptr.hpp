@@ -48,9 +48,11 @@ template <class T, i32 Tag> class NuMechPtr {
     }
 
     NuMechPtr &operator=(const NuMechPtr &other) {
-        T *value = other.object;
-        Unlink();
-        Attach(value);
+        if (this != &other) {
+            T *value = other.object;
+            Unlink();
+            Attach(value);
+        }
         return *this;
     }
     void Reset() {
@@ -72,11 +74,13 @@ template <class T, i32 Tag> class NuMechPtr {
             if (next == this) {
                 object->managed_links = NULL;
             } else {
+                NuMechPtr *next_link = next;
                 NuMechPtr *previous_link = previous;
-                next->previous = previous_link;
-                previous_link->next = next;
-                if (object->managed_links == this)
-                    object->managed_links = next;
+                next_link->previous = previous_link;
+                previous_link->next = next_link;
+                NuMechPtr *&links = object->managed_links;
+                if (links == this)
+                    links = next_link;
             }
             object = NULL;
             next = NULL;
@@ -84,7 +88,7 @@ template <class T, i32 Tag> class NuMechPtr {
         }
     }
 
-  private:
+  protected:
     void Attach(T *value) {
         if (value != NULL) {
             NuMechPtr *head = value->managed_links;
@@ -113,7 +117,23 @@ template <class T, i32 Tag> class MechWeakPtr : public NuMechPtr<T, Tag> {
   public:
     MechWeakPtr() : NuMechPtr<T, Tag>() {
     }
-    explicit MechWeakPtr(T *value) : NuMechPtr<T, Tag>(value) {
+    // Unlink-then-attach like the assignments below (no Set): the movement globals' static
+    // initialisers keep the out-of-line NuMechPtr::Unlink call retail has.
+    explicit MechWeakPtr(T *value) {
+        this->Unlink();
+        this->Attach(value);
     }
-    using NuMechPtr<T, Tag>::operator=;
+    // Unlike NuMechPtr's assignment, the retail wrapper has no self-assignment check.
+    MechWeakPtr &operator=(const NuMechPtr<T, Tag> &other) {
+        T *value = other.Get();
+        this->Unlink();
+        this->Attach(value);
+        return *this;
+    }
+    MechWeakPtr &operator=(const MechWeakPtr &other) {
+        T *value = other.Get();
+        this->Unlink();
+        this->Attach(value);
+        return *this;
+    }
 };

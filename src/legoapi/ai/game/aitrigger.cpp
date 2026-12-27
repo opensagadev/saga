@@ -46,8 +46,8 @@ AITRIGGERSET_s *AITriggerSetCreate(AITRIGGERSETSYS_s *system, FLOWBOX_s *box) {
     if (system != NULL) {
         for (i32 index = 0; index < 32; ++index) {
             AITRIGGERSET_s *set = &system->sets[index];
-            if (!(set->flags & 1)) {
-                set->flags |= 1;
+            if (!set->in_use) {
+                set->in_use = 1;
                 set->flowbox = box;
                 return set;
             }
@@ -292,8 +292,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             continue;
                     } else if (gizmo->type_id == force_gizmotype_id) {
                         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo_object);
-                        if (!(force->progress_flags & 1) || force->using_object != NULL ||
-                            (force->field_0x3c_bits != 0))
+                        if (!force->progress_enabled || force->using_object != NULL || (force->field_0x3c_bits != 0))
                             continue;
                     } else if (gizmo->type_id == grapple_gizmotype_id) {
                         if (Grapple_Occupied(static_cast<GRAPPLE_s *>(gizmo_object), NULL, NULL) != NULL)
@@ -317,11 +316,11 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             (object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0 ||
                             (object->apiobj.flags_low & 0x80) || object->not_with_party ||
                             (character_mask && !(character_mask & object->ai.character_type_mask)) ||
-                            !(object->field_0xf02 & 4) || (!f0x20e && object->trigger_set != set))
+                            !object->can_help_with_triggers || (!f0x20e && object->trigger_set != set))
                             continue;
                         if (!FreePlay) {
                             GIZMO_s *target = set->gizmos[index];
-                            if (target->type_id == lever_gizmotype_id && !(object->field_0xefe & 0x80))
+                            if (target->type_id == lever_gizmotype_id && !object->can_pull_levers)
                                 continue;
                             if (target->type_id == force_gizmotype_id) {
                                 GIZFORCE_s *force = static_cast<GIZFORCE_s *>(target->object);
@@ -369,6 +368,6 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                 }
             }
         }
-        set->flags &= ~2;
+        set->script_requested = 0;
     }
 }

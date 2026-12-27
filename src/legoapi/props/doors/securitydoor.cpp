@@ -163,14 +163,15 @@ static void SecurityDoors_Update(void *world_data, void *, float) {
             left_angle = -right_angle;
         }
 
-        NUVEC translation = {0.2667f, 0.0f, 0.0f};
+        NUVEC translation = {0.0f, 0.0f, 0.0f};
         NuMtxSetRotationY(&door->leaf_matrix[0], left_angle);
+        translation.x = 0.2667f;
         NuMtxTranslate(&door->leaf_matrix[0], &translation);
         NuMtxRotateY(&door->leaf_matrix[0], door->yaw);
         NuMtxTranslate(&door->leaf_matrix[0], &door->position);
 
-        translation.x = -0.2667f;
         NuMtxSetRotationY(&door->leaf_matrix[1], right_angle);
+        translation.x = -0.2667f;
         NuMtxTranslate(&door->leaf_matrix[1], &translation);
         NuMtxRotateY(&door->leaf_matrix[1], door->yaw);
         NuMtxTranslate(&door->leaf_matrix[1], &door->position);
@@ -178,35 +179,36 @@ static void SecurityDoors_Update(void *world_data, void *, float) {
 }
 
 static void SecurityDoors_Draw(void *world_data, void *, float) {
-    GameObject_s *nearest_player;
+    GameObject_s *nearest_player = NULL;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
     SECURITYDOOR *door = world->security_doors;
     if (door == NULL) {
         return;
     }
 
-    const u16 rotation = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f));
+    const u16 rotation = static_cast<u16>(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f);
     const f32 pulse_phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f;
     const f32 pulse = 0.8f + NU_SIN_LUT(static_cast<i32>(pulse_phase)) * 0.2f;
 
     for (i32 i = 0; i < world->security_door_count; ++i, ++door) {
+        NUMTX matrix;
+        f32 distance_squared;
         door->flag_08 = 0;
         if (door->visible) {
             if (world->lev_objs[81].active != 0) {
-                NUMTX matrix = door->leaf_matrix[0];
+                matrix = door->leaf_matrix[0];
                 if (NuSpecialDrawAt(&world->lev_objs[81].special, &matrix) != 0) {
                     door->flag_08 = 1;
                 }
             }
             if (world->lev_objs[82].active != 0) {
-                NUMTX matrix = door->leaf_matrix[1];
+                matrix = door->leaf_matrix[1];
                 if (NuSpecialDrawAt(&world->lev_objs[82].special, &matrix) != 0) {
                     door->flag_08 = 1;
                 }
             }
 
             if (door->active && !door->opened && world->lev_objs[85].active != 0) {
-                NUMTX matrix;
                 NuMtxSetRotationY(&matrix, rotation);
                 if (door->terrain_angle_x != 0) {
                     NuMtxRotateZ(&matrix, door->terrain_angle_x);
@@ -216,7 +218,6 @@ static void SecurityDoors_Draw(void *world_data, void *, float) {
                 }
                 NuMtxTranslate(&matrix, &door->player_position);
 
-                f32 distance_squared;
                 if (FindNearestPlayerToVec(&door->position, &nearest_player, distance_squared, true, 0x2000000)) {
                     const f32 distance_phase = NuFmin(distance_squared / 6.0f, 1.0f) * 16384.0f + 49152.0f + 16384.0f;
                     const f32 alpha = pulse - NU_SIN_LUT(static_cast<i32>(distance_phase));
@@ -316,7 +317,7 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
     SECURITYDOOR *door = world->security_doors;
-    if (door == NULL || world->security_door_count <= 0) {
+    if (door == NULL) {
         return;
     }
 
@@ -369,14 +370,17 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
                 door->opening = 1.0f;
                 door->state = 2;
 
-                translation.x = 0.2667f;
+                translation.x = 0.0f;
+                translation.y = 0.0f;
+                translation.z = 0.0f;
                 NuMtxSetRotationY(&door->leaf_matrix[0], -0x4000);
+                translation.x = 0.2667f;
                 NuMtxTranslate(&door->leaf_matrix[0], &translation);
                 NuMtxRotateY(&door->leaf_matrix[0], door->yaw);
                 NuMtxTranslate(&door->leaf_matrix[0], &door->position);
 
-                translation.x = -0.2667f;
                 NuMtxSetRotationY(&door->leaf_matrix[1], 0x4000);
+                translation.x = -0.2667f;
                 NuMtxTranslate(&door->leaf_matrix[1], &translation);
                 NuMtxRotateY(&door->leaf_matrix[1], door->yaw);
                 NuMtxTranslate(&door->leaf_matrix[1], &door->position);
@@ -387,17 +391,15 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
 
 static void *SecurityDoors_ReserveBufferSpace(void *world_data) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
-    SECURITYDOOR *doors = NULL;
     world->security_doors = NULL;
     world->security_door_count = 0;
 
     if (world->current_level->max_security_doors != 0) {
         world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 16);
-        doors = static_cast<SECURITYDOOR *>(world->giz_buffer.void_ptr);
-        world->security_doors = doors;
+        world->security_doors = static_cast<SECURITYDOOR *>(world->giz_buffer.void_ptr);
         world->giz_buffer.addr += sizeof(SECURITYDOOR) * world->current_level->max_security_doors;
     }
-    return doors;
+    return world->security_doors;
 }
 
 static i32 SecurityDoors_Load(void *world_data, void *) {

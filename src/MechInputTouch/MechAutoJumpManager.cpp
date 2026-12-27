@@ -97,16 +97,29 @@
 #include <new>
 #include "legoapi/characters/motion/move.h"
 
-i32 testStreakAlpha = 32;
+i32 mechAutoJumpFlags = 0;
+i32 mechAutoJumpCantReachFlags = 0;
+
+u8 testStreakAlpha = 32;
+
+f32 testAutoJumpXZCanUseRangeSqr = 0.25f;
+f32 testAutoJumpXZCanDisplayRangeSqr = 4.0f;
+
 f32 testColourSecF = 256.0f;
 f32 testStreakTime = 0.5f;
-f32 testStreakCrossSize2 = 0.15f;
-f32 testStreakRotateSpeed = 65536.0f;
-f32 generateNewStreakTime = 1.5f;
-f32 testStreakMinDist = 1.0f;
 f32 testStreakSpeed = 1.0f;
+f32 generateNewStreakTime = 1.5f;
 f32 testStreakCrossSize = 0.1f;
 f32 testStreakClipTestRadius = 0.2f;
+f32 testStreakYExtra = 0.5f;
+f32 testStreakMinDist = 1.0f;
+f32 testStreakRotateSpeed = 65536.0f;
+f32 testFloorTargetTime = 1.5f;
+
+i32 id_HINT_LSW_AUTOJUMP = -1;
+i32 id_HINT_LSW_AUTOJUMP_FAIL = -1;
+
+f32 testStreakCrossSize2 = 0.15f;
 
 namespace {
     struct AutoJumpStreakLink {
@@ -342,7 +355,7 @@ void MechAutoJumpManager::PreProcessJumpConnections() {
                 if (world != NULL && world->mech_auto_jump_manager != NULL) {
                     MechAutoJumpConnection *active = world->mech_auto_jump_manager->AddAutoJumpConnection(
                         jump->path, jump->connection, jump->direction == 0, false,
-                        (static_cast<u32>(static_cast<u8>(testStreakAlpha)) << 24) | 0x808080, false);
+                        (static_cast<u32>(testStreakAlpha) << 24) | 0x808080, false);
                     if (active != NULL) {
                         active->cooldown = 2.0f;
                     }
@@ -362,7 +375,7 @@ void MechAutoJumpManager::ProcessJumpConnections() {
         if (jump->active == 0 && jump->is_using == 0 && !(jump->cooldown > 0.0f)) {
             DeleteJumpConnection(jump);
         } else {
-            const u32 colour = jump->colour;
+            const i32 colour = jump->colour;
             if (colour != jump->base_colour) {
                 jump->base_colour_components.x = SeekLinearF(
                     jump->base_colour_components.x, static_cast<f32>(colour & 0xff), FRAMETIME * testColourSecF);
@@ -371,7 +384,7 @@ void MechAutoJumpManager::ProcessJumpConnections() {
                 jump->base_colour_components.z =
                     SeekLinearF(jump->base_colour_components.z, static_cast<f32>((colour >> 16) & 0xff),
                                 FRAMETIME * testColourSecF);
-                jump->streak_alpha = SeekLinearF(jump->streak_alpha, static_cast<f32>(static_cast<i32>(colour >> 24)),
+                jump->streak_alpha = SeekLinearF(jump->streak_alpha, static_cast<f32>((colour >> 24) & 0xff),
                                                  FRAMETIME * testColourSecF);
                 jump->base_colour =
                     (static_cast<u32>(static_cast<i32>(jump->base_colour_components.x)) & 0xff) |
@@ -422,7 +435,7 @@ void MechAutoJumpManager::Process() {
                     if (checks == 0) {
                         continue;
                     }
-                    u32 colour = static_cast<u32>(static_cast<u8>(testStreakAlpha)) << 24;
+                    u32 colour = static_cast<u32>(testStreakAlpha) << 24;
                     bool allow_streak;
                     if ((checks & 4) != 0) {
                         colour |= 0xff00;

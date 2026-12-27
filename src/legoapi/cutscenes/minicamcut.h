@@ -3,16 +3,11 @@
 #include "nu2api/numath/nuvec.h"
 // A command stores one duration, integer, position, or object/spline pointer.
 struct MINICAMCOMMAND_s {
-    union {
-        i32 state_words[7];
-        struct {
-            i32 type;
-            f32 duration;
-            i32 argument;
-            NUVEC position;
-            NUVEC *target;
-        };
-    };
+    i32 type;
+    f32 duration;
+    i32 argument;
+    NUVEC position;
+    NUVEC *target;
 };
 DECOMP_ASSERT(sizeof(MINICAMCOMMAND_s) == 0x1c, "MINICAMCOMMAND_s size");
 struct MINICAM_s {
@@ -26,39 +21,28 @@ struct MINICAM_s {
             u8 easing;
         };
     };
+    // Retail camera cut setup reads and writes this border flag as a byte.
+    u8 reserved_384;
+    u8 reserved_385[3];
+    f32 distance;
+    u16 pitch, yaw, roll, reserved_392;
+    f32 target_distance;
+    u16 target_pitch, target_yaw, target_roll, reserved_39e;
+    NUVEC focus_velocity;
+    NUVEC position_velocity;
+    f32 start_distance;
+    u16 start_pitch, start_yaw, start_roll, reserved_3c2;
+    NUVEC *focus;
+    NUVEC focus_offset;
+    NUVEC target;
+    NUVEC position;
     union {
-        i32 command_state[27];
-        struct {
-            // Retail camera cut setup reads and writes this border flag as a byte.
-            u8 reserved_384;
-            u8 reserved_385[3];
-            f32 distance;
-            u16 pitch, yaw, roll, reserved_392;
-            f32 target_distance;
-            u16 target_pitch, target_yaw, target_roll, reserved_39e;
-            NUVEC focus_velocity;
-            NUVEC position_velocity;
-            f32 start_distance;
-            u16 start_pitch, start_yaw, start_roll, reserved_3c2;
-            NUVEC *focus;
-            NUVEC focus_offset;
-            NUVEC target;
-            NUVEC position;
-            union {
-                NUVEC *position_source;
-                struct nugspline_s *position_spline;
-            };
-        };
+        NUVEC *position_source;
+        struct nugspline_s *position_spline;
     };
     f32 delta_time;
-    union {
-        i32 field_0x3f4;
-        f32 duration;
-    };
-    union {
-        i32 field_0x3f8;
-        f32 elapsed_time;
-    };
+    f32 duration;
+    f32 elapsed_time;
 };
 DECOMP_ASSERT(sizeof(MINICAM_s) == 0x3fc, "MINICAM_s size");
 DECOMP_ASSERT(offsetof(MINICAM_s, command_count) == 0x380, "MINICAM command count offset");

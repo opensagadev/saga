@@ -19,17 +19,35 @@
 
 #include <string.h>
 
-// Weak COMDAT helper emitted by the original shader implementation. Keeping
-// the real C++ tag (`GLSLParameter`) is ABI-significant: the tag, not a typedef
-// alias, is encoded in the symbol name.
-void __attribute__((weak)) GLSLParameter::setElementsMatrix(i32 first_element, i32 count, const f32 *values) {
+char uberShader2[] = {
+#include <uberShader2.array>
+};
+
+// Original mutable digest of uberShader2, just before it in .data.
+// Key generation consumes its first eight bytes; the public setter copies all 16.
+extern "C" {
+    u8 uberShader2_md5[16] = {
+        0x38, 0x2a, 0x9d, 0x15, 0xf8, 0xfa, 0xbf, 0x09, 0xcb, 0xcc, 0x9b, 0xec, 0x5e, 0xb7, 0x62, 0x40,
+    };
+}
+
+// GL uniform dispatch table — matches the original .data at 0x65e0b8.
+extern "C" {
+    void (*g_glConstantSetterTable[4])(u32 loc, i32 count, const void *vals) = {
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform1fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform2fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform3fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform4fv),
+    };
+}
+
+// Inline member: emitted out of line (weak COMDAT) where it is not inlined.
+inline void GLSLParameter::setElementsMatrix(i32 first_element, i32 count, const f32 *values) {
     NUMTX transposed[32];
     const NUMTX *source = reinterpret_cast<const NUMTX *>(values);
-    NUMTX *destination = transposed;
-    for (i32 i = 0; i < count; ++i) {
-        NuMtxTranspose(destination, const_cast<NUMTX *>(source));
-        destination++;
-        source++;
+    NUMTX *matrices = transposed;
+    for (i32 i = 0; i < count; i++) {
+        NuMtxTranspose(&matrices[i], const_cast<NUMTX *>(&source[i]));
     }
 
     const i32 vectors_remaining = element_count - first_element * 4;
@@ -37,7 +55,7 @@ void __attribute__((weak)) GLSLParameter::setElementsMatrix(i32 first_element, i
     if (vector_count > vectors_remaining) {
         vector_count = vectors_remaining;
     }
-    glUniform4fv(location + first_element * 4, vector_count, reinterpret_cast<const f32 *>(transposed));
+    glUniform4fv(location + first_element * 4, vector_count, reinterpret_cast<const f32 *>(matrices));
 }
 
 struct nushaderuniform_e {
@@ -69,30 +87,21 @@ NUSHADERUSAGEMASK *GetUsageMask(NUSHADERUSAGEMASK *mask) {
 }
 
 extern "C" const GLSLTypeInfo *GetGLSLTypeInfo(GLenum type) {
-    if (type == GL_FLOAT)
-        return &typeInfoTable[0];
-    if (type == GL_FLOAT_VEC2)
-        return &typeInfoTable[1];
-    if (type == GL_FLOAT_VEC3)
-        return &typeInfoTable[2];
-    if (type == GL_FLOAT_VEC4)
-        return &typeInfoTable[3];
-    if (type == GL_FLOAT_MAT2)
-        return &typeInfoTable[4];
-    if (type == GL_FLOAT_MAT3)
-        return &typeInfoTable[5];
-    if (type == GL_FLOAT_MAT4)
-        return &typeInfoTable[6];
-    if (type == GL_SAMPLER_2D)
-        return &typeInfoTable[7];
-    if (type == GL_SAMPLER_CUBE)
-        return &typeInfoTable[8];
+    const GLSLTypeInfo *info = typeInfoTable;
+    for (u32 i = 0; i < sizeof(typeInfoTable) / sizeof(typeInfoTable[0]); i++, info++) {
+        if (info->gl_type == type) {
+            return info;
+        }
+    }
     return NULL;
 }
 
 extern "C" {
-    i32 g_semanticMaskCount;
+    u32 g_materialParameterMask[4];
+    u32 g_cachedUniformMask[4];
+    u32 g_textureSemanticMask[4];
     NUSHADERUSAGEMASK g_semanticMasks[128];
+    i32 g_semanticMaskCount;
 }
 
 void NuShaderObjectGLSLCreate(NUSHADEROBJECTGLSL *shader) {
@@ -120,8 +129,7 @@ extern "C" void NuShaderObjectSetElementsfv_transpose(NUSHADEROBJECT *shader, i3
 
     switch (parameter.parameter_type) {
         case 1:
-            g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location + first_element, count,
-                                                                            values);
+            g_glConstantSetterTable[parameter.setter_class](parameter.location + first_element, count, values);
             break;
         case 2:
             glUniform4fv(parameter.location + first_element, count, values);
@@ -149,8 +157,7 @@ extern "C" void NuShaderObjectSetElementsfv(NUSHADEROBJECT *shader, i32 semantic
 
     switch (parameter.parameter_type) {
         case 1:
-            g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location + first_element, count,
-                                                                            values);
+            g_glConstantSetterTable[parameter.setter_class](parameter.location + first_element, count, values);
             break;
         case 2:
             glUniform4fv(parameter.location + first_element, count, values);
@@ -184,7 +191,7 @@ void NuShaderObjectDestroy(NUSHADEROBJECT *shader) {
 void NuShaderObjectUnInit(NUSHADEROBJECT *shader) {
 }
 
-i32 NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
+bool NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
     static GLchar infoLog[0x2000];
 
     GLint params;
@@ -207,11 +214,11 @@ i32 NuShaderObjectBindAttributeLocationsGLSL(GLuint program) {
 
     glGetProgramiv(program, GL_LINK_STATUS, &params);
     if (params) { // weird register swap issue with the matching here...
-        return 1;
+        return true;
     }
 
     glGetProgramInfoLog(program, sizeof(infoLog), NULL, infoLog);
-    return 0;
+    return false;
 }
 
 bool NuShaderObjectCombineGLSLShadersIntoProgram(GLuint *program_dest, GLuint vertex_shader, GLuint fragment_shader) {
@@ -233,7 +240,7 @@ bool NuShaderObjectCombineGLSLShadersIntoProgram(GLuint *program_dest, GLuint ve
     }
 
     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp", 237);
-    i32 bind_result = NuShaderObjectBindAttributeLocationsGLSL(*program_dest);
+    bool bind_result = NuShaderObjectBindAttributeLocationsGLSL(*program_dest);
     EndCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp", 239);
     if (bgProcIsBgThread()) {
         NuIOS_YieldThread();
@@ -446,27 +453,27 @@ extern "C" void NuShaderObjectGLSLProbeSemantics(NUSHADEROBJECT *shader) {
             parameter.array_size = array_size;
             parameter.element_count *= array_size;
         } else if (type == GL_SAMPLER_2D) {
-            i32 lightmap_unit = -1;
+            i32 lightmap_unit;
             if (NuStrCmp(uniformName, "_lightmap0") == 0) {
                 lightmap_unit = 0;
             } else if (NuStrCmp(uniformName, "_lightmap1") == 0) {
                 lightmap_unit = 1;
             } else if (NuStrCmp(uniformName, "_lightmap2") == 0) {
                 lightmap_unit = 2;
+            } else {
+                continue;
             }
-            if (lightmap_unit >= 0) {
-                const GLint location = glGetUniformLocation(shader->glsl.program, uniformName);
-                glUseProgram(shader->glsl.program);
-                glUniform1i(location, lightmap_unit);
-                glUseProgram(0);
-                g_boundShader = 0;
-            }
+            const GLint location = glGetUniformLocation(shader->glsl.program, uniformName);
+            glUseProgram(shader->glsl.program);
+            glUniform1i(location, lightmap_unit);
+            glUseProgram(0);
+            g_boundShader = 0;
         }
     }
 
     shader->usage_mask = GetUsageMask(&usage_mask);
     EndCriticalSectionGL(source_path, 676);
-    if (bgProcIsBgThread()) {
+    if (bgProcIsBgThread() == 1) {
         NuIOS_YieldThread();
     }
 }
@@ -525,11 +532,6 @@ f32 clampBias(f32 bias) {
     return 15.96875f < bias ? 15.96875f : bias;
 }
 
-static char g_clzTable[] = {
-    0, 31, 9, 30, 3, 8,  18, 29, 2,  5,  7,  14, 12, 17, 22, 28,
-    1, 10, 4, 19, 6, 15, 13, 23, 11, 20, 16, 24, 21, 25, 26, 27,
-};
-
 static u32 ShaderCountLeadingZeros(u32 value) {
     value |= value >> 1;
     value |= value >> 2;
@@ -554,12 +556,33 @@ static inline u32 MaterialU32(const u8 *material, usize offset) {
     return *reinterpret_cast<const u32 *>(material + offset);
 }
 
-// IPA-SRA passes only the two mask words the setter reads.
-static __attribute__((noinline, noclone)) void
-NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *glsl, u32 semantics0, u32 semantics1, numtl_s *mtl)
-    __asm__("_ZL43NuShaderObjectGLSLSetCustomSetterParametersP20nushaderobjectglsl_sR19NuShaderUsageMask_sP7numtl_s."
-            "isra.6");
-static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *glsl, u32 semantics0, u32 semantics1,
+// Semantics 0..19 are the material texture samplers.
+static u32 TextureSemantics(const NUSHADERUSAGEMASK *usage) {
+    return usage->semantics[0] & 0xfffff;
+}
+
+// Uniform upload helpers for the custom setter semantics.
+static inline void SetUniform4(const GLSLParameter &parameter, const f32 *values) {
+    glUniform4fv(parameter.location, 1, values);
+}
+
+static inline void SetUniform4Array(const GLSLParameter &parameter, i32 count, const f32 *values) {
+    glUniform4fv(parameter.location, count, values);
+}
+
+static inline void SetUniform3(const GLSLParameter &parameter, const f32 *values) {
+    glUniform3fv(parameter.location, 1, values);
+}
+
+static inline void SetUniform2(const GLSLParameter &parameter, const f32 *values) {
+    glUniform2fv(parameter.location, 1, values);
+}
+
+static inline void SetUniformScalar(const GLSLParameter &parameter, const f32 *values) {
+    g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values);
+}
+
+static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *glsl, NUSHADERUSAGEMASK &usage,
                                                         numtl_s *mtl) {
     NUSHADEROBJECT *shader = reinterpret_cast<NUSHADEROBJECT *>(glsl);
     const u8 *material = reinterpret_cast<const u8 *>(mtl);
@@ -594,7 +617,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
     f32 values51[4];
     f32 values52[2];
     // Material semantics 21..52 occupy one shifted 32-bit mask.
-    u32 active = (semantics0 >> 21) | (semantics1 << 11);
+    u32 active = (usage.semantics[0] >> 21) | (usage.semantics[1] << 11);
     for (;;) {
         const u32 leading = ShaderCountLeadingZeros(active);
         if (leading > 31) {
@@ -602,22 +625,21 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
         }
         const i32 semantic = 52 - leading;
         GLSLParameter &parameter = shader->parameters[semantic];
-        const f32 *four_values;
         switch (semantic) {
             case 21: {
                 UnpackColour(MaterialU32(material, 0x11c), values21);
-                four_values = values21;
-                goto upload_four;
+                SetUniform4(parameter, values21);
+                break;
             }
             case 22: {
                 UnpackColour(MaterialU32(material, 0x120), values22);
                 values22[3] = MaterialFloat(material, 0x1b4);
-                four_values = values22;
-                goto upload_four;
+                SetUniform4(parameter, values22);
+                break;
             }
             case 23: {
-                values23[0] = material[0xfb] == 0 ? 1.0f : -1.0f;
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values23);
+                values23[0] = material[0xfb] != 0 ? -1.0f : 1.0f;
+                SetUniformScalar(parameter, values23);
                 break;
             }
             case 24: {
@@ -625,41 +647,41 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values24[1] = 1.0f;
                 values24[2] = 0.035f * MaterialFloat(material, 0x138);
                 values24[3] = MaterialFloat(material, 0x14c);
-                four_values = values24;
-                goto upload_four;
+                SetUniform4(parameter, values24);
+                break;
             }
             case 25: {
                 values25[2] = 0.0f;
                 values25[3] = 0.0f;
                 values25[0] = MaterialFloat(material, 0xf0);
                 values25[1] = MaterialFloat(material, 0x284) / MaterialFloat(material, 0x274);
-                four_values = values25;
-                goto upload_four;
+                SetUniform4(parameter, values25);
+                break;
             }
             case 26: {
                 values26[0] = MaterialFloat(material, 0x130);
                 values26[1] = MaterialFloat(material, 0x12c);
                 values26[2] = MaterialFloat(material, 0x144);
                 values26[3] = MaterialFloat(material, 0x148);
-                four_values = values26;
-                goto upload_four;
+                SetUniform4(parameter, values26);
+                break;
             }
             case 27: {
                 values27[3] = 0.0f;
                 values27[0] = MaterialFloat(material, 0x140);
                 values27[1] = MaterialFloat(material, 0x13c);
                 values27[2] = MaterialFloat(material, 0x248);
-                four_values = values27;
-                goto upload_four;
+                SetUniform4(parameter, values27);
+                break;
             }
             case 28: {
                 values28[0] = MaterialFloat(material, 0x114);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values28);
+                SetUniformScalar(parameter, values28);
                 break;
             }
             case 29: {
                 values29[0] = MaterialFloat(material, 0x118);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values29);
+                SetUniformScalar(parameter, values29);
                 break;
             }
             case 30: {
@@ -667,92 +689,92 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values30[1] = MaterialFloat(material, 0x1bc);
                 values30[2] = 0.0f;
                 values30[3] = 0.0f;
-                four_values = values30;
-                goto upload_four;
+                SetUniform4(parameter, values30);
+                break;
             }
             case 31:
                 NuShaderObjectBaseUpdateWaterTable(shader, mtl);
                 break;
             case 32: {
                 UnpackColour(MaterialU32(material, 0xc8), values32);
-                four_values = values32;
-                goto upload_four;
+                SetUniform4(parameter, values32);
+                break;
             }
             case 33: {
                 UnpackColour(MaterialU32(material, 0xcc), values33);
-                four_values = values33;
-                goto upload_four;
+                SetUniform4(parameter, values33);
+                break;
             }
             case 34: {
                 UnpackColour(MaterialU32(material, 0xd0), values34);
-                four_values = values34;
-                goto upload_four;
+                SetUniform4(parameter, values34);
+                break;
             }
             case 35: {
                 UnpackColour(MaterialU32(material, 0xd4), values35);
-                four_values = values35;
-                goto upload_four;
+                SetUniform4(parameter, values35);
+                break;
             }
             case 36: {
                 values36[0] = MaterialFloat(material, 0xd8);
                 values36[1] = MaterialFloat(material, 0xdc);
                 values36[2] = MaterialFloat(material, 0xe0);
                 values36[3] = MaterialFloat(material, 0xe4);
-                four_values = values36;
-                goto upload_four;
+                SetUniform4(parameter, values36);
+                break;
             }
             case 37: {
                 UnpackColour(MaterialU32(material, 0x128), values37);
-                glUniform3fv(parameter.location, 1, values37);
+                SetUniform3(parameter, values37);
                 break;
             }
             case 38: {
                 UnpackColour(MaterialU32(material, 0xf4), values38);
-                glUniform3fv(parameter.location, 1, values38);
+                SetUniform3(parameter, values38);
                 break;
             }
             case 39: {
                 UnpackColour(MaterialU32(material, 0x124), values39);
                 values39[3] = MaterialFloat(material, 0x158);
-                four_values = values39;
-                goto upload_four;
+                SetUniform4(parameter, values39);
+                break;
             }
             case 40: {
                 values40[0] = (MaterialFloat(material, 0x150) - 1.0f) * 0.1f;
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values40);
+                SetUniformScalar(parameter, values40);
                 break;
             }
             case 41:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1d0));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1d0));
                 break;
             case 42:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1d8));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1d8));
                 break;
             case 43:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1e0));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1e0));
                 break;
             case 44:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1e8));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1e8));
                 break;
             case 45: {
                 values45[0] = 0.05f;
                 values45[2] = 0.2f;
                 values45[3] = 0.8f;
                 values45[1] = 0.32f * MaterialFloat(material, 0x60);
-                four_values = values45;
-                goto upload_four;
+                SetUniform4(parameter, values45);
+                break;
             }
             case 46: {
                 values46[0] = MaterialFloat(material, 0x60);
                 values46[1] = MaterialFloat(material, 0x64);
                 values46[2] = MaterialFloat(material, 0x68);
                 values46[3] = (values46[2] * values46[1]) * 0.2f;
-                four_values = values46;
-                goto upload_four;
+                SetUniform4(parameter, values46);
+                break;
             }
             case 47: {
                 values47[0] = MaterialFloat(material, 0x154);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values47);
+                SetUniformScalar(parameter, values47);
                 break;
             }
             case 48: {
@@ -760,14 +782,14 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values48[1] = MaterialFloat(material, 0x264);
                 values48[2] = 0.0f;
                 values48[3] = 0.0f;
-                four_values = values48;
-                goto upload_four;
+                SetUniform4(parameter, values48);
+                break;
             }
             case 49: {
                 for (i32 colour = 0; colour < 4; ++colour) {
                     UnpackColour(MaterialU32(material, 0x250 + colour * 4), values49 + colour * 4);
                 }
-                glUniform4fv(parameter.location, 4, values49);
+                SetUniform4Array(parameter, 4, values49);
                 break;
             }
             case 50: {
@@ -775,74 +797,98 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values50[1] = MaterialFloat(material, 0x288);
                 values50[2] = MaterialFloat(material, 0x28c);
                 values50[3] = MaterialFloat(material, 0x294);
-                four_values = values50;
-                goto upload_four;
+                SetUniform4(parameter, values50);
+                break;
             }
             case 51: {
                 values51[0] = 0.1f * MaterialFloat(material, 0x274);
                 values51[1] = MaterialFloat(material, 0x27c);
                 values51[2] = MaterialFloat(material, 0x280);
                 values51[3] = MaterialFloat(material, 0x278);
-                four_values = values51;
-                goto upload_four;
+                SetUniform4(parameter, values51);
+                break;
             }
             case 52: {
                 // Original .L35 at 0x30a8d8.  GLES has no fixed-function
                 // alpha test, so generated shaders consume the current
                 // render-state comparison as (sign, adjusted reference).
                 if (g_alphaTestEnabled == 0) {
-                    goto alpha_disabled;
+                    values52[0] = 0.0f;
+                    values52[1] = -1.0f;
+                } else {
+                    switch (g_alphaFunc) {
+                        case 2:
+                            values52[0] = -1.0f;
+                            values52[1] = static_cast<f32>(0u - g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f);
+                            values52[1] = values52[1] > 0.0f ? values52[1] : 0.0f;
+                            break;
+                        case 3:
+                            values52[0] = -1.0f;
+                            values52[1] = static_cast<f32>(0u - g_alphaRef) * (1.0f / 255.0f);
+                            break;
+                        case 5:
+                            values52[0] = 1.0f;
+                            values52[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f);
+                            break;
+                        case 6:
+                            values52[0] = 1.0f;
+                            values52[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f) + (1.0f / 255.0f);
+                            break;
+                        default:
+                            values52[0] = 0.0f;
+                            values52[1] = -1.0f;
+                            break;
+                    }
                 }
-                switch (g_alphaFunc) {
-                    case 2:
-                        values52[0] = -1.0f;
-                        values52[1] = static_cast<f32>(0u - g_alphaRef) * (1.0f / 255.0f) - (1.0f / 255.0f);
-                        values52[1] = values52[1] > 0.0f ? values52[1] : 0.0f;
-                        break;
-                    case 3:
-                        values52[0] = -1.0f;
-                        values52[1] = static_cast<f32>(0u - g_alphaRef) * (1.0f / 255.0f);
-                        break;
-                    case 5:
-                        values52[0] = 1.0f;
-                        values52[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f);
-                        break;
-                    case 6:
-                        values52[0] = 1.0f;
-                        values52[1] = static_cast<f32>(g_alphaRef) * (1.0f / 255.0f) + (1.0f / 255.0f);
-                        break;
-                    default:
-                    alpha_disabled:
-                        values52[0] = 0.0f;
-                        values52[1] = -1.0f;
-                        break;
-                }
-                glUniform2fv(parameter.location, 1, values52);
+                SetUniform2(parameter, values52);
                 break;
             }
         }
-        goto next_semantic;
-    upload_four:
-        glUniform4fv(parameter.location, 1, four_values);
-    next_semantic:
         active &= ~(1u << (31 - leading));
     }
 }
 
-extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct numtl_s *mtl) {
+// Texture semantics store their sampler unit in the low bits of the location.
+static u32 TextureUnit(const GLSLParameter &parameter) {
+    return static_cast<u16>(parameter.location) & 0x7ff;
+}
+
+// Walks the set bits of a shader usage mask.
+struct UsedSemanticFinder {
+    const NUSHADERUSAGEMASK *usage;
+
+    // Returns the first semantic >= start whose usage bit is set, or 128 if none.
+    u32 Next(u32 start) const {
+        u32 word = start >> 5;
+        u32 shift = start & 31;
+        u32 bits = usage->semantics[word++] >> shift;
+        while (!bits) {
+            bits = usage->semantics[word++];
+            start += 32 - shift;
+            shift = 0;
+            if (word == 4) {
+                return 128;
+            }
+        }
+        return start + static_cast<u32>(__builtin_ctz(bits));
+    }
+};
+
+extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECTGLSL *glsl, struct numtl_s *mtl) {
+    NUSHADEROBJECT *shader = (NUSHADEROBJECT *)glsl;
 
     // Target 0x30cba0 walks the active texture semantics and binds each map to
     // the unit encoded by ProbeSemantics.  Keeping this driven by the usage
     // mask is important for multi-sampler character materials.
     static numtl_s *lastMtl;
-    static NUSHADEROBJECT *lastObject;
+    static NUSHADEROBJECTGLSL *lastObject;
     static i32 lastFrame;
     NUSHADERUSAGEMASK dirty;
     NuShaderGetDirtyMask(&dirty, shader);
     const NUSHADERUSAGEMASK *usage = &dirty;
     {
-        if (lastMtl != mtl || lastObject != shader || lastFrame != 0) {
-            u32 textures = (usage->semantics[0] & 0xfffff) << 11;
+        if (lastMtl != mtl || lastObject != glsl || lastFrame != 0) {
+            u32 textures = TextureSemantics(usage) << 11;
             for (;;) {
                 const u32 leading = ShaderCountLeadingZeros(textures);
                 if (leading > 31) {
@@ -852,26 +898,29 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
 
                 GLSLParameter &parameter = shader->parameters[semantic];
                 i32 texture_id = 0;
+                bool bind_2d = true;
 #define BIND_MATERIAL_2D(field)                                                                                        \
-    glActiveTexture(GL_TEXTURE0 + (static_cast<u16>(parameter.location) & 0x7ff));                                     \
-    g_currentTexUnit = static_cast<u16>(parameter.location) & 0x7ff;                                                   \
+    glActiveTexture(GL_TEXTURE0 + (TextureUnit(parameter)));                                     \
+    g_currentTexUnit = TextureUnit(parameter);                                                   \
     texture_id = (field)
                 switch (semantic) {
                     default:
-                        goto next_texture;
+                        bind_2d = false;
+                        break;
                     case 9:
                         BIND_MATERIAL_2D(mtl->shader_desc.vtf_height_map_tid);
                         break;
                     case 18:
                         if (NuWindCurrent(nuapi.wind) >= 0) {
-                            const u32 texture_unit = static_cast<u16>(parameter.location) & 0x7ff;
+                            const u32 texture_unit = TextureUnit(parameter);
                             NuTexSetTextureWithStagePS(NuTexGetNative(NuWindCurrent(nuapi.wind)), texture_unit);
                         }
-                        goto next_texture;
+                        bind_2d = false;
+                        break;
                     case 14: {
-                        if (g_currentTexUnit != (static_cast<u16>(parameter.location) & 0x7ff)) {
-                            glActiveTexture(GL_TEXTURE0 + (static_cast<u16>(parameter.location) & 0x7ff));
-                            g_currentTexUnit = static_cast<u16>(parameter.location) & 0x7ff;
+                        if (g_currentTexUnit != (TextureUnit(parameter))) {
+                            glActiveTexture(GL_TEXTURE0 + (TextureUnit(parameter)));
+                            g_currentTexUnit = TextureUnit(parameter);
                         }
 #define CUBE_TEXTURE_NAME()                                                                                            \
     ((mtl->shader_desc.flags & 0x50000) != 0                                                                           \
@@ -879,14 +928,15 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
          : (mtl->shader_desc.envmap_cubic_tid > 0 ? NuTexGetNative(mtl->shader_desc.envmap_cubic_tid)->platform.gl_tex \
                                                   : 0))
                         const GLuint previous_texture =
-                            g_lastBoundCubeTexIds[static_cast<u16>(parameter.location) & 0x7ff];
+                            g_lastBoundCubeTexIds[TextureUnit(parameter)];
                         if (previous_texture != CUBE_TEXTURE_NAME()) {
                             glBindTexture(GL_TEXTURE_CUBE_MAP, CUBE_TEXTURE_NAME());
-                            const u32 texture_unit = static_cast<u16>(parameter.location) & 0x7ff;
+                            const u32 texture_unit = TextureUnit(parameter);
                             g_lastBoundCubeTexIds[texture_unit] = CUBE_TEXTURE_NAME();
                         }
 #undef CUBE_TEXTURE_NAME
-                        goto next_texture;
+                        bind_2d = false;
+                        break;
                     }
                     case 1:
                         BIND_MATERIAL_2D(mtl->shader_desc.diffuse_map_tex_id[1]);
@@ -907,21 +957,22 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
                         BIND_MATERIAL_2D(mtl->shader_desc.field_1e4);
                         break;
                     case 13: {
-                        if (g_currentTexUnit != (static_cast<u16>(parameter.location) & 0x7ff)) {
-                            glActiveTexture(GL_TEXTURE0 + (static_cast<u16>(parameter.location) & 0x7ff));
-                            g_currentTexUnit = static_cast<u16>(parameter.location) & 0x7ff;
+                        if (g_currentTexUnit != (TextureUnit(parameter))) {
+                            glActiveTexture(GL_TEXTURE0 + (TextureUnit(parameter)));
+                            g_currentTexUnit = TextureUnit(parameter);
                         }
 #define CUBE_TEXTURE_NAME()                                                                                            \
     (mtl->shader_desc.unknown_198 != 0 ? NuTexGetNative(mtl->shader_desc.unknown_198)->platform.gl_tex : 0)
                         const GLuint previous_texture =
-                            g_lastBoundCubeTexIds[static_cast<u16>(parameter.location) & 0x7ff];
+                            g_lastBoundCubeTexIds[TextureUnit(parameter)];
                         if (previous_texture != CUBE_TEXTURE_NAME()) {
                             glBindTexture(GL_TEXTURE_CUBE_MAP, CUBE_TEXTURE_NAME());
-                            const u32 texture_unit = static_cast<u16>(parameter.location) & 0x7ff;
+                            const u32 texture_unit = TextureUnit(parameter);
                             g_lastBoundCubeTexIds[texture_unit] = CUBE_TEXTURE_NAME();
                         }
 #undef CUBE_TEXTURE_NAME
-                        goto next_texture;
+                        bind_2d = false;
+                        break;
                     }
                     case 2:
                         BIND_MATERIAL_2D(mtl->shader_desc.diffuse_map_tex_id[2]);
@@ -943,14 +994,15 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
                         break;
                 }
 #undef BIND_MATERIAL_2D
-                glBindTexture(GL_TEXTURE_2D, texture_id != 0 ? NuTexGetNative(texture_id)->platform.gl_tex : 0);
-            next_texture:
+                if (bind_2d) {
+                    glBindTexture(GL_TEXTURE_2D, texture_id != 0 ? NuTexGetNative(texture_id)->platform.gl_tex : 0);
+                }
                 textures &= ~(1u << (31 - leading));
             }
 
-            NuShaderObjectGLSLSetCustomSetterParameters(&shader->glsl, dirty.semantics[0], dirty.semantics[1], mtl);
+            NuShaderObjectGLSLSetCustomSetterParameters(glsl, dirty, mtl);
             lastMtl = mtl;
-            lastObject = shader;
+            lastObject = glsl;
             lastFrame = 0;
         }
 
@@ -960,21 +1012,8 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
         // matrices and the current light state.  Use the locations and setter
         // classes recorded by NuShaderObjectGLSLProbeSemantics rather than
         // looking up a hand-picked set of generated GLSL names.
-        auto nextSemantic = [usage](u32 start) {
-            u32 word = start >> 5;
-            u32 shift = start & 31;
-            u32 bits = usage->semantics[word++] >> shift;
-            while (!bits) {
-                bits = usage->semantics[word++];
-                start += 32 - shift;
-                shift = 0;
-                if (word == 4) {
-                    return 128u;
-                }
-            }
-            return start + static_cast<u32>(__builtin_ctz(bits));
-        };
-        for (u32 semantic = nextSemantic(0x35); semantic <= 0x59; semantic = nextSemantic(semantic + 1)) {
+        const UsedSemanticFinder finder = {usage};
+        for (u32 semantic = finder.Next(0x35); semantic <= 0x59; semantic = finder.Next(semantic + 1)) {
 
             GLSLParameter &parameter = shader->parameters[semantic];
 
@@ -984,7 +1023,7 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
 
             switch (parameter.parameter_type) {
                 case 1:
-                    g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, count, values);
+                    g_glConstantSetterTable[parameter.setter_class](parameter.location, count, values);
                     break;
                 case 2:
                     glUniform4fv(parameter.location, count, values);
@@ -997,20 +1036,26 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
     }
 }
 
+static void SetTextureAddressMode(u32 wrap_s, u32 wrap_t) {
+    static const GLint wrapModes[4] = {GL_REPEAT, GL_CLAMP_TO_EDGE, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE};
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapModes[wrap_s]);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapModes[wrap_t]);
+}
+
 // Original 0x30bd60: apply sampler state to every active material texture.
-extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, numtl_s *mtl) {
-    static const char source[] = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
-    static const GLint wrap_modes[4] = {GL_REPEAT, GL_CLAMP_TO_EDGE, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE};
+extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECTGLSL *glsl, numtl_s *mtl) {
+    NUSHADEROBJECT *shader = (NUSHADEROBJECT *)glsl;
+    const char *const source = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
     NuCheckGLErrorsFL(source, 0x479);
-    u32 active = shader->usage_mask->semantics[0] & 0xfffff;
+    u32 active = TextureSemantics(shader->usage_mask);
     for (i32 semantic = 0; active; ++semantic, active >>= 1) {
         if (!(active & 1)) {
             continue;
         }
         GLSLParameter &parameter = shader->parameters[semantic];
 #define BIND_STATE_TEXTURE(field)                                                                                      \
-    glActiveTexture(GL_TEXTURE0 + (static_cast<u16>(parameter.location) & 0x7ff));                                     \
-    g_currentTexUnit = static_cast<u16>(parameter.location) & 0x7ff;                                                   \
+    glActiveTexture(GL_TEXTURE0 + (TextureUnit(parameter)));                                     \
+    g_currentTexUnit = TextureUnit(parameter);                                                   \
     glBindTexture(GL_TEXTURE_2D, (field) != 0 ? NuTexGetNative(field)->platform.gl_tex : 0)
 #define REPEAT_STATE()                                                                                                 \
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);                                                      \
@@ -1030,7 +1075,7 @@ extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, num
                 break;
             case 18:
                 if (NuWindCurrent(nuapi.wind) >= 0) {
-                    const u32 unit = static_cast<u16>(parameter.location) & 0x7ff;
+                    const u32 unit = TextureUnit(parameter);
                     NuTexSetTextureWithStagePS(NuTexGetNative(NuWindCurrent(nuapi.wind)), unit);
                     REPEAT_STATE();
                     NEAREST_STATE();
@@ -1038,7 +1083,7 @@ extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, num
                 }
                 break;
             case 14: {
-                const u32 unit = static_cast<u16>(parameter.location) & 0x7ff;
+                const u32 unit = TextureUnit(parameter);
                 glGetError();
                 const GLuint texture = (mtl->shader_desc.flags & 0x50000) != 0
                                            ? g_LegoEnvTexture
@@ -1057,16 +1102,16 @@ extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, num
                 break;
             }
             case 13: {
-                if (g_currentTexUnit != (static_cast<u16>(parameter.location) & 0x7ff)) {
-                    glActiveTexture(GL_TEXTURE0 + (static_cast<u16>(parameter.location) & 0x7ff));
-                    g_currentTexUnit = static_cast<u16>(parameter.location) & 0x7ff;
+                if (g_currentTexUnit != (TextureUnit(parameter))) {
+                    glActiveTexture(GL_TEXTURE0 + (TextureUnit(parameter)));
+                    g_currentTexUnit = TextureUnit(parameter);
                 }
 #define STATE_CUBE_NAME()                                                                                              \
     (mtl->shader_desc.unknown_198 != 0 ? NuTexGetNative(mtl->shader_desc.unknown_198)->platform.gl_tex : 0)
-                const GLuint previous = g_lastBoundCubeTexIds[static_cast<u16>(parameter.location) & 0x7ff];
+                const GLuint previous = g_lastBoundCubeTexIds[TextureUnit(parameter)];
                 if (previous != STATE_CUBE_NAME()) {
                     glBindTexture(GL_TEXTURE_CUBE_MAP, STATE_CUBE_NAME());
-                    const u32 unit = static_cast<u16>(parameter.location) & 0x7ff;
+                    const u32 unit = TextureUnit(parameter);
                     g_lastBoundCubeTexIds[unit] = STATE_CUBE_NAME();
                 }
 #undef STATE_CUBE_NAME
@@ -1115,36 +1160,24 @@ extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, num
                 break;
             case 3: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[3]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x4ab);
                 break;
             }
             case 2: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[2]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 break;
             }
             case 1: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[1]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x49a);
                 break;
             }
             case 0: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[0]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x491);
                 break;
             }

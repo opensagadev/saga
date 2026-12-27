@@ -8,6 +8,9 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+char *g_platformName = NULL;
+char *g_fontExtension = NULL;
+
 NuPlatform *NuPlatform::ms_instance = NULL;
 
 void NuPlatform::Create(void) {
@@ -31,9 +34,6 @@ NuPlatform::NuPlatform() {
 
 NuPlatform::~NuPlatform() {
 }
-
-char *g_fontExtension = NULL;
-char *g_platformName = NULL;
 
 void NuPlatform::SetCurrentPlatform(PLATFORMS_SUPPORTED platform) {
     this->current_platform = platform;

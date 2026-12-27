@@ -245,12 +245,6 @@ struct NuMemoryManager {
     void BlockFree(void *, u32);
 };
 struct NuMemory {
-    struct MemErrorHandler {
-        void CloseDump(NuMemoryManager *, u32);
-        void Dump(NuMemoryManager *, u32, char const *);
-        void HandleError(NuMemoryManager *, NuMemoryManager::ErrorCode, char const *);
-        void OpenDump(NuMemoryManager *, char const *, u32 &);
-    };
     NuMemoryPool *CreateDynamicMemoryPool(u32, char const *);
     NuMemoryPool *CreateFixedMemoryPool(u32, u32, char const *);
     NuMemoryPool *CreateMemoryPool(NuMemoryPool::IEventHandler *, u32, char const *);

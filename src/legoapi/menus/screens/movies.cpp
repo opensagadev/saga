@@ -35,32 +35,24 @@ void Movies_ConfigureList(char *path, variptr_u *buf, variptr_u *buf_end) {
         return;
     }
 
-    MovieCount = 0;
     buf->addr = ALIGN(buf->addr, 4);
     MovieList = reinterpret_cast<char (*)[32]>(buf->addr);
+    MovieCount = 0;
     char *destination = reinterpret_cast<char *>(buf->addr);
     while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
-        while (NuStrICmp(parser->word_buf, const_cast<char *>("movie")) == 0) {
-            if (NuFParGetWord(parser) == 0 || NuStrLen(parser->word_buf) > 31) {
-                goto next_line;
-            }
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("movie")) == 0 && NuFParGetWord(parser) != 0 &&
+            NuStrLen(parser->word_buf) <= 31) {
             NuStrCpy(destination, parser->word_buf);
             destination += 32;
             ++MovieCount;
-            if (NuFParGetLine(parser) == 0) {
-                goto done;
-            }
-            NuFParGetWord(parser);
         }
-    next_line:;
     }
-done:
     NuFParDestroy(parser);
-    if (MovieCount == 0) {
-        MovieList = NULL;
-    } else {
+    if (MovieCount > 0) {
         buf->void_ptr = destination;
+    } else {
+        MovieList = NULL;
     }
 }
 
@@ -82,9 +74,9 @@ i32 Movie_Play(char *name, VARIPTR *buffer, VARIPTR *buffer_end, f32 frame_time,
         NuSound3KillAllAudio();
     }
     f32 movie_volume = volume;
-    MovieInputFn = input_fn;
     MoviePlayTime = 0.0f;
     MovieFrameTime = frame_time;
+    MovieInputFn = input_fn;
     if (MovieInputFn == NULL) {
         MovieInputFn = GamePads_SkipMovie;
     }

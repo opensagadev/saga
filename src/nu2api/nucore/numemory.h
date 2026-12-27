@@ -24,6 +24,11 @@ class NuMemory {
         MemErrorHandler() {
         }
 
+        virtual void HandleError(NuMemoryManager *manager, NuMemoryManager::ErrorCode code, const char *msg) override;
+        virtual i32 OpenDump(NuMemoryManager *manager, const char *filename, u32 &id) override;
+        virtual void CloseDump(NuMemoryManager *manager, u32 id) override;
+        virtual void Dump(NuMemoryManager *manager, u32 id, const char *msg) override;
+
       private:
         // It isn't clear what fields this class has. Only its size can be
         // determined from the `NuMemory` ctor, and that no initialization

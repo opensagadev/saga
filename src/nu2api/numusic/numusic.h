@@ -22,7 +22,6 @@ enum : u32 {
     TRACK_CLASS_NOMUSIC = 0x20,
 };
 typedef u32 TRACK_CLASS;
-typedef u32 TRACK_FLAGS;
 
 #ifdef __cplusplus
 class NuMusic {
@@ -42,13 +41,9 @@ class NuMusic {
     };
 
     struct Track {
-        union {
-            char *filenames[2];
-            struct {
-                char *path; // 0x00 full path with $lang substitution applied
-                char *name; // 0x04 alternate "NOMUSIC" file inside the track block
-            };
-        };
+        // 0x00 [0] = full path with $lang substitution applied,
+        //      [1] = alternate "NOMUSIC" file inside the track block
+        char *filenames[2];
         char *ident;         // 0x08 bare filename, used for handle lookup by name
         i32 file_indexes[2]; // 0x0c sound-table indexes: [0] = path file, [1] = name file
         TRACK_CLASS clazz;   // 0x14
@@ -60,7 +55,9 @@ class NuMusic {
         f32 duck_volume;     // 0x2c DUCK <dB|amp> — max gain while this track ducks others
         f32 duck_fade;       // 0x30 DUCK's second value — 1/duck_fade is the duck ramp rate
         f32 attenuation;     // 0x34 ATTENUATION <dB|amp>
-        TRACK_FLAGS flags;   // 0x38 bit0 = NODUCK, bit1 = LOOPING (class default set in ParseTrack)
+        u32 no_duck : 1;     // 0x38 NODUCK
+        i32 looping : 1;     // 0x38 LOOPING (class default set in ParseTrack)
+        u8 played;           // 0x39 set once the track has started; restarts fade in
 
         void ManageEntryTime();
         void SetEntryTime(float);
@@ -77,13 +74,14 @@ class NuMusic {
         f32 last_volume;     // 0x24 last volume pushed to the stream (-1.0 = force update)
         f32 fade_rate;       // 0x28 gain change per second; negative = fading out
         f32 play_time;       // 0x2c playback seconds accumulated by Process
-        u8 flags;            // 0x30 bit0 = fade-out requested, bit1 = paused
+        u8 fade_out : 1;     // 0x30 fade-out requested
+        u8 paused : 1;       // 0x30
 
         i32 Load(Track *track, i32 trackIndex);
         void SetStatusFn(i32 status, i32 tag);
         i32 Play();
 
-        void Cue();
+        i32 Cue();
         i32 Unload();
     };
 
@@ -110,7 +108,7 @@ class NuMusic {
     Album *current_album;              // +0x01c
     Track *current_track;              // +0x020
     char current_path[256];            // +0x024
-    bool strict_mode;                  // +0x124
+    u8 strict_mode;                    // +0x124
     char *string_pool_start;           // +0x128
     char *string_pool_end;             // +0x12c
     Voice voices[2];                   // +0x130
@@ -238,7 +236,6 @@ class NuMusic {
 DECOMP_ASSERT(sizeof(NuMusic) == 0x1e4, "NuMusic size");
 DECOMP_ASSERT(sizeof(NuMusic::Track) == 0x3c, "NuMusic::Track size");
 DECOMP_ASSERT(offsetof(NuMusic::Track, filenames) == 0, "NuMusic::Track filenames offset");
-DECOMP_ASSERT(offsetof(NuMusic::Track, name) == 4, "NuMusic::Track alternate filename offset");
 
 extern "C" {
 #endif

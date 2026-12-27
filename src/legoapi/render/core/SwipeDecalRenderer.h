@@ -33,8 +33,11 @@ struct SwipeDecalRenderer {
             duration = time;
             delay = 0.0f;
         }
+        bool IsFinished() const {
+            return duration < 0.0f || elapsed >= duration + delay;
+        }
         bool IsActive() const {
-            return !(duration < 0.0f) && !(elapsed >= duration + delay);
+            return !IsFinished();
         }
         void Process(f32 frame_time) {
             if (IsActive()) {

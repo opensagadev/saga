@@ -84,7 +84,7 @@ enum STARWARS_AI_CAPABILITY : u32 {
 
 static i32 StarWars_PrepareTakeOverJump(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 static i32 StarWars_PrepareObstacle(AIPACKET_s *packet, APIOBJECT_s *object, i32);
-static __used__ i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32);
+static i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32);
 static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 static i32 StarWars_PrepareHatch(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 
@@ -94,13 +94,6 @@ struct STARWARS_PREPARE_SPECIAL_MOVE {
 };
 DECOMP_ASSERT(sizeof(STARWARS_PREPARE_SPECIAL_MOVE) == 8, "special move preparation entry size");
 DECOMP_ASSERT(offsetof(STARWARS_PREPARE_SPECIAL_MOVE, prepare) == 4, "special move preparation callback offset");
-
-STARWARS_PREPARE_SPECIAL_MOVE starwars_prepareforspecialmove[] = {
-    {0x23, StarWars_PrepareJump},           {4, StarWars_PrepareR2D2Glide},
-    {0x18, StarWars_PrepareHatch},          {0x40, StarWars_PrepareHoverTube},
-    {0x1000, StarWars_PrepareBigJump},      {0x8000, StarWars_PrepareTakeOverJump},
-    {0x20000000, StarWars_PrepareObstacle}, {0, NULL},
-};
 
 static i32 StarWars_MidSpecialMove_BigJump(AISYS_s *, AIPACKET_s *, APIOBJECT_s *object);
 static i32 StarWars_MidSpecialMove_UseHatch(AISYS_s *, AIPACKET_s *, APIOBJECT_s *object);
@@ -115,7 +108,14 @@ MIDSPECIALMOVEFN starwars_midspecialmovefns[] = {
     StarWars_MidSpecialMove_BigJump,
 };
 
-f32 jump_stuck_time = 0.1f;
+STARWARS_PREPARE_SPECIAL_MOVE starwars_prepareforspecialmove[] = {
+    {0x23, StarWars_PrepareJump},           {4, StarWars_PrepareR2D2Glide},
+    {0x18, StarWars_PrepareHatch},          {0x40, StarWars_PrepareHoverTube},
+    {0x1000, StarWars_PrepareBigJump},      {0x8000, StarWars_PrepareTakeOverJump},
+    {0x20000000, StarWars_PrepareObstacle}, {0, NULL},
+};
+
+extern f32 jump_stuck_time;
 
 struct GAMEMESSAGE_s;
 
@@ -228,7 +228,7 @@ i32 StarWars_PrepareR2D2Glide(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
         }
         NuVecScale(&offset, &offset, radius / connection->horizontal_distance);
         NuVecAdd(&packet->movement_destination, &source->position, &offset);
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -265,7 +265,7 @@ static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32)
     }
     if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x800) != 0) {
         packet->movement_destination = nodes[source_index].position;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -286,7 +286,7 @@ static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32)
     return 0;
 }
 
-static __used__ i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32) {
+static i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32) {
     GameObject_s *object = apiobject->objptr;
     AIPATH_s *path = packet->path_info.path;
     AIPATHCNX_s *connection = packet->path_info.connection;
@@ -327,7 +327,7 @@ static __used__ i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *a
                 break;
         }
     }
-    apiobject->movement_request_flags |= 0x2000;
+    apiobject->collision_priority |= 0x2000;
     return 1;
 }
 
@@ -339,8 +339,8 @@ static i32 StarWars_PrepareHatch(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
     } else {
         AIPATHNODE *destination =
             &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
-        if (owner->character_context == 0x47 || owner->character_context == 0x0f ||
-            (owner->character_context == 0 && owner->action_movement_state == 6)) {
+        const i8 context = owner->character_context;
+        if (context == 0x0f || context == 0x47 || (context == 0 && owner->action_movement_state == 6)) {
             packet->movement_destination = destination->position;
             packet->movement_stopping_distance = 0.0f;
             SetSpecialMove(owner, destination, NULL, 2);
@@ -383,7 +383,7 @@ static i32 StarWars_MidSpecialMove_UseHatch(AISYS_s *, AIPACKET_s *, APIOBJECT_s
     GameObject_s *owner = object->objptr;
     switch (owner->field_0x1093) {
         case 0:
-            if (owner->character_context == 0x47 || owner->character_context == 0x0f ||
+            if (owner->character_context == 0x0f || owner->character_context == 0x47 ||
                 (owner->character_context == 0 && owner->action_movement_state == 6)) {
                 owner->ai.movement_destination = owner->ai.special_move_node->position;
                 owner->ai.movement_stopping_distance = 0.0f;
@@ -474,9 +474,9 @@ static i32 StarWars_MidSpecialMove_Default(AISYS_s *system, AIPACKET_s *packet, 
                     gamepad->buttons_pressed |= GAMEPAD_JUMP;
                 }
             }
-        } else if ((owner->field_0xef9 & 0x10) != 0 && 0.0f > owner->apiobj.velocity.y) {
+        } else if (owner->jump_on_descent && 0.0f > owner->apiobj.velocity.y) {
             owner->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
         }
     }
     owner->ai.movement_destination = node->position;
@@ -515,8 +515,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
             return 1;
         }
     }
-    if ((packet->movement_event_flags & 0x20) != 0 && (owner->tag_context_flags & 2) == 0 &&
-        drop_back_in_timer > 0.0f &&
+    if (packet->path_connection_changed && (owner->tag_context_flags & 2) == 0 && drop_back_in_timer > 0.0f &&
         (packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0xd8000000) == 0) {
         TryToTeleportToNextNode(
             owner,
@@ -529,7 +528,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
 
 i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     GameObject_s *owner = object->objptr;
-    if ((owner->field_0xf03 & 0x40) != 0) {
+    if (owner->use_big_jump) {
         return StarWars_PrepareBigJump(packet, object, checks);
     }
     u32 flags = packet->path_info.connection->traversal_flags[packet->path_info.direction];
@@ -596,7 +595,7 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     flags = connection->traversal_flags[direction];
     if ((flags & 0x800) != 0) {
         packet->path_connection_state = 1;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
     }
     switch (packet->path_connection_state) {
         case 1:
@@ -658,12 +657,12 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
             if ((flags & 0x22) != 0) {
                 if (0.0f >= owner->jump_reentry_timer) {
                     packet->path_connection_state = 5;
-                    owner->field_0xef9 |= 0x10;
+                    owner->jump_on_descent = 1;
                 }
                 break;
             }
             packet->path_connection_state = 5;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
             // Single jumps immediately enter the launch state.
         case 5:
             if (TryToTeleportToNextNode(owner, destination, 0) != 0) {
@@ -760,7 +759,7 @@ void StarWars_AutoSetAICapabilities(GameObject_s *object) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_ATTACHMENT;
     }
 
-    if ((character->model_flags & 0x00200008) == 0x8) {
+    if ((character->model_flags & 0x8) != 0 && (character->model_flags & 0x00200000) == 0) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_FLAG_8_EXCLUSIVE;
     }
     const u32 model_flags = character->model_flags;
@@ -768,7 +767,7 @@ void StarWars_AutoSetAICapabilities(GameObject_s *object) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_FLAG_8;
     }
 
-    const u32 game_flags = static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->flags_090;
+    const u32 game_flags = character->game_character->flags_090;
     if ((game_flags & 0x00400000) != 0) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_EXTENDED_JUMP;
     }

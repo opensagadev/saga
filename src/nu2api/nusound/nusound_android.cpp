@@ -131,7 +131,7 @@ bool NuSoundAndroid::IsValidSampleRate(u32 rate_millis) {
 }
 
 bool NuSoundAndroid::IsValidBitRate(u32 bits) {
-    if (bits != 16 && bits != 8) {
+    if (bits != 8 && bits != 16) {
         return false;
     }
     return true;
@@ -166,27 +166,22 @@ bool NuSoundAndroid::InitAudioDevice() {
     if (ReportErrorCode(error, "Get engine capabilities interface") == 0) {
         u16 profiles = 0;
         error = SL_SLOT(capabilities, QuerySupportedProfilesFn, 0)(capabilities, &profiles);
-        if (ReportErrorCode(error, "QuerySupportedProfiles") == 0 && (profiles & 4) != 0) {
-            i16 max_voices = 0;
-            u32 absolute_max = 0;
-            i16 free_voices = 0;
-            error = SL_SLOT(capabilities, QueryAvailableVoicesFn, 4)(capabilities, 1, &max_voices, &absolute_max,
-                                                                     &free_voices);
-            ReportErrorCode(error, "QueryAvailableVoices(SL_VOICETYPE_2D_AUDIO)");
+        const bool supports_3d = ReportErrorCode(error, "QuerySupportedProfiles") == 0 && (profiles & 4) != 0;
 
+        i16 max_voices = 0;
+        u32 absolute_max = 0;
+        i16 free_voices = 0;
+        error = SL_SLOT(capabilities, QueryAvailableVoicesFn, 4)(capabilities, 1, &max_voices, &absolute_max,
+                                                                 &free_voices);
+        ReportErrorCode(error, "QueryAvailableVoices(SL_VOICETYPE_2D_AUDIO)");
+
+        if (supports_3d) {
             i16 max_voices_3d = 0;
             u32 absolute_max_3d = 0;
             i16 free_voices_3d = 0;
             error = SL_SLOT(capabilities, QueryAvailableVoicesFn, 4)(capabilities, 4, &max_voices_3d,
                                                                      &absolute_max_3d, &free_voices_3d);
             ReportErrorCode(error, "QueryAvailableVoices(SL_VOICETYPE_3D_AUDIO)");
-        } else {
-            i16 max_voices = 0;
-            u32 absolute_max = 0;
-            i16 free_voices = 0;
-            error = SL_SLOT(capabilities, QueryAvailableVoicesFn, 4)(capabilities, 1, &max_voices, &absolute_max,
-                                                                     &free_voices);
-            ReportErrorCode(error, "QueryAvailableVoices(SL_VOICETYPE_2D_AUDIO)");
         }
     }
 

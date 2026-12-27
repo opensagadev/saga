@@ -53,7 +53,10 @@ AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *system, AI
     AIPATHCNXHELPER_s *helper = NULL;
     i16 helper_count = system->helper_count;
     if (helper_count < system->field_0x00) {
-        if (target == NULL || connection == NULL) {
+        if (target == NULL) {
+            return NULL;
+        }
+        if (connection == NULL) {
             return NULL;
         }
 

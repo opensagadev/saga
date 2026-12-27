@@ -40,11 +40,10 @@ extern "C" {
 }
 #endif
 
-f32 NUTRIG_SC0 = -0.1666666716337204f;
-f32 NUTRIG_SC1 = 0.008333333767950535f;
-f32 NUTRIG_SC2 = -0.00019841270113829523f;
-f32 NUTRIG_SC3 = 2.7557318844628753e-06f;
 
+static i32 curve_points;
+static nuvec_s *curve;
+static nuvec_s *control;
 static f32 pow_x[32], pow_y[32], pow_rv[32];
 static i32 pow_cache_free;
 
@@ -60,14 +59,16 @@ static i32 pow_cache_free;
 #define POW4(x) (POW2(x) * POW2(x))
 #define POW5(x) (POW2(x) * POW3(x))
 
-NUVEC v000 = {0};
 NUVEC nuvec_zero = {0};
-NUVEC v100 = {1.0f, 0.0f, 0.0f};
 NUVEC nuvec_x = {1.0f, 0.0f, 0.0f};
-NUVEC v010 = {0.0f, 1.0f, 0.0f};
 NUVEC nuvec_y = {0.0f, 1.0f, 0.0f};
-NUVEC v001 = {0.0f, 0.0f, 1.0f};
-NUVEC v111 = {1.0f, 1.0f, 1.0f};
+NUVEC nuvec_z = {0.0f, 0.0f, 1.0f};
+NUVEC nuvec_half = {0.5f, 0.5f, 0.5f};
+NUMTX vumtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+NUVEC4 nuvec4_x = {1.0f, 0.0f, 0.0f, 0.0f};
+NUVEC4 nuvec4_y = {0.0f, 1.0f, 0.0f, 0.0f};
+NUVEC4 nuvec4_z = {0.0f, 0.0f, 1.0f, 0.0f};
+NUVEC4 nuvec4_w = {0.0f, 0.0f, 0.0f, 1.0f};
 NUVEC nuvec_one = {1.0f, 1.0f, 1.0f};
 NUVEC nuvec_minus_one = {-1.0f, -1.0f, -1.0f};
 
@@ -76,7 +77,7 @@ NUVEC4 nuvec4_zero = {0};
 NUMTX numtx_zero = {0};
 
 // clang-format off
-NUMTX numtx_identity = {
+NUMTX numtx_identity QUADWORD_ALIGNED = {
     1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f,
@@ -85,6 +86,8 @@ NUMTX numtx_identity = {
 // clang-format on
 
 u32 fseed;
+f32 NuTrigTable[NUTRIGTABLE_COUNT];
+f32 NUTRIG_TA0;
 
 static NURAND global_rand = {1};
 
@@ -94,9 +97,51 @@ extern "C" {
 
 }
 
-static i32 curve_points;
-static nuvec_s *curve;
-static nuvec_s *control;
+f32 NUTRIG_ROOT3 = 1.7320507764816284f;
+i32 INT_PI = 0x800000;
+i32 INT_2PI = 0x1000000;
+i32 INT_PI2 = 0x400000;
+i32 INT_270 = 0xc00000;
+f32 NURAD_PI_DIV_INT_PI = 3.7450703871400037e-07f;
+f32 INT_PI_DIV_NURAD_PI = 2670176.75f;
+f32 NUTRIG_SC0 = -0.1666666716337204f;
+f32 NUTRIG_SC1 = 0.008333333767950535f;
+f32 NUTRIG_SC2 = -0.00019841270113829523f;
+f32 NUTRIG_SC3 = 2.7557318844628753e-06f;
+f32 NUTRIG_SC4 = -2.5052107943679403e-08f;
+f32 NUTRIG_SC5 = 1.6059044372074283e-10f;
+f32 NUTRIG_SC6 = -7.647163609812713e-13f;
+f32 NUTRIG_SC7 = 2.8114573589663704e-15f;
+f32 NUTRIG_CC0 = -0.5f;
+f32 NUTRIG_CC1 = 0.0416666679084301f;
+f32 NUTRIG_CC2 = -0.0013888889225199819f;
+f32 NUTRIG_CC3 = 2.4801587642286904e-05f;
+f32 NUTRIG_CC4 = -2.755731998149713e-07f;
+f32 NUTRIG_CC5 = 2.0876755879584152e-09f;
+f32 NUTRIG_CC6 = -1.147074536050896e-11f;
+f32 NUTRIG_CC7 = 4.7794772561329454e-14f;
+f32 NUTRIG_PC0 = -27.368494033813477f;
+f32 NUTRIG_PC1 = 57.208229064941406f;
+f32 NUTRIG_PC2 = -39.68886184692383f;
+f32 NUTRIG_PC3 = 10.152522087097168f;
+f32 NUTRIG_PC4 = -0.696745753288269f;
+f32 NUTRIG_QC0 = -164.21096801757812f;
+f32 NUTRIG_QC1 = 417.1443176269531f;
+f32 NUTRIG_QC2 = -381.863037109375f;
+f32 NUTRIG_QC3 = 150.9527130126953f;
+f32 NUTRIG_QC4 = -23.8238582611084f;
+f32 NUTRIG_TQC0 = 41.066307067871094f;
+f32 NUTRIG_TQC1 = 86.1573486328125f;
+f32 NUTRIG_TQC2 = 59.57843780517578f;
+f32 NUTRIG_TQC3 = 15.024001121520996f;
+f32 NUTRIG_TPC0 = -13.688769340515137f;
+f32 NUTRIG_TPC1 = -20.505855560302734f;
+f32 NUTRIG_TPC2 = -8.494624137878418f;
+f32 NUTRIG_TPC3 = -0.8375830054283142f;
+f32 NUTRIG_TA1 = 0.5235987901687622f;
+f32 NUTRIG_TA2 = 1.5707963705062866f;
+f32 NUTRIG_TA3 = 1.0471975803375244f;
+
 
 struct legacy_nugraph_s {
     u8 pad_00[0x38];
@@ -207,8 +252,10 @@ static i16 NuASin(f32 sin) {
 }
 }
 
-i16 NuACos(f32 cos) {
+extern "C" {
+static i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
+}
 }
 
 extern "C" {
@@ -4474,15 +4521,16 @@ f32 NuLog2(f32 value) {
 }
 
 f32 NuPow(f32 x, f32 y) {
+    i32 i;
     if (x == 0.0f)
         return 0.0f;
     static i32 first_time = 1;
     if (first_time != 0) {
         first_time = 0;
-        for (i32 i = 0; i < 32; ++i)
+        for (i = 0; i < 32; ++i)
             pow_x[i] = FLT_MAX;
     }
-    for (i32 i = 0; i < 32; ++i) {
+    for (i = 0; i < 32; ++i) {
         if (pow_x[i] == x && pow_y[i] == y)
             return pow_rv[i];
     }

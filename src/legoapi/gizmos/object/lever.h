@@ -9,10 +9,9 @@ struct GameObject_s;
 
 struct LEVER_CONFIG {
     i16 floor_target_object_id;
-    i16 reserved;
 };
 
-DECOMP_ASSERT(sizeof(LEVER_CONFIG) == 0x4, "LEVER_CONFIG size");
+DECOMP_ASSERT(sizeof(LEVER_CONFIG) == 0x2, "LEVER_CONFIG size");
 
 extern LEVER_CONFIG LeverSys;
 extern i32 lever_gizmotype_id;

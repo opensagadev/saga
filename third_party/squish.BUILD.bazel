@@ -4,6 +4,42 @@ package(default_visibility = ["//visibility:public"])
 
 licenses(["notice"])
 
+# The original library compiles these sources among its own objects (see
+# //src:saga_target_squish), which use the headers below.
+exports_files([
+    "alpha.cpp",
+    "clusterfit.cpp",
+    "colourblock.cpp",
+    "colourfit.cpp",
+    "colourset.cpp",
+    "maths.cpp",
+    "rangefit.cpp",
+    "singlecolourfit.cpp",
+    "squish.cpp",
+])
+
+cc_library(
+    name = "squish_headers",
+    hdrs = [
+        "alpha.h",
+        "clusterfit.h",
+        "colourblock.h",
+        "colourfit.h",
+        "colourset.h",
+        "config.h",
+        "maths.h",
+        "rangefit.h",
+        "simd.h",
+        "simd_float.h",
+        "simd_sse.h",
+        "simd_ve.h",
+        "singlecolourfit.h",
+        "squish.h",
+    ],
+    includes = ["."],
+    textual_hdrs = ["singlecolourlookup.inl"],
+)
+
 # libsquish 1.10. This is the exact SRC list from the release Makefile;
 # no Makefile/configure action is needed at Bazel build time.
 cc_library(

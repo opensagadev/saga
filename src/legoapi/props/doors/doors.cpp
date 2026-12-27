@@ -48,6 +48,7 @@ i32 Door_CutLookAtPlayers;
 i32 gone_through_door_to_new_level;
 i32 gone_through_door_to_new_mode;
 DOOR_s *setlastdoor_last;
+u8 BeenThroughDoor;
 void (*Door_GoThrough_ExtraCodeFn)(WORLDINFO_s *, DOOR_s *);
 
 static WORLDINFO_s *D_worldinfo;
@@ -156,10 +157,10 @@ static void D_vehicle(NUFPAR *parser) {
         if (NuStrICmp(parser->word_buf, "all") == 0) {
             D_door->takeover_character_mask = 0xffff;
         } else {
-            i32 type = static_cast<u8>(LevelCharacterTypeIDFn(parser->word_buf));
+            i32 type = LevelCharacterTypeIDFn(parser->word_buf);
             if (type < 64) {
-                // Retail shifts a 32-bit value, so types 32..63 alias 0..31.
-                D_door->takeover_character_mask |= static_cast<u64>(1u << (type & 31));
+                // Retail shifts a 32-bit value (the CPU masks the count), so types 32..63 alias 0..31.
+                D_door->takeover_character_mask |= static_cast<u64>(1u << type);
             }
         }
     }
@@ -211,8 +212,7 @@ void Door_Activate(GIZMO *gizmo, i32 value) {
 
 static void D_cut_scene(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
-        D_door->cutscene = CutScene_Find(world->cutscene_sys, parser->word_buf);
+        D_door->cutscene = CutScene_Find(WorldInfo_CurrentlyLoading()->cutscene_sys, parser->word_buf);
     }
 }
 
@@ -295,9 +295,9 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
                 door->camera_spline = NULL;
                 door->camera_wait = 0.0f;
                 door->camera_blend_time = 1.0f;
-                door->vehicle_mask = 0;
-                door->vehicle_mode = 0;
-                door->cutscene = NULL;
+                door->takeover_character_mask = 0;
+                // ORIG_BUG: door->cutscene is not reset; only the cutscene
+                // keyword sets it.
                 in_door = 1;
             }
         }
@@ -371,21 +371,22 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name) {
 
 void Door_SetCutCam(DOOR_s *door) {
     Door_UseCutCam = 0;
-    if (door->camera_spline == NULL) {
-        if (door->camera_spline_name[0] == '\0' || door->level == WORLD->level_idx) {
-            return;
-        }
-        Door_UseCutCam = 1;
-        NuStrCpy(Door_ExitCameraSplineName, door->camera_spline_name);
-    } else {
+    if (door->camera_spline != NULL) {
         Door_UseCutCam = 1;
         Door_CutCamPos0 = door->camera_spline->pts[0];
         Door_CutCamPos1 = door->camera_spline->pts[1];
+        Door_CutCamWaitTime = door->camera_wait;
+        Door_CutCamWait = door->camera_wait;
+        Door_CutCamBlendTime = door->camera_blend_time;
+        Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
+    } else if (door->camera_spline_name[0] != '\0' && door->level != WORLD->level_idx) {
+        Door_UseCutCam = 1;
+        NuStrCpy(Door_ExitCameraSplineName, door->camera_spline_name);
+        Door_CutCamWaitTime = door->camera_wait;
+        Door_CutCamWait = door->camera_wait;
+        Door_CutCamBlendTime = door->camera_blend_time;
+        Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
     }
-    Door_CutCamWaitTime = door->camera_wait;
-    Door_CutCamWait = door->camera_wait;
-    Door_CutCamBlendTime = door->camera_blend_time;
-    Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
 }
 
 i32 StartDoorPositions(void) {
@@ -394,9 +395,8 @@ i32 StartDoorPositions(void) {
         return 0;
     }
     DOOR_s *a = WORLD->doors;
-    if (a != NULL && WORLD->door_count > 0) {
-        i32 i = 0;
-        do {
+    if (a != NULL) {
+        for (i32 i = 0; i < WORLD->door_count; i++, a++) {
             if (a->spline != NULL && NuStrICmp(a->name, Door_ExitName) == 0) {
                 for (i32 player = 0; player < 8; player++) {
                     if (a->spline->length < player * 2 + 6) {
@@ -413,9 +413,7 @@ i32 StartDoorPositions(void) {
                 Door_Start = 1;
                 return 1;
             }
-            i++;
-            a++;
-        } while (i < WORLD->door_count);
+        }
     }
     Door_ExitName[0] = '\0';
     return 0;
@@ -461,7 +459,7 @@ void Door_GoThrough(WORLDINFO_s *world, DOOR_s *door, i32 player_triggered) {
     }
 
     NuStrCpy(Door_ExitName, door->name);
-    if (!(door->cutscene == NULL || CutScene_HasPlayed(static_cast<CUTINFO *>(door->cutscene)))) {
+    if (!(door->cutscene == NULL || CutScene_HasPlayed(static_cast<CUTINFO *>(door->cutscene)) == 1)) {
         CUTINFO *cutscene = static_cast<CUTINFO *>(door->cutscene);
         if (cutscene != NULL) {
             if (door_cutscenesnap != 0) {
@@ -497,7 +495,8 @@ void Door_GoThrough(WORLDINFO_s *world, DOOR_s *door, i32 player_triggered) {
     Door_NextSock = static_cast<i8>(door->next_sock);
     Door_SetCutCam(door);
     ResetBits |= RESETBIT_DOOR_TRANSITION;
-    if (NewLData != NULL && NewLData != world->current_level) {
+    const bool new_level = NewLData != NULL && NewLData != world->current_level;
+    if (new_level) {
         if (world->area == HUB_ADATA) {
             Hub_ActivateDoorMenu(&NewLData);
         } else if (NewLData->area_index == world->level_sub_id) {
@@ -600,7 +599,8 @@ DOOR_s *Door_FindByIndex(WORLDINFO_s *world, i32 area, i32 level, NUVEC *positio
     f32 best_distance = 1000000.0f;
     DOOR_s *best = NULL;
     for (i32 i = 0; i < world->door_count; ++i, ++door) {
-        if ((door->flags & 4) != 0 || (door->level == -1))
+        const bool unusable = (door->flags & DOOR_FLAG_DO_NOT_USE) != 0 || door->level == -1;
+        if (unusable)
             continue;
         if ((level == -1 || door->level != level) && (area == -1 || LDataList[door->level].area_index != area))
             continue;

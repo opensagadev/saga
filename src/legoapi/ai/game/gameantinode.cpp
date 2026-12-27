@@ -42,9 +42,9 @@ void *GameAntnode_CreateSys(WORLDINFO_s *world, variptr_u *buf, variptr_u *buf_e
 }
 
 static bool GameAntinode_IsOccupied(GAMEANTINODE_s *node) {
-    for (i32 x = node->grid_min_x; x <= node->grid_max_x; ++x)
-        for (i32 z = node->grid_min_z; z <= node->grid_max_z; ++z)
-            if ((static_cast<u32>(GameAntinode_grid[x] >> z) & 1) != 0)
+    for (i32 x = 0; x <= node->grid_max_x - node->grid_min_x; ++x)
+        for (i32 z = 0; z <= node->grid_max_z - node->grid_min_z; ++z)
+            if ((static_cast<u32>(GameAntinode_grid[node->grid_min_x + x] >> (node->grid_min_z + z)) & 1) != 0)
                 return true;
     return false;
 }
@@ -85,8 +85,8 @@ void GameAntinode_Update(GAMEANTINODESYS_s *system) {
                 active->base_radius = node->extent_x;
                 active->base_height = node->extent_z;
                 active->type = node->shape;
-                active->height = node->min_y;
-                active->max_height = node->max_y;
+                active->min_y = node->min_y;
+                active->max_y = node->max_y;
                 active->flags = node->angle;
                 active->user_data[0] = node->user_data[0];
                 active->user_data[1] = node->user_data[1];
@@ -198,7 +198,7 @@ GAMEANTINODE_s *GameAntinode_RegisterAntiNodeUsingData(GAMEANTINODESYS_s *system
     NuVecRotateY(&center, &center, angle);
     NuVecAdd(&center, &center, position);
     GAMEANTINODE_s *node = GameAntinode_RegisterAntiNode(system, &center, data->radius, data->extent_x, data->extent_z,
-                                                         angle + data->flags, data->use_largest_extent, duration);
+                                                         angle + data->yrot, data->use_largest_extent, duration);
     if (node == NULL)
         return NULL;
     node->min_y = data->min_y + position->y;
@@ -230,7 +230,7 @@ GAMEANTINODE_s *GameAntinode_UpdateAntiNodeUsingData(GAMEANTINODESYS_s *system, 
             const f32 base_radius = data->radius;
             const f32 extent_x = data->extent_x;
             const f32 extent_z = data->extent_z;
-            const i32 node_angle = data->flags + angle;
+            const i32 node_angle = data->yrot + angle;
             node->max_y = max_y;
             node->min_y = min_y;
             node->radius = base_radius;

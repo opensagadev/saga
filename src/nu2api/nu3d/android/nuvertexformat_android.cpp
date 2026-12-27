@@ -19,11 +19,11 @@ static_assert(sizeof(NuVertexFormatPS) == 0x13c, "format array must be mask + 13
 static_assert(sizeof(NuVertexFormatPoolEntryPS) == 0x140, "pool record stride must be 0x140");
 
 NuVertexFormatPS *NuGetVertexDeclaration(NUVERTEXDESCRIPTOR vtx_desc) {
-    const i32 count = g_allocatedDescriptorCount;
-    for (i32 i = 0; i < count; ++i) {
+    for (i32 i = 0; i < g_allocatedDescriptorCount; ++i) {
         if (memcmp(&g_vertexFormatPool[i].key, &vtx_desc, sizeof(vtx_desc)) == 0)
             return &g_vertexFormatPool[i].format;
     }
+    const i32 count = g_allocatedDescriptorCount;
     if (static_cast<u32>(count) > 255)
         return NULL;
     NuVertexFormatPS *format = &g_vertexFormatPool[count].format;
@@ -40,12 +40,12 @@ NuVertexFormatPS *NuGetVertexDeclaration(NUVERTEXDESCRIPTOR vtx_desc) {
     const u8 specular = b1 & 6;
     const u32 b3 = descriptor >> 24;
     i32 texture_mode, half_texture_mode;
-    if (b3 & 8) {
-        half_texture_mode = texture_coordinates;
-        texture_mode = 0;
-    } else {
+    if (!(b3 & 8)) {
         texture_mode = texture_coordinates;
         half_texture_mode = 0;
+    } else {
+        half_texture_mode = texture_coordinates;
+        texture_mode = 0;
     }
     const i32 weights = (b1 & 0x80) ? 2 : (b1 >> 6) & 1;
     const u8 b2 = descriptor >> 16;

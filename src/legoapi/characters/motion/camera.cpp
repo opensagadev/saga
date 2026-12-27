@@ -75,10 +75,6 @@
 #include "legoapi/render/core/render.h"
 #include "legoapi/render/light/lighting.h"
 
-VIEWCAM_s ViewCam = {0, {1000000000.0f, 0.0f, 0.0f}, -8192, -29500, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
-// Original data symbol testmovef is float0.005 at 0x617cb0.
-f32 testmovef = 0.005f;
-
 extern "C" i16 id_LANDSPEEDER;
 extern "C" f32 MainRenderTime;
 extern f32 newgamecamtime, cutscenecam_focalLength, CamStopBlend, EMPERORFIGHTA_CAMDYHACK;
@@ -87,13 +83,31 @@ extern i32 LevFlag[4];
 extern NUMTX cutscenecammtx, CutCamMtx;
 
 static NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
-NUVEC CustomisePos[2];
-f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
-f32 PodCamDist = 0.0f;
-NUVEC ObstacleCamCutPts[2];
-f32 EMPERORFIGHTA_CAMDYHACK = 0.35f;
+// Multiplies the ordinary camera's per-frame position blend.  The original
+// keeps this as writable camera state (default 1.0), rather than folding it
+// into the socket seek rate.
+f32 CamStopBlend = 1.0f;
 i32 movegamecamera_forcesock = -1;
+// Original data symbol testmovef is float0.005 at 0x617cb0.
+f32 testmovef = 0.005f;
+VIEWCAM_s ViewCam = {0, {1000000000.0f, 0.0f, 0.0f}, -8192, -29500, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
+
 NUMTX CutCamMtx;
+i32 KEEPONSCREEN_SIDESONLY = 0;
+i32 MiniCutCam = 0;
+
+extern f32 HUB_MINIKITVIEWER_CAMDY;
+extern f32 PodCamDist;
+f32 SPEEDERZOOMIN = 3.0f;
+f32 SPEEDERZOOMINY = 1.75f;
+f32 EMPERORFIGHTA_CAMDYHACK = 0.35f;
+
+NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
+    {const_cast<char *>("deathstarbattle_d"), -1, 1, 67.5f, 999.0f},
+    {const_cast<char *>("deathstar2battle_b"), -1, 0, 67.5f, 999.0f},
+    {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
+    {NULL, 0, 0, 0.0f, 0.0f},
+};
 
 void MoveGameCamera(GAMECAMERA_s *camera);
 
@@ -103,7 +117,7 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 static void PlayerCamPos(GameObject_s *object, NUVEC *position, NUVEC *reference) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    f32 height = (character->field15_0x34 + character->field16_0x38) * character->field17_0x3c * 0.5f;
+    f32 height = (character->bounds_min_y + character->bounds_max_y) * character->model_scale * 0.5f;
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     NUVEC direction, focus;
     NUVEC *target;
@@ -222,15 +236,18 @@ void ViewCamDraw() {
 
 // Function prefix and mode selection. MainRenderTime guard precedes cutscenes.
 void MoveGameCamera(GAMECAMERA_s *camera) {
+    f32 walker_distance_sq = 0.0f;
     i32 shared_count = 0;
+    f32 position_seek, angle_seek;
+    i32 index;
+    f32 blend_duration = 0.5f;
+    f32 camera_shake = 0.0f;
 
     NUVEC player_focus[2], player_positions[2];
     GameObject_s *camera_players[2];
     i32 player_roll[2], vehicle_player[2];
     u16 player_yaw[2];
-    f32 walker_distance_sq = 0.0f;
-    f32 blend_duration = 0.5f;
-    f32 camera_shake = 0.0f;
+    f32 separation_scale;
     MiniCutCam = 0;
     nucamera_farclip_hack = WORLD->current_level->data_display.unknown_00;
     i32 menu_id = GetMenuID();
@@ -316,7 +333,6 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                     previous_candidate_count = camera->sock_position.candidate_count;
                     CutBorderScale = 0.0f;
                 }
-                goto choose_gameplay_camera;
             }
         } else if (ObstacleCamTime >= ObstacleCamStart && ObstacleCamEnd > ObstacleCamTime) {
             camera->mode = 2;
@@ -326,15 +342,11 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                 camera->previous_mode = -1;
                 CutBorderScale = 1.0f;
             }
-        } else
-            goto choose_gameplay_camera;
+        }
     } else if (Door_UseCutCam && Door_CutLookAtPlayers && Door_CutCamWait > 0.0f) {
         Door_CutCamWait -= FRAMETIME;
         camera->mode = 4;
-    } else
-        goto choose_gameplay_camera;
-    goto mode_selected;
-choose_gameplay_camera:
+    }
     if (camera->mode == -1) {
         camera->mode = 0;
         if (Door_UseCutCam && GameTimer.update_count == 0)
@@ -347,7 +359,6 @@ choose_gameplay_camera:
                 camera->mode = 11;
         }
     }
-mode_selected:
     if (camera->mode != previous_mode) {
         if (previous_mode == 4) {
             GameCam_Blend(camera, Door_CutCamBlendTime, Door_CutLookAtPlayers ? 0.0f : Door_CutCamWait, 1);
@@ -373,12 +384,14 @@ mode_selected:
         MiniCutCam = 4;
     LEVELDATA *seek_level = WORLD->current_level;
     NUVEC position = *PlayerStart[0].pos;
+    NUVEC target;
     NUVEC offset, direction, mode_scratch;
     // The per-mode camera blend duration starts afresh after transition selection.
     blend_duration = 0.5f;
-    f32 position_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_pos_seek));
-    f32 angle_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_angle_seek));
-    NUVEC target = v000;
+    position_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_pos_seek));
+    angle_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_angle_seek));
+    target = v000;
+
     GAMEPAD_s *selected_pad = camera->mode == 5 ? ViewCam.gamepad : &GamePad[0];
     f32 left_y = static_cast<f32>(static_cast<i32>(selected_pad->pad->analog_left_y)) - 127.5f;
     left_y = NuFabs(left_y) < 34.0f ? 0.0f : left_y / 127.5f;
@@ -393,8 +406,6 @@ mode_selected:
     f32 roll_seek_override = 0.0f, stop_blend_rate = 0.1f;
     i32 roll_hint_valid = 0;
     switch (camera->mode) {
-        i32 index;
-
         case 1: {
             // Case 1 prefix. Original 0x111314..0x1129bf and its child branches.
 
@@ -454,13 +465,13 @@ mode_selected:
                     RotDiff(0, object->tertiary_lean_angle);
                 } else
                     player_roll[player_count] = 0;
-                camera_players[player_count] = object;
                 player_yaw[player_count] = object->apiobj.field_0x276;
+                camera_players[player_count] = object;
                 player_count++;
             }
             if (player_count != 0) {
                 complexsockposition_forcesock = movegamecamera_forcesock;
-                f32 separation_scale;
+
                 index =
                     SockSysCamera(WORLD->sock_sys, &camera->pos, camera->mode != camera->previous_mode, player_focus,
                                   player_positions, player_count, &camera->sock_position, &position, &target,
@@ -546,19 +557,17 @@ mode_selected:
                             position.y = floor;
                     }
                     target.y = position.y - 0.5f;
-                    goto rail_vehicle_focus;
-                }
-                if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
+                } else if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
                     f32 countdown = PodSprint_InStartCountdown(WORLD);
                     f32 distance = countdown > 0.0f ? countdown / 3.0f * 10.0f + 2.0f : 2.0f;
                     if (player_count == 2)
                         distance *= 1.5f;
                     PodCamDist = distance;
                     NUVEC &average = mode_scratch;
+                    index = 0;
                     average.x = 0.0f;
                     average.y = 0.0f;
                     average.z = 0.0f;
-                    index = 0;
                     for (; index < player_count; ++index) {
                         GameObject_s *player = camera_players[index];
                         average.x += player->apiobj.position.x;
@@ -596,16 +605,13 @@ mode_selected:
                     }
                     position_seek = 10.0f;
                     angle_seek = 7.0f;
-                    goto rail_vehicle_focus;
-                }
-
-                if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.location.sock != -1) {
+                } else if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.location.sock != -1) {
                     position.x += target.x * 0.0625f;
                     position.z += target.z * 0.0625f;
                 } else if ((WORLD->current_level == EMPERORFIGHTA_LDATA) && player != NULL &&
-                           player->sock_position.location.sock == 11 && WORLD->current_level != NULL)
+                           player->sock_position.location.sock == 11 && WORLD->current_level != NULL) {
                     position.y += EMPERORFIGHTA_CAMDYHACK;
-            rail_vehicle_focus:
+                }
                 if (landspeeder_lookahead != 0.0f) {
                     f32 opposite = static_cast<f32>(camera->yaw - 0x8000);
                     if (opposite < 0.0f)
@@ -865,14 +871,28 @@ mode_selected:
             break;
         }
 
-        // Mode 6, original0x111163..0x1111aa. WORLD is in esi at dispatch.
-        // Shares the three sine offsets and common setup with customiser mode7;
-        // it does NOT join the unmodified title-camera case3.
+        // Mode 6, original0x111163..0x1111aa. Repeats the customiser mode 7
+        // sway tail verbatim; cross-jumping merges the two copies into the
+        // single shared tail at original0x111012.
         case 6: {
             f32 *points = WORLD->portal_places[24]->positions;
             memcpy(&position, points, sizeof(position));
             memcpy(&target, points + 3, sizeof(target));
-            goto customiser_camera_sway; // original0x111012
+            position.x +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f))) * 0.05f;
+            position.y +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 5.792f) / 5.792f * 65536.0f))) *
+                0.025f;
+            position.z +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 7.183f) / 7.183f * 65536.0f))) *
+                0.025f;
+            roll_hint_valid = 0;
+            roll_hint = 0;
+            roll_seek_override = 0.0f;
+            pitch_override = yaw_override = -1;
+            roll_override = 0;
+            stop_blend_rate = 0.1f;
+            break;
         }
 
         case 7: {
@@ -890,7 +910,6 @@ mode_selected:
                 NuVecAdd(&position, &position, &offset);
                 target.y -= 0.075f;
             }
-        customiser_camera_sway:
             position.x +=
                 NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f))) * 0.05f;
             position.y +=
@@ -1068,8 +1087,8 @@ mode_selected:
         camera->pos.y += (position.y - camera->pos.y) * seek;
         camera->pos.z += (position.z - camera->pos.z) * seek;
     }
-    camera->desired_position = position;
     camera->target = target;
+    camera->desired_position = position;
     const NUVEC position_snapshot = camera->pos;
     const NUVEC target_snapshot = camera->target;
     f32 dx = target_snapshot.x - position_snapshot.x;
@@ -1122,8 +1141,8 @@ mode_selected:
         yaw = camera->yaw;
     }
     CamStopBlend += stop_blend_rate * FRAMETIME;
-    // Preserve NaNs on the quiet unordered path before clamping.
-    CamStopBlend = __builtin_isnan(CamStopBlend) ? CamStopBlend : MIN(1.0f, CamStopBlend);
+    if (CamStopBlend > 1.0f)
+        CamStopBlend = 1.0f;
     GameCam_UpdateLookRot(camera);
 
     NUMTX orientation = {};
@@ -1227,20 +1246,23 @@ mode_selected:
     pNuCam->mtx = camera->render_mtx;
     NuCameraSet(pNuCam);
     MakePlayPlanes(camera);
+    // TODO: retail has two inlined copies of this loop body (Player[0] then Player[1],
+    // frame parity tested against a constant) sharing one SeekLinearF tail, i.e. an inline
+    // per-player helper called twice; that shape currently scores lower here (block layout).
     if (!VehicleArea) {
         for (i32 i = 0; i < 2; i++) {
             GameObject_s *object = Player[i];
-            if (object == NULL || static_cast<i8>(object->apiobj.flags_low) >= 0)
+            if (object == NULL || !object->apiobj.is_player)
                 continue;
             if (FadeSys.fade != 0.0f || object->apiobj.field_0x287 != 0 || object->character_context == 0x2b ||
-                object->timer_d5c > 0.0f || GetMenuID() != -1 || object->character_context == 0x0f ||
-                object->field_0xcc0 != NULL || (object->field_0xe24 & 8) == 0 ||
+                object->hud_icon_timer > 0.0f || GetMenuID() != -1 || object->character_context == 0x0f ||
+                object->field_0xcc0 != NULL || !object->locators_updated ||
                 ((object->apiobj.character_data->model_flags & 0x40) != 0 && object->communicate_blend > 0.0f)) {
                 object->field_0xef0 = 0.0f;
                 object->pause_context_state = 0.0f;
                 object->field_0xefe &= ~0x18;
             } else {
-                i32 was_blocked = (object->field_0xefe >> 3) & 1;
+                i32 was_blocked = object->camera_ray_blocked;
                 bool changed = false;
                 if ((GameTimer.update_count & 1) == i) {
                     NUVEC sample;
@@ -1254,7 +1276,7 @@ mode_selected:
                     NUVEC ray;
                     NuVecSub(&ray, &sample, &GameCam->pos);
                     i32 blocked = GameRayCast(&GameCam->pos, &ray, 0.0f, 0x1f) & 1;
-                    object->field_0xefe = (object->field_0xefe & ~8) | (blocked << 3);
+                    object->camera_ray_blocked = blocked;
                     if (was_blocked != blocked) {
                         object->field_0xef0 = 0.0f;
                         changed = true;
@@ -1264,12 +1286,12 @@ mode_selected:
                     object->field_0xef0 += FRAMETIME;
                     if (!(object->field_0xef0 < 0.3f)) {
                         object->field_0xef0 = 0.3f;
-                        object->field_0xefe = (object->field_0xefe & ~0x10) | (was_blocked << 4);
+                        object->camera_ray_blocked_settled = was_blocked;
                     }
                 }
             }
-            object->pause_context_state =
-                SeekLinearF(object->pause_context_state, (object->field_0xefe & 0x10) ? 1.0f : 0.0f, 3.0f * FRAMETIME);
+            object->pause_context_state = SeekLinearF(
+                object->pause_context_state, object->camera_ray_blocked_settled ? 1.0f : 0.0f, 3.0f * FRAMETIME);
         }
     }
 }
