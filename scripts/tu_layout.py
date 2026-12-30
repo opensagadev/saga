@@ -58,25 +58,23 @@ def load_functions(report: dict) -> tuple[list[Function], int]:
     """Return owned layout functions in address order and the scored byte total."""
     weak = set(report["original_text_symbols"]["weak"])
     by_address: dict[int, tuple[dict, str | None]] = {}
-    for unit in report["units"]:
-        for function in unit["functions"]:
-            by_address.setdefault(function["address"], (function, unit["source"]))
-    for function in report["ambiguous_functions"] + report["unassigned_functions"]:
-        by_address.setdefault(function["address"], (function, None))
+    for function in report["functions"]:
+        source = next((unit for unit in function["units"] if unit.startswith("src/")), None)
+        by_address[int(function["address"], 0)] = (function, source)
 
-    total = sum(function["size"] for function, _ in by_address.values())
+    total = sum(function["target_size"] for function, _ in by_address.values())
     owned = [
         Function(
             address=address,
-            size=function["size"],
-            score=function.get("match_percent") or 0.0,
+            size=function["target_size"],
+            score=function["objdiff_percent"],
             name=function["name"],
             source=source,
         )
         for address, (function, source) in sorted(by_address.items())
         if source is not None
-        and function["name"] not in weak
-        and not function["name"].startswith("_GLOBAL__sub_I_")
+        and weak.isdisjoint({function["symbol"], *function.get("aliases", ())})
+        and not function["symbol"].startswith("_GLOBAL__sub_I_")
     ]
     return owned, total
 

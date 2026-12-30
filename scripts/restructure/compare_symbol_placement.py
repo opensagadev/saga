@@ -549,7 +549,7 @@ def overall_progress(ledger: dict, matching: dict | None = None) -> dict:
         "grouping": grouping,
         "constraints": same_tu_constraints(ledger) if "original_local_xrefs" in ledger else None,
         "splits": same_tu_owner_splits(ledger) if "original_local_xrefs" in ledger else [],
-        "matching": (matching or {}).get("measures", {}),
+        "matching": (matching or {}).get("progress", {}),
     }
 
 
@@ -595,11 +595,11 @@ def print_overall_progress(progress: dict) -> None:
         for split in progress["splits"]:
             print(f"    {split['pairs']:>3} pairs  {split['function_source']} -> {split['object_source']}")
     matching = progress["matching"]
-    if "matched_functions" in matching and "total_functions" in matching:
-        print(f"  Body matching in matching.json: {matching['matched_functions']:,}/"
-              f"{matching['total_functions']:,} exact functions "
-              f"({matching['matched_functions_percent']:.1f}%); "
-              f"fuzzy {matching['fuzzy_match_percent']:.4f}%")
+    if matching.get("functions"):
+        print(f"  Body matching in matching.json: {matching['exact_functions']:,}/"
+              f"{matching['functions']:,} exact functions; of code and data "
+              f"fuzzy {matching['fuzzy_coverage_percent']:.4f}%, "
+              f"exact {matching['exact_match_percent']:.4f}%")
     print("Name-only source candidates are not proven original TU owners; repeated local "
           "constant labels make .rodata especially ambiguous. Verified TU boundaries, "
           "relocations and GOT layout remain outside these indicators.")

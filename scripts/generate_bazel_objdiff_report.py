@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the GitHub Pages matching data from the two complete binaries.
+"""Generate matching.json and the README's numbers from the two complete binaries.
 
+matching.json has the format and the three numbers that all games of
+decomp-tools share: fuzzy, exact and whole exe (its README says what they count).
 objdiff scores every function with one comparison of the two libraries. Whether
-a function is exact comes from its object file instead: with the original's
-addresses filled in, every byte has to be the same. Bazel's action graph
+a function or variable is exact comes from its object file instead: with the
+original's addresses filled in, every byte has to be the same. Bazel's action graph
 provides the source-to-object mapping, and each produced object file's symbol
 table provides translation-unit ownership. The original ELF supplies stable
 addresses and sizes for the address map.
@@ -12,7 +14,7 @@ addresses and sizes for the address map.
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 import json
 import os
 from pathlib import Path
@@ -28,19 +30,24 @@ if not (SHARED / "compare/elf.py").is_file():
     raise SystemExit("scripts/decomp-tools is empty or old; run: git submodule update --init")
 sys.path.append(str(SHARED))
 
-from compare import elf  # noqa: E402
-from report import badges  # noqa: E402
+from compare import elf, layout, share  # noqa: E402
+from report import badges, matching, readme  # noqa: E402
 
 SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
 SHF_WRITE = 0x1
 SHT_NOBITS = 8
 SHT_SYMTAB = 2
-STT_FUNC = 2
 
 # The highest score of a function that is not exact. objdiff can call one 100%
 # when it only uses the wrong variable or string.
 NEARLY_EXACT = 99.99
+
+BUILD_BADGE = (
+    "[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/"
+    "build-bazel.yaml?branch=main&style=for-the-badge&label=build)]"
+    "(https://github.com/opensagadev/saga/actions/workflows/build-bazel.yaml)"
+)
 
 
 def workspace_root() -> Path:
@@ -191,37 +198,26 @@ def whole_binary_report(
             return json.load(report_file)
 
 
-def function_differences(original: Path, inputs: list[Path]) -> dict:
-    """What differs in every original function, None when it is exact."""
-    objects = [item for path in inputs for item in elf.objects(path)]
-    return {
-        (symbol.value, symbol.name): difference
-        for symbol, difference in elf.compare(elf.Elf(original), objects)
-    }
+def library_name(path: Path) -> str | None:
+    """``libvorbis.a:mdct.o`` for an object of a linked library, None for one of src/."""
+    archive = path.parent.name
+    if not archive.endswith((".a", ".lo")):
+        return f"NDK:{path.name}"
+    name = archive.rpartition(".")[0].removeprefix("libsaga_target_").removeprefix("lib")
+    ours = archive.startswith("libsaga_target_") and name != "squish"
+    return None if ours else f"lib{name}.a:{path.name}"
 
 
-def code_measures(measures: dict, functions: list[dict]) -> dict:
-    """Replace objdiff's code totals by those of ``functions``, once per address."""
-    best: dict[int, dict] = {}
-    for function in functions:
-        other = best.setdefault(function["address"], function)
-        if (function["match_percent"] or 0) > (other["match_percent"] or 0):
-            best[function["address"]] = function
-    exact = [function for function in best.values() if function["match_percent"] == 100]
-    total = sum(function["size"] for function in best.values())
-    matched = sum(function["size"] for function in exact)
-    similar = sum(
-        function["size"] * (function["match_percent"] or 0) for function in best.values()
-    )
-    return measures | {
-        "fuzzy_match_percent": round(similar / total, 6),
-        "total_code": str(total),
-        "matched_code": str(matched),
-        "matched_code_percent": round(100 * matched / total, 6),
-        "total_functions": len(best),
-        "matched_functions": len(exact),
-        "matched_functions_percent": round(100 * len(exact) / len(best), 6),
-    }
+def symbol_owners(objects: list, units: list[dict]) -> dict:
+    """``{(type, name): {source or library object}}`` of what the linked objects define."""
+    owners: dict[tuple[int, str], set[str]] = defaultdict(set)
+    linked = [(library_name(item.path), item) for item in objects]
+    own = [(unit["source"], elf.Elf(unit["object_path"])) for unit in units]
+    for owner, item in [*own, *((name, item) for name, item in linked if name)]:
+        for symbol in item.symbols:
+            if symbol.type in (elf.FUNC, elf.OBJECT) and symbol.section:
+                owners[symbol.type, symbol.name].add(owner)
+    return owners
 
 
 def _number(value: object) -> int:
@@ -240,50 +236,29 @@ def _section_kind(section: dict) -> str:
     return "read"
 
 
-def progress_details(measures: dict) -> str:
-    """The folded README section that says what the badges count."""
-    matched = int(measures.get("matched_functions", 0))
-    total = int(measures.get("total_functions", 0))
-    # Cut off, not rounded: 100% only when nothing is missing.
-    share = f"{10000 * matched // total / 100:.2f}%" if total else "0%"
-    return f"""<details>
-<summary>What the numbers mean, and more detail</summary>
-
-**The badges**
-
-- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
-- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact, and so does the right instruction with the wrong variable, string or call. Where the linker put the function or its data does not count.
-
-**Functions**
-
-- **{matched:,} of {total:,}** functions match exactly ({share})
-- Two names for the same function count once
-- The linked libraries Ogg Vorbis and Squish are included
-
-The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
-
-</details>
-"""
-
-
 def update_readme(path: Path, report: dict) -> None:
-    """Draw the progress badges beside the README and write their part of it."""
-    measures = report.get("measures", {})
-    shown = [
-        badges.percent("fuzzy", "fuzzy match", measures.get("fuzzy_match_percent", 0.0)),
-        badges.percent("exact", "exact match", measures.get("matched_code_percent", 0.0)),
-    ]
-    content = badges.replace(
-        path.read_text(encoding="utf-8"), "progress", badges.images(shown)
-    )
-    content = badges.replace(content, "progress-details", progress_details(measures))
-    badges.write(path.parent, {path.name: content, **badges.files(shown)})
+    """Write the badges and what they mean, as every game of decomp-tools has them."""
+    text = path.read_text(encoding="utf-8")
+    badges.write(path.parent, readme.files(text, report["progress"], BUILD_BADGE, stamped=False))
+
+
+def merge_aliases(rows: list[dict]) -> list[dict]:
+    """One row per address. GCC gives some functions two names; the better row stays."""
+    best: dict[str, dict] = {}
+    for row in rows:
+        other = best.setdefault(row["address"], row)
+        if other is row:
+            continue
+        kept, dropped = (row, other) if row["objdiff_percent"] > other["objdiff_percent"] else (other, row)
+        kept["aliases"] = sorted({*kept.get("aliases", ()), *dropped.pop("aliases", ()), dropped["symbol"]})
+        best[row["address"]] = kept
+    return [best[address] for address in sorted(best)]
 
 
 def build_custom_report(
-    original: Path, report: dict, units: list[dict], differences: dict
+    original: Path, current: Path, report: dict, units: list[dict], objects: list
 ) -> dict:
-    """Combine whole-binary scores, original addresses, and Bazel ownership."""
+    """Combine scores, original addresses, and Bazel ownership into matching.json."""
     sections, original_symbols = read_elf32(original)
     text_section = next(
         (section for section in sections if section["name"] == ".text"), None
@@ -296,127 +271,109 @@ def build_custom_report(
         raise ValueError(
             f"expected one whole-binary objdiff unit, got {len(report_units)}"
         )
-    report_functions = report_units[0].get("functions", [])
-    details_by_key: dict[tuple[int, str], list[dict]] = defaultdict(list)
-    for function in report_functions:
-        key = (_number(function.get("address", 0)), function["name"])
-        details_by_key[key].append(function)
+    details = {}
+    for function in report_units[0].get("functions", []):
+        details.setdefault((_number(function.get("address", 0)), function["name"]), function)
 
-    symbol_units: dict[str, set[str]] = defaultdict(set)
-    public_units = []
-    for unit in units:
-        _object_sections, object_symbols = read_elf32(unit["object_path"])
-        for symbol in object_symbols:
-            if symbol["type"] == STT_FUNC:
-                symbol_units[symbol["name"]].add(unit["name"])
-        public_units.append(
-            {
-                "name": unit["name"],
-                "source": unit["source"],
-                "object": unit["object"],
-                "functions": [],
-            }
-        )
-    units_by_name = {unit["name"]: unit for unit in public_units}
-
-    original_functions = [
-        symbol
-        for symbol in original_symbols
-        if symbol["type"] == STT_FUNC
-        and symbol["section_index"] == text_section["index"]
-        and symbol["size"]
-    ]
     executable_symbols = [
         symbol
         for symbol in original_symbols
         if sections[symbol["section_index"]]["flags"] & SHF_EXECINSTR
     ]
     original_text_symbols = {
-        "local": sorted(
-            {symbol["name"] for symbol in executable_symbols if symbol["binding"] == 0}
-        ),
-        "global": sorted(
-            {symbol["name"] for symbol in executable_symbols if symbol["binding"] == 1}
-        ),
-        "weak": sorted(
-            {symbol["name"] for symbol in executable_symbols if symbol["binding"] == 2}
-        ),
-    }
-    original_name_counts = Counter(function["name"] for function in original_functions)
-    ambiguous_functions = []
-    unassigned_functions = []
-    records = []
-
-    for symbol in sorted(
-        original_functions, key=lambda item: (item["address"], item["name"])
-    ):
-        offset = symbol["address"] - text_section["address"]
-        candidates = details_by_key.get((offset, symbol["name"]), [])
-        detail = candidates[0] if candidates else None
-        metadata = detail.get("metadata", {}) if detail else {}
-        # Protobuf JSON omits scalar fields whose value is zero.
-        score = detail.get("fuzzy_match_percent", 0.0) if detail is not None else None
-        difference = differences[symbol["address"], symbol["name"]]
-        if difference is None:
-            score = 100.0
-        elif score is not None:
-            score = min(score, NEARLY_EXACT)
-        candidate_units = sorted(symbol_units.get(symbol["name"], set()))
-        record = {
-            "name": symbol["name"],
-            "demangled_name": metadata.get("demangled_name", symbol["name"]),
-            "address": symbol["address"],
-            "offset": offset,
-            "size": symbol["size"],
-            "match_percent": None if score is None else round(float(score), 6),
-        }
-        if difference is not None:
-            record["difference"] = str(difference)
-        records.append(record)
-        ambiguous = original_name_counts[symbol["name"]] > 1 or len(candidate_units) > 1
-        if ambiguous:
-            record["candidate_units"] = candidate_units
-            ambiguous_functions.append(record)
-        elif len(candidate_units) == 1:
-            units_by_name[candidate_units[0]]["functions"].append(record)
-        else:
-            unassigned_functions.append(record)
-
-    for unit in public_units:
-        unit["functions"].sort(
-            key=lambda function: (function["address"], function["name"])
+        kind: sorted(
+            {symbol["name"] for symbol in executable_symbols if symbol["binding"] == binding}
         )
+        for binding, kind in enumerate(("local", "global", "weak"))
+    }
 
-    allocated_sections = [
-        {
-            "name": section["name"],
-            "address": section["address"],
-            "size": section["size"],
-            "kind": _section_kind(section),
+    owners = symbol_owners(objects, units)
+    linked = elf.Elf(original)
+    places: dict[tuple[int, str], set[int]] = defaultdict(set)
+    for symbol in linked.symbols:
+        if symbol.size:
+            places[symbol.type, symbol.name].add(symbol.value)
+
+    def row(symbol, difference, score: float, name: str) -> dict:
+        found = sorted(owners.get((symbol.type, symbol.name), ()))
+        certain = len(found) == 1 and len(places[symbol.type, symbol.name]) == 1
+        status = (
+            "exact" if difference is None
+            else "unwritten" if difference.kind == "missing"
+            else "different"
+        )
+        result = {
+            "name": name,
+            "symbol": symbol.name,
+            "address": f"{symbol.value:#010x}",
+            "units": found if certain else [],
+            "target_size": symbol.size,
+            "exact_match": status == "exact",
+            "status": status,
+            "objdiff_percent": {"exact": 100.0, "unwritten": 0.0}.get(status, round(score, 6)),
         }
-        for section in sections
-        if section["flags"] & SHF_ALLOC and section["size"]
+        if status == "different":
+            result["difference"] = str(difference)
+        if found and not certain:
+            result["candidate_units"] = found
+        return result
+
+    functions = []
+    for symbol, difference in elf.compare(linked, objects):
+        detail = details.get((symbol.value - text_section["address"], symbol.name), {})
+        # Protobuf JSON omits scalar fields whose value is zero.
+        score = min(float(detail.get("fuzzy_match_percent", 0.0)), NEARLY_EXACT)
+        name = detail.get("metadata", {}).get("demangled_name", symbol.name)
+        functions.append(row(symbol, difference, score, name))
+    functions = merge_aliases(functions)
+
+    variables, literals = elf.compare_data(linked, objects)
+    data = [
+        row(symbol, difference, score, symbol.name)
+        for symbol, difference, score in variables
+    ] + [
+        {
+            "name": "literal",
+            "symbol": "",
+            "address": f"{address:#010x}",
+            "units": [],
+            "target_size": size,
+            "exact_match": True,
+            "status": "exact",
+            "objdiff_percent": 100.0,
+        }
+        for address, size in literals
     ]
-    assigned_count = sum(len(unit["functions"]) for unit in public_units)
+    data = merge_aliases(data)
+
+    program = elf.program(linked)
+    libraries = {
+        int(function["address"], 0)
+        for function in functions
+        if (names := function["units"] or function.get("candidate_units"))
+        and not any(name.startswith("src/") for name in names)
+    }
+    whole = layout.executable(original.read_bytes(), current.read_bytes())
     return {
-        "schema_version": 1,
-        "measures": code_measures(report.get("measures", {}), records),
-        "text": {
-            "address": text_section["address"],
-            "size": text_section["size"],
-        },
-        "sections": allocated_sections,
+        "format_version": 4,
+        "program": program,
+        "functions": functions,
+        "data": data,
+        "progress": share.progress(program, functions, data, (), libraries, whole),
+        "sections": [
+            {
+                "name": section["name"],
+                "address": section["address"],
+                "size": section["size"],
+                "kind": _section_kind(section),
+            }
+            for section in sections
+            if section["flags"] & SHF_ALLOC and section["size"]
+        ],
         "original_text_symbols": original_text_symbols,
-        "units": public_units,
-        "ambiguous_functions": ambiguous_functions,
-        "unassigned_functions": unassigned_functions,
-        "summary": {
-            "bazel_units": len(public_units),
-            "functions": len(original_functions),
-            "assigned_functions": assigned_count,
-            "ambiguous_functions": len(ambiguous_functions),
-            "unassigned_functions": len(unassigned_functions),
-        },
+        "units": [
+            {key: unit[key] for key in ("name", "source", "object")} for unit in units
+        ],
     }
 
 
@@ -456,33 +413,21 @@ def main() -> int:
         report = whole_binary_report(root, args.objdiff, original, current)
         units = bazel_units(root, args.bazel, args.target)
         inputs = bazel_link_inputs(root, args.bazel, "//src:libTTapp.so")
-        differences = function_differences(original, inputs)
-        custom_report = build_custom_report(original, report, units, differences)
+        objects = [item for path in inputs for item in elf.objects(path)]
+        custom_report = build_custom_report(original, current, report, units, objects)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(custom_report, indent=2) + "\n", encoding="utf-8")
+        matching.write_committed(output, custom_report)
         if not args.no_readme:
             update_readme(readme, custom_report)
     except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 
-    summary = custom_report["summary"]
-    try:
-        output_display = output.relative_to(root)
-    except ValueError:
-        output_display = output
-    readme_message = ""
-    if not args.no_readme:
-        try:
-            readme_display = readme.relative_to(root)
-        except ValueError:
-            readme_display = readme
-        readme_message = f" and updated {readme_display}"
+    done = custom_report["progress"]
     print(
-        f"Wrote {summary['functions']} functions in {summary['bazel_units']} "
-        f"Bazel units to {output_display}{readme_message} "
-        f"({summary['ambiguous_functions']} ambiguous, "
-        f"{summary['unassigned_functions']} unassigned)"
+        f"{done['exact_functions']} of {done['functions']} functions exact; "
+        f"fuzzy {done['fuzzy_coverage_percent']:.3f}%, exact {done['exact_match_percent']:.3f}% "
+        f"of code and data, whole exe {done['executable_match_percent']:.3f}%"
     )
     return 0
 

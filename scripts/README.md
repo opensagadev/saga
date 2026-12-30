@@ -30,7 +30,7 @@ with additional unstaged edits stops the hook before formatting; unrelated
 unstaged and untracked files are untouched. The binary-dependent
 steps are skipped when the locally supplied `res/libTTapp.so` is absent. The
 hook writes and automatically stages `matching.json`, `docs/badges/` and the
-marked badges in `README.md`. Unsupported clang-tidy modes are omitted: macOS has no
+marked part of `README.md`. Unsupported clang-tidy modes are omitted: macOS has no
 native mode, and Apple Silicon has no direct target mode.
 The standalone website and Pages deployment live in
 [opensaga.dev](https://github.com/opensagadev/opensaga.dev). That repository
@@ -41,10 +41,10 @@ Saga submodule. Templates, styling, and browser applications are owned there.
 
 | Tool | Invocation | Purpose and dependencies |
 |---|---|---|
-| `generate_bazel_objdiff_report.py` | `bazel run //scripts:generate_bazel_objdiff_report` | Generates the custom whole-binary matching data and README progress badges. Scores come from external `objdiff-cli`, exact functions from `decomp-tools/compare/elf.py`, sources and link inputs from Bazel; writes `matching.json`, `docs/badges/` and the marked badges in `README.md`. |
+| `generate_bazel_objdiff_report.py` | `bazel run //scripts:generate_bazel_objdiff_report` | Generates the matching data and the README's three numbers: fuzzy, exact and whole exe. Scores come from external `objdiff-cli`, exact functions and variables from `decomp-tools/compare/elf.py`, the numbers from `compare/share.py` and `compare/layout.py` there, sources and link inputs from Bazel; writes `matching.json`, `docs/badges/` and the marked part of `README.md`. |
 | `generate_objdiff_gui_config.py` | `bazel run //scripts:generate_objdiff_gui_config` | Generates the ignored root `objdiff.json` for the completely optional visual objdiff GUI, with one source/object unit per Bazel compile action. Builds the target and configures GUI rebuilds through Bazel; it is not part of reports, hooks, or CI. |
 | `objdiff-cli.py` | `bazel run //scripts:objdiff_cli -- SYMBOL` | Primary compact diff for one symbol. Calls external `objdiff-cli` and resolves the target-config library through Bazel. |
-| `decomp-tools/` | see its README | Git submodule with the tools shared by several decompilations. saga uses `report/matching_diff.py` (`bazel run //scripts:matching_diff -- OLD.json NEW.json`), the pull request report of changed function scores, `compare/elf.py`, which finds the exact functions and says what the others get wrong, and `report/badges.py`, which draws the README badges. `decomp.py` runs its source tools, and `//scripts/checks:checks` uses two of them. Fetch it with `git submodule update --init`; no build needs it. |
+| `decomp-tools/` | see its README | Git submodule with the tools shared by several decompilations. saga uses `report/matching_diff.py` (`bazel run //scripts:matching_diff -- OLD.json NEW.json`), the pull request report of changed function scores, `compare/elf.py`, which finds the exact functions and variables and says what the others get wrong, `compare/share.py` and `compare/layout.py`, which count, and `report/`, which writes `matching.json` and the README's numbers. `decomp.py` runs its source tools, and `//scripts/checks:checks` uses two of them. Fetch it with `git submodule update --init`; no build needs it. |
 | `tu_layout.py` | `bazel run //scripts:tu_layout [-- --unit src/PATH.cpp]` | Compares current source ownership in the committed `matching.json` with the original's contiguous per-translation-unit `.text` layout and lists fragmented units and stray functions. Standard library only; needs neither a build nor the original binary. |
 | `wasm_server.py` | `bazel run --config=wasm //scripts:wasm_server` | Serves the minimal Bazel WASM host shell and optional local OBB with isolation headers. Standard library only. |
 

@@ -1,28 +1,19 @@
 # saga
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.720%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 41.372%" width="194" height="28"><!-- /progress -->
-[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga/actions/workflows/build-bazel.yaml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 89.405%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 46.857%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 11.706%" width="226" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 10,583 / 13,043" width="294" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga/build-bazel.yaml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga/actions/workflows/build-bazel.yaml)
 
-<!-- progress-details -->
 <details>
-<summary>What the numbers mean, and more detail</summary>
+<summary>What the numbers mean</summary>
 
-**The badges**
-
-- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
-- *Exact match*: the share of all code, by size, in functions without any difference. One differing instruction makes a whole function not exact, and so does the right instruction with the wrong variable, string or call. Where the linker put the function or its data does not count.
-
-**Functions**
-
-- **10,583 of 13,043** functions match exactly (81.13%)
-- Two names for the same function count once
-- The linked libraries Ogg Vorbis and Squish are included
-
-The score of every function: [opensaga.dev/progress](https://opensaga.dev/progress/).
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 2,440,083 of 5,207,533 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 41.30%, data alone: 95.58%.
+- **Whole exe match**: 922,813 of 7,883,289 bytes of the linked program are the same as the original's at the same place in the file. It stays low until the end: what is missing or has another size moves everything behind it to another place.
+- **Functions**: 10,583 of 13,043 are exact, 2,455 are written but not exact, 5 are not written. 317 of them are from the libraries that the original is linked with, such as the C runtime; 296 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
-<!-- /progress-details -->
+<!-- /progress -->
 
 **saga** is a matching decompilation of the Android x86 release of
 *LEGO Star Wars: The Complete Saga*.
