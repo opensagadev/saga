@@ -411,15 +411,22 @@ object file, before linking, and checks every address left open there against
 what the original uses at that place. An exact function gets 100%, any other
 at most 99.99%.
 
-The script writes `matching.json`, recording each original function's address, size, match
-percentage, and Bazel source unit. The `difference` of a function that is not
-exact says what is wrong: `size` or `code` is the code itself; `variable`,
-`content` (a string or constant), `symbol`, `slot`, `call` and `table` mean the
-right instructions with a wrong target, and name what the original uses there
-and what ours does; `missing` means that the build has no such function. The code totals count two names at one address once. It also stores the original symbol list used
-by CI and updates the progress badges in `README.md` and
-`docs/badges/`: "fuzzy match" is how similar the code is, "exact match" the
-share of code in functions that are exact.
+Variables, strings and constants are compared the same way.
+
+The script writes `matching.json` in the format that all games of decomp-tools
+share: one row per function and one per variable, with its address, size, score
+and source file. The `difference` of one that is not exact says what is wrong:
+`size` or `code` is the code itself; `variable`, `content` (a string, a constant
+or a value), `symbol`, `slot`, `call` and `table` mean the right instructions
+with a wrong target, and name what the original uses there and what ours does.
+Two names at one address are one row with `aliases`. A row with
+`candidate_units` has a name that several files define. The file also stores the
+original symbol list used by CI and the source files with their objects.
+
+`progress` has the three numbers of the badges in `README.md`: fuzzy match and
+exact match, over code and data, and the whole exe match, which compares the
+linked library with the original byte by byte at the same place in the file.
+The README says what each one counts.
 
 Do not edit `matching.json` or the README progress badges by hand. Commit all
 generated files with the target changes that produced them.

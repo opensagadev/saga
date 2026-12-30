@@ -364,9 +364,9 @@ class CompareSymbolPlacementTests(unittest.TestCase):
                  "current_target_object_size_concordant": True},
             ],
         }
-        report = overall_progress(ledger, {"measures": {
-            "matched_functions": 1, "total_functions": 3,
-            "matched_functions_percent": 33.3, "fuzzy_match_percent": 42.0,
+        report = overall_progress(ledger, {"progress": {
+            "exact_functions": 1, "functions": 3,
+            "exact_match_percent": 33.3, "fuzzy_coverage_percent": 42.0,
         }})
         self.assertEqual(report["by_section"][".text"]["unique"], 3)
         self.assertEqual(report["by_section"][".data"]["missing"], 1)
