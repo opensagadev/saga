@@ -83,6 +83,9 @@ jobs:
     name: WebAssembly / ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     needs: checks
+    # GitHub sometimes has no Apple Silicon runner for a quarter of an hour and
+    # then cancels the job: that must not turn the whole build red.
+    continue-on-error: ${{ matrix.name == 'macOS' }}
     strategy:
       fail-fast: false
       matrix:
