@@ -1,7 +1,7 @@
 # Repository scripts
 
 > Agent/reference document. Human commands and workflows are in
-> [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+> [`doc/development.md`](../doc/development.md).
 
 Use Bazel labels for Python tools whenever one is available. Those labels run
 with the Python 3.12.12 toolchain pinned in `MODULE.bazel`; direct `python3`

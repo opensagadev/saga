@@ -1,7 +1,7 @@
 # Source-tree structure
 
 > Agent/reference document. Human development workflows are in
-> [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+> [`development.md`](development.md).
 
 This document explains how the reconstructed source tree relates to the
 original Android x86 binary. It is the restructuring reference, but generated
