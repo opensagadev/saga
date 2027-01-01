@@ -1,7 +1,7 @@
 # Agent/reference documentation
 
 Human setup starts in [`README.md`](../README.md). Human development workflows
-are in [`CONTRIBUTING.md`](../CONTRIBUTING.md). The documents below preserve
+are in [`development.md`](development.md). The documents below preserve
 implementation details and investigation knowledge for agents and maintainers.
 
 | Reference | Use it for |

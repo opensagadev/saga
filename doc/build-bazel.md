@@ -1,7 +1,7 @@
 # Bazel implementation reference
 
 > Agent/reference document. Use [`README.md`](../README.md) for a first build
-> and [`CONTRIBUTING.md`](../CONTRIBUTING.md) for human development workflows.
+> and [`development.md`](development.md) for human development workflows.
 
 ## Toolchains
 
@@ -51,4 +51,4 @@ bazel aquery --config=target \
 ```
 
 The supported labels, host prerequisites, output paths, and CI matrix are kept
-in [`CONTRIBUTING.md`](../CONTRIBUTING.md) rather than duplicated here.
+in [`development.md`](development.md) rather than duplicated here.

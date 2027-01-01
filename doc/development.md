@@ -1,4 +1,4 @@
-# Contributing 🤝
+# Development
 
 This guide covers platform setup, building and running the project, and
 development workflows.
@@ -451,7 +451,7 @@ minimal Emscripten host shell; it does not generate or deploy the website.
 - Prefer one canonical shared type definition over local placeholder copies.
 
 Detailed ABI, GCC 4.7 code generation, source ownership, and diagnostic notes
-are in the [agent and maintainer reference documentation](doc/main.md).
+are in the [agent and maintainer reference documentation](main.md).
 
 ## CI 🤖
 

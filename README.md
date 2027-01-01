@@ -29,7 +29,11 @@ Visit [opensaga.dev](https://opensaga.dev/) to learn more about the project,
 [follow its progress](https://opensaga.dev/progress/), or
 [try the experimental web build](https://opensaga.dev/play/) with your own game files.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and development workflows.
+## Contributing
+
+Read the [development guide](doc/development.md) for setup, building and the matching workflow before your
+first change. What holds in every opensaga repo is in the organization's
+[CONTRIBUTING.md](https://github.com/opensagadev/.github/blob/main/CONTRIBUTING.md).
 
 ## Legal
 

@@ -1,7 +1,7 @@
 # Host utilities
 
 > Agent/reference document. Human host workflows are summarized in
-> [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+> [`development.md`](development.md).
 
 The host executable is a diagnostic aid for the decompilation. A successful
 host run does not justify behavior that is absent from the original binary;

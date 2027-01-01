@@ -1,7 +1,7 @@
 # Repository checks
 
 > Agent/reference document. Human development workflows are in
-> [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+> [`doc/development.md`](../../doc/development.md).
 
 Run the test suite with:
 
